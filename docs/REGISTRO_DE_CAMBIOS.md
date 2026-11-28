@@ -24,6 +24,19 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-28 — iPad — Arreglo: la app se cerraba al abrir (cámara creada en el arranque)
+**Autor:** Claude (informe de fallo del usuario, build 248) · **Rama:** `claude/ipad-camara-arranque` (también en `claude/ipad-analisis-carreras`)
+**Qué pasaba:** iOS cerraba la app a los 20 s de abrirla sin llegar a dibujar nada (`0x8BADF00D`, «process-launch watchdog
+transgression»). El hilo principal estaba bloqueado en `-[AVCaptureSession init]`, llamado desde `App.main` → `AppModel` →
+`CameraModel` → `CameraRecorder`, esperando al servicio de cámara del sistema. El fallo existía desde que se añadió la página
+«Cámara»; solo aparece cuando ese servicio tarda en responder, por eso no salía siempre ni en el simulador.
+**Qué cambia:** `CameraRecorder.session` se crea al entrar en «Cámara» (en el hilo principal, antes de usarla en sus colas) y
+no al arrancar; `stopRunning()` no hace nada si la cámara nunca se abrió.
+**No se ha tocado:** el resto de la cámara, AVO SYNC, workflows, firmas, `Info.plist` ni número de build.
+**Validación:** compilado en CI. **NO VERIFICADO** en el iPad.
+
+---
+
 ## 2026-11-28 — Motor 2.0.0-dev41 (KB-1 1.34.0, TRAINING 1.7.0) · iPad — Comparables por condiciones: temperatura, calor, peso, jinete y going
 **Autor:** Claude (sesión nocturna del motor) · **Commits:** `42bd16f`, `4d0eefa` · **CI:** `build-equine-engine.yml` run 76 (`4d0eefa`): Linux, Windows y Android ✅ (el run 75 falló solo en Windows por el gunzip; ver el arreglo más abajo)
 **Qué cambia:** `src/training/conditions.cpp` nuevo. A7, A8, A9 y la cinética de la FC (τ, THR100, FC del tramo fijo) solo se comparan con sesiones de condiciones parecidas: **TC1** WBGT medido (`condiciones.wbgt_c` en la ficha, nuevo) o estimado con la aproximación del Bureau of Meteorology (0,567·T + 0,393·e + 3,94); **TC2** |ΔT| ≤ 5 °C en A9 y la cinética de la FC; **TC3** «calor» con WBGT ≥ 28 °C o ≥ 30 °C y humedad ≥ 70 %: A9 no juzga la sesión (`A9_NO_COMPARABLE_CALOR`, INFO) y las de calor solo se comparan entre sí; **TC4** día del periodo de calor y aclimatación de 10 días (INFO); **PC2** A7/A8 con |Δpeso del jinete con equipo| ≤ 3 kg y el mismo jinete si tiene ≥ 8 comparables; **PC3** peso cargado > 13 % del caballo (INFO); **GO1** mismo estrato de going (FIRME, BUENO, BLANDO, PESADO). Sin el dato en una de las dos sesiones, la comparación se mantiene. Bloque nuevo `estado.condiciones` (condiciones de la última sesión, recuento de comparables por regla con las excluidas por criterio, marcas TC3/TC4/PC3, notas) y `sesiones[].condiciones`. Opción JSON `condiciones`. iPad: tarjeta «Condiciones del trabajo» en la historia del caballo (`TrainingConditions.swift`, `ConditionsCard.swift`) y `ConditionsTests` con fixture del motor.
