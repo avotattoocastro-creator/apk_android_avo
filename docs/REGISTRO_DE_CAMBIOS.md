@@ -60,6 +60,9 @@ escala; informe PDF del análisis.
 **No se ha tocado:** workflows, firmas, `Info.plist`, número de build, firmware ni contratos binarios.
 **Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan y Release, 153 casos, 0 fallos; 7 casos nuevos) · iPad sin compilar en local (no hay Xcode) · **NO VERIFICADO** con caballos reales.
 **Pendiente:** TC5 y PC4 (coeficientes propios con datos de campo), validar el WBGT estimado con un medidor, GO2–GO4; mostrar `estado.condiciones` en Android y Windows.
+
+---
+
 ## 2026-11-27 — iPad — Dashboard sin imagen: 6 contadores arriba y listas con scroll
 **Autor:** Claude (boceto del usuario 27/11) · **Rama:** `claude/ipad-dashboard-listas` · **CI:** `build-avo-ipad.yml` lanzado a mano en la rama con TestFlight (resultado en el PR)
 **Qué cambia:**
