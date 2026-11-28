@@ -12,6 +12,8 @@ struct RaceProfileView: View {
     let horseName: String
 
     @State private var showMethod: Bool = false
+    @State private var pdfFile: ExportedFile? = nil
+    @State private var pdfError: String = ""
 
     var body: some View {
         let p = app.races.profile(horse: horseCode)
@@ -43,7 +45,28 @@ struct RaceProfileView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cerrar") { dismiss() }.accessibilityIdentifier("raceProfile.close")
                 }
+                // boceto del entrenador 28/11/2026: «Botón informe PDF» arriba a la derecha
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        do { pdfFile = try app.races.exportProfilePdf(horse: horseCode, name: horseName) }
+                        catch { pdfError = error.localizedDescription }
+                    } label: {
+                        Label("Informe PDF", systemImage: "doc.richtext")
+                    }
+                    .buttonStyle(.avoPrimary)
+                    .disabled(p.result == nil)
+                    .accessibilityIdentifier("raceProfile.pdf")
+                }
             }
+        }
+        .fullScreenCover(item: $pdfFile) { (f: ExportedFile) in
+            PdfViewerSheet(file: f)
+                .avoColorScheme()
+        }
+        .alert("Informe PDF", isPresented: Binding(get: { !pdfError.isEmpty }, set: { if !$0 { pdfError = "" } })) {
+            Button("Aceptar", role: .cancel) {}
+        } message: {
+            Text(pdfError)
         }
     }
 

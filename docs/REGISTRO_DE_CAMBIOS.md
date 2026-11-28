@@ -24,6 +24,19 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-28 — iPad — «Informe PDF» del análisis de carreras
+**Autor:** Claude (boceto del usuario 28/11) · **Rama:** `claude/ipad-analisis-carreras`
+**Qué cambia:** botón **«Informe PDF»** arriba a la derecha de «Análisis de carreras». Genera
+`exportaciones/<caballo>_<fecha>_Analisis-de-carreras.pdf` con el mismo aspecto que el resto de informes AVO y el mismo
+contenido que la pantalla: nota media, últimas 3 y tendencia, qué dicen sus carreras, nota por carrera, trayectoria por
+parciales, una ficha por condición (con confianza, mejor grupo y barra por grupo) y la tabla de carreras. Como en el PDF de
+la carrera, «Cómo se calcula» queda solo en la pantalla (una línea al pie resume la nota). Archivos: `Core/RaceProfilePdf.swift`,
+`App/RacesModel+Profile.swift`, `Views/RaceProfileView.swift`, prueba `RaceProfileTests.testProfilePdf`.
+**No se ha tocado:** motor, workflows, firmas, `Info.plist` ni número de build.
+**Validación:** compilado en CI. **NO VERIFICADO** en el iPad.
+
+---
+
 ## 2026-11-28 — iPad — Arreglo: la app se cerraba al abrir (cámara creada en el arranque)
 **Autor:** Claude (informe de fallo del usuario, build 248) · **Rama:** `claude/ipad-camara-arranque` (también en `claude/ipad-analisis-carreras`)
 **Qué pasaba:** iOS cerraba la app a los 20 s de abrirla sin llegar a dibujar nada (`0x8BADF00D`, «process-launch watchdog

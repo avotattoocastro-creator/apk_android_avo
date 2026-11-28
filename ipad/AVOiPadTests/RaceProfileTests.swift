@@ -61,4 +61,14 @@ final class RaceProfileTests: XCTestCase {
         XCTAssertTrue(r.factors.contains { $0.key == "terreno" })
         XCTAssertFalse(r.conclusions.isEmpty)
     }
+
+    func testProfilePdf() throws {
+        guard EquineEngine.available else { throw XCTSkip("Motor no disponible") }
+        let races: [Race] = (0..<6).map { race("r\($0)", day: $0 * 25, oursFinish: 1 + ($0 % 6), going: $0 % 2 == 0 ? .soft : .good) }
+        let json: String = RaceProfileInput.json(horse: "POWER GOLD", races: races, trainings: [], calendar: RacesModel.madridCalendar)
+        let r: RaceProfileResult = try RaceProfileResult.parse(try EquineEngine.raceProfile(inputJson: json))
+        let data: Data = ReportBuilder.raceProfilePdf(RaceProfilePdfData(horseName: "POWER GOLD", result: r))
+        XCTAssertGreaterThan(data.count, 2_000)
+        XCTAssertEqual(String(decoding: data.prefix(4), as: UTF8.self), "%PDF")
+    }
 }

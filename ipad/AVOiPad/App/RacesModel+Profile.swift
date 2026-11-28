@@ -53,4 +53,23 @@ extension RacesModel {
         profileCache[cacheId] = (key, result, errText)
         return (result, errText)
     }
+
+    /// «Informe PDF» of the «Análisis de carreras» (trainer's sketch 28/11/2026), saved in exportaciones/.
+    func exportProfilePdf(horse code: String, name: String) throws -> ExportedFile {
+        let p = profile(horse: code)
+        guard let r = p.result else {
+            throw AvoError.invalidOperation(p.error.isEmpty ? "Sin carreras de \(name)." : "El motor no pudo analizar las carreras: " + p.error)
+        }
+        let dir: String = AvoFiles.join(app.paths.root, "exportaciones")
+        AvoFiles.ensureDir(dir)
+        var horse: String = ExportNaming.clean(name)
+        if horse.isEmpty { horse = "Caballo" }
+        let file: String = horse + "_" + AvoTime.text(Date(), "yyyy-MM-dd") + "_Analisis-de-carreras.pdf"
+        let path: String = AvoFiles.join(dir, file)
+        try AvoFiles.writeAtomic(ReportBuilder.raceProfilePdf(RaceProfilePdfData(horseName: name, result: r)), to: path)
+        app.log.info("carreras", "Informe PDF del análisis de carreras: " + file)
+        app.scheduleDocumentsSync()
+        return ExportedFile(id: path + "|" + String(Date().timeIntervalSince1970), url: URL(fileURLWithPath: path),
+                            name: file, kind: .pdf, time: MadridTime.format(Date(), "dd/MM/yyyy HH:mm"))
+    }
 }
