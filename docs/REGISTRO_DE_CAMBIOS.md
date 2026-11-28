@@ -24,6 +24,19 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-28 — iPad — Arreglo: la app se cerraba al abrir (cámara creada en el arranque)
+**Autor:** Claude (informe de fallo del usuario, build 248) · **Rama:** `claude/ipad-camara-arranque` (también en `claude/ipad-analisis-carreras`)
+**Qué pasaba:** iOS cerraba la app a los 20 s de abrirla sin llegar a dibujar nada (`0x8BADF00D`, «process-launch watchdog
+transgression»). El hilo principal estaba bloqueado en `-[AVCaptureSession init]`, llamado desde `App.main` → `AppModel` →
+`CameraModel` → `CameraRecorder`, esperando al servicio de cámara del sistema. El fallo existía desde que se añadió la página
+«Cámara»; solo aparece cuando ese servicio tarda en responder, por eso no salía siempre ni en el simulador.
+**Qué cambia:** `CameraRecorder.session` se crea al entrar en «Cámara» (en el hilo principal, antes de usarla en sus colas) y
+no al arrancar; `stopRunning()` no hace nada si la cámara nunca se abrió.
+**No se ha tocado:** el resto de la cámara, AVO SYNC, workflows, firmas, `Info.plist` ni número de build.
+**Validación:** compilado en CI. **NO VERIFICADO** en el iPad.
+
+---
+
 ## 2026-11-28 — Motor 2.0.0-dev42 (AVO Race Profile 1.0.0) · iPad — Análisis de carreras y nota 1–10 por carrera
 **Autor:** Claude (boceto del usuario 28/11) · **Rama:** `claude/ipad-analisis-carreras` · **CI:** motor e iPad lanzados en la rama (resultado en el PR)
 **Qué cambia:**
