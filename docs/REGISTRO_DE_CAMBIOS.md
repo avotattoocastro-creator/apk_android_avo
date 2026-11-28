@@ -60,6 +60,38 @@ escala; informe PDF del análisis.
 **No se ha tocado:** workflows, firmas, `Info.plist`, número de build, firmware ni contratos binarios.
 **Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan y Release, 153 casos, 0 fallos; 7 casos nuevos) · iPad sin compilar en local (no hay Xcode) · **NO VERIFICADO** con caballos reales.
 **Pendiente:** TC5 y PC4 (coeficientes propios con datos de campo), validar el WBGT estimado con un medidor, GO2–GO4; mostrar `estado.condiciones` en Android y Windows.
+## 2026-11-27 — iPad — Dashboard sin imagen: 6 contadores arriba y listas con scroll
+**Autor:** Claude (boceto del usuario 27/11) · **Rama:** `claude/ipad-dashboard-listas` · **CI:** `build-avo-ipad.yml` lanzado a mano en la rama con TestFlight (resultado en el PR)
+**Qué cambia:**
+- Fuera la imagen del logo (`avo_brand_hero`) y la columna derecha de contadores.
+- Arriba, una fila de 6 casillas: Caballos, Jockeys, Entrenamientos, Esta semana, Por revisar y Live (Live = directos del
+  servidor + equipos por Bluetooth; tocarla abre LIVE).
+- Debajo, **Últimos entrenamientos** como lista con scroll propio (hasta 60, una fila por entrenamiento) y, debajo,
+  **LIVE** como lista con scroll propio (directos del servidor y equipos Bluetooth). Las dos se reparten la altura: la
+  página entra entera en la pantalla sin scroll general. En pantallas estrechas (< 980 pt) sigue habiendo scroll de página.
+**No se ha tocado:** barra lateral (sigue mostrando LIVE y EN DIRECTO), Windows, Android, motor, contratos, workflows,
+firmas, `Info.plist` ni número de build. El recurso `avo_brand_hero` se conserva.
+**Validación:** IMPLEMENTADO. Compilación en CI pendiente en el PR. **NO VERIFICADO** en el iPad.
+**Pendiente:** verlo en el iPad; decidir si se quitan LIVE/EN DIRECTO de la barra lateral ahora que están en el Dashboard.
+
+---
+
+## 2026-11-25 — iPad — Portada nueva: texto integrado en el atardecer
+**Autor:** Claude (petición del usuario 25/11) · **Rama:** `claude/ipad-portada-atardecer` · **CI:** `build-avo-ipad.yml` lanzado a mano en la rama con TestFlight (resultado en el PR)
+**Qué cambia:**
+- `avo_home_hero.jpg` del iPad pasa a ser la portada elegida por el usuario (1448×1086, atardecer en la playa) con
+  «AVO», «PERFORMANCE HORSE», «TRAINING ANALYSIS» y el lema «CIENCIA · TECNOLOGÍA · RENDIMIENTO» ya pintados en la
+  imagen con luz dorada. Se quitaron de la imagen la barra de estado y la marca de esquina de la captura.
+- `StartView`: deja de dibujar esos textos encima de la foto; solo dibuja **«INICIAR»** en las coordenadas de la imagen
+  (centrado, y = 882 de 1086, sobre la arena mojada y encima del lema), con borde cálido y cristal oscuro a juego. La
+  imagen se escala como «rellenar» y centrada. Se conservan `start.iniciar` (pruebas de capturas) y `start.motto`
+  (ahora en la imagen, con etiqueta de accesibilidad).
+**No se ha tocado:** Windows (sigue con su `HeroArt.xaml`), Android, motor, contratos, workflows, firmas, `Info.plist`
+ni número de build.
+**Validación:** IMPLEMENTADO. Compilación en CI pendiente en el PR. **NO VERIFICADO** en el iPad.
+**Pendiente:** ver en el iPad que «INICIAR» cae entre los caballos y el lema; si se quiere, la misma portada en Windows.
+
+---
 
 ## 2026-11-27 — PPK de punta a punta PROBADO FÍSICAMENTE (espalda 3.16.3 + iPad build 242, motor 2.0.0-dev40)
 **Autor:** Claude · **Commits:** solo documentación
