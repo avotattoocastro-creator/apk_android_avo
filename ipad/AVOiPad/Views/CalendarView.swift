@@ -29,6 +29,7 @@ struct CalendarView: View {
             case 2: yearGrid(all)
             default: monthGrid(all)
             }
+            if mode != 2 { Self.legend }
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -255,41 +256,90 @@ struct CalendarView: View {
         }
         var out: [CalendarHorseChip] = []
         var trained: Set<String> = []
+        let today: String = WeekPlansModel.today
+        let isPast: Bool = day < today
+        let planItems: [WeekPlanItem] = app.weekPlans.items(on: day)
         for k in order {
             let es: [CalendarEntry] = byKey[k] ?? []
             let km: Double = es.reduce(0) { $0 + $1.distanceKm }
             trained.insert(k.lowercased())
             let first: String = es.first.map { MadridTime.format($0.start, "HH:mm") } ?? ""
+            // cumplimiento (1.0): lo hecho frente a lo recomendado guardado para ese día
+            let rec: SavedRecommendation? = app.weekPlans.saved(k, day)
+            let doneItem: WeekPlanItem? = planItems.first { $0.key.lowercased() == k.lowercased() && $0.day.done }
+            var comp: PlanCompliance? = nil
+            if let d = doneItem {
+                comp = PlanCompliance.evaluate(recommendedType: rec?.type, doneType: d.day.type, fastDoneM: d.day.doneFastM,
+                                               fastMaxM: rec?.fastMaxM, isPast: true)
+            } else if rec == nil {
+                comp = .unplanned
+            }
             out.append(CalendarHorseChip(id: "hecho|" + k, horseKey: k, horse: nameOf[k] ?? k, done: true,
-                                         detail: first + " · " + DotNetFormat.custom(km, "0.00", spanish: true) + " km"))
+                                         detail: first + " · " + DotNetFormat.custom(km, "0.00", spanish: true) + " km",
+                                         compliance: comp))
         }
-        for i in app.weekPlans.items(on: day) where !i.day.done && !trained.contains(i.key.lowercased()) {
+        var planned: Set<String> = []
+        for i in planItems where !i.day.done && !trained.contains(i.key.lowercased()) {
+            planned.insert(i.key.lowercased())
             let extra: String = i.day.fastMaxM.map { " · hasta " + KbText.metres($0) } ?? ""
+            let comp: PlanCompliance = PlanCompliance.evaluate(recommendedType: i.day.type, doneType: nil, isPast: isPast)
             out.append(CalendarHorseChip(id: "plan|" + i.key, horseKey: i.key, horse: i.name, done: false,
-                                         detail: WeekPlan.typeTitle(i.day.type) + extra))
+                                         detail: WeekPlan.typeTitle(i.day.type) + extra, compliance: comp))
+        }
+        // días pasados: lo recomendado (guardado) que no se hizo, en rojo relleno
+        if isPast {
+            for s in app.weekPlans.savedOn(day) where !trained.contains(s.key.lowercased()) && !planned.contains(s.key.lowercased()) {
+                let comp: PlanCompliance = PlanCompliance.evaluate(recommendedType: s.rec.type, doneType: nil, isPast: true)
+                guard comp == .missed else { continue }
+                out.append(CalendarHorseChip(id: "plan|" + s.key, horseKey: s.key, horse: s.name, done: false,
+                                             detail: WeekPlan.typeTitle(s.rec.type), compliance: comp))
+            }
         }
         return out
     }
 
     private func horseChip(_ c: CalendarHorseChip, day: String, compact: Bool) -> some View {
-        let color: Color = c.done ? Avo.ok : Avo.red
+        let comp: PlanCompliance? = c.compliance
+        let color: Color = comp?.color ?? (c.done ? Avo.ok : Avo.red)
+        // recomendado pendiente: solo contorno; el resto, relleno (TrainingPeaks: verde/ámbar/rojo)
+        let outline: Bool = comp == .pending
+        let label: String = c.done ? (comp.map { $0 == .unplanned ? "Hecho" : $0.title } ?? "Hecho")
+                                   : (comp == .missed ? "No hecho" : "Recomendado")
         return Button {
             fichaReq = PlanFichaRequest(horseKey: c.horseKey, horseName: c.horse, day: day)
         } label: {
             VStack(alignment: .leading, spacing: 1) {
                 Text(c.horse).font(compact ? .caption2.weight(.semibold) : .callout.weight(.semibold)).foregroundStyle(color).lineLimit(compact ? 1 : 2)
                 if !compact {
-                    Text(c.done ? "Hecho · " + c.detail : "Recomendado · " + c.detail).font(.caption).foregroundStyle(Avo.textDim).lineLimit(2)
+                    Text(label + " · " + c.detail).font(.caption).foregroundStyle(Avo.textDim).lineLimit(2)
                 }
             }
             .padding(.horizontal, 6).padding(.vertical, compact ? 3 : 6)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 5))
+            .background(color.opacity(outline ? 0.04 : (comp == .missed ? 0.28 : 0.14)), in: RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).stroke(color.opacity(outline ? 0.9 : 0), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
             .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 3) }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(c.done ? "\(c.horse): entrenado, comparar con lo recomendado" : "\(c.horse): entrenamiento recomendado, \(c.detail)")
+        .accessibilityLabel("\(c.horse): \(label), \(c.detail)")
         .accessibilityIdentifier("calendar.chip.\(c.id)")
+    }
+
+    /// Leyenda de colores del calendario (1.0).
+    static var legend: some View {
+        HStack(spacing: 14) {
+            ForEach([PlanCompliance.pending, .asPlanned, .different, .missed], id: \.rawValue) { (p: PlanCompliance) in
+                HStack(spacing: 5) {
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(p.color.opacity(p == .pending ? 0.05 : (p == .missed ? 0.5 : 0.3)))
+                        .overlay(RoundedRectangle(cornerRadius: 3).stroke(p.color, style: StrokeStyle(lineWidth: 1, dash: p == .pending ? [3, 2] : [])))
+                        .frame(width: 14, height: 10)
+                    Text(p.title).font(.caption2).foregroundStyle(Avo.textDim)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("calendar.legend")
     }
 
     private func openSessionId(_ id: String) {
@@ -320,6 +370,8 @@ struct CalendarHorseChip: Identifiable {
     /// true: ese día ya entrenó (verde); false: entrenamiento recomendado (rojo).
     let done: Bool
     let detail: String
+    /// Cumplimiento frente a lo recomendado (1.0); nil = hecho sin dato para comparar (verde).
+    var compliance: PlanCompliance? = nil
 }
 
 /// Detalle de un día del calendario (boceto del entrenador 25/11/2026): los entrenamientos hechos ese día y, para los días
@@ -418,7 +470,7 @@ struct CalendarDayDetail: View {
                 }
             }
             Spacer(minLength: 4)
-            Text(d.rules.map { WeekPlan.ruleTitle($0) }.joined(separator: " · ")).font(.caption2).foregroundStyle(Avo.textDim)
+            Text(RuleText.list(d.rules, trainerMode: AvoTrainerMode.isOn)).font(.caption2).foregroundStyle(Avo.textDim)
         }
         .padding(.vertical, 3)
     }

@@ -6,6 +6,13 @@ import Foundation
 // (pulso, recuperaciones) se muestra como «—» con el motivo; nunca se inventa.
 
 /// One tile of «Datos clave».
+extension KeyData {
+    /// 1.0: el grupo de pulso se pliega cuando ninguno de sus recuadros tiene dato (sesión sin ECG utilizable).
+    static func pulseCollapsed(_ tiles: [KeyTile]) -> Bool {
+        !tiles.isEmpty && tiles.allSatisfy { !$0.available }
+    }
+}
+
 struct KeyTile: Identifiable, Equatable {
     let id: String
     let label: String
