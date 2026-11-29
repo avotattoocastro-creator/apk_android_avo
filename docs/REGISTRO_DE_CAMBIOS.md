@@ -24,6 +24,23 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-29 — iPad — Protección contra cierres en bucle al arrancar
+**Autor:** Claude (chat integrador, aviso del usuario 29/11: «errores en la build nueva igual que ayer», la app se cierra al
+abrir) · **Rama:** `claude/fix-cierre-arranque` · **CI:** iPad en la rama (sin TestFlight) y al integrar
+**Qué pasa:** las builds 247 y 252 se cierran al abrir en el iPad del usuario; en el CI (sesiones de demostración) todo pasa.
+Al arrancar, la app recupera las sesiones, selecciona la más reciente y la vuelve a analizar con el motor (la versión cambia
+cada noche). Sin el informe del cierre todavía no se sabe qué tarea lo provoca; 150 historias aleatorias con fichas de campo
+extremas en el motor con ASan/UBSan no fallan.
+**Qué cambia:** `Core/CrashGuard.swift`. Antes de leer un archivo de sesión, de analizar una sesión con el motor y de
+calcular la historia/planificador de un caballo se anota la tarea en `en_curso.json`; al terminar se quita. Si la app se
+cierra a mitad, al arrancar esa tarea pasa a «omitida por cierre» (`omitidos_por_cierre.json`), no se repite sola con esa
+versión del motor y la app avisa de cuál fue. «Volver a analizar» la repite a mano; una versión nueva del motor la olvida.
+Prueba `CrashGuardTests`.
+**No se ha tocado:** motor, contratos, firmware, workflows, firmas, `Info.plist` ni número de build.
+**Pendiente:** la causa del cierre, con el informe `.ips` del iPad. **NO VERIFICADO** en el iPad.
+
+---
+
 ## 2026-11-29 — Motor 2.0.0-dev43 (KB-1 1.35.0, TRAINING 1.8.0) · iPad — Peso corporal PE1–PE3 y coincidencia SO1
 **Autor:** Claude (sesión nocturna del motor) · **Commits:** `9bb4a54` (PR #143) · **CI:** `build-equine-engine.yml` run 79 (`9bb4a54`): Linux, Windows y Android (3 ABI) ✅
 **Qué cambia:** `src/training/body_weight.cpp` nuevo → `estado.peso` en la historia. **PE1:** solo cuentan los pesajes matinales en ayunas (opción `pesajes` o `pesos.caballo_momento` = MATINAL_AYUNAS en la ficha) y nunca los que quedan < 12 h después de un trabajo rápido o una carrera. **PE2:** desvío frente a la mediana de los pesajes válidos de los 7 d anteriores (≥ 3); persistente si ≥ 3 mañanas seguidas cumplen |desvío| ≥ 2 % (AVISO) o ≥ 4 % (ALTO). **PE3:** 3 días de gracia tras un transporte (opción `transportes` o `transporte.horas` de la ficha), con pérdida esperada de 0,5 %/h (Oikawa & Maeda 2011, PSI) frente a la observada. **SO1 parcial:** si A9 marca pérdida de forma y el peso baja de forma persistente, «dos señales coincidentes» (`coincide_a9`). Todo **sin calibrar**: marcas INFO/AVISO informativas que nunca cambian el estado del caballo. iPad: tarjeta «Peso del caballo» en la historia, y «Pesaje · momento» y «Transporte ese día (h)» en la ficha de campo. Auditoría dominical de 8 fuentes de reglas implementadas: ninguna cifra de umbral cambia; se anotan precisiones en `base_cientifica.json`.
