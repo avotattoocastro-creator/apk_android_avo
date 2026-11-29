@@ -1,4 +1,4 @@
-# 12 · AVO Training Analytics 1.2.0 — análisis de la historia de entrenamientos
+# 12 · AVO Training Analytics 1.8.0 — análisis de la historia de entrenamientos
 
 Código: `include/avo_eq/training.h`, `src/training/training.cpp`, `src/capi/training_capi.cpp`.
 Herramienta: `tools/training/avo_training_cli.cpp`. Pruebas: `tests/test_training.cpp` (13 casos, suite `entreno`).
@@ -43,7 +43,8 @@ se pasan a mayúsculas; un valor no reconocido o fuera de rango se descarta con 
 | `pista.going` | `FIRME`, `BUENO_FIRME`, `BUENO`, `BUENO_BLANDO`, `BLANDO`, `PESADO` (estratos de GO1) |
 | `pista.marea` | `{"hora":"HH:MM", "tipo":"BAJAMAR"\|"PLEAMAR"}` (hora local de la marea de referencia) |
 | `condiciones` | `temperatura_c` (−30–55), `humedad_pct` (0–100) |
-| `pesos` | `jinete_kg` (30–150, con equipo), `caballo_kg` (150–1000, pesaje matinal en ayunas, PE1) |
+| `pesos` | `jinete_kg` (30–150, con equipo), `caballo_kg` (150–1000), `caballo_momento` (`MATINAL_AYUNAS`, `OTRO`; PE1, motor 2.0.0-dev43: solo `MATINAL_AYUNAS` cuenta para el desvío de peso) |
+| `transporte` | `horas` (0–72): horas de transporte de ese día (PE3, motor 2.0.0-dev43) |
 | `incidencia` | `tipo` (`NINGUNA`, `TROPIEZO`, `CAIDA`, `ESPANTADA`, `COJERA`, `HERRAJE`, `EQUIPO`, `OTRA`) y `texto` (≤ 500 caracteres) |
 
 Efectos en la historia: CARRERA y TRIAL cuentan como carrera para A4 y P3; con la franja anotada, A7/A8 solo comparan
@@ -196,6 +197,33 @@ comparables por regla (A9, A7, A8, CF2: `sesiones_base`, `sesiones_comparables` 
 `excluidas` por temperatura, calor, going, peso u otro jinete), marcas TC3/TC4/PC3 y notas de lo que falta anotar; y
 `sesiones[].condiciones` (`wbgt_c`, `wbgt_origen`, `calor`, `estrato_going`, `peso_cargado_pct`). Opción
 `condiciones` (true/false u objeto). Evidencia: estudio `knowledge/estudios/2026-11-28_motor_condiciones_tc_pc_go1.md`.
+
+## 5 septies. Peso corporal PE1–PE3 y coincidencia SO1 (TRAINING 1.8.0, motor 2.0.0-dev43)
+`src/training/body_weight.cpp`. Serie de pesajes del caballo con dos orígenes: la opción **`pesajes`** (lista
+`{"fecha":"AAAA-MM-DD","kg":480,"hora_utc":"HH:MM"?,"momento":"MATINAL_AYUNAS"|"OTRO"?}`, por defecto matinal en
+ayunas) y `pesos.caballo_kg` de la ficha de cada sesión (solo cuenta si `pesos.caballo_momento` = `MATINAL_AYUNAS`).
+Si hay los dos el mismo día, manda el de `pesajes`. Transportes: opción **`transportes`**
+(`[{"fecha":"AAAA-MM-DD","horas":6}]`) y `transporte.horas` de la ficha. Todo **sin calibrar**: el grado de peso es
+informativo y **nunca cambia el estado del caballo**; no es un diagnóstico.
+
+| Regla | Qué hace | Defecto (opción `peso_corporal`) | Etiqueta |
+|---|---|---|---|
+| PE1 | Solo pesajes matinales en ayunas; fuera los que quedan < 12 h después de un trabajo rápido (galope ≥ `gallop_session_min_m`) o una carrera/trial. Sin hora: pesaje a las 06:00 UTC y sesión a las 12:00 UTC | `horas_min_tras_rapido` 12 | E-r / I-raza / I |
+| PE2 | Desvío = (kg − mediana de los pesajes válidos de los 7 d anteriores, ≥ 3) / mediana × 100. Persistente si ≥ 3 mañanas seguidas (separadas ≤ 3 d) en la misma dirección con \|desvío\| ≥ 2 %: grado AVISO; ALTO si las tres ≥ 4 %. Menos mañanas: marca INFO | `dias_referencia` 7, `min_pesajes_referencia` 3, `aviso_pct` 2, `alto_pct` 4, `mananas_persistencia` 3, `max_dias_entre_pesajes` 3 | I |
+| PE3 | Los pesajes de los 3 días siguientes a un transporte no cuentan; pérdida esperada = horas × 0,5 % (y en kg sobre la mediana) frente a la observada en el primer pesaje | `dias_gracia_transporte` 3, `perdida_transporte_pct_h` 0,5 | E / I |
+| SO1 | A9 (pérdida de forma) activa + bajada de peso persistente (PE2) = «dos señales coincidentes» (marca AVISO informativa, `coincide_a9`) | — | E-r / I-raza / I |
+
+**Ejemplo (calculado a mano y en `tests/test_body_weight.cpp`).** Pesajes matinales de 500, 502, 498, 500 y 501 kg y
+después 490, 489 y 488 kg. Día 6: mediana de {500, 502, 498, 500, 501} = 500 → 490 kg = **−2,0 %**. Día 7: mediana de
+{490, 498, 500, 500, 501, 502} = 500 → −2,2 %. Día 8: mediana de los 7 anteriores = 500 → −2,4 %. Tres mañanas ≤ −2 %
+→ grado **AVISO**, dirección BAJA (con 480, 479 y 478: −4,0, −4,2 y −4,4 % → ALTO). Si el día 6 sigue a un galope
+de las 19:00 UTC del día anterior (11 h), ese pesaje queda fuera (PE1) y la racha baja a 2: sin aviso. Con un
+transporte de 6 h el día 5: pérdida esperada 3,0 % = 15 kg sobre 500 kg; observada −2,0 % y sin aviso (gracia PE3).
+
+Salida: `estado.peso` (ver `docs/FORMATO_RESULTADOS.md`): parámetros con etiquetas, `referencia_kg`, `ultimo`,
+`grado` (NORMAL | AVISO | ALTO | SIN_DATOS), `persistencia`, `coincide_a9`, `serie` (estado de cada pesaje: VALIDO,
+NO_MATINAL, TRAS_RAPIDO, GRACIA_TRANSPORTE), `transportes`, `marcas` y `notas`. Evidencia:
+`knowledge/estudios/2026-11-29_motor_peso_corporal_pe1_pe3_so1.md`.
 
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
