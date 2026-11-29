@@ -88,6 +88,13 @@ extension AppModel {
         log.info("app", "Inicio", ["version": AppModel.appVersion, "motor": EquineEngine.available ? EquineEngine.version() : "no disponible"])
         if shellState.started { return }
         shellState.started = true
+        if !CrashGuard.newSuspects.isEmpty {
+            let what: String = CrashGuard.newSuspects.map { CrashGuard.describe($0) }.joined(separator: "; ")
+            log.warn("cierre", "La app se cerró durante: " + CrashGuard.newSuspects.joined(separator: ", "))
+            show("La app se cerró la última vez",
+                 "Se cerró durante \(what). Para que puedas seguir trabajando, eso no se repetirá solo con esta versión del motor. "
+                 + "Puedes intentarlo a mano con «Volver a analizar». Avisa al desarrollador con el informe del cierre.", error: true)
+        }
         let capture: Bool = captureMode
         Task { @MainActor [weak self] in
             guard let self = self else { return }
@@ -370,10 +377,20 @@ extension AppModel {
             status = "Validando \(AvoFiles.fileName(f)) (\(k)/\(list.count))…"
             progress = Double(k) / Double(list.count)
             let loaded: [String] = sessions.map { $0.id }
+            let guardTag: String = "importar:" + AvoFiles.fileName(f)
+            if CrashGuard.isSuspect(guardTag) {
+                bad += 1
+                importLog.insert(ImportLogRow(time: timeFormatter.string(from: Date()), file: AvoFiles.fileName(f),
+                                              result: "Omitido: la app se cerró al leerlo la última vez", ok: false), at: 0)
+                log.warn("import", "\(AvoFiles.fileName(f)) omitido (la app se cerró al leerlo)")
+                continue
+            }
+            CrashGuard.begin(guardTag)
             let outcome: ImportOutcome = await Task.detached(priority: .userInitiated) { () -> ImportOutcome in
                 lib.importFile(f, loadedSessionIds: loaded)
             }.value
             guard let session = outcome.session else {
+                CrashGuard.end(guardTag)
                 bad += 1
                 importLog.insert(ImportLogRow(time: timeFormatter.string(from: Date()), file: AvoFiles.fileName(f),
                                               result: "Rechazado: " + (outcome.error ?? ""), ok: false), at: 0)
@@ -381,6 +398,7 @@ extension AppModel {
                 continue
             }
             if sessions.contains(where: { $0.session.fileSha256 != nil && $0.session.fileSha256 == session.fileSha256 }) {
+                CrashGuard.end(guardTag)
                 dup += 1
                 continue
             }
@@ -388,6 +406,7 @@ extension AppModel {
             let item: SessionItem = await Task.detached(priority: .userInitiated) { () -> SessionItem in
                 AppModel.buildItem(session, jerk: jerk, window: window, store: store, notesDir: notesDir)
             }.value
+            CrashGuard.end(guardTag)
             item.importStatus = outcome.status
             if let same = sessions.firstIndex(where: { $0.id == item.id }) {
                 sessions.remove(at: same)
@@ -571,6 +590,14 @@ extension AppModel {
         shellState.engineBusy = true
         defer { shellState.engineBusy = false }
         if item.engine != nil && !force { return }
+        let guardTag: String = "motor:" + item.id
+        if !force && CrashGuard.isSuspect(guardTag) {
+            item.engineState = "Análisis automático omitido: la app se cerró la última vez que se analizó esta sesión. Pulsa «Volver a analizar»."
+            return
+        }
+        if force { CrashGuard.clear(guardTag) }
+        CrashGuard.begin(guardTag)
+        defer { CrashGuard.end(guardTag) }
         item.engineState = "Analizando…"
         if item === selected { status = "Motor AVO analizando \(item.id)…" }
         let dir: String = engineDir(item.id)

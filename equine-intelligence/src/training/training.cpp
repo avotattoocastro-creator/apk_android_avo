@@ -391,7 +391,8 @@ std::string training_summary_to_json(const SessionSummary& s) {
     << ",\"lluvia_48h_mm\":" << num(s.rain_48h_mm) << ",\"nota_suelo\":" << q(s.ground_note) << "}"
     << ",\"tipo_sesion\":" << q(s.session_type)
     << ",\"condiciones\":{\"temperatura_c\":" << num(s.temperature_c) << ",\"humedad_pct\":" << num(s.humidity_pct) << ",\"wbgt_c\":" << num(s.wbgt_c) << "}"
-    << ",\"pesos\":{\"jinete_kg\":" << num(s.rider_kg) << ",\"caballo_kg\":" << num(s.horse_kg) << "}"
+    << ",\"pesos\":{\"jinete_kg\":" << num(s.rider_kg) << ",\"caballo_kg\":" << num(s.horse_kg) << ",\"caballo_momento\":" << q(s.horse_kg_moment) << "}"
+    << ",\"transporte\":{\"horas\":" << num(s.transport_h) << "}"
     << ",\"incidencia\":{\"tipo\":" << q(s.incident_type) << ",\"texto\":" << q(s.incident_text) << "}";
   if (s.race.present) {
     const RaceSummary& R = s.race;
@@ -572,6 +573,8 @@ void training_read_field_sheet(const json::Value& x, SessionSummary* s) {
   number(x["condiciones"]["wbgt_c"], -20, 50, "WBGT", &s->wbgt_c);   // TC1 (TRAINING 1.7.0)
   number(x["pesos"]["jinete_kg"], 30, 150, "peso del jinete", &s->rider_kg);
   number(x["pesos"]["caballo_kg"], 150, 1000, "peso del caballo", &s->horse_kg);
+  code(x["pesos"]["caballo_momento"], {"MATINAL_AYUNAS", "OTRO"}, "momento del pesaje", &s->horse_kg_moment);   // PE1 (TRAINING 1.8.0)
+  number(x["transporte"]["horas"], 0, 72, "horas de transporte", &s->transport_h);                              // PE3
   const json::Value& inc = x["incidencia"];
   code(inc["tipo"], {"NINGUNA", "TROPIEZO", "CAIDA", "ESPANTADA", "COJERA", "HERRAJE", "EQUIPO", "OTRA"}, "tipo de incidencia", &s->incident_type);
   if (inc["texto"].type == json::Value::STR && !inc["texto"].s.empty()) s->incident_text = inc["texto"].s.substr(0, 500);
@@ -755,6 +758,73 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
     } else { if (err) *err = "«condiciones» debe ser true/false o un objeto"; return false; }
+  }
+  // Peso corporal (TRAINING 1.8.0): «peso_corporal»: true/false o un objeto; «pesajes» y «transportes» en la raíz.
+  if (v.has("peso_corporal")) {
+    const json::Value& k = v["peso_corporal"];
+    auto& P = c->bw;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activa"].boolean(true);
+      const D kd[] = {{"aviso_pct", &P.warn_pct, 0.2, 20}, {"alto_pct", &P.high_pct, 0.2, 30}, {"horas_min_tras_rapido", &P.min_hours_after_fast, 0, 72},
+                      {"perdida_transporte_pct_h", &P.transport_loss_pct_h, 0, 5}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: peso_corporal.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_referencia", &P.ref_days, 3, 60}, {"min_pesajes_referencia", &P.min_ref, 1, 30}, {"mananas_persistencia", &P.persist_mornings, 1, 14},
+                      {"max_dias_entre_pesajes", &P.max_gap_days, 1, 14}, {"dias_gracia_transporte", &P.transport_grace_days, 0, 14},
+                      {"dias_marcas", &P.marks_days, 1, 120}, {"dias_serie", &P.series_days, 7, 730}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: peso_corporal.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.warn_pct > P.high_pct) { if (err) *err = "peso_corporal: aviso_pct debe ser ≤ alto_pct"; return false; }
+    } else { if (err) *err = "«peso_corporal» debe ser true/false o un objeto"; return false; }
+  }
+  auto parse_hhmm = [](const json::Value& h, int* minute) {
+    if (h.is_null()) return true;
+    if (h.type != json::Value::STR || h.s.size() != 5 || h.s[2] != ':') return false;
+    for (int i : {0, 1, 3, 4}) if (!isdigit((unsigned char)h.s[i])) return false;
+    int hh = std::stoi(h.s.substr(0, 2)), mm = std::stoi(h.s.substr(3, 2));
+    if (hh > 23 || mm > 59) return false;
+    *minute = hh * 60 + mm;
+    return true;
+  };
+  if (v.has("pesajes")) {
+    const json::Value& l = v["pesajes"];
+    if (l.type != json::Value::ARR) { if (err) *err = "«pesajes» debe ser una lista"; return false; }
+    for (const auto& e : l.a) {
+      TrainingConfig::Weighing x;
+      if (e.type != json::Value::OBJ || e["fecha"].type != json::Value::STR || !training_parse_day(e["fecha"].s, &x.day)) { if (err) *err = "fecha de «pesajes» no válida"; return false; }
+      if (e["kg"].type != json::Value::NUM || !(e["kg"].n >= 150 && e["kg"].n <= 1000)) { if (err) *err = "«pesajes»: kg fuera de rango (150–1000)"; return false; }
+      x.kg = e["kg"].n;
+      if (!parse_hhmm(e["hora_utc"], &x.minute_utc)) { if (err) *err = "«pesajes»: hora_utc no válida (HH:MM)"; return false; }
+      if (e.has("momento")) {
+        std::string m = e["momento"].str();
+        if (m != "MATINAL_AYUNAS" && m != "OTRO") { if (err) *err = "«pesajes»: momento debe ser MATINAL_AYUNAS u OTRO"; return false; }
+        x.morning = m == "MATINAL_AYUNAS";
+      }
+      c->bw.weighings.push_back(x);
+    }
+    std::stable_sort(c->bw.weighings.begin(), c->bw.weighings.end(), [](const TrainingConfig::Weighing& a, const TrainingConfig::Weighing& b) { return a.day < b.day; });
+  }
+  if (v.has("transportes")) {
+    const json::Value& l = v["transportes"];
+    if (l.type != json::Value::ARR) { if (err) *err = "«transportes» debe ser una lista"; return false; }
+    for (const auto& e : l.a) {
+      TrainingConfig::Transport t;
+      if (e.type != json::Value::OBJ || e["fecha"].type != json::Value::STR || !training_parse_day(e["fecha"].s, &t.day)) { if (err) *err = "fecha de «transportes» no válida"; return false; }
+      if (e.has("horas")) {
+        if (e["horas"].type != json::Value::NUM || !(e["horas"].n >= 0 && e["horas"].n <= 72)) { if (err) *err = "«transportes»: horas fuera de rango (0–72)"; return false; }
+        t.hours = e["horas"].n;
+      }
+      c->bw.transports.push_back(t);
+    }
   }
   // Planificador semanal, capa 2 (TRAINING 1.3.0): «planificador»: true/false o un objeto
   if (v.has("planificador")) {
@@ -1353,6 +1423,11 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.beach = training_beach_baseline(ok, r.reference_day, c);   // PL2–PL6 (TRAINING 1.5.0)
   r.hrkin = training_hr_kinetics(ok, r.reference_day, c);    // CF2, RC1, FW1, WU3 (TRAINING 1.6.0)
   r.cond = training_conditions(ok, r.reference_day, c);     // TC1–TC4, PC1–PC3, GO1 (TRAINING 1.7.0)
+  {
+    bool a9 = false;
+    for (const auto& f : r.kb.flags) if (f.rule == "A9_PERDIDA_FORMA") a9 = true;
+    r.weight = training_body_weight(ok, r.reference_day, a9, c);   // PE1–PE3, SO1 (TRAINING 1.8.0)
+  }
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1490,6 +1565,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"playa\":" << training_beach_json(r.beach, c);
   o << ",\"cinetica_fc\":" << training_hr_kinetics_json(r.hrkin, c);
   o << ",\"condiciones\":" << training_conditions_json(r.cond, c);
+  o << ",\"peso\":" << training_body_weight_json(r.weight, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";
