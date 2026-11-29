@@ -27,7 +27,18 @@ struct CameraClip: Identifiable, Equatable {
 /// Sesión de captura y escritura del vídeo. Cada fotograma conserva su sello del reloj del iPad (`host_ns`), que es lo
 /// que después se convierte en hora GPS con la recta de AVO SYNC.
 final class CameraRecorder: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-    let session = AVCaptureSession()
+    /// Se crea al entrar en «Cámara» (en el hilo principal), nunca al arrancar la app: `AVCaptureSession()` espera al
+    /// servicio de cámara del sistema y, al arrancar, eso llegó a pasar de los 20 s del vigilante de iOS y la app se cerraba
+    /// sin abrirse (build 248, 28/11/2026, 0x8BADF00D en `-[AVCaptureSession init]` desde App.main).
+    private var sessionStorage: AVCaptureSession? = nil
+    var session: AVCaptureSession {
+        if let s = sessionStorage { return s }
+        let s = AVCaptureSession()
+        sessionStorage = s
+        return s
+    }
+    /// La sesión ya existe (se ha entrado alguna vez en «Cámara»).
+    var hasSession: Bool { sessionStorage != nil }
     private let sessionQueue = DispatchQueue(label: "org.avoperformance.horse.camera.session")
     private let videoQueue = DispatchQueue(label: "org.avoperformance.horse.camera.video", qos: .userInteractive)
     private let output = AVCaptureVideoDataOutput()
@@ -134,6 +145,7 @@ final class CameraRecorder: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
     }
 
     func stopRunning() {
+        guard hasSession else { return }   // nunca se abrió la cámara: no crear la sesión solo para pararla
         sessionQueue.async { if self.session.isRunning { self.session.stopRunning() } }
     }
 
@@ -286,6 +298,7 @@ final class CameraModel {
 
     // ------------------------------------------------------------------ página
     func pageShown() {
+        _ = recorder.session   // la sesión de captura se crea aquí, en el hilo principal, antes de usarla en sus colas
         loadClips()
         if access != .noCamera { prepareCamera() }   // también tras volver de Ajustes con el permiso dado
         if observers.isEmpty { observeInterruptions() }
