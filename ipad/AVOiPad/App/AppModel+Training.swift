@@ -165,6 +165,13 @@ extension AppModel {
     @MainActor
     func analyseHorseHistory(_ key: String, reference: String?, until: Date? = nil, calendarWeek: Bool = true,
                              progress: ((Int, Int) -> Void)? = nil) async throws -> (result: TrainingAnalysisResult, missing: Int) {
+        // cierres en bucle (29/11/2026): si la app se cerró calculando la historia de este caballo, no se repite sola
+        let guardTag: String = "historia:" + key
+        if CrashGuard.isSuspect(guardTag) {
+            throw AvoError.invalidOperation("La app se cerró la última vez que calculó la historia de este caballo; se ha omitido con esta versión del motor. Avisa al desarrollador.")
+        }
+        CrashGuard.begin(guardTag)
+        defer { CrashGuard.end(guardTag) }
         let list: [SessionItem] = historySessions(key, until: until)
         var entries: [TrainingAnalytics.HistoryEntry] = []
         var k: Int = 0

@@ -109,6 +109,8 @@ final class AppModel {
         AvoFiles.ensureDir(paths.root)
         self.log = AppLog(paths.logs)
         AppLog.current = log
+        // cierres en bucle al arrancar (29/11/2026): lo que quedó a medias en la ejecución anterior no se repite solo
+        CrashGuard.setup(root: paths.root, engineVersion: EquineEngine.available ? EquineEngine.version() : "")
         if paths.root == AppPaths.defaultRoot {
             let restored: [String] = DocumentsSync.restoreMissingData(root: paths.root)
             if !restored.isEmpty { log.warn("copia", "Datos recuperados de la copia de seguridad: " + restored.joined(separator: ", ")) }
