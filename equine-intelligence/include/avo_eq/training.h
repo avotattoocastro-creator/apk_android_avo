@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.7.0";   // 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.8.0";   // 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -101,6 +101,30 @@ struct TrainingConfig {
     bool going_strata = true;          // GO1: mismo estrato de going (FIRME | BUENO | BLANDO | PESADO) [I]
     int marks_days = 14;               // marcas de las sesiones de los últimos 14 días [I]
   } cond;
+  // Peso corporal (TRAINING 1.8.0, KB 1.35.0): PE1 (solo pesajes matinales en ayunas y nunca < 12 h tras un trabajo
+  // rápido), PE2 (desvío frente a la mediana propia de 7 d persistente ≥ 3 mañanas: AVISO ≥ 2 %, ALTO ≥ 4 %), PE3
+  // (gracia de 3 d tras un transporte) y SO1 (coincidencia con A9). Todo SIN CALIBRAR [I]: marcas informativas que
+  // nunca cambian el estado del caballo. No es un diagnóstico.
+  struct Weighing { long day = 0; int minute_utc = -1; double kg = NAN; bool morning = true; };
+  struct Transport { long day = 0; double hours = NAN; };
+  struct BodyWeight {
+    bool enabled = true;
+    int ref_days = 7;                  // PE2: mediana de los pesajes válidos de los 7 días anteriores [I]
+    int min_ref = 3;                   // PE2: pesajes válidos mínimos en esa ventana [I]
+    double warn_pct = 2.0;             // PE2: AVISO con |desvío| ≥ 2 % [I] (Coleman 2002: −1,24 % la mañana siguiente a una carrera, trotones [E-r/I-raza])
+    double high_pct = 4.0;             // PE2: ALTO con |desvío| ≥ 4 % [I]
+    int persist_mornings = 3;          // PE2: ≥ 3 mañanas seguidas en la misma dirección [I]
+    int max_gap_days = 3;              // PE2: «seguidas» = pesajes válidos separados ≤ 3 días [I]
+    double min_hours_after_fast = 12;  // PE1: pesaje < 12 h después de un trabajo rápido o carrera = no válido [I]
+    int assumed_weigh_minute_utc = 360;    // PE1: hora supuesta del pesaje sin hora (06:00 UTC ≈ 07:00 en Madrid en invierno) [I]
+    int assumed_session_minute_utc = 720;  // PE1: hora supuesta de una sesión sin hora en su fecha (12:00 UTC) [I]
+    int transport_grace_days = 3;      // PE3: pesajes de los 3 días siguientes a un transporte, fuera (Oikawa 2011: recuperación 3–7 d [E]) [I]
+    double transport_loss_pct_h = 0.5; // PE3: pérdida esperada 0,45–0,55 %/h de transporte (Oikawa & Maeda 2011, PSI [E]); solo informativa
+    int marks_days = 14;               // marcas y estado con pesajes de los últimos 14 días [I]
+    int series_days = 60;              // pesajes que salen en la serie [I]
+    std::vector<Weighing> weighings;   // opción «pesajes»
+    std::vector<Transport> transports; // opción «transportes» (y «transporte.horas» de la ficha de campo)
+  } bw;
   // Planificador semanal, capa 2 (TRAINING 1.3.0, KB 1.31.0): propuesta orientativa de la semana siguiente con P1, P2,
   // P4–P7, RT1–RT3 y DM1–DM4. Todo SIN CALIBRAR: sale como pautas informativas y nunca cambia el estado del caballo.
   struct Planner {
@@ -233,6 +257,8 @@ struct SessionSummary {
   double temperature_c = NAN, humidity_pct = NAN;
   double wbgt_c = NAN;            // TC1 (TRAINING 1.7.0): WBGT medido, si la ficha lo trae (condiciones.wbgt_c)
   double rider_kg = NAN, horse_kg = NAN;        // peso del jinete (con equipo) y peso corporal del caballo
+  std::string horse_kg_moment;                  // PE1 (TRAINING 1.8.0): MATINAL_AYUNAS | OTRO | "" (sin anotar)
+  double transport_h = NAN;                     // PE3: horas de transporte del día de la sesión (ficha «transporte.horas»)
   std::string incident_type, incident_text;     // NINGUNA | TROPIEZO | CAIDA | ESPANTADA | COJERA | HERRAJE | EQUIPO | OTRA
   bool counts_as_race() const { return session_type == "CARRERA" || session_type == "TRIAL"; }
   RaceSummary race;
@@ -386,6 +412,38 @@ ConditionsStatus training_conditions(const std::vector<SessionSummary>& ok, long
 std::string training_conditions_json(const ConditionsStatus& k, const TrainingConfig& c);
 std::string training_condition_info_json(const CondInfo& ci);
 
+// Peso corporal (TRAINING 1.8.0): PE1–PE3 y SO1.
+struct WeightPoint {
+  long day = 0; int minute_utc = -1;
+  double kg = NAN, ref_kg = NAN, dev_pct = NAN;
+  int ref_n = 0;
+  std::string origin;                  // PESAJE (opción «pesajes») | FICHA (pesos.caballo_kg de una sesión)
+  std::string status;                  // VALIDO | NO_MATINAL | TRAS_RAPIDO | GRACIA_TRANSPORTE
+  std::string session_id;
+};
+struct WeightTransport { long day = 0; double hours = NAN, expected_pct = NAN, expected_kg = NAN, first_dev_pct = NAN; long first_day = -1; };
+struct WeightMark { long day = 0; std::string rule, level, text, evidence; };
+struct BodyWeightStatus {
+  bool available = false;
+  std::string reason;
+  double ref_kg = NAN;                 // mediana de los pesajes válidos de los 7 días anteriores a la referencia
+  int ref_n = 0;
+  long last_day = -1; double last_kg = NAN, last_dev_pct = NAN; std::string last_status;
+  std::string grade = "SIN_DATOS";     // NORMAL | AVISO | ALTO | SIN_DATOS (PE2, sin calibrar)
+  std::string direction;               // BAJA | SUBE | "" (persistencia de PE2)
+  int run = 0;                         // mañanas seguidas con |desvío| ≥ warn_pct en esa dirección
+  long run_from = -1;
+  bool so1 = false;                    // SO1: A9 (pérdida de forma) y bajada de peso persistente coinciden
+  int valid = 0, excluded = 0;
+  std::vector<WeightPoint> series;
+  std::vector<WeightTransport> transports;
+  std::vector<WeightMark> marks;
+  std::vector<std::string> notes;
+};
+// ok: sesiones en orden cronológico; a9: true si A9_PERDIDA_FORMA está activa a la fecha de referencia (SO1).
+BodyWeightStatus training_body_weight(const std::vector<SessionSummary>& ok, long at, bool a9, const TrainingConfig& c);
+std::string training_body_weight_json(const BodyWeightStatus& w, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -469,6 +527,7 @@ struct TrainingResult {
   BeachBaseline beach;                              // PL2–PL6: línea base de la playa por franja (TRAINING 1.5.0)
   HrKinetics hrkin;                                 // CF2, RC1, FW1, WU3: cinética de la FC (TRAINING 1.6.0)
   ConditionsStatus cond;                            // TC1–TC4, PC1–PC3, GO1: comparables por condiciones (TRAINING 1.7.0)
+  BodyWeightStatus weight;                          // PE1–PE3 y SO1: peso corporal (TRAINING 1.8.0)
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
   std::string level = "NORMAL";
   std::vector<std::string> reasons, warnings;

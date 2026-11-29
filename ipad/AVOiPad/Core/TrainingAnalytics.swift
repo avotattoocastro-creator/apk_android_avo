@@ -29,12 +29,17 @@ struct TrainingFieldSheet: Codable, Equatable {
     var peso_caballo_kg: Double?
     var incidencia_tipo: String?
     var incidencia_texto: String?
+    /// PE1 (motor 2.0.0-dev43): MATINAL_AYUNAS | OTRO; solo los pesajes matinales en ayunas cuentan para el peso.
+    var peso_caballo_momento: String? = nil
+    /// PE3: horas de transporte de ese día.
+    var transporte_horas: Double? = nil
 
     static let sessionTypes: [String] = ["TRABAJO", "TRABAJO_REFERENCIA_1000", "CARRERA", "TRIAL", "DESCANSO_ACTIVO"]
     static let beachBands: [String] = ["ORILLA_FIRME", "HUMEDA_PROFUNDA", "SECA_PROFUNDA", "TRANSICION"]
     static let goings: [String] = ["FIRME", "BUENO_FIRME", "BUENO", "BUENO_BLANDO", "BLANDO", "PESADO"]
     static let tideTypes: [String] = ["BAJAMAR", "PLEAMAR"]
     static let incidentTypes: [String] = ["NINGUNA", "TROPIEZO", "CAIDA", "ESPANTADA", "COJERA", "HERRAJE", "EQUIPO", "OTRA"]
+    static let weighMoments: [String] = ["MATINAL_AYUNAS", "OTRO"]
 
     /// Text shown in the pickers for an engine code.
     static func label(_ code: String) -> String {
@@ -48,6 +53,7 @@ struct TrainingFieldSheet: Codable, Equatable {
         case "BUENO_FIRME": return "Bueno-firme"
         case "BUENO_BLANDO": return "Bueno-blando"
         case "CAIDA": return "Caída"
+        case "MATINAL_AYUNAS": return "Mañana, en ayunas"
         default: return String(code.prefix(1)) + code.dropFirst().lowercased()
         }
     }
@@ -61,7 +67,8 @@ struct TrainingFieldSheet: Codable, Equatable {
         TrainingFieldSheet.text(tipo_sesion) == nil && TrainingFieldSheet.text(franja) == nil && TrainingFieldSheet.text(going) == nil
             && TrainingFieldSheet.text(marea_hora) == nil && TrainingFieldSheet.text(marea_tipo) == nil && temperatura_c == nil
             && humedad_pct == nil && peso_jinete_kg == nil && peso_caballo_kg == nil && TrainingFieldSheet.text(incidencia_tipo) == nil
-            && TrainingFieldSheet.text(incidencia_texto) == nil
+            && TrainingFieldSheet.text(incidencia_texto) == nil && TrainingFieldSheet.text(peso_caballo_momento) == nil
+            && transporte_horas == nil
     }
 
     /// Adds the sheet to an engine «extra» object: tipo_sesion, pista.{franja, going, marea}, condiciones, pesos, incidencia.
@@ -82,7 +89,9 @@ struct TrainingFieldSheet: Codable, Equatable {
         var pesos: [String: Any] = [:]
         if let j = peso_jinete_kg, j.isFinite { pesos["jinete_kg"] = j }
         if let c = peso_caballo_kg, c.isFinite { pesos["caballo_kg"] = c }
+        if let m = TrainingFieldSheet.text(peso_caballo_momento) { pesos["caballo_momento"] = m }
         if !pesos.isEmpty { o["pesos"] = pesos }
+        if let h = transporte_horas, h.isFinite, h > 0 { o["transporte"] = ["horas": h] }
         var inc: [String: Any] = [:]
         if let t = TrainingFieldSheet.text(incidencia_tipo) { inc["tipo"] = t }
         if let t = TrainingFieldSheet.text(incidencia_texto) { inc["texto"] = t }
@@ -807,6 +816,8 @@ struct TrainingAnalysisResult: Equatable {
     var cineticaFc: TrainingHrKinetics
     /// «estado.condiciones» (TC1–TC4, PC1–PC3, GO1; motor 2.0.0-dev41): comparables por condiciones, siempre INFO.
     var condiciones: TrainingConditions
+    /// «estado.peso» (PE1–PE3, SO1; motor 2.0.0-dev43): peso corporal, informativo y sin calibrar.
+    var peso: TrainingBodyWeight
     var nota: String
     var cargaDiaria: [TrainingDailyLoad]
     var lineasBase: [TrainingBaseline]
@@ -846,6 +857,7 @@ struct TrainingAnalysisResult: Equatable {
         playa = TrainingBeachBaseline(TJ.obj(e, "playa"))
         cineticaFc = TrainingHrKinetics(TJ.obj(e, "cinetica_fc"))
         condiciones = TrainingConditions(TJ.obj(e, "condiciones"))
+        peso = TrainingBodyWeight(TJ.obj(e, "peso"))
         nota = TJ.str(e, "nota")
         cargaDiaria = TJ.objs(o, "carga_diaria").map { TrainingDailyLoad(fecha: TJ.str($0, "fecha"), carga: TJ.num($0, "carga") ?? 0) }
         lineasBase = TJ.objs(o, "lineas_base").map { TrainingBaseline($0) }

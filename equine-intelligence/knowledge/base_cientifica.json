@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.34.0",
-  "fecha": "2026-11-28",
+  "version": "1.35.0",
+  "fecha": "2026-11-29",
   "razas": [
     "PSI",
     "ARABE"
@@ -182,6 +182,11 @@
       "fecha": "2026-11-28",
       "titulo": "Motor nocturno 28/11: comparables por condiciones (temperatura y calor TC1–TC4, peso y jinete PC1–PC3, going GO1)",
       "archivo": "estudios/2026-11-28_motor_condiciones_tc_pc_go1.md"
+    },
+    {
+      "fecha": "2026-11-29",
+      "titulo": "Motor nocturno 29/11: peso corporal PE1–PE3, coincidencia SO1 y auditoría dominical de 8 fuentes",
+      "archivo": "estudios/2026-11-29_motor_peso_corporal_pe1_pe3_so1.md"
     }
   ],
   "fuentes": [
@@ -246,7 +251,8 @@
       "doi": "10.1016/j.tvjl.2025.106502",
       "pmid": "41271082",
       "nota": "HR de Cox, no OR: 3,37 (1,01–11,22) una salida, 1,80 (1,53–2,11) carrera deportiva; ×2,89 (baja) y ×8,51 (alta) = fatiga ósea acumulada en las 4 salidas previas (< 0,25 / 0,25–0,75 / ≥ 0,75), no recuento de trabajos rápidos · KB 1.25.0 (auditoría 21/11): resumen del agregador releído: 71 primeras lesiones. CORRECCIÓN de redacción: HR 1,80 (1,53–2,11) corresponde a la ventana «carrera completa» (whole career), no «por carrera»; en la ventana de 4 salidas la categoría MEDIA (0,25–0,75) es la referencia: baja ×2,89 (p 0,005; RMST 760 d), media RMST 1.027 d, alta ×8,51 (RMST 405 d) → curva en U. Unidades de la tasa y licencia [NV]; sigue AGREGADOR.",
-      "verificado_fecha": "2026-11-21"
+      "verificado_fecha": "2026-11-21",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: Vet J 314:106502; 405 PSI, 3.168 salidas, 71 lesiones (Tasmania 2011–2016); los HR 3,37 y 1,80 son de la TASA DE FATIGA ÓSEA estimada; unidad del HR e IC de ×2,89/×8,51 [NV]; sin cambio de umbral"
     },
     {
       "id": "ICRAV_2026_HK",
@@ -307,7 +313,8 @@
       "doi": "10.2460/ajvr.1996.57.11.1549",
       "pmid": "8915427",
       "nota": "resumen (Scilit): 64 fracturas en 1991; 35 frente a 25 furlongs (≈ 7,0 frente a 5,0 km) de carrera + trabajos oficiales en 2 meses, riesgo 3,9 (2,1–7,1); 0,6 frente a 0,5 furlong/día 1,8 (1,4–2,6); no incluye el trabajo no cronometrado",
-      "verificado_fecha": "2026-11-20"
+      "verificado_fecha": "2026-11-20",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: RR 3,9 (2,1–7,1) y 1,8 (1,4–2,6) reconfirmados en agregador + ficha AGRIS; sin cambio de umbral"
     },
     {
       "id": "CARRIER_1998",
@@ -319,7 +326,8 @@
       "raza_fuente": "PSI",
       "pmid": "9604029",
       "nota": "case-crossover; RR 71 (10 d) y 45 (21 d) tras ≥ 2 meses sin trabajos rápidos oficiales cronometrados, SOLO húmero; la pelvis tiene otro perfil sin RR en el resumen. DOI no confirmado (Crossref denegado en la sesión; probablemente sin DOI): citar por PMID 9604029 · KB 1.25.0 (auditoría 21/11): resumen del agregador releído: RR 71 (10 d) y 45 (21 d) solo húmero confirmados; perfil de pelvis (hembras de más edad, 0 o ≥ 2 descansos) sin RR; DOI no encontrado (no se construye); IC95 [NV]",
-      "verificado_fecha": "2026-11-21"
+      "verificado_fecha": "2026-11-21",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: JAVMA 212(10):1582–1587 confirmado; RR 71 y 45 (húmero) reconfirmados; IC y DOI [NV]; PubMed bloqueado por permiso; sin cambio de umbral"
     },
     {
       "id": "CHOI_PARKIN_2025",
@@ -392,7 +400,8 @@
       "doi": "10.1111/j.2042-3306.2006.tb05525.x",
       "pmid": "17402404",
       "nota": "«diferencias medias ≤ 2 %» entre días (no CV); el +8 % de VHRmax es de la crónica de prensa AAEP 2005 (n 10); trote + galope, medias de 5 s; KB 1.11.0: fiabilidad con 12 PSI de 3–5 años y entrenamiento con 12 PSI de 2 años (semanas 2 y 6), GPS + Polar, sin test por escalones; con entrenamiento suben V200 y VHRmax sin cambiar FCmax, pendiente ni ordenada [E-r]; rango, r², mesetas y retraso [NV] (sin texto completo) · KB 1.28.0 (auditoría 22/11): resumen (MadBarn, ResearchGate) reconfirmado: ≤ 2 % entre pruebas; año 2006 (publ. en línea 2007); CV/TE siguen [NV]",
-      "verificado_fecha": "2026-11-22"
+      "verificado_fecha": "2026-11-22",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: n = 12 PSI en fiabilidad; diferencias medias ≤ 2 % entre sesiones también para VHRmax y FCmax; sin cambio de umbral"
     },
     {
       "id": "WONG_2023",
@@ -600,7 +609,8 @@
       "nota": "485 caballos, 3.418 galopes y 1.419 jumpouts; rendimiento predicho por el TIEMPO de los últimos 600 m hasta una meta virtual, categorizado de lento a rápido (p < 0,008); recuperación de FC a 1 min no predictiva (p 0,21); velocidad a 600 m de una prueba de 1 km no predictiva (p 0,94). Texto completo bloqueado (MDPI permiso, PMC reCAPTCHA): las ventanas 2–15 min no están en lo leído",
       "verificado_fecha": "2026-11-20",
       "duplicado_de": "SCHRURS_2024_FCR_TEMP",
-      "nota_auditoria": "misma obra que SCHRURS_2024_FCR_TEMP (auditoría 2026-11-20 18:09); el acceso que manda es el de SCHRURS_2024_FCR_TEMP (TEXTO_COMPLETO)"
+      "nota_auditoria": "misma obra que SCHRURS_2024_FCR_TEMP (auditoría 2026-11-20 18:09); el acceso que manda es el de SCHRURS_2024_FCR_TEMP (TEXTO_COMPLETO)",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: texto completo MDPI leído (parcial): 474 caballos en el modelo; predicen la victoria el sexo (entero), la distancia y ser relativamente rápido en los últimos 600 m de un test de referencia (p < 0,008); la recuperación de la FC a 1 min no predijo (p = 0,21); confirma A8 como medida RELATIVA"
     },
     {
       "id": "POINSARD_2026",
@@ -1238,7 +1248,8 @@
       "idioma": "en",
       "raza_fuente": "trotón (Standardbred)",
       "nota": "10 trotones, 34 semanas (24 + 8 de sobrecarga + 2); V200 baja «sustancialmente» sin % en el resumen; últimos 1200 m +4,0 % (1,7–5,8) y velocidad pico −6,9 % (4,7–8,9) [E-r]; repositorio VU bloqueado (Anubis) · KB 1.25.0 (auditoría 21/11): resumen reconfirmado (agregador + TheHorse): % de V200 sigue [NV]; VUIR con antibots",
-      "verificado_fecha": "2026-11-21"
+      "verificado_fecha": "2026-11-21",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: Equine Vet J 34(4):383–388 (número regular); el resumen dice además que el PESO CORPORAL baja sustancialmente con la sobrecarga (sin kg ni %, [NV]): apoyo [E-r/I-raza] de SO1 con PE2"
     },
     {
       "id": "LELEU_2005",
@@ -2808,7 +2819,8 @@
       "acceso": "RESUMEN",
       "pais": "EE. UU.",
       "raza_fuente": "PSI",
-      "nota": "226 potros de 2 años, 56 casos; log-HR −4,2 por milla/sem de breeze, +0,3 por milla/sem de galope; jog sin efecto"
+      "nota": "226 potros de 2 años, 56 casos; log-HR −4,2 por milla/sem de breeze, +0,3 por milla/sem de galope; jog sin efecto",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: log-HR −4,2 ± 1,5 por milla de breeze y +0,3 ± 0,1 por milla de galope (unidad semanal probable, [NV]); breeze medio 0,15 mi/sem; sin cambio de umbral"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -2928,7 +2940,8 @@
       "acceso": "RESUMEN",
       "pais": "Finlandia",
       "raza_fuente": "trotón",
-      "nota": "resíntesis despreciable a 24 h, basal a 72 h; 2.ª sesión a los 3 d sin basal a 72 h"
+      "nota": "resíntesis despreciable a 24 h, basal a 72 h; 2.ª sesión a los 3 d sin basal a 72 h",
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: AJVR 58(2):162–166; resíntesis despreciable a 24 h; a 72 h basal solo en el ensayo A (B: 279 frente a 472 mmol/kg, cifra de agregador [NV]); RT1 (≥ 72 h) se mantiene como mínimo, no como garantía de recuperación"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -3060,7 +3073,8 @@
       "acceso": "RESUMEN",
       "pais": "EE. UU.",
       "raza_fuente": "trotón",
-      "nota": "−2,71 % tras carrera, −1,24 % a la mañana siguiente (sin furosemida)"
+      "nota": "−2,71 % tras carrera, −1,24 % a la mañana siguiente (sin furosemida)",
+      "nota_auditoria_2026_11_29": "auditoría 29/11: resumen en scholars.uky.edu: n = 30 trotones (16 sin furosemida): −2,71 ± 0,66 % tras la carrera y −1,24 ± 0,35 % a la mañana siguiente; confirmado"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -3072,7 +3086,8 @@
       "acceso": "RESUMEN",
       "pais": "Canadá",
       "raza_fuente": "PSI (carreras de carretas)",
-      "nota": "−3,5 kg por carrera; máximo −5,3 kg (1,0 %) a 24 h"
+      "nota": "−3,5 kg por carrera; máximo −5,3 kg (1,0 %) a 24 h",
+      "nota_auditoria_2026_11_29": "auditoría 29/11: 40 castrados PSI de chuckwagon (521,5 kg), −3,5 ± 0,3 kg por carrera (0,7 %), máximo −5,3 ± 0,5 kg (1,0 %) a 24 h; déficit −4,8 kg toda la reunión; confirmado, contexto [I-raza]"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -4363,6 +4378,30 @@
       "idioma": "en",
       "raza_fuente": "no aplica",
       "nota": "fórmula leída en fuente secundaria (NCAR GeoCAT); supone sol pleno y brisa ligera y tiende a sobrestimar frente a otros modelos (4–7 °C más que Bernard en un caso de Chicago); la página del BoM y la validación frente a WBGT medido (PMC7240860) no se pudieron leer [NV]; uso [E-r/I]"
+    },
+    {
+      "verificado_fecha": "2026-11-29",
+      "idioma": "en",
+      "id": "FRIEND_2000_TRANSPORTE",
+      "cita": "Friend TH 2000, J Anim Sci 78(10):2568–2580",
+      "doi": "10.2527/2000.78102568x",
+      "url": "https://academic.oup.com/jas/article/78/10/2568/4625650",
+      "acceso": "RESUMEN",
+      "pais": "EE. UU.",
+      "raza_fuente": "mixta (no especificada)",
+      "nota": "resumen del editor: 30 h de transporte, −10,3 % (52,2 kg) sin agua y −4,0 % (20,7 kg) con agua; ≈ 0,34 y 0,13 %/h son cálculo propio [I]; transporte largo, solo contexto de PE3 [E-r/I-raza]"
+    },
+    {
+      "verificado_fecha": "2026-11-29",
+      "idioma": "en",
+      "id": "VAN_DEN_BERG_1998_TRANSPORTE",
+      "cita": "van den Berg JS et al. 1998, Equine Vet J 30(4):316–323",
+      "doi": "10.1111/j.2042-3306.1998.tb04104.x",
+      "url": "https://madbarn.com/research/water-and-electrolyte-intake-and-output-in-conditioned-thoroughbred-horses-transported-by-road",
+      "acceso": "AGREGADOR",
+      "pais": "Sudáfrica",
+      "raza_fuente": "PSI",
+      "nota": "resumen leído en agregador (paráfrasis automática): 6 PSI entrenados, 8 h por carretera, ≈ 3 % de deshidratación (peso) al final; ≈ 0,375 %/h es cálculo propio [I]; coherente con Oikawa & Maeda 2011 [E-r]"
     }
   ],
   "parametros": [
@@ -5718,6 +5757,36 @@
       "estado": "IMPLEMENTADO",
       "opcion": "condiciones",
       "nota": "KB 1.34.0, motor 2.0.0-dev41; opción JSON «condiciones» en la historia; solo filtra comparables; sin calibrar; nunca sube el estado"
+    },
+    {
+      "id": "peso_corporal",
+      "valor": {
+        "dias_referencia": 7,
+        "min_pesajes_referencia": 3,
+        "aviso_pct": 2,
+        "alto_pct": 4,
+        "mananas_persistencia": 3,
+        "max_dias_entre_pesajes": 3,
+        "horas_min_tras_rapido": 12,
+        "hora_pesaje_supuesta_utc": "06:00",
+        "hora_sesion_supuesta_utc": "12:00",
+        "dias_gracia_transporte": 3,
+        "perdida_transporte_pct_h": 0.5,
+        "dias_marcas": 14,
+        "dias_serie": 60
+      },
+      "evidencia": "E / E-r / I-raza / I",
+      "fuentes": [
+        "COLEMAN_2002",
+        "WARREN_WHELEN_2002",
+        "OIKAWA_MAEDA_2011",
+        "FRIEND_2000_TRANSPORTE",
+        "VAN_DEN_BERG_1998_TRANSPORTE",
+        "HAMLIN_2002"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "peso_corporal (y «pesajes», «transportes» en la raíz de las opciones)",
+      "nota": "KB 1.35.0, motor 2.0.0-dev43; etiquetas: cortes 2/4 %, 7 d, 3 mañanas, 3 d entre pesajes y horas supuestas [I]; 12 h tras rápido [E-r/I-raza/I]; gracia 3 d [E/I]; 0,5 %/h [E] (PSI, Oikawa & Maeda 2011); sin calibrar"
     }
   ],
   "reglas": [
@@ -5989,9 +6058,10 @@
         "TYLER_MCGOWAN_1999",
         "MCGOWAN_WHITWORTH_2008"
       ],
-      "estado": "PROPUESTA",
-      "falta": "V200 en el análisis (ECG de la cincha); A10 no implementada",
-      "nota": "estudio 20/11 19:08; trotones [I-raza]; no diagnóstico"
+      "estado": "PARCIAL",
+      "falta": "SO1 con la tercera señal (comportamiento/valoración del jinete) y subida de severidad tras calibrar; SO2 (VLa4, sin lactato en el PROTOTIPO); SO3 (A10 no implementada)",
+      "nota": "estudio 20/11 19:08; trotones [I-raza]; no diagnóstico",
+      "implementacion": "motor 2.0.0-dev43 (KB 1.35.0): SO1 parcial: si A9_PERDIDA_FORMA está activa a la fecha de referencia y PE2 da una bajada de peso persistente, estado.peso.coincide_a9 = true y marca SO1 «dos señales coincidentes» (AVISO informativo, sin calibrar, no sube el estado)"
     },
     {
       "id": "RECUPERACION_RT1_RT3",
@@ -6015,11 +6085,17 @@
       "evidencia": "E-r / I-raza / I",
       "fuentes": [
         "COLEMAN_2002",
-        "WARREN_WHELEN_2002",
-        "OIKAWA_MAEDA_2011"
+        "FRIEND_2000_TRANSPORTE",
+        "HAMLIN_2002",
+        "OIKAWA_MAEDA_2011",
+        "VAN_DEN_BERG_1998_TRANSPORTE",
+        "WARREN_WHELEN_2002"
       ],
-      "estado": "PROPUESTA",
-      "nota": "sustituye la interpretación del 2 % instantáneo de SO1; error típico propio del peso pendiente"
+      "estado": "IMPLEMENTADO",
+      "nota": "sustituye la interpretación del 2 % instantáneo de SO1; error típico propio del peso pendiente",
+      "implementacion": "motor 2.0.0-dev43 (KB 1.35.0, training 1.8.0): estado.peso en la historia. PE1 solo pesajes MATINAL_AYUNAS (opción «pesajes» o pesos.caballo_momento de la ficha) y fuera de los que quedan < 12 h después de un trabajo rápido o una carrera (hora supuesta del pesaje 06:00 UTC y de la sesión 12:00 UTC si no la traen); PE2 desvío frente a la mediana de los pesajes válidos de los 7 d anteriores (≥ 3), persistente ≥ 3 mañanas seguidas (separadas ≤ 3 d): grado AVISO ≥ 2 %, ALTO ≥ 4 % en las tres; PE3 gracia de 3 d tras un transporte (opción «transportes» o transporte.horas de la ficha) con pérdida esperada 0,5 %/h (Oikawa & Maeda 2011) y la observada; todo SIN CALIBRAR: marcas INFO/AVISO informativas, nunca cambia el estado",
+      "falta": "error típico propio del peso en báscula (≥ 14 mañanas sin trabajo rápido) para sustituir los cortes de 2 % y 4 %; la ficha de campo de las apps aún no pide el momento del pesaje ni las horas de transporte; zona horaria real del pesaje",
+      "nota_1_35_0": "auditoría 29/11: Coleman 2002 confirmado en el repositorio de U. Kentucky; Warren & Whelen 2002 es chuckwagon (5 días), no carrera en llano [E-r/I-raza]"
     },
     {
       "id": "GOING_GO1_GO4",
@@ -6332,8 +6408,8 @@
     "ML1 (estudio 20/11 17:09): mano de galope EXPERIMENTAL desde la IMU de la cincha (fase de balanceo/guiñada respecto al pico vertical, curvatura RTK como a priori) hasta validar con vídeo ≥ 120 fps; % de zancadas en mano incorrecta en curva y % de tiempo por mano, recta y curva por separado; sentido de la pista como campo y criterio de comparables; nunca como riesgo de lesión",
     "AU1 (estudio 20/11 18:09, KB 1.20.0): no citar fuentes con duplicado_de en reglas nuevas (usar la canónica) ni fuentes con acceso SIN_AUDITAR como base de un cambio de lógica hasta reclasificarlas; prueba futura que lo compruebe al empaquetar la KB [I]",
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
-    "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar",
-    "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar",
+    "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar",
+    "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
     "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes",
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos)",
@@ -6444,7 +6520,8 @@
     "Ringmark 2015 (Acta Vet Scand 10.1186/s13028-015-0107-1, trotones con menos distancia de alta intensidad) y tesis de Melbourne (Morrice-West) y Massey (Legg) sobre cargas: texto completo (23/11)",
     "V200/VHRmax/FCmax por sexo o castración dentro de PSI o árabe de carreras: no publicado (búsqueda EN, JA, KO, ZH, AR, TR, PL, ES/PT 23/11); figuras por sexo de Takahashi 2015 y suplemento S1 de Sharman & Wilson 2022",
     "Golfo y China: siguen sin datos de carga, edad o sexo con FC en árabes de llano (búsqueda en árabe y chino 23/11)",
-    "Validación de la aproximación del WBGT del BoM frente a WBGT medido (PMC7240860, bloqueado el 28/11) y página original del BoM; coeficiente de la V200 por °C en PSI/árabe (TC5)"
+    "Validación de la aproximación del WBGT del BoM frente a WBGT medido (PMC7240860, bloqueado el 28/11) y página original del BoM; coeficiente de la V200 por °C en PSI/árabe (TC5)",
+    "Error típico del peso corporal en báscula en PSI/árabe (CV día a día; candidato PMC5563038, bloqueado por captcha el 29/11) para calibrar PE2; texto completo de Hamlin 2002 (kg de la bajada de peso)"
   ],
   "historial": [
     {
@@ -6621,6 +6698,11 @@
       "version": "1.34.0",
       "fecha": "2026-11-28",
       "cambio": "Comparables por condiciones implementados (motor 2.0.0-dev41, training 1.7.0): TC1–TC4 (temperatura ±5 °C, calor por WBGT ≥ 28 °C o ≥ 30 °C con humedad ≥ 70 %, aclimatación 10 d), PC1–PC3 (peso del jinete ±3 kg, mismo jinete preferente, peso cargado > 13 % INFO) y GO1 (estrato de going) en A7, A8, A9 y la cinética de la FC; reglas TEMPERATURA_TC1_TC5 y PESO_CARGADO_PC1_PC4 PARCIAL, GOING_GO1_GO4 PARCIAL; parámetro condiciones; fuente BOM_WBGT_APROX; todo INFO y sin calibrar"
+    },
+    {
+      "version": "1.35.0",
+      "fecha": "2026-11-29",
+      "cambio": "Peso corporal PE1–PE3 implementado (motor 2.0.0-dev43, training 1.8.0): estado.peso con pesajes matinales en ayunas, exclusión < 12 h tras rápido, mediana propia de 7 d, persistencia ≥ 3 mañanas (AVISO 2 %, ALTO 4 %), gracia de transporte 3 d con pérdida esperada 0,5 %/h; SO1 parcial (coincidencia con A9); regla PESO_PE1_PE3 IMPLEMENTADO y SOBREENTRENO_SO1_SO3 PARCIAL; parámetro peso_corporal; fuentes FRIEND_2000_TRANSPORTE y VAN_DEN_BERG_1998_TRANSPORTE; auditoría dominical de 8 fuentes (sin cambios de umbral); todo sin calibrar"
     }
   ]
 }

@@ -190,6 +190,18 @@ jinete (±3 kg), jinete y going. Los cortes son **sin calibrar**. Para calibrarl
 - **Peso y jinete (PC4):** el mismo caballo con dos jinetes distintos (≥ 3 sesiones cada uno, misma pista y franja) para
   ver si la zancada y los últimos 600 m cambian más que su ruido propio.
 
+## 6 sexies. Peso corporal (motor 2.0.0-dev43)
+El motor usa el peso del caballo para PE1–PE3 con cortes **sin calibrar** (2 % y 4 % durante 3 mañanas). Para
+calibrarlos:
+- **Pesaje:** en báscula, **cada mañana antes de comer** y siempre en la misma báscula y a la misma hora; anotarlo en la
+  ficha (`pesos.caballo_kg` con `caballo_momento` = `MATINAL_AYUNAS`) o en la lista de pesajes de la historia.
+- **Error típico propio:** ≥ 14 mañanas seguidas sin trabajo rápido ni transporte (o con trabajo lento) por caballo; con
+  esa serie se calcula el error típico del peso y se decide si el 2 % es ruido o señal.
+- **Trabajo rápido y carrera:** pesar también la mañana siguiente (≥ 12 h) y a las 48 h, para medir la caída propia frente
+  a la de Coleman 2002 (−1,24 % a la mañana siguiente, trotones).
+- **Transporte:** anotar las horas de viaje (`transporte.horas`) y pesar las 3 mañanas siguientes, para comparar con la
+  pérdida esperada de 0,5 %/h y ajustar los 3 días de gracia.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

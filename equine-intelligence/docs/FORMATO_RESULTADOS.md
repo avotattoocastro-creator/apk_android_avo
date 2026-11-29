@@ -92,6 +92,21 @@ TAU_RECUPERACION | THR100 | FC_TRAMO_FIJO, `regla`, `unidad`, `valor`, `mediana`
 `evidencia`), `notas` y `nota`. Opción `cinetica_fc` (true/false u objeto; ficha 15, §7 ter). A9 compara solo
 calentamientos con distancia ±20 % (WU3).
 
+**Training 1.8.0 (motor 2.0.0-dev43):** el resumen añade `pesos.caballo_momento` (MATINAL_AYUNAS | OTRO) y
+`transporte.horas` (`null` sin anotar). Opciones nuevas en la raíz: `pesajes` (`[{"fecha","kg","hora_utc"?,"momento"?}]`),
+`transportes` (`[{"fecha","horas"?}]`) y `peso_corporal` (true/false u objeto). La historia añade `estado.peso`
+(`nivel` INFO, `validado: false`, `cambia_estado: false`): `reglas` (PE1, PE2, PE3, SO1), `disponible`, `activa`,
+`motivo`, `parametros` (`dias_referencia`, `min_pesajes_referencia`, `aviso_pct`, `alto_pct`, `mananas_persistencia`,
+`max_dias_entre_pesajes`, `horas_min_tras_rapido`, `hora_pesaje_supuesta_utc`, `hora_sesion_supuesta_utc`,
+`dias_gracia_transporte`, `perdida_transporte_pct_h`, `dias_marcas`, `dias_serie`, `etiquetas`), `referencia_kg`,
+`referencia_n`, `ultimo` (`fecha`, `kg`, `desvio_pct`) o `null`, `grado` (NORMAL | AVISO | ALTO | SIN_DATOS),
+`persistencia` (`direccion` BAJA | SUBE | `null`, `mananas`, `desde`), `coincide_a9`, `pesajes_validos`,
+`pesajes_excluidos`, `serie[]` (`fecha`, `hora_utc`, `kg`, `origen` PESAJE | FICHA, `sesion`, `estado` VALIDO |
+NO_MATINAL | TRAS_RAPIDO | GRACIA_TRANSPORTE, `referencia_kg`, `referencia_n`, `desvio_pct`), `transportes[]`
+(`fecha`, `horas`, `perdida_esperada_pct`, `perdida_esperada_kg`, `primer_pesaje`, `primer_pesaje_desvio_pct`),
+`marcas[]` (`fecha`, `regla` PE1 | PE2 | PE3 | SO1, `nivel` INFO | AVISO, `texto`, `evidencia`), `notas` y `nota`.
+Ficha 12, §5 septies.
+
 **Training 1.7.0 (motor 2.0.0-dev41):** el resumen añade `condiciones.wbgt_c` (WBGT medido de la ficha de campo). Cada
 `sesiones[]` añade `condiciones` (`wbgt_c`, `wbgt_origen` MEDIDO | ESTIMADO_T_HR, `calor` CALOR | NORMAL,
 `estrato_going` FIRME | BUENO | BLANDO | PESADO, `peso_cargado_pct`; `null` sin dato). La historia añade

@@ -218,6 +218,18 @@ Detalle: `knowledge/estudios/2026-11-20_1110_regreso_layup_sensores_2025_2026.md
     No cambia el umbral.
 Detalle: `knowledge/estudios/2026-11-20_1210_playa_franjas_parcial_final_200m.md`.
 
+**Motor nocturno 29/11 (KB-1 1.35.0, motor 2.0.0-dev43, training 1.8.0): peso corporal PE1–PE3 y SO1.**
+- PE1–PE3 implementados en `estado.peso`: solo pesajes matinales en ayunas y nunca < 12 h tras un rápido [E-r/I-raza/I];
+  desvío frente a la mediana propia de 7 d persistente ≥ 3 mañanas: AVISO ≥ 2 %, ALTO ≥ 4 % [I]; gracia de 3 d tras un
+  transporte con pérdida esperada 0,5 %/h (Oikawa & Maeda 2011, PSI [E]). SO1 parcial: coincidencia de A9 con una
+  bajada de peso persistente (Hamlin 2002, trotones [E-r/I-raza]). Sin calibrar, nunca sube el estado. Ficha 12,
+  §5 septies.
+- Auditoría dominical de 8 fuentes de reglas implementadas (Estberg 1996, Carrier 1998, Morrice-West 2025, Schrurs 2024,
+  Vermeulen & Evans 2006, Hamlin 2002, Boston & Nunamaker 2000, Hyyppä 1997): ninguna cifra de umbral cambia; se precisan
+  contextos (los HR de Morrice-West 2025 son de la tasa de fatiga ósea; en Hyyppä 1997 el glucógeno solo vuelve al basal
+  a 72 h en uno de los dos ensayos, así que RT1 es un mínimo, no una garantía). Detalle:
+  `knowledge/estudios/2026-11-29_motor_peso_corporal_pe1_pe3_so1.md`.
+
 **Motor nocturno 28/11 (KB-1 1.34.0, motor 2.0.0-dev41, training 1.7.0): comparables por condiciones.**
 - TC1–TC4 implementados: WBGT medido o estimado (aproximación del Bureau of Meteorology [E-r/I]), A9 y la cinética de la
   FC solo con |ΔT| ≤ 5 °C, «no comparable por calor» con WBGT ≥ 28 °C o ≥ 30 °C y humedad ≥ 70 %, y aclimatación de
