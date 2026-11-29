@@ -20,6 +20,7 @@ struct HomeView: View {
                         counters(d).frame(width: 340).frame(maxHeight: .infinity)
                     }
                     .frame(maxHeight: .infinity)
+                    StableTodayStrip().fixedSize(horizontal: false, vertical: true)
                     latestRow(d, columns: 5)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -30,6 +31,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         heroBanner.frame(height: 300)
                         counters(d)
+                        StableTodayStrip()
                         latestRow(d, columns: 2)
                     }
                     .padding(.horizontal, 20)

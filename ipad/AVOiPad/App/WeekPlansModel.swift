@@ -130,6 +130,17 @@ final class WeekPlansModel {
         return book[key]?[day]
     }
 
+    /// Recomendaciones guardadas para un día (todos los caballos): para marcar en rojo lo recomendado y no hecho.
+    @MainActor
+    func savedOn(_ day: String) -> [(key: String, name: String, rec: SavedRecommendation)] {
+        ensureBook()
+        var out: [(key: String, name: String, rec: SavedRecommendation)] = []
+        for k in book.keys.sorted() {
+            if let r = book[k]?[day] { out.append((key: k, name: names[k] ?? k, rec: r)) }
+        }
+        return out
+    }
+
     // ---------------------------------------------------------------- ficha de un caballo y un día
     /// Lo recomendado (guardado o, si no, recalculado con los datos hasta la víspera) y lo realizado ese día.
     @MainActor

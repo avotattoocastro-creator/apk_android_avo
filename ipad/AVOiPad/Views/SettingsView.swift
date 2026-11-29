@@ -30,6 +30,7 @@ private struct SettingsContent: View {
                     .frame(maxWidth: 360)
                     .accessibilityIdentifier("settings.appearance")
                 }
+                ReleaseSettingsCard()
                 AvoCard(title: "Entrenamientos en el iPad",
                         subtitle: "Recuperar archivos, buscar en carpetas y copiar a la carpeta AVO Horse de Archivos") {
                     VStack(alignment: .leading, spacing: 10) {
@@ -154,5 +155,48 @@ private struct AemetKeyCard: View {
                 }
             }
         }
+    }
+}
+
+/// Versión 1.0 oficial: modo entrenador, «Cómo funciona AVO» e informes de diagnóstico (MetricKit) para compartir.
+private struct ReleaseSettingsCard: View {
+    @AppStorage(AvoTrainerMode.key) private var trainerMode: Bool = false
+    @State private var showHow: Bool = false
+    @State private var reports: [URL] = []
+
+    var body: some View {
+        AvoCard(title: "Versión \(AvoReleaseInfo.version)", subtitle: "Modo entrenador, cómo funciona AVO y diagnóstico") {
+            VStack(alignment: .leading, spacing: 12) {
+                Toggle(isOn: $trainerMode) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Modo entrenador").font(.callout.weight(.semibold)).foregroundStyle(Avo.text)
+                        Text("Oculta GPS y Motor en la barra del entrenamiento y explica las pautas sin códigos. No borra nada.")
+                            .font(.caption2).foregroundStyle(Avo.textDim)
+                    }
+                }
+                .tint(Avo.red)
+                .accessibilityIdentifier("settings.trainerMode")
+                Button { showHow = true } label: {
+                    Label("Cómo funciona AVO", systemImage: "point.3.connected.trianglepath.dotted")
+                }
+                .buttonStyle(.avoSecondary)
+                .accessibilityIdentifier("settings.howItWorks")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Informes de diagnóstico").font(.callout.weight(.semibold)).foregroundStyle(Avo.text)
+                    if reports.isEmpty {
+                        Text("Sin informes. Si la app se cierra o se bloquea, iOS deja aquí el informe al día siguiente.")
+                            .font(.caption2).foregroundStyle(Avo.textDim)
+                    } else {
+                        ForEach(reports.prefix(10), id: \.self) { (u: URL) in
+                            ShareLink(item: u) {
+                                Label(u.lastPathComponent, systemImage: "doc.text.magnifyingglass").font(.caption)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear { reports = AvoDiagnostics.shared.files() }
+        .fullScreenCover(isPresented: $showHow) { HowAvoWorksView { showHow = false } }
     }
 }

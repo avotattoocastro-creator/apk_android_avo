@@ -33,7 +33,7 @@ struct WeekPlanCard: View {
                     }
                 }
                 ForEach(plan.notes) { (n: WeekPlanNote) in
-                    Text("\(WeekPlan.ruleTitle(n.rule)): \(KbText.sentence(n.text))").font(.caption).foregroundStyle(Avo.textDim)
+                    Text("\(AvoTrainerMode.isOn ? RuleText.friendly(n.rule) : WeekPlan.ruleTitle(n.rule)): \(KbText.sentence(n.text))").font(.caption).foregroundStyle(Avo.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(plan.calendarWeek ? "Los días pasados son lo realizado según los entrenamientos; el resto es una propuesta sin calibrar con datos propios: no cambia el estado del caballo y el entrenador decide."
@@ -59,7 +59,7 @@ struct WeekPlanCard: View {
             Text(KbText.sentence(d.reason)).font(.caption).foregroundStyle(Avo.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
-            Text(d.rules.map { WeekPlan.ruleTitle($0) }.joined(separator: " · ")).font(.caption2).foregroundStyle(Avo.textDim)
+            Text(RuleText.list(d.rules, trainerMode: AvoTrainerMode.isOn)).font(.caption2).foregroundStyle(Avo.textDim)
         }
         .opacity(d.done ? 0.7 : 1)
     }

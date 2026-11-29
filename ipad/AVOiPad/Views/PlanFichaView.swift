@@ -71,7 +71,7 @@ struct PlanFichaView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 10)], spacing: 10) {
                     AvoMetric(label: "Distancia rápida", value: r.fastMaxM.map { "hasta \(KbText.metres($0))" } ?? (r.type == "RAPIDO" ? "Sin tope propio" : "—"))
                     AvoMetric(label: "Fase", value: PlanFichaText.phase(f.phase))
-                    AvoMetric(label: "Pautas", value: r.rules.isEmpty ? "—" : r.rules.map { WeekPlan.ruleTitle($0) }.joined(separator: " · "))
+                    AvoMetric(label: "Pautas", value: r.rules.isEmpty ? "—" : RuleText.labelled(r.rules))
                 }
             } else {
                 AvoNoData(text: f.error.map { "No se pudo calcular: \($0)" } ?? "Sin recomendación del planificador para ese día")
@@ -222,7 +222,7 @@ enum PlanFichaPdf {
             kv("Indicación", KbText.sentence(r.reason))
             kv("Distancia rápida", r.fastMaxM.map { "hasta " + KbText.metres($0) } ?? (r.type == "RAPIDO" ? "sin tope propio" : "—"))
             kv("Fase", PlanFichaText.phase(f.phase))
-            kv("Pautas", r.rules.isEmpty ? "—" : r.rules.map { WeekPlan.ruleTitle($0) }.joined(separator: " · "))
+            kv("Pautas", r.rules.isEmpty ? "—" : RuleText.labelled(r.rules))
             kv("Origen", f.recommendedOrigin)
         } else {
             kv("Recomendación", "Sin recomendación del planificador para ese día")

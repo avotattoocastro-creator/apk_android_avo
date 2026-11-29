@@ -24,6 +24,34 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-29 — iPad 1.0.0 — Versión 1.0 oficial para la App Store (distribución privada)
+**Autor:** Claude (petición del usuario tras el repaso y el estudio de mercado) · **Rama:** `claude/ipad-v1-oficial`
+**Qué cambia (solo se añade; ninguna función desaparece):**
+- `Resources/PrivacyInfo.xcprivacy`: manifiesto obligatorio (UserDefaults CA92.1, fechas de archivos C617.1/3B52.1,
+  reloj 35F9.1; datos recogidos: correo de la tarjeta, entrenamientos subidos y ubicación precisa, sin rastreo).
+- `Core/AvoRelease.swift`: `AvoTrainerMode`, `RuleText` (pautas en lenguaje del entrenador), `PlanCompliance`
+  (cumplimiento del calendario), `AvoDiagnostics` (MetricKit → `diagnosticos/*.json`), `StableTodayStatus`.
+- Dashboard: «Cuadra hoy» (`Views/StableTodayStrip.swift`) con semáforo Normal / Vigilar / Limitar, hoy, rápidos de la
+  semana y próximo rápido; abre la ficha del día. Calcula 1,5 s después de abrir para no competir con el arranque.
+- Calendario: contorno rojo = recomendado pendiente, verde = según lo recomendado, ámbar = distinto, rojo relleno =
+  recomendado y no hecho (incluye días pasados con recomendación guardada y sin sesión); leyenda.
+- Fichas y PDF del planificador: «72 h entre trabajos rápidos (RT1)» en lugar de «RT1»; tarjeta y detalle del día con
+  nombres en modo entrenador.
+- Configuración: tarjeta «Versión», modo entrenador (oculta GPS y Motor en la barra del entrenamiento), «Cómo funciona
+  AVO» (`Views/HowAvoWorksView.swift`, degradado oscuro, tarjetas con halo y flujo animado; respeta Reducir movimiento) e
+  informes de diagnóstico para compartir.
+- Datos clave: sin ECG el grupo Pulso se pliega a una línea.
+- Pruebas `AVOiPadTests/ReleaseV1Tests.swift`. Documentos: `docs/legal/PRIVACIDAD_AVO_HORSE.md` y
+  `docs/app_store/AVO_HORSE_1_0_PUBLICACION_PRIVADA.md` (pasos de App Store Connect y app no listada).
+**Por qué:** primera versión oficial; ideas de WHOOP, StableForm, TrainingPeaks, StrideSAFE y del diagrama de telemetría
+IoT que mandó el entrenador.
+**No se ha tocado:** workflows, firmas, `Info.plist`, número de build, `MARKETING_VERSION` (ya era 1.0.0), contratos y
+firmware.
+**Validación:** IMPLEMENTADO; CI del iPad en la rama (ver PR); NO VERIFICADO en iPad.
+**Pendiente:** informe PDF de una página para el propietario (1.0.1); envío a revisión y solicitud de app no listada (usuario).
+
+---
+
 ## 2026-11-28 — iPad — Arreglo: la app se cerraba al abrir (cámara creada en el arranque)
 **Autor:** Claude (informe de fallo del usuario, build 248) · **Rama:** `claude/ipad-camara-arranque` (también en `claude/ipad-analisis-carreras`)
 **Qué pasaba:** iOS cerraba la app a los 20 s de abrirla sin llegar a dibujar nada (`0x8BADF00D`, «process-launch watchdog

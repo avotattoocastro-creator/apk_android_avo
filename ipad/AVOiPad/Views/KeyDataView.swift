@@ -76,10 +76,29 @@ struct KeyDataView: View {
         // must coincide), instead of the engine's own maximum
         let kk: KeyData = k.withMaxSpeed(kmh: s.maxSpeedKmh)
         section("Velocidad y tiempos", kk.tiles.filter { $0.group == 0 }, kk)
-        section("Pulso", kk.tiles.filter { $0.group == 1 }, kk)
+        // 1.0: sin ECG el grupo de pulso se pliega a una línea (los recuadros vuelven en cuanto llegue el pulso)
+        let pulse: [KeyTile] = kk.tiles.filter { $0.group == 1 }
+        if KeyData.pulseCollapsed(pulse) {
+            pulseCollapsedRow(pulse.first?.caption ?? "")
+        } else {
+            section("Pulso", pulse, kk)
+        }
         section("Tranco", kk.tiles.filter { $0.group == 2 }, kk)
         splitsCard(k)
         gaitsCard(k)
+    }
+
+    private func pulseCollapsedRow(_ caption: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "heart.slash").foregroundStyle(Avo.textDim)
+            Text("PULSO").font(.caption.weight(.semibold)).tracking(0.8).foregroundStyle(Avo.silver)
+            Text(caption.isEmpty ? "Sin pulso en esta sesión" : caption).font(.caption).foregroundStyle(Avo.textDim)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Avo.surface, in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("keydata.pulse.collapsed")
     }
 
     /// Always 6 columns (user request: «6 en línea»), so the rows of the three sections line up.

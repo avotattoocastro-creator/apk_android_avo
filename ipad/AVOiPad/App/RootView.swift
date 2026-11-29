@@ -61,6 +61,11 @@ struct RootView: View {
         RootNavEntry(page: .assistant, title: "Asistente IA", icon: "sparkles"),
     ]
 
+    /// Pestañas visibles: en modo entrenador se ocultan las técnicas (GPS, Motor); siguen abiertas desde Configuración.
+    static func visibleTrainingTabs(trainerMode: Bool) -> [RootNavEntry] {
+        trainerMode ? trainingTabs.filter { !AvoTrainerMode.technicalPages.contains($0.page) } : trainingTabs
+    }
+
     static var trainingTypes: [UTType] {
         var t: [UTType] = []
         if let avo = UTType(filenameExtension: "avo") { t.append(avo) }
@@ -696,6 +701,8 @@ struct RootPairMenu: View {
 /// Bar of the pages of ONE training (top of «Análisis»): active training, its pages and «Asignar».
 private struct TrainingBar: View {
     @Environment(AppModel.self) private var app
+    /// Modo entrenador (versión 1.0): oculta las pestañas técnicas de la barra; nada se borra.
+    @AppStorage(AvoTrainerMode.key) private var trainerMode: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -738,7 +745,7 @@ private struct TrainingBar: View {
         if app.page != .reports && app.page != .biomech {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
-                    ForEach(RootView.trainingTabs) { (e: RootNavEntry) in tab(e) }
+                    ForEach(RootView.visibleTrainingTabs(trainerMode: trainerMode)) { (e: RootNavEntry) in tab(e) }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 4)
             }
