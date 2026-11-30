@@ -58,6 +58,8 @@ final class RacesModel {
     }
     var computing: Set<String> = []
     @ObservationIgnored private var trainingCache: [String: TrainingWorkSummary] = [:]
+    /// «Análisis de carreras» (motor, AVO Race Profile) per horse code (or per race id without horse): fingerprint + result.
+    @ObservationIgnored var profileCache: [String: (key: String, result: RaceProfileResult?, error: String)] = [:]
 
     init(app: AppModel) {
         self.app = app

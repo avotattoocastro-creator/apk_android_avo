@@ -96,6 +96,19 @@ AVO_EQ_API int avo_eq_gunzip(const unsigned char* data, long long size, const ch
 AVO_EQ_API int avo_eq_ppk(const char* const* paths, int n, const char* const* base_paths, int nb, const char* options_json,
                           const volatile int* cancel, char** json_out);
 
+/* ---------------- Perfil de carreras (AVO Race Profile 1.0.0, motor 2.0.0-dev42) ----------------
+ * avo_eq_race_profile: nota 1–10 de cada carrera y perfil del caballo por condiciones (terreno, ritmo, colocación,
+ *   distancia, cuerda, participantes, descanso y preparación). Detalle y fórmulas en avo_eq/race_profile.h.
+ *   input_json: {"caballo": "...", "carreras": [{"id", "fecha": "AAAA-MM-DD", "hipodromo", "nombre", "categoria",
+ *   "distancia_m", "terreno": "BON_SOUPLE"… (escala France Galop, opcional), "participantes",
+ *   "corredores": [{"nombre", "jockey", "nuestro": true|false, "puesto", "cuerda", "tiempo_s", "ultimos_600_s",
+ *   "metros_vs_ganador", "sectores": [{"desde_m", "hasta_m", "acumulado_s", "sector_s", "posicion"}]}]}],
+ *   "entrenamientos": [{"fecha_utc", "distancia_km", "vmax_kmh", "mejor_200_s"}] }
+ *   options_json (puede ser NULL): "pesos": {"puesto","margen","final"}, "margen_tau_s", "final_rango", "ritmo_lento",
+ *   "ritmo_rapido", "umbral_rapido_kmh", "diferencia_nota".
+ *   Devuelve "avo-race-profile" (resumen, carreras[], factores[], avisos). Mismos códigos de retorno que la API 2. */
+AVO_EQ_API int avo_eq_race_profile(const char* input_json, const char* options_json, char** json_out);
+
 #ifdef __cplusplus
 }
 #endif

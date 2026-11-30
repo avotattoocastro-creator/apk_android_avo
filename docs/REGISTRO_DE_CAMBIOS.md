@@ -24,6 +24,20 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-30 — Motor 2.0.0-dev44 e iPad 1.0.0 — Integración de #141 (carreras) y tarjeta «Sin plan» igual que las demás
+**Autor:** Claude (integrador; petición del usuario con boceto del Dashboard)
+**Qué cambia:**
+- Se fusiona `claude/ipad-analisis-carreras` (PR #141): análisis de carreras y nota 1–10. Su motor dev42 chocaba con el
+  dev43 (peso) de develop: el motor pasa a **2.0.0-dev44**, que contiene los dos; referencias de `core` regeneradas
+  (`check_fixtures.py`, OK) y pruebas del motor con ASan en verde.
+- «Cuadra hoy»: todas las tarjetas alineadas arriba y con la misma altura; la de un caballo sin plan muestra un texto
+  corto («Faltan sesiones con GNSS para planificar») en lugar del motivo largo del motor.
+**No se ha integrado:** PR #138 (Demostración 3D) porque modifica el workflow del iPad; queda a la espera del usuario.
+**No se ha tocado:** workflows, firmas, `Info.plist`, número de build.
+**Validación:** CI del motor y del iPad en la rama; NO VERIFICADO en iPad.
+
+---
+
 ## 2026-11-29 — iPad 1.0.0 — Integración del Dashboard sin imagen y la portada del atardecer (PR #139 y #132)
 **Autor:** Claude (integrador; aviso del usuario: «hemos perdido el diseño del Dashboard anterior y la pantalla de inicio»)
 **Qué pasaba:** los diseños del 25/11 (portada del atardecer, PR #132) y del 27/11 (Dashboard sin imagen, 6 contadores y
@@ -60,6 +74,19 @@ IoT que mandó el entrenador.
 firmware.
 **Validación:** IMPLEMENTADO; CI del iPad en la rama (ver PR); NO VERIFICADO en iPad.
 **Pendiente:** informe PDF de una página para el propietario (1.0.1); envío a revisión y solicitud de app no listada (usuario).
+
+---
+
+## 2026-11-28 — iPad — «Informe PDF» del análisis de carreras
+**Autor:** Claude (boceto del usuario 28/11) · **Rama:** `claude/ipad-analisis-carreras`
+**Qué cambia:** botón **«Informe PDF»** arriba a la derecha de «Análisis de carreras». Genera
+`exportaciones/<caballo>_<fecha>_Analisis-de-carreras.pdf` con el mismo aspecto que el resto de informes AVO y el mismo
+contenido que la pantalla: nota media, últimas 3 y tendencia, qué dicen sus carreras, nota por carrera, trayectoria por
+parciales, una ficha por condición (con confianza, mejor grupo y barra por grupo) y la tabla de carreras. Como en el PDF de
+la carrera, «Cómo se calcula» queda solo en la pantalla (una línea al pie resume la nota). Archivos: `Core/RaceProfilePdf.swift`,
+`App/RacesModel+Profile.swift`, `Views/RaceProfileView.swift`, prueba `RaceProfileTests.testProfilePdf`.
+**No se ha tocado:** motor, workflows, firmas, `Info.plist` ni número de build.
+**Validación:** compilado en CI. **NO VERIFICADO** en el iPad.
 
 ---
 
@@ -103,6 +130,33 @@ Prueba `CrashGuardTests`.
 **Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan y Release: 160 casos, 0 fallos; 7 casos nuevos) · fixtures del motor ✅ (solo versiones) · iPad sin compilar en local (no hay Xcode) · **NO VERIFICADO** con caballos reales.
 **Pendiente:** error típico propio del peso (≥ 14 mañanas) para calibrar el 2 % y el 4 %; lista de pesajes diarios sin sesión en las apps; `estado.peso` en Android y Windows; tercera señal de SO1.
 
+## 2026-11-28 — Motor 2.0.0-dev42 (AVO Race Profile 1.0.0) · iPad — Análisis de carreras y nota 1–10 por carrera
+**Autor:** Claude (boceto del usuario 28/11) · **Rama:** `claude/ipad-analisis-carreras` · **CI:** motor e iPad lanzados en la rama (resultado en el PR)
+**Qué cambia:**
+- **Motor:** módulo nuevo `racing/race_profile.cpp` con API C `avo_eq_race_profile` (ficha
+  `equine-intelligence/docs/algoritmos/16_PERFIL_CARRERAS.md`). Con las carreras del PDF de tracking (todos los
+  participantes y sus parciales de 200 m) y los entrenamientos del caballo calcula por carrera: **nota 1–10** (puesto 40 %,
+  margen al ganador 35 %, final frente al campo 25 %), **ritmo** de la carrera (rápida / normal / lenta, por la cabeza del
+  grupo), **colocación** en la primera mitad (en punta / cerca / medio / atrás) y remontada en los 600 m finales, grupo de
+  terreno, distancia, cuerda, campo, descanso y **preparación** (días desde el último trabajo rápido, km en 14 días, mejor
+  200 m en 30 días). Perfil del caballo: nota media por grupo, preferencia con confianza (baja / media / alta), tendencia
+  de las 3 últimas y conclusiones en lenguaje llano. Pruebas: `test_race_profile.cpp` (4 casos); el motor entero, 157 casos ✅
+  en local. Fixtures de Android regeneradas (solo la versión).
+- **iPad:** botón **«Análisis de carreras»** junto a «Añadir carrera» en la ficha del caballo (Cuadra). Abre una ventana con
+  la nota media, las conclusiones, la nota por carrera, la **trayectoria** (posición en cada parcial hasta la meta), una
+  tarjeta por condición con la nota media de cada grupo y la tabla de carreras. Cada fila de «Carreras de …» (y de la
+  página Carreras) lleva su **nota 1–10** a la izquierda del puesto. Pruebas: `RaceProfileTests`.
+**Por qué:** petición del usuario: saber en qué casos corre mejor el caballo (carrera rápida o lenta, pista blanda o dura,
+en punta o esperando) teniendo en cuenta el entrenamiento, y ver de un vistazo la nota de cada carrera.
+**No se ha tocado:** contratos binarios, firmware, Android y Windows (pueden usar la misma API cuando tengan carreras),
+workflows, firmas, `Info.plist` ni número de build.
+**Validación:** motor compilado y probado en local (Linux). iPad: compilación en CI pendiente. **NO VERIFICADO** con
+caballos reales ni en el iPad; pesos y umbrales son valores de partida.
+**Pendiente:** contrastar las notas con el criterio del entrenador; clase de la carrera (C1…C7) cuando se confirme su
+escala; informe PDF del análisis.
+
+---
+
 ## 2026-11-28 — Motor 2.0.0-dev41 (KB-1 1.34.0, TRAINING 1.7.0) · iPad — Comparables por condiciones: temperatura, calor, peso, jinete y going
 **Autor:** Claude (sesión nocturna del motor) · **Commits:** `42bd16f`, `4d0eefa` · **CI:** `build-equine-engine.yml` run 76 (`4d0eefa`): Linux, Windows y Android ✅ (el run 75 falló solo en Windows por el gunzip; ver el arreglo más abajo)
 **Qué cambia:** `src/training/conditions.cpp` nuevo. A7, A8, A9 y la cinética de la FC (τ, THR100, FC del tramo fijo) solo se comparan con sesiones de condiciones parecidas: **TC1** WBGT medido (`condiciones.wbgt_c` en la ficha, nuevo) o estimado con la aproximación del Bureau of Meteorology (0,567·T + 0,393·e + 3,94); **TC2** |ΔT| ≤ 5 °C en A9 y la cinética de la FC; **TC3** «calor» con WBGT ≥ 28 °C o ≥ 30 °C y humedad ≥ 70 %: A9 no juzga la sesión (`A9_NO_COMPARABLE_CALOR`, INFO) y las de calor solo se comparan entre sí; **TC4** día del periodo de calor y aclimatación de 10 días (INFO); **PC2** A7/A8 con |Δpeso del jinete con equipo| ≤ 3 kg y el mismo jinete si tiene ≥ 8 comparables; **PC3** peso cargado > 13 % del caballo (INFO); **GO1** mismo estrato de going (FIRME, BUENO, BLANDO, PESADO). Sin el dato en una de las dos sesiones, la comparación se mantiene. Bloque nuevo `estado.condiciones` (condiciones de la última sesión, recuento de comparables por regla con las excluidas por criterio, marcas TC3/TC4/PC3, notas) y `sesiones[].condiciones`. Opción JSON `condiciones`. iPad: tarjeta «Condiciones del trabajo» en la historia del caballo (`TrainingConditions.swift`, `ConditionsCard.swift`) y `ConditionsTests` con fixture del motor.
@@ -112,6 +166,8 @@ Prueba `CrashGuardTests`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, número de build, firmware ni contratos binarios.
 **Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan y Release, 153 casos, 0 fallos; 7 casos nuevos) · iPad sin compilar en local (no hay Xcode) · **NO VERIFICADO** con caballos reales.
 **Pendiente:** TC5 y PC4 (coeficientes propios con datos de campo), validar el WBGT estimado con un medidor, GO2–GO4; mostrar `estado.condiciones` en Android y Windows.
+
+---
 
 ## 2026-11-27 — iPad — Dashboard sin imagen: 6 contadores arriba y listas con scroll
 **Autor:** Claude (boceto del usuario 27/11) · **Rama:** `claude/ipad-dashboard-listas` · **CI:** `build-avo-ipad.yml` lanzado a mano en la rama con TestFlight (resultado en el PR)
