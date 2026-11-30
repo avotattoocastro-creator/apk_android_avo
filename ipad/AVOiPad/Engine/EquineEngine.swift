@@ -132,6 +132,25 @@ enum EquineEngine {
         return text
     }
 
+    // MARK: AVO Race Profile 1.0.0 (avo_eq_race_profile, motor 2.0.0-dev42)
+
+    /// Races of one horse («avo-race-profile»): grade 1–10 of each race and profile by conditions. Fast and blocking.
+    /// Input and options: equine-intelligence/include/avo_eq/avo_eq_c.h. Built by Core/RaceProfile.swift.
+    static func raceProfile(inputJson: String, optionsJson: String? = nil) throws -> String {
+        if !available { throw AvoError.invalidOperation(unavailableReason ?? "motor no disponible") }
+        var json: UnsafeMutablePointer<CChar>? = nil
+        let rc: Int32 = inputJson.withCString { (i: UnsafePointer<CChar>) -> Int32 in
+            if let o = optionsJson, !o.isEmpty {
+                return o.withCString { (op: UnsafePointer<CChar>) -> Int32 in avo_eq_race_profile(i, op, &json) }
+            }
+            return avo_eq_race_profile(i, nil, &json)
+        }
+        defer { if let j = json { avo_eq_free(j) } }
+        let text: String = json.map { String(cString: $0) } ?? ""
+        if rc != 0 { throw AvoError.invalidData(errorOf(text)) }
+        return text
+    }
+
     /// History of one horse («avo-training-analysis»). Runs off the caller's thread; Task cancellation sets the native flag.
     static func trainingAnalyse(inputJson: String, optionsJson: String?) async throws -> String {
         let flag = EngineCancelFlag()

@@ -186,9 +186,12 @@ struct RaceHorseOption: Identifiable {
 /// One race of the list: date, hippodrome, race, distance, our horse, finish/field, time and gap to the winner.
 struct RaceRowView: View {
     let race: Race
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         let us: RaceRunner? = race.ourRunner
+        // nota 1–10 del motor (AVO Race Profile; boceto del entrenador 28/11/2026), a la izquierda del puesto
+        let g: RaceProfileRace? = us == nil ? nil : app.races.grade(for: race)
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(race.dateText).font(.callout.weight(.semibold).monospacedDigit()).foregroundStyle(Avo.text)
@@ -204,6 +207,14 @@ struct RaceRowView: View {
                     .font(.caption).foregroundStyle(Avo.textDim).lineLimit(1)
             }
             Spacer(minLength: 8)
+            if us != nil {
+                VStack(alignment: .center, spacing: 2) {
+                    RaceGradeBadge(grade: g?.grade, size: 42)
+                    Text(g?.gradeText ?? "Sin nota").font(.caption2).foregroundStyle(Avo.textDim).lineLimit(1)
+                }
+                .frame(width: 76)
+                .accessibilityIdentifier("race.grade.\(race.id)")
+            }
             VStack(alignment: .trailing, spacing: 2) {
                 Text(race.finishText).font(.title3.weight(.bold).monospacedDigit())
                     .foregroundStyle(us?.finish == 1 ? Avo.ok : Avo.text)

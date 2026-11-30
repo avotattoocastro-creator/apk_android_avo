@@ -742,6 +742,8 @@ private struct StablePlannedRacesCard: View {
 private struct StableRacesCard: View {
     let row: StableIdentityRow
     @Environment(AppModel.self) private var app
+    /// «Análisis de carreras» (trainer's sketch 28/11/2026): button next to «Añadir carrera».
+    @State private var showProfile: Bool = false
 
     var body: some View {
         let list: [Race] = app.races.racesOf(horse: row.code)
@@ -752,6 +754,14 @@ private struct StableRacesCard: View {
                         .font(.caption.weight(.semibold)).tracking(0.8).foregroundStyle(Avo.silver)
                     Spacer()
                     if app.races.busy { ProgressView().controlSize(.small) }
+                    Button {
+                        showProfile = true
+                    } label: {
+                        Label("Análisis de carreras", systemImage: "chart.line.uptrend.xyaxis")
+                    }
+                    .buttonStyle(.avoPrimary)
+                    .disabled(list.isEmpty)
+                    .accessibilityIdentifier("stable.raceProfile")
                     Button {
                         app.races.startImport(horseCode: row.code)
                     } label: {
@@ -772,6 +782,11 @@ private struct StableRacesCard: View {
                     }
                 }
             }
+        }
+        .fullScreenCover(isPresented: $showProfile) {
+            RaceProfileView(horseCode: row.code, horseName: row.name)
+                .environment(app)
+                .avoColorScheme()
         }
     }
 }
