@@ -101,6 +101,9 @@ struct HorseHistoryView: View {
         if r.peso.present && r.peso.available {
             BodyWeightCard(weight: r.peso)
         }
+        if r.velocidadFinal.present && r.velocidadFinal.available {
+            FinalSpeedCard(fs: r.velocidadFinal)
+        }
         if r.sesiones.isEmpty {
             AvoCard { AvoNoData(text: "Sin sesiones con fecha y resumen para este caballo") }
         } else {

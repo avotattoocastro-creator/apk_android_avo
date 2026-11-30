@@ -24,6 +24,17 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-30 — Motor 2.0.0-dev45 (KB-1 1.36.0, TRAINING 1.9.0) · iPad — Velocidad final relativa VF1–VF3
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-11-30` (desde `develop`, sin PR de motor abiertos) · **CI:** pendiente (se anota en el PR)
+**Qué cambia:** `src/training/final_speed.cpp` nuevo → `estado.velocidad_final` en la historia. **VF1:** FS % = v final / v media × 100 del trabajo rápido de mayor `v_max` (último 200 m en trabajos ≥ 600 m; últimos 600 m en trabajos ≥ 1000 m), la Finishing Speed % de Timeform llevada a los trabajos. **VF2:** par propio = mediana en ≥ 4 trabajos comparables (superficie, franja, tipo, distancia ±25 %, peso/jinete/going de PC2/GO1; 180 d, las 12 más recientes), diferencia en puntos y en DE propias, clase ±1 DE y marca INFO con ≤ −1,5 DE. **VF3:** último parcial de 200 m (unidad de Wong 2023) junto a su mediana y DE propias, sin umbral fijo. El resumen de sesión lleva `trabajo_pista.velocidad_final`. Opción `velocidad_final`. Todo **sin calibrar**: marcas INFO que nunca cambian el estado. iPad: tarjeta «Velocidad final» en la historia del caballo.
+**Por qué:** cierra dos pendientes del motor (velocidad final relativa propia y A8 con el último 200 m junto a su dispersión) con datos que ya graba la espalda RTK; a)–e) ya estaban hechos o parciales a la espera de datos de campo y VC1–VC4 necesita la aprobación del usuario.
+**Archivos:** `equine-intelligence/src/training/final_speed.cpp`, `src/training/training.cpp`, `include/avo_eq/training.h`, `include/avo_eq/knowledge.h`, `include/avo_eq/types.h`, `tests/test_final_speed.cpp`, `tests/test_knowledge.cpp`, `knowledge/base_cientifica.json`, `knowledge/estudios/2026-11-30_motor_velocidad_final_vf1_vf3.md`, fichas 12, 13 y 14, `docs/FORMATO_RESULTADOS.md`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, fixtures de Android (`core/src/test/resources/equine/*_analysis.json`, solo versiones), `ipad/AVOiPad/Core/TrainingFinalSpeed.swift`, `ipad/AVOiPad/Views/FinalSpeedCard.swift`, `ipad/AVOiPad/Core/TrainingAnalytics.swift`, `ipad/AVOiPad/Views/HorseHistoryView.swift`, `ipad/AVOiPadTests/FinalSpeedTests.swift`, `ipad/AVOiPadTests/Fixtures/fs_training_history_psi.json`, tabla de estado, README, este registro.
+**No se ha tocado:** workflows, firmas, `Info.plist`, número de build, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan: 170 casos, 0 fallos; 6 casos nuevos) · fixtures del motor ✅ (solo versiones) · iPad sin compilar en local (no hay Xcode) · **NO VERIFICADO** con caballos reales.
+**Pendiente:** DE propia del FS % y del último 200 m con ≥ 4 trabajos comparables; anotar lo que pidió el jinete; par por pista concreta; importador de PDF de tracking; `estado.velocidad_final` en Android y Windows.
+
+---
+
 ## 2026-11-30 — Motor 2.0.0-dev44 e iPad 1.0.0 — Integración de #141 (carreras) y tarjeta «Sin plan» igual que las demás
 **Autor:** Claude (integrador; petición del usuario con boceto del Dashboard)
 **Qué cambia:**

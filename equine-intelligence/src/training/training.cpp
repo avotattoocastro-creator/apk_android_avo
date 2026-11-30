@@ -280,7 +280,7 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     R.dist_fast_m = tr["distancia_rapida_m"].num(0); R.dist_work_m = tr["distancia_galope_trabajo_m"].num(0);
     R.ref_speed[0] = nnum(rc["perfil"]["v_referencia"][0]); R.ref_speed[1] = nnum(rc["perfil"]["v_referencia"][1]);
     std::vector<double> sf[2], sl[2];
-    double best_v = -1, best_fast_v = -1;
+    double best_v = -1, best_fast_v = -1, best_vf_v = -1;
     for (const auto& e : tr["lista"].a) {
       R.efforts++;
       if (e["tipo"].str() == "TRABAJO_RAPIDO") R.fast_efforts++;
@@ -288,6 +288,11 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
       if (!std::isnan(v) && e["tipo"].str() == "TRABAJO_RAPIDO" && (std::isnan(R.v_last_600) || v >= best_fast_v)) {
         double v6 = nnum(e["v_ultimos_600m"]);
         if (!std::isnan(v6)) { best_fast_v = v; R.v_last_600 = v6; }
+      }
+      // VF1 (TRAINING 1.9.0): trabajo rápido de referencia = el TRABAJO_RAPIDO de mayor v_max
+      if (!std::isnan(v) && e["tipo"].str() == "TRABAJO_RAPIDO" && v > best_vf_v) {
+        best_vf_v = v; R.vf_dist_m = nnum(e["distancia_m"]); R.vf_v_mean = nnum(e["v_media"]);
+        R.vf_v_last_200 = nnum(e["v_ultimos_200m"]); R.vf_v_last_400 = nnum(e["v_ultimos_400m"]); R.vf_v_last_600 = nnum(e["v_ultimos_600m"]);
       }
       if (!std::isnan(v) && v > best_v) { best_v = v; R.fatigue_pct = nnum(e["indice_caida_pct"]); R.sf_at_vmax = nnum(e["f_en_v_max_hz"]); R.sl_at_vmax = nnum(e["l_en_v_max_m"]); }
       for (int k = 0; k < 2; k++) {
@@ -402,7 +407,11 @@ std::string training_summary_to_json(const SessionSummary& s) {
       << ",\"mano_de_fuera_en_curva_pct\":" << num(R.wrong_lead_curve_pct) << "},\"trabajos\":" << R.efforts << ",\"trabajos_rapidos\":" << R.fast_efforts
       << ",\"v_max\":" << num(R.vmax) << ",\"mejor_200m_s\":" << num(R.best_200_s) << ",\"distancia_rapida_m\":" << num(R.dist_fast_m)
       << ",\"distancia_galope_trabajo_m\":" << num(R.dist_work_m) << ",\"indice_caida_pct\":" << num(R.fatigue_pct)
-      << ",\"v_ultimos_600m\":" << num(R.v_last_600) << ",\"referencia\":[";
+      << ",\"v_ultimos_600m\":" << num(R.v_last_600);
+    if (std::isfinite(R.vf_v_mean))
+      o << ",\"velocidad_final\":{\"distancia_m\":" << num(R.vf_dist_m) << ",\"v_media\":" << num(R.vf_v_mean) << ",\"v_ultimos_200m\":" << num(R.vf_v_last_200)
+        << ",\"v_ultimos_400m\":" << num(R.vf_v_last_400) << ",\"v_ultimos_600m\":" << num(R.vf_v_last_600) << "}";
+    o << ",\"referencia\":[";
     for (int k = 0; k < 2; k++) o << (k ? "," : "") << "{\"v\":" << num(R.ref_speed[k]) << ",\"f_hz\":" << num(R.sf_ref[k]) << ",\"l_m\":" << num(R.sl_ref[k]) << "}";
     o << "],\"f_en_v_max_hz\":" << num(R.sf_at_vmax) << ",\"l_en_v_max_m\":" << num(R.sl_at_vmax) << ",\"desplazamiento_vertical_m\":" << num(R.vert_disp_m)
       << ",\"eventos\":{\"impactos_atipicos\":" << R.impacts << ",\"laterales_bruscos\":" << R.lateral_jolts << ",\"saturacion\":" << R.saturations << "}"
@@ -478,6 +487,9 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     R.vmax = nnum(rc["v_max"]); R.best_200_s = nnum(rc["mejor_200m_s"]); R.dist_fast_m = rc["distancia_rapida_m"].num(0);
     R.dist_work_m = rc["distancia_galope_trabajo_m"].num(0); R.fatigue_pct = nnum(rc["indice_caida_pct"]);
     R.v_last_600 = nnum(rc["v_ultimos_600m"]);
+    { const json::Value& vf = rc["velocidad_final"];   // VF1 (TRAINING 1.9.0); ausente en resúmenes anteriores
+      R.vf_dist_m = nnum(vf["distancia_m"]); R.vf_v_mean = nnum(vf["v_media"]); R.vf_v_last_200 = nnum(vf["v_ultimos_200m"]);
+      R.vf_v_last_400 = nnum(vf["v_ultimos_400m"]); R.vf_v_last_600 = nnum(vf["v_ultimos_600m"]); }
     for (int k = 0; k < 2; k++) { R.ref_speed[k] = nnum(rc["referencia"][k]["v"]); R.sf_ref[k] = nnum(rc["referencia"][k]["f_hz"]); R.sl_ref[k] = nnum(rc["referencia"][k]["l_m"]); }
     R.sf_at_vmax = nnum(rc["f_en_v_max_hz"]); R.sl_at_vmax = nnum(rc["l_en_v_max_m"]); R.vert_disp_m = nnum(rc["desplazamiento_vertical_m"]);
     R.impacts = (int)rc["eventos"]["impactos_atipicos"].num(0); R.lateral_jolts = (int)rc["eventos"]["laterales_bruscos"].num(0);
@@ -785,6 +797,33 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       if (P.warn_pct > P.high_pct) { if (err) *err = "peso_corporal: aviso_pct debe ser ≤ alto_pct"; return false; }
     } else { if (err) *err = "«peso_corporal» debe ser true/false o un objeto"; return false; }
+  }
+  // Velocidad final relativa (TRAINING 1.9.0): «velocidad_final»: true/false o un objeto.
+  if (v.has("velocidad_final")) {
+    const json::Value& k = v["velocidad_final"];
+    auto& P = c->fs;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activa"].boolean(true);
+      const D kd[] = {{"fs200_min_trabajo_m", &P.fs200_min_effort_m, 200, 5000}, {"fs600_min_trabajo_m", &P.fs600_min_effort_m, 600, 5000},
+                      {"distancia_comparable_pct", &P.distance_match_pct, 0, 100}, {"clase_de", &P.class_sd, 0.1, 5},
+                      {"marca_de", &P.mark_sd, 0.1, 5}, {"de_minima_pct", &P.sd_floor_pct, 0, 10}, {"de_minima_v_m_s", &P.sd_floor_v, 0, 2}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: velocidad_final.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 14, 730}, {"min_sesiones", &P.min_sessions, 2, 30}, {"max_sesiones", &P.max_sessions, 2, 60},
+                      {"dias_marcas", &P.marks_days, 1, 120}, {"dias_serie", &P.series_days, 7, 730}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: velocidad_final.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.min_sessions > P.max_sessions) { if (err) *err = "velocidad_final: min_sesiones debe ser ≤ max_sesiones"; return false; }
+    } else { if (err) *err = "«velocidad_final» debe ser true/false o un objeto"; return false; }
   }
   auto parse_hhmm = [](const json::Value& h, int* minute) {
     if (h.is_null()) return true;
@@ -1428,6 +1467,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
     for (const auto& f : r.kb.flags) if (f.rule == "A9_PERDIDA_FORMA") a9 = true;
     r.weight = training_body_weight(ok, r.reference_day, a9, c);   // PE1–PE3, SO1 (TRAINING 1.8.0)
   }
+  r.fs = training_final_speed(ok, r.reference_day, c);      // VF1–VF3 (TRAINING 1.9.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1566,6 +1606,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"cinetica_fc\":" << training_hr_kinetics_json(r.hrkin, c);
   o << ",\"condiciones\":" << training_conditions_json(r.cond, c);
   o << ",\"peso\":" << training_body_weight_json(r.weight, c);
+  o << ",\"velocidad_final\":" << training_final_speed_json(r.fs, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";

@@ -225,6 +225,11 @@ Salida: `estado.peso` (ver `docs/FORMATO_RESULTADOS.md`): parámetros con etique
 NO_MATINAL, TRAS_RAPIDO, GRACIA_TRANSPORTE), `transportes`, `marcas` y `notas`. Evidencia:
 `knowledge/estudios/2026-11-29_motor_peso_corporal_pe1_pe3_so1.md`.
 
+## 5 octies. Velocidad final relativa VF1–VF3 (TRAINING 1.9.0, motor 2.0.0-dev45)
+`src/training/final_speed.cpp` → `estado.velocidad_final`. Fórmulas, parámetros, etiquetas y ejemplo en la ficha 13
+(§ «Velocidad final relativa»). Descriptiva y **sin calibrar**: marcas INFO que **nunca cambian el estado del caballo**.
+Evidencia: `knowledge/estudios/2026-11-30_motor_velocidad_final_vf1_vf3.md`.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

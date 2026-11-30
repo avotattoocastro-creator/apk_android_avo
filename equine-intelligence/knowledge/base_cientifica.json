@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.35.0",
-  "fecha": "2026-11-29",
+  "version": "1.36.0",
+  "fecha": "2026-11-30",
   "razas": [
     "PSI",
     "ARABE"
@@ -187,6 +187,11 @@
       "fecha": "2026-11-29",
       "titulo": "Motor nocturno 29/11: peso corporal PE1–PE3, coincidencia SO1 y auditoría dominical de 8 fuentes",
       "archivo": "estudios/2026-11-29_motor_peso_corporal_pe1_pe3_so1.md"
+    },
+    {
+      "fecha": "2026-11-30",
+      "titulo": "Motor nocturno 30/11: velocidad final relativa VF1–VF3 (FS % con par propio y último 200 m con su DE)",
+      "archivo": "estudios/2026-11-30_motor_velocidad_final_vf1_vf3.md"
     }
   ],
   "fuentes": [
@@ -5787,6 +5792,32 @@
       "estado": "IMPLEMENTADO",
       "opcion": "peso_corporal (y «pesajes», «transportes» en la raíz de las opciones)",
       "nota": "KB 1.35.0, motor 2.0.0-dev43; etiquetas: cortes 2/4 %, 7 d, 3 mañanas, 3 d entre pesajes y horas supuestas [I]; 12 h tras rápido [E-r/I-raza/I]; gracia 3 d [E/I]; 0,5 %/h [E] (PSI, Oikawa & Maeda 2011); sin calibrar"
+    },
+    {
+      "id": "velocidad_final",
+      "valor": {
+        "dias_ventana": 180,
+        "min_sesiones": 4,
+        "max_sesiones": 12,
+        "fs200_min_trabajo_m": 600,
+        "fs600_min_trabajo_m": 1000,
+        "distancia_comparable_pct": 25,
+        "clase_de": 1.0,
+        "marca_de": 1.5,
+        "de_minima_pct": 1.0,
+        "de_minima_v_m_s": 0.1,
+        "dias_marcas": 14,
+        "dias_serie": 90
+      },
+      "evidencia": "E / I",
+      "fuentes": [
+        "TIMEFORM_FS_PCT",
+        "WONG_2023",
+        "MORRICE_WEST_2020_VARIACION"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "velocidad_final",
+      "nota": "KB 1.36.0, motor 2.0.0-dev45; fórmula FS % [E]; todos los cortes, ventanas y la DE mínima [I] (0,10 m/s = unidad de Wong 2023 [E/I]); sin calibrar"
     }
   ],
   "reglas": [
@@ -6382,6 +6413,21 @@
       "implementacion": "motor 2.0.0-dev41 (KB 1.34.0, training 1.7.0): filtro de comparables en A7/A8 (training_comparables), recuento en estado.condiciones.ultima.comparables y marca PC3",
       "falta": "PC4: coeficiente propio con el mismo caballo y jinetes distintos; peso cargado oficial en carreras (handicap)",
       "nota": "INFO; no es un umbral de riesgo"
+    },
+    {
+      "id": "VELOCIDAD_FINAL_VF1_VF3",
+      "umbral": "VF1 FS % = 100 · v final / v media del trabajo rápido de mayor v_max (último 200 m en trabajos ≥ 600 m; últimos 600 m en trabajos ≥ 1000 m); VF2 par propio = mediana de ≥ 4 trabajos comparables (misma superficie y franja, mismo tipo, distancia ±25 %, PC2/GO1) de 180 d, las 12 más recientes, clase con ±1 DE propia y marca INFO con ≤ −1,5 DE (DE mínima 1 punto); VF3 último parcial de 200 m frente a su mediana y DE propias (DE mínima 0,10 m/s), sin umbral fijo",
+      "evidencia": "E (definición de la Finishing Speed % y comparación con el par de pista y distancia, Timeform; unidad del último 200 m, Wong 2023) / I (par propio, ventanas, distancias mínimas, cortes en DE)",
+      "fuentes": [
+        "TIMEFORM_FS_PCT",
+        "WONG_2023",
+        "MORRICE_WEST_2020_VARIACION",
+        "SCHRURS_2024"
+      ],
+      "estado": "IMPLEMENTADO",
+      "implementacion": "motor 2.0.0-dev45 (KB 1.36.0, training 1.9.0): src/training/final_speed.cpp → estado.velocidad_final (ultima, par, serie, marcas); resumen trabajo_pista.velocidad_final; opción «velocidad_final»",
+      "falta": "calibrar el par y los cortes en DE con ≥ 4 trabajos comparables por caballo y superficie; anotar en la ficha lo que pidió el jinete (en mano / apretado) para separar comparables; par por pista concreta cuando haya varias de la misma superficie; Android y Windows",
+      "nota": "INFO; descriptivo; no cambia el estado del caballo ni es una predicción de lesiones"
     }
   ],
   "pendiente_motor": [
@@ -6389,14 +6435,14 @@
     "V200/VHRmax por regresión FC–velocidad (medias de 5 s, trote + galope [E]); mesetas ≥ 30 s descartando 20–30 s [I], R² ≥ 0,90 [I], sin extrapolar; recuperación a 1, 2, 4, 5, 10 y 15 min solo informativa; extra 4: TE propio por caballo (no hay TE publicado legible en PSI/árabe); misma superficie y nunca cinta con pista; KB 1.11.0: sin referencia publicada para árabes de llano; VHRmax < 14,5 m/s (Gramkow [E-r]) solo como texto informativo, nunca umbral · HECHO en 2.0.0-dev27 (REGRESION_FC_VELOCIDAD aparte del CRUCE_200_10S principal; recuperación 1, 2, 4, 5, 10 y 15 min)",
     "ECG por fase (≥ 250 SPS con interpolación del pico, preferible 500): detector anclado en S con rechazo de T y sin ceguera tras artefacto; prematuro ≥ 6 % frente a la mediana de 8 RR con FC > 100 lpm; pareja, triplete, racha ≥ 4, FA; puerta > 10 % no interpretable por fase; validar con galope real anotado a mano (objetivo VPP ≥ 99 %, S ≥ 98 %) (estudio extra 3); KB 1.11.0: con FC < 100 lpm usar 10 % (60–100) y 20 % (< 60) solo INFO (Flethøj 2016 [E] en árabes de raid [I-raza]) y FC pico como media de los 5 RR más cortos sin prematuros (Navas de Solis 2026 [E]) · HECHO en 2.0.0-dev27 salvo FA, multiformes y la validación con galope real anotado (pruebas sintéticas)",
     "Conectar las líneas base a A9 (V200) cuando el análisis traiga el ECG; A7 y A8 conectadas en 2.0.0-dev7 (KB 1.5.0) con superficie como criterio de comparables; falta el TE propio por métrica y la playa por franja · HECHO en 2.0.0-dev27 (KB 1.25.0): A9 conectada con kb_change_threshold + kb_drift_down sobre la V200 del ECG; falta el TE propio",
-    "Velocidad final relativa propia de AVO (France Galop no publica ningún IDF; estudio extra 2 2026-11-19): v(últimos 600/400 m)/v media con par propio por pista y superficie, al estilo de la Finishing Speed % de Timeform; importador de los PDF de tracking por 200 m solo informativo; KB 1.10.0: FS % de Timeform = v final/v media frente al par de pista y distancia, sin umbrales; Wong 2023 usa v200 absoluta y longitudinal; ninguna fuente da umbral de riesgo: solo métrica descriptiva con par propio",
+    "Velocidad final relativa propia de AVO (France Galop no publica ningún IDF; estudio extra 2 2026-11-19): v(últimos 600/400 m)/v media con par propio por pista y superficie, al estilo de la Finishing Speed % de Timeform; importador de los PDF de tracking por 200 m solo informativo; KB 1.10.0: FS % de Timeform = v final/v media frente al par de pista y distancia, sin umbrales; Wong 2023 usa v200 absoluta y longitudinal; ninguna fuente da umbral de riesgo: solo métrica descriptiva con par propio · HECHO en 2.0.0-dev45 (KB 1.36.0): estado.velocidad_final con FS % del último 200 m y de los últimos 600 m frente al par propio (VF1–VF2); falta el importador de los PDF de tracking y el par por pista concreta",
     "Índice tendinoso heurístico por bandas cualitativas (prioritario en árabes de 3–4 años): sin exponente de carga; faltan en la app la lesión previa, la CSA ecográfica y la firmeza del suelo (estudio extra 2026-11-19); extra 4: sin OR de árabes (Golfo, Turquía, Polonia); edad 3–4 años con 3 fuentes; no añadir término de carga (Çalışkan 2020b, Perkins 2005); CSA árabe de referencia 62–94 mm²; KB 1.12.0: OR de Takahashi 2004 y Lam 2007 AJVR siguen [NV] (AVMA 403); entradas cualitativas propuestas [I]: lesión o exploración tendinosa previa (Lam 2007) y peso en carrera alto para la cuadra (Takahashi 2004, Ikeda 2019)",
     "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar",
     "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4",
     "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo",
     "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10)",
     "A1/A2 de Verheyen: el resumen da un umbral CONJUNTO (> 44 km de canter Y > 6 km de galope en 30 d) y galope acumulado protector en añojos; con el texto completo, decidir si A2 por separado se rebaja a INFO o se sustituye por la regla combinada (KB 1.9.0)",
-    "A8: añadir la velocidad del último parcial de 200 m (unidad de Wong 2023, HR 1,18 por 0,1 m/s) junto a la de 600 m, y documentar el umbral como diseño (KB 1.9.0); KB 1.14.0: mostrarlo solo junto a su dispersión propia (DE de las comparables), nunca como umbral fijo: el ruido entre carreras es ≈ 0,66 m/s [I]",
+    "A8: añadir la velocidad del último parcial de 200 m (unidad de Wong 2023, HR 1,18 por 0,1 m/s) junto a la de 600 m, y documentar el umbral como diseño (KB 1.9.0); KB 1.14.0: mostrarlo solo junto a su dispersión propia (DE de las comparables), nunca como umbral fijo: el ruido entre carreras es ≈ 0,66 m/s [I] · HECHO en 2.0.0-dev45 (VF3): v del último 200 m del trabajo rápido junto a su mediana y DE propias, sin umbral fijo; A8 sigue con los 600 m",
     "Planificador P7 (estudio 20/11 11:10): ventana de reincorporación de 21 d (prudente 30 d) tras ≥ 60 d sin trabajo rápido, sin dos trabajos rápidos seguidos ni picos de canter; evidencia Carrier 1998 y Choi 2026 solo por resumen; implementar con el planificador (capa 2) · HECHO en 2.0.0-dev35: fase REINCORPORACION_RAPIDO (21 d, 1 rápido/semana, tope 75 % de la mediana anterior [I]); «picos de canter» sin regla propia (A1/A3)",
     "Comparables por temperatura y peso (estudio 20/11 13:12, KB 1.15.0): campos de temperatura, humedad/WBGT, jinete y peso cargado en Session; A9 y recuperación solo con |ΔT| ≤ 5 °C y marca «no comparable por calor» (WBGT ≥ 28 °C); A7/A8 con |Δpeso| ≤ 3 kg y mismo jinete preferente; todo [I], sin coeficiente de corrección hasta calibrarlo con datos propios · HECHO en 2.0.0-dev41 (KB 1.34.0): TC1–TC4 y PC1–PC3 en estado.condiciones y en los comparables de A7, A8, A9 y la cinética de la FC; faltan TC5 y PC4 (coeficientes propios)",
     "VC1–VC4 (estudio 20/11 14:10, KB 1.16.0): regla combinada Verheyen (canter > 44 km Y galope > 6 km en 30 d) como LIMITAR; A1 aislada solo AVISO; A2 aislada a INFO; base: resumen [E-r] + 3 secundarios en texto completo; OR [NV]; cambia severidades de alertas existentes, implementar con aprobación del usuario",
@@ -6703,6 +6749,11 @@
       "version": "1.35.0",
       "fecha": "2026-11-29",
       "cambio": "Peso corporal PE1–PE3 implementado (motor 2.0.0-dev43, training 1.8.0): estado.peso con pesajes matinales en ayunas, exclusión < 12 h tras rápido, mediana propia de 7 d, persistencia ≥ 3 mañanas (AVISO 2 %, ALTO 4 %), gracia de transporte 3 d con pérdida esperada 0,5 %/h; SO1 parcial (coincidencia con A9); regla PESO_PE1_PE3 IMPLEMENTADO y SOBREENTRENO_SO1_SO3 PARCIAL; parámetro peso_corporal; fuentes FRIEND_2000_TRANSPORTE y VAN_DEN_BERG_1998_TRANSPORTE; auditoría dominical de 8 fuentes (sin cambios de umbral); todo sin calibrar"
+    },
+    {
+      "version": "1.36.0",
+      "fecha": "2026-11-30",
+      "cambio": "Velocidad final relativa VF1–VF3 implementada (motor 2.0.0-dev45, training 1.9.0): estado.velocidad_final con FS % (último 200 m y últimos 600 m) del trabajo rápido más veloz frente al par propio del caballo en trabajos comparables, y el último parcial de 200 m junto a su DE propia; regla VELOCIDAD_FINAL_VF1_VF3 IMPLEMENTADO; parámetro velocidad_final; pendientes «velocidad final relativa» y «A8 200 m» HECHOS; todo sin calibrar"
     }
   ]
 }
