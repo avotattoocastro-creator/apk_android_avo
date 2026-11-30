@@ -24,6 +24,20 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-11-30 — Motor 2.0.0-dev44 e iPad 1.0.0 — Integración de #141 (carreras) y tarjeta «Sin plan» igual que las demás
+**Autor:** Claude (integrador; petición del usuario con boceto del Dashboard)
+**Qué cambia:**
+- Se fusiona `claude/ipad-analisis-carreras` (PR #141): análisis de carreras y nota 1–10. Su motor dev42 chocaba con el
+  dev43 (peso) de develop: el motor pasa a **2.0.0-dev44**, que contiene los dos; referencias de `core` regeneradas
+  (`check_fixtures.py`, OK) y pruebas del motor con ASan en verde.
+- «Cuadra hoy»: todas las tarjetas alineadas arriba y con la misma altura; la de un caballo sin plan muestra un texto
+  corto («Faltan sesiones con GNSS para planificar») en lugar del motivo largo del motor.
+**No se ha integrado:** PR #138 (Demostración 3D) porque modifica el workflow del iPad; queda a la espera del usuario.
+**No se ha tocado:** workflows, firmas, `Info.plist`, número de build.
+**Validación:** CI del motor y del iPad en la rama; NO VERIFICADO en iPad.
+
+---
+
 ## 2026-11-29 — iPad 1.0.0 — Integración del Dashboard sin imagen y la portada del atardecer (PR #139 y #132)
 **Autor:** Claude (integrador; aviso del usuario: «hemos perdido el diseño del Dashboard anterior y la pantalla de inicio»)
 **Qué pasaba:** los diseños del 25/11 (portada del atardecer, PR #132) y del 27/11 (Dashboard sin imagen, 6 contadores y

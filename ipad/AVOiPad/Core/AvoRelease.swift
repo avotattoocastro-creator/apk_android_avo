@@ -189,8 +189,9 @@ struct StableTodayStatus: Equatable {
 
     static func from(_ plan: WeekPlan?, today day: String) -> StableTodayStatus {
         guard let p = plan, p.present, p.available else {
-            return StableTodayStatus(level: .unknown, reason: plan?.reason ?? "Abre el calendario para planificar",
-                                     today: "—", fast: "—", nextFast: "—")
+            // texto corto, como el resto de tarjetas (el motivo completo del motor sigue en la ficha y en el planificador)
+            let why: String = plan == nil ? "Calculando el plan…" : "Faltan sesiones con GNSS para planificar"
+            return StableTodayStatus(level: .unknown, reason: why, today: "—", fast: "—", nextFast: "—")
         }
         let codes: Set<String> = Set(p.notes.map { $0.rule })
         var level: StableTodayLevel = .ok

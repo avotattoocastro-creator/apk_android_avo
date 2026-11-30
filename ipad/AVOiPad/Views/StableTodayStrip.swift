@@ -34,7 +34,8 @@ struct StableTodayStrip: View {
                 Text("Sin caballos activos con sesiones.").font(.caption).foregroundStyle(Avo.textDim)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
+                    // todas las tarjetas alineadas arriba y con la misma altura (boceto del entrenador 30/11/2026)
+                    HStack(alignment: .top, spacing: 10) {
                         ForEach(rows, id: \.key) { (r: (key: String, name: String, status: StableTodayStatus)) in
                             card(r.key, r.name, r.status, day: day)
                         }
@@ -75,10 +76,10 @@ struct StableTodayStrip: View {
                     metric("Rápidos", s.fast)
                     metric("Próximo", s.nextFast)
                 }
-                Text(s.reason).font(.caption2).foregroundStyle(Avo.textDim).lineLimit(2)
+                Text(s.reason).font(.caption2).foregroundStyle(Avo.textDim).lineLimit(1)
             }
             .padding(12)
-            .frame(width: 250, alignment: .leading)
+            .frame(width: 250, height: 118, alignment: .topLeading)
             .background(Avo.cardBrush, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(s.level.color.opacity(0.45), lineWidth: 1))
         }
