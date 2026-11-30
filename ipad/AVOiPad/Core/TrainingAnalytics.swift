@@ -818,6 +818,8 @@ struct TrainingAnalysisResult: Equatable {
     var condiciones: TrainingConditions
     /// «estado.peso» (PE1–PE3, SO1; motor 2.0.0-dev43): peso corporal, informativo y sin calibrar.
     var peso: TrainingBodyWeight
+    /// «estado.velocidad_final» (VF1–VF3; motor 2.0.0-dev45): velocidad final relativa, informativa y sin calibrar.
+    var velocidadFinal: TrainingFinalSpeed
     var nota: String
     var cargaDiaria: [TrainingDailyLoad]
     var lineasBase: [TrainingBaseline]
@@ -858,6 +860,7 @@ struct TrainingAnalysisResult: Equatable {
         cineticaFc = TrainingHrKinetics(TJ.obj(e, "cinetica_fc"))
         condiciones = TrainingConditions(TJ.obj(e, "condiciones"))
         peso = TrainingBodyWeight(TJ.obj(e, "peso"))
+        velocidadFinal = TrainingFinalSpeed(TJ.obj(e, "velocidad_final"))
         nota = TJ.str(e, "nota")
         cargaDiaria = TJ.objs(o, "carga_diaria").map { TrainingDailyLoad(fecha: TJ.str($0, "fecha"), carga: TJ.num($0, "carga") ?? 0) }
         lineasBase = TJ.objs(o, "lineas_base").map { TrainingBaseline($0) }

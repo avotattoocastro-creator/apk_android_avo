@@ -202,6 +202,16 @@ calibrarlos:
 - **Transporte:** anotar las horas de viaje (`transporte.horas`) y pesar las 3 mañanas siguientes, para comparar con la
   pérdida esperada de 0,5 %/h y ajustar los 3 días de gracia.
 
+## 6 septies. Velocidad final relativa (motor 2.0.0-dev45)
+VF1–VF3 comparan cómo termina el trabajo rápido con su propia media y con el par del caballo; cortes **sin calibrar**
+(±1 DE para la clase, −1,5 DE para la marca). Para calibrarlos:
+- **Trabajos repetidos:** ≥ 4 trabajos rápidos por caballo **en la misma pista, superficie y distancia (±25 %)**, con la
+  espalda RTK (FIX ≥ 90 % del trabajo) para que los parciales de 200 m sean fiables.
+- **Instrucción del jinete:** anotar en la nota de la sesión si el trabajo fue «en mano», «a ritmo» o «apretado al final»;
+  hoy el motor no lo distingue y mezcla los tres.
+- **Repetibilidad:** dos trabajos iguales en ≤ 7 días sin cambios de carga para medir la DE propia del FS % y del último
+  200 m (y decidir si 1 punto y 0,10 m/s son buenas DE mínimas).
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

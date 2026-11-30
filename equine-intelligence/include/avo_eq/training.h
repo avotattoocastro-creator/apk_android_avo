@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.8.0";   // 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.9.0";   // 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -125,6 +125,25 @@ struct TrainingConfig {
     std::vector<Weighing> weighings;   // opción «pesajes»
     std::vector<Transport> transports; // opción «transportes» (y «transporte.horas» de la ficha de campo)
   } bw;
+  // Velocidad final relativa (TRAINING 1.9.0, KB 1.36.0): VF1 (FS % = v final / v media × 100, al estilo de la
+  // Finishing Speed % de Timeform), VF2 (par propio por superficie, franja, distancia y tipo de sesión) y VF3 (último
+  // parcial de 200 m junto a su dispersión propia, unidad de Wong 2023). Todo SIN CALIBRAR [I]: descriptivo, marcas
+  // INFO que nunca cambian el estado del caballo. No es una predicción de lesiones.
+  struct FinalSpeed {
+    bool enabled = true;
+    int window_days = 180;             // VF2: sesiones anteriores usadas para el par propio [I]
+    int min_sessions = 4;              // VF2: comparables mínimas para el par (como PL5: 4–6) [I]
+    int max_sessions = 12;             // VF2: las 12 comparables más recientes [I]
+    double fs200_min_effort_m = 600;   // VF1: FS % del último parcial de 200 m solo en trabajos ≥ 600 m [I]
+    double fs600_min_effort_m = 1000;  // VF1: FS % de los últimos 600 m solo en trabajos ≥ 1000 m [I]
+    double distance_match_pct = 25;    // VF2: comparables con distancia del trabajo ±25 % (Timeform compara por pista y distancia [E]; corte [I])
+    double class_sd = 1.0;             // VF2/VF3: |diferencia| ≥ 1 DE propia = fuera del rango habitual [I]
+    double mark_sd = 1.5;              // VF2/VF3: marca INFO con diferencia ≤ −1,5 DE propias [I]
+    double sd_floor_pct = 1.0;         // VF2: DE mínima del FS % (puntos) para no exagerar con historias muy regulares [I]
+    double sd_floor_v = 0.10;          // VF3: DE mínima de la v del último 200 m (m/s); unidad de Wong 2023 [E/I]
+    int marks_days = 14;               // marcas de las sesiones de los últimos 14 días [I]
+    int series_days = 90;              // sesiones que salen en la serie [I]
+  } fs;
   // Planificador semanal, capa 2 (TRAINING 1.3.0, KB 1.31.0): propuesta orientativa de la semana siguiente con P1, P2,
   // P4–P7, RT1–RT3 y DM1–DM4. Todo SIN CALIBRAR: sale como pautas informativas y nunca cambia el estado del caballo.
   struct Planner {
@@ -178,6 +197,9 @@ struct RaceSummary {
   double vmax = NAN, best_200_s = NAN, dist_fast_m = 0, dist_work_m = 0;
   double fatigue_pct = NAN;                     // del trabajo con mayor velocidad
   double v_last_600 = NAN;                      // últimos 600 m del trabajo rápido más veloz (A8, KB 1.5.0)
+  // VF1–VF3 (TRAINING 1.9.0, KB 1.36.0): trabajo rápido de referencia (el de mayor v_max) para la velocidad final
+  // relativa. NaN en análisis anteriores.
+  double vf_dist_m = NAN, vf_v_mean = NAN, vf_v_last_200 = NAN, vf_v_last_400 = NAN, vf_v_last_600 = NAN;
   double ref_speed[2] = {NAN, NAN}, sf_ref[2] = {NAN, NAN}, sl_ref[2] = {NAN, NAN};
   double sf_at_vmax = NAN, sl_at_vmax = NAN, vert_disp_m = NAN;
   int impacts = 0, lateral_jolts = 0, saturations = 0;
@@ -444,6 +466,35 @@ struct BodyWeightStatus {
 BodyWeightStatus training_body_weight(const std::vector<SessionSummary>& ok, long at, bool a9, const TrainingConfig& c);
 std::string training_body_weight_json(const BodyWeightStatus& w, const TrainingConfig& c);
 
+// Velocidad final relativa (TRAINING 1.9.0): VF1–VF3.
+struct FsPar {
+  std::string metric;                  // FS_200_PCT | FS_600_PCT | V_ULTIMOS_200M
+  double last = NAN, par = NAN, sd = NAN, sd_used = NAN, diff = NAN, diff_sd = NAN;
+  int n = 0;
+  std::string cls;                     // DENTRO_DEL_RANGO | POR_ENCIMA | POR_DEBAJO | SIN_PAR
+};
+struct FsPoint {
+  long day = 0; std::string id, surface, band, type;
+  double dist_m = NAN, v_mean = NAN, v200 = NAN, v600 = NAN, fs200 = NAN, fs600 = NAN;
+};
+struct FsMark { long day = 0; std::string rule, text, evidence; };
+struct FinalSpeedStatus {
+  bool available = false;
+  std::string reason, last_id, surface, band, type;
+  long last_day = -1;
+  double dist_m = NAN, v_mean = NAN, v200 = NAN, v400 = NAN, v600 = NAN, fs200 = NAN, fs600 = NAN;
+  int comparables = 0;                 // sesiones comparables del par (antes del mínimo)
+  CondCount count;                     // exclusiones por condiciones (PC2, GO1)
+  std::vector<FsPar> pars;
+  std::vector<FsPoint> series;
+  std::vector<FsMark> marks;
+  std::vector<std::string> notes;
+};
+// VF1: FS % = 100 · v final / v media del trabajo; NaN si falta un dato o el trabajo es más corto que min_effort_m.
+double training_fs_pct(double v_final, double v_mean, double effort_m, double min_effort_m);
+FinalSpeedStatus training_final_speed(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_final_speed_json(const FinalSpeedStatus& f, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -528,6 +579,7 @@ struct TrainingResult {
   HrKinetics hrkin;                                 // CF2, RC1, FW1, WU3: cinética de la FC (TRAINING 1.6.0)
   ConditionsStatus cond;                            // TC1–TC4, PC1–PC3, GO1: comparables por condiciones (TRAINING 1.7.0)
   BodyWeightStatus weight;                          // PE1–PE3 y SO1: peso corporal (TRAINING 1.8.0)
+  FinalSpeedStatus fs;                              // VF1–VF3: velocidad final relativa (TRAINING 1.9.0)
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
   std::string level = "NORMAL";
   std::vector<std::string> reasons, warnings;

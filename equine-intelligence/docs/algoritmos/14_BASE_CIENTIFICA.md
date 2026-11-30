@@ -218,6 +218,14 @@ Detalle: `knowledge/estudios/2026-11-20_1110_regreso_layup_sensores_2025_2026.md
     No cambia el umbral.
 Detalle: `knowledge/estudios/2026-11-20_1210_playa_franjas_parcial_final_200m.md`.
 
+**Motor nocturno 30/11 (KB-1 1.36.0, motor 2.0.0-dev45, training 1.9.0): velocidad final relativa VF1–VF3.**
+- Regla `VELOCIDAD_FINAL_VF1_VF3` implementada en `estado.velocidad_final`: FS % = v final / v media × 100 del trabajo
+  rápido más veloz (último 200 m en trabajos ≥ 600 m; últimos 600 m en trabajos ≥ 1000 m), definición de la Finishing
+  Speed % de Timeform [E]; par propio del caballo (mediana de ≥ 4 comparables por superficie, franja, tipo, distancia
+  ±25 %, PC2/GO1) [I]; último parcial de 200 m (unidad de Wong 2023 [E]) junto a su DE propia, sin umbral fijo [I].
+  Sin calibrar, nunca sube el estado. Cierra los pendientes «velocidad final relativa» y «A8 200 m». Ficha 13,
+  § Velocidad final relativa. Detalle: `knowledge/estudios/2026-11-30_motor_velocidad_final_vf1_vf3.md`.
+
 **Motor nocturno 29/11 (KB-1 1.35.0, motor 2.0.0-dev43, training 1.8.0): peso corporal PE1–PE3 y SO1.**
 - PE1–PE3 implementados en `estado.peso`: solo pesajes matinales en ayunas y nunca < 12 h tras un rápido [E-r/I-raza/I];
   desvío frente a la mediana propia de 7 d persistente ≥ 3 mañanas: AVISO ≥ 2 %, ALTO ≥ 4 % [I]; gracia de 3 d tras un

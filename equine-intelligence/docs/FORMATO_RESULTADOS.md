@@ -92,6 +92,21 @@ TAU_RECUPERACION | THR100 | FC_TRAMO_FIJO, `regla`, `unidad`, `valor`, `mediana`
 `evidencia`), `notas` y `nota`. Opción `cinetica_fc` (true/false u objeto; ficha 15, §7 ter). A9 compara solo
 calentamientos con distancia ±20 % (WU3).
 
+**Training 1.9.0 (motor 2.0.0-dev45):** el resumen añade `trabajo_pista.velocidad_final` (trabajo rápido de mayor
+`v_max`: `distancia_m`, `v_media`, `v_ultimos_200m`, `v_ultimos_400m`, `v_ultimos_600m`; ausente en resúmenes
+anteriores). Opción nueva `velocidad_final` (true/false u objeto). La historia añade `estado.velocidad_final`
+(`algoritmo` AVO_FINAL_SPEED_V1, `nivel` INFO, `validado: false`, `cambia_estado: false`): `reglas` (VF1, VF2, VF3),
+`disponible`, `activa`, `motivo`, `parametros` (`dias_ventana`, `min_sesiones`, `max_sesiones`, `fs200_min_trabajo_m`,
+`fs600_min_trabajo_m`, `distancia_comparable_pct`, `clase_de`, `marca_de`, `de_minima_pct`, `de_minima_v_m_s`,
+`dias_marcas`, `dias_serie`, `etiquetas`), `ultima` (`fecha`, `sesion`, `superficie`, `franja`, `tipo` TRABAJO |
+CARRERA_O_TRIAL, `distancia_trabajo_m`, `v_media`, `v_ultimos_200m`, `v_ultimos_400m`, `v_ultimos_600m`,
+`fs_200_pct`, `fs_600_pct`, `comparables`, `excluidas` {`peso`, `going`, `jinete`}, `par[]` con `metrica` FS_200_PCT |
+FS_600_PCT | V_ULTIMOS_200M, `regla` VF2 | VF3, `unidad`, `valor`, `par`, `de`, `de_usada`, `n`, `diferencia`,
+`diferencia_de`, `clase` DENTRO_DEL_RANGO | POR_ENCIMA | POR_DEBAJO | SIN_PAR; `par`/`de` = `null` con menos de
+`min_sesiones`) o `null`, `serie[]` (`fecha`, `sesion`, `superficie`, `franja`, `tipo`, `distancia_trabajo_m`, `v_media`,
+`v_ultimos_200m`, `v_ultimos_600m`, `fs_200_pct`, `fs_600_pct`), `marcas[]` (`fecha`, `regla` VF2 | VF3, `nivel` INFO,
+`texto`, `evidencia`), `notas`, `evidencia` y `nota`. Ficha 13, § Velocidad final relativa; ficha 12, §5 octies.
+
 **Training 1.8.0 (motor 2.0.0-dev43):** el resumen añade `pesos.caballo_momento` (MATINAL_AYUNAS | OTRO) y
 `transporte.horas` (`null` sin anotar). Opciones nuevas en la raíz: `pesajes` (`[{"fecha","kg","hora_utc"?,"momento"?}]`),
 `transportes` (`[{"fecha","horas"?}]`) y `peso_corporal` (true/false u objeto). La historia añade `estado.peso`

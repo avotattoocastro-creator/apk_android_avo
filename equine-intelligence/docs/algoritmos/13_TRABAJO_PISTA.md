@@ -154,6 +154,26 @@ La historia usa la franja de cada sesión (anotada o automática) para una líne
 frecuencia ajustadas a una velocidad común, impactos atípicos por km relativos a la franja y marcas de suelo
 (`estado.playa`, PL2–PL6). Detalle: ficha 14, §3 septies.
 
+## Velocidad final relativa VF1–VF3 (motor 2.0.0-dev45, TRAINING 1.9.0, KB-1 1.36.0)
+En la **historia** (ficha 12), no en el análisis de una sesión. Del análisis se toma el **trabajo rápido de referencia**:
+el `TRABAJO_RAPIDO` de mayor `v_max` (`distancia_m`, `v_media`, `v_ultimos_200m`, `v_ultimos_400m`, `v_ultimos_600m`).
+
+| Regla | Fórmula | Defecto (opción `velocidad_final`) | Etiqueta |
+|---|---|---|---|
+| VF1 | FS % = 100 · v final / v media del trabajo, con el último 200 m (trabajos ≥ 600 m) y con los últimos 600 m (trabajos ≥ 1000 m). 100 % = terminó a su media; < 100 % = aflojó | `fs200_min_trabajo_m` 600, `fs600_min_trabajo_m` 1000 | fórmula E (Timeform, Finishing Speed %); cortes I |
+| VF2 | Par propio = mediana del FS % en los trabajos comparables anteriores: misma superficie y franja de playa, mismo tipo (trabajo frente a carrera/trial), distancia ±25 %, peso y going (PC2/GO1; mismo jinete si hay ≥ `min_sesiones` + 3), en 180 d, las 12 más recientes, ≥ 4. Diferencia en puntos y en DE propias (DE muestral, mínima 1 punto). Clase ±1 DE; marca INFO con ≤ −1,5 DE en los últimos 14 d | `dias_ventana` 180, `min_sesiones` 4, `max_sesiones` 12, `distancia_comparable_pct` 25, `clase_de` 1, `marca_de` 1,5, `de_minima_pct` 1 | E (par de pista y distancia) / I |
+| VF3 | v del último parcial de 200 m (unidad de Wong 2023) frente a su mediana y DE propias en las mismas comparables (DE mínima 0,10 m/s); **sin umbral fijo** (el ruido entre carreras ≈ 0,66 m/s, KB 1.14.0) | `de_minima_v_m_s` 0,10 | E (unidad) / I |
+
+**Ejemplo (a mano y en `tests/test_final_speed.cpp`).** Cinco trabajos de 1200 m en arena a 15,00 m/s de media con el
+último 200 m a 15,00 · 15,30 · 15,60 · 15,15 · 15,45 m/s → FS 100, 102, 104, 101 y 103 %. Par = mediana 102 %, DE =
+√(10/4) = 1,58. El sexto termina a 14,25 m/s → FS = 100 · 14,25 / 15 = **95 %**, −7 puntos = **−4,43 DE** → clase
+POR_DEBAJO y marca VF2. VF3: par 15,30 m/s, DE = √(0,225/4) = 0,237 m/s; 14,25 m/s = −1,05 m/s (−4,43 DE) → marca VF3.
+Los últimos 600 m (15,0 m/s en los cinco, 14,7 en el sexto): par 100 %, DE 0 → DE mínima 1 → 98 % = −2 DE → marca VF2.
+Con 2 comparables (las demás de otra distancia, otro tipo u otra superficie) sale `SIN_PAR` y `par: null`.
+
+Lo que pidió el jinete cambia el final («en mano» frente a «apretado»): sin ese dato en la ficha, comparar solo
+trabajos del mismo tipo. No es una predicción de lesiones ni cambia el estado del caballo.
+
 ## Base científica KB-1 (18/11/2026)
 - El perfil árabe compara la zancada a **13 y 14 m/s** (antes 13 y 15) y los perfiles llevan `v_carrera` (PSI 16,7; árabe 14,5).
 - Bloque nuevo `base_cientifica`: bandas relativas al ritmo de carrera, contadores de Verheyen y fatiga ósea por zancada. Ficha 14.
