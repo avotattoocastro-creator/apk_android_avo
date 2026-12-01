@@ -230,6 +230,13 @@ NO_MATINAL, TRAS_RAPIDO, GRACIA_TRANSPORTE), `transportes`, `marcas` y `notas`. 
 (§ «Velocidad final relativa»). Descriptiva y **sin calibrar**: marcas INFO que **nunca cambian el estado del caballo**.
 Evidencia: `knowledge/estudios/2026-11-30_motor_velocidad_final_vf1_vf3.md`.
 
+## 5 nonies. Error típico propio RB1, TE2 y MV1 (TRAINING 1.10.0, motor 2.0.0-dev46)
+`src/training/typical_error.cpp` → `estado.error_tipico`: TE propio por métrica (V200, VHRmax, recuperación de la FC a
+1 min, zancada a la velocidad de referencia, v de los últimos 600 m y del último 200 m) en bloques de ≥ 3 sesiones
+comparables con ≤ 7 d entre ellas, y cambio mínimo detectable al 95 %. A9 usa el TE propio de su línea base (o el de TE2);
+A7/A8 dicen si su umbral fijo queda dentro del ruido propio. Fórmulas, parámetros, etiquetas y ejemplo en la ficha 15
+(§7 quater). **Sin calibrar**: nunca cambia el estado del caballo.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

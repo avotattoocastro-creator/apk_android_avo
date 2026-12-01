@@ -820,6 +820,8 @@ struct TrainingAnalysisResult: Equatable {
     var peso: TrainingBodyWeight
     /// «estado.velocidad_final» (VF1–VF3; motor 2.0.0-dev45): velocidad final relativa, informativa y sin calibrar.
     var velocidadFinal: TrainingFinalSpeed
+    /// «estado.error_tipico» (RB1, TE2, MV1; motor 2.0.0-dev46): error típico propio, informativo y sin calibrar.
+    var errorTipico: TrainingTypicalError
     var nota: String
     var cargaDiaria: [TrainingDailyLoad]
     var lineasBase: [TrainingBaseline]
@@ -861,6 +863,7 @@ struct TrainingAnalysisResult: Equatable {
         condiciones = TrainingConditions(TJ.obj(e, "condiciones"))
         peso = TrainingBodyWeight(TJ.obj(e, "peso"))
         velocidadFinal = TrainingFinalSpeed(TJ.obj(e, "velocidad_final"))
+        errorTipico = TrainingTypicalError(TJ.obj(e, "error_tipico"))
         nota = TJ.str(e, "nota")
         cargaDiaria = TJ.objs(o, "carga_diaria").map { TrainingDailyLoad(fecha: TJ.str($0, "fecha"), carga: TJ.num($0, "carga") ?? 0) }
         lineasBase = TJ.objs(o, "lineas_base").map { TrainingBaseline($0) }

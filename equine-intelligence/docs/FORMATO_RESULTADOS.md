@@ -107,6 +107,21 @@ FS_600_PCT | V_ULTIMOS_200M, `regla` VF2 | VF3, `unidad`, `valor`, `par`, `de`, 
 `v_ultimos_200m`, `v_ultimos_600m`, `fs_200_pct`, `fs_600_pct`), `marcas[]` (`fecha`, `regla` VF2 | VF3, `nivel` INFO,
 `texto`, `evidencia`), `notas`, `evidencia` y `nota`. Ficha 13, § Velocidad final relativa; ficha 12, §5 octies.
 
+**Training 1.10.0 (motor 2.0.0-dev46):** opción nueva `error_tipico` (true/false u objeto: `dias_ventana`,
+`dias_entre_sesiones_bloque`, `min_sesiones_bloque`, `dias_max_bloque`, `exigir_temperatura`, `temperatura_bloque_c`,
+`min_gl`, `te_minimo_pct`, `te2_no_estandar_pct`, `usar_en_a9`, `dias_serie`). La historia añade `estado.error_tipico`
+(`algoritmo` AVO_TYPICAL_ERROR_V1, `reglas` RB1, TE2, MV1, `nivel` INFO, `validado: false`, `cambia_estado: false`):
+`disponible`, `activo`, `motivo`, `parametros` (con `etiquetas`), `metricas[]` (`metrica` V200 | VHRMAX |
+RECUPERACION_FC_1MIN | ZANCADA_V_REF_1 | V_ULTIMOS_600M | V_ULTIMOS_200M, `unidad` m/s | lpm | m, `grupo` FC | MECANICA,
+`metodo`, `superficie`, `franja`, `tipo` (solo mecánicas), `ultima` {`fecha`, `sesion`, `valor`}, `comparables`,
+`bloques`, `sesiones_en_bloques`, `gl`, `sin_temperatura`, `te_propio_pct`, `te_propio` (`null` sin TE propio),
+`origen` PROPIO | POR_DEFECTO_TE2_ESTANDAR | POR_DEFECTO_TE2_NO_ESTANDAR | SIN_TE, `te_pct` y `te` usados,
+`cambio_minimo_detectable_pct`, `cambio_minimo_detectable` (con el TE usado), `cambio_minimo_detectable_propio` (con el
+TE propio sin el mínimo del 1 %; `null` sin TE propio), `umbral_fijo` {`regla` A7 | A8, `valor`, `clase`
+POR_ENCIMA_DEL_RUIDO | DENTRO_DEL_RUIDO | `null` sin TE propio} o `null`, `etiqueta`, `detalle_bloques[]` {`desde`,
+`hasta`, `n`, `media`, `cv_pct`}), `notas`, `evidencia[]` y `nota`. El texto de `A9_PERDIDA_FORMA` dice qué TE usó.
+Ficha 15, §7 quater; ficha 12, §5 nonies.
+
 **Training 1.8.0 (motor 2.0.0-dev43):** el resumen añade `pesos.caballo_momento` (MATINAL_AYUNAS | OTRO) y
 `transporte.horas` (`null` sin anotar). Opciones nuevas en la raíz: `pesajes` (`[{"fecha","kg","hora_utc"?,"momento"?}]`),
 `transportes` (`[{"fecha","horas"?}]`) y `peso_corporal` (true/false u objeto). La historia añade `estado.peso`

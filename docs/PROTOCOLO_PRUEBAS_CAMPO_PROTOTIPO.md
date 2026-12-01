@@ -212,6 +212,17 @@ VF1–VF3 comparan cómo termina el trabajo rápido con su propia media y con el
 - **Repetibilidad:** dos trabajos iguales en ≤ 7 días sin cambios de carga para medir la DE propia del FS % y del último
   200 m (y decidir si 1 punto y 0,10 m/s son buenas DE mínimas).
 
+## 6 octies. Error típico propio (motor 2.0.0-dev46)
+RB1/TE2 calculan el ruido de medida de cada caballo; los cortes (21 d por bloque, TE mínimo 1 %, 4,5 % sin estandarizar)
+están **sin calibrar**. Para calibrarlos:
+- **Bloque de repetibilidad:** 3 trabajos iguales en ≤ 7 días (misma pista, superficie, franja, jinete y distancia; sin
+  cambios de carga entre ellos), con la cincha 0.5.0 (ECG utilizable) y la espalda RTK; repetir el bloque al mes.
+- **Ficha de campo completa:** temperatura (y humedad) en cada sesión — sin ella las métricas de FC no entran en el
+  bloque — y el jinete, para que la sesión cuente como estandarizada (TE2).
+- **Calentamiento fijo:** ≥ 1000 m o ≥ 10 min de paso/trote antes de la meseta (WU1).
+- Con ≥ 3 bloques por caballo, comparar el TE propio de V200 con el 3 % por defecto y el CMD95 de la zancada con los
+  10 cm de A7.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,
