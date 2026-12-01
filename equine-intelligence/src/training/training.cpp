@@ -825,6 +825,34 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       if (P.min_sessions > P.max_sessions) { if (err) *err = "velocidad_final: min_sesiones debe ser ≤ max_sesiones"; return false; }
     } else { if (err) *err = "«velocidad_final» debe ser true/false o un objeto"; return false; }
   }
+  // Error típico propio (TRAINING 1.10.0): «error_tipico»: true/false o un objeto.
+  if (v.has("error_tipico")) {
+    const json::Value& k = v["error_tipico"];
+    auto& P = c->te;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      P.require_temperature = k["exigir_temperatura"].boolean(P.require_temperature);
+      P.use_in_a9 = k["usar_en_a9"].boolean(P.use_in_a9);
+      const D kd[] = {{"temperatura_bloque_c", &P.block_temp_match_c, 0.5, 30}, {"te_minimo_pct", &P.floor_pct, 0, 10},
+                      {"te2_no_estandar_pct", &P.nonstd_pct, 0.5, 20}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: error_tipico.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 14, 1095}, {"dias_entre_sesiones_bloque", &P.block_gap_days, 1, 30},
+                      {"min_sesiones_bloque", &P.block_min_sessions, 2, 20}, {"dias_max_bloque", &P.block_max_span_days, 2, 120},
+                      {"min_gl", &P.min_df, 1, 100}, {"dias_serie", &P.series_days, 7, 1095}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: error_tipico.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+    } else { if (err) *err = "«error_tipico» debe ser true/false o un objeto"; return false; }
+  }
   auto parse_hhmm = [](const json::Value& h, int* minute) {
     if (h.is_null()) return true;
     if (h.type != json::Value::STR || h.s.size() != 5 || h.s[2] != ':') return false;
@@ -1192,17 +1220,34 @@ void kb_cardio_flags(const std::vector<SessionSummary>& ok, size_t i, const Trai
     if ((int)base.size() < kc.drift_min_baseline) return;
     std::vector<double> sb = base; std::sort(sb.begin(), sb.end());
     double med = sb.size() % 2 ? sb[sb.size() / 2] : 0.5 * (sb[sb.size() / 2 - 1] + sb[sb.size() / 2]);
-    double delta = kb_change_threshold(kc.v200_te_pct / 100.0 * med, (int)base.size(), kc.v200_swc_pct / 100.0 * med);
+    // RB1/TE2 (TRAINING 1.10.0): TE propio de los bloques de la línea base (sin las 3 evaluadas) o el de TE2
+    double te_pct = kc.v200_te_pct;
+    char tt[200];
+    snprintf(tt, sizeof(tt), "TE por defecto del %.1f %% NO VALIDADO", te_pct);
+    if (tc.te.enabled && tc.te.use_in_a9) {
+      std::vector<TePoint> bp;
+      for (int k = beg; k < end; k++) { TePoint p; p.day = ok[idx[k]].day; p.value = x[k]; p.temp_c = ok[idx[k]].temperature_c; bp.push_back(p); }
+      TeEstimate e = training_te_blocks(bp, true, tc);
+      if (e.own) {
+        te_pct = std::max(e.te_pct, tc.te.floor_pct);
+        snprintf(tt, sizeof(tt), "TE propio del %.1f %% (%d bloques, %d sesiones; RB1), sin calibrar", te_pct, e.blocks, e.sessions);
+      } else {
+        bool st = training_te2_standardized(s);
+        te_pct = st ? kc.v200_te_pct : tc.te.nonstd_pct;
+        snprintf(tt, sizeof(tt), "TE por defecto del %.1f %% (sesión %s, TE2) NO VALIDADO", te_pct, st ? "estandarizada" : "no estandarizada");
+      }
+    }
+    double delta = kb_change_threshold(te_pct / 100.0 * med, (int)base.size(), kc.v200_swc_pct / 100.0 * med);
     KbDriftConfig dc; dc.delta = delta; dc.h = kc.drift_h; dc.warmup = kc.drift_warmup; dc.min_baseline = kc.drift_min_baseline;
     KbDriftResult d = kb_drift_down(x, dc);
     if (!d.delta_alarm && !d.cusum_alarm) return;
-    snprintf(b, sizeof(b), "%s %.2f m/s, %.2f m/s por debajo de su línea base (%.2f m/s, %d sesiones en «%s», método %s; umbral %.2f m/s con TE "
-             "por defecto del %.0f %% NO VALIDADO)%s%s", what, d.last, d.drop, d.baseline, d.baseline_n, surf.c_str(), method(s).c_str(), delta,
-             kc.v200_te_pct, d.delta_alarm ? (", en " + std::to_string(d.hits) + " de las 3 últimas").c_str() : "",
+    snprintf(b, sizeof(b), "%s %.2f m/s, %.2f m/s por debajo de su línea base (%.2f m/s, %d sesiones en «%s», método %s; umbral %.2f m/s con "
+             "%s)%s%s", what, d.last, d.drop, d.baseline, d.baseline_n, surf.c_str(), method(s).c_str(), delta,
+             tt, d.delta_alarm ? (", en " + std::to_string(d.hits) + " de las 3 últimas").c_str() : "",
              d.cusum_alarm ? "; deriva confirmada por el CUSUM autoiniciado" : "");
     out->push_back({"A9_PERDIDA_FORMA", d.delta_alarm && d.cusum_alarm ? "VIGILAR" : "INFO", "AVISO", b,
-                    "Vermeulen & Evans 2006, Poinsard 2026 [E]; umbral max(2·TE·√(1+1/n), SWC) (Hopkins 2000) con TE por defecto del 3 % [I], "
-                    "no validado hasta tener el TE propio con ≥ 3 pruebas (VT1); comparar solo misma superficie y método; no es un diagnóstico"});
+                    "Vermeulen & Evans 2006, Poinsard 2026 [E]; umbral max(2·TE·√(1+1/n), SWC) (Hopkins 2000) con el TE propio de bloques de ≥ 3 "
+                    "sesiones (RB1) o el de TE2 (3 % estandarizada, 4,5 % no) [I]; comparar solo misma superficie y método; no es un diagnóstico"});
   };
   a9("V200", [](const SessionSummary& z) { return z.cardio.v200; }, [](const SessionSummary& z) { return z.cardio.v200_method; });
   a9("VHRmax", [](const SessionSummary& z) { return z.cardio.vhrmax; }, [](const SessionSummary& z) { return z.cardio.vhrmax_method; });
@@ -1468,6 +1513,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
     r.weight = training_body_weight(ok, r.reference_day, a9, c);   // PE1–PE3, SO1 (TRAINING 1.8.0)
   }
   r.fs = training_final_speed(ok, r.reference_day, c);      // VF1–VF3 (TRAINING 1.9.0)
+  r.te = training_typical_error(ok, r.reference_day, c);    // RB1, TE2, MV1 (TRAINING 1.10.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1607,6 +1653,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"condiciones\":" << training_conditions_json(r.cond, c);
   o << ",\"peso\":" << training_body_weight_json(r.weight, c);
   o << ",\"velocidad_final\":" << training_final_speed_json(r.fs, c);
+  o << ",\"error_tipico\":" << training_typical_error_json(r.te, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";

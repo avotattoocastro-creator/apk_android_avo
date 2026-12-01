@@ -218,6 +218,15 @@ Detalle: `knowledge/estudios/2026-11-20_1110_regreso_layup_sensores_2025_2026.md
     No cambia el umbral.
 Detalle: `knowledge/estudios/2026-11-20_1210_playa_franjas_parcial_final_200m.md`.
 
+**Motor nocturno 01/12 (KB-1 1.37.0, motor 2.0.0-dev46, training 1.10.0): error típico propio RB1, TE2 y MV1.**
+- `estado.error_tipico`: TE propio por métrica en bloques de repetibilidad (≥ 3 sesiones comparables, ≤ 7 d entre ellas,
+  ≤ 21 d en total, temperatura anotada y |ΔT| ≤ 5 °C en las de FC) [E-r/I]; TE = DE intra-bloque agrupada en log
+  (Hopkins 2000 [E]); CMD95 = 1,96·√2·TE (Poinsard 2026 [E]); TE mínimo 1 % [I]. TE2: 3 % en sesiones estandarizadas y
+  4,5 % en las demás [E-r/I]. MV1: solo dentro del mismo método. A9 usa el TE propio de su línea base; A7/A8 informan si su
+  umbral fijo queda dentro del ruido propio. RB1 PARCIAL (falta coste cardíaco y V150), TE2 y MV1 IMPLEMENTADO. Sin
+  calibrar, nunca sube el estado. Ficha 15, §7 quater. Detalle:
+  `knowledge/estudios/2026-12-01_motor_error_tipico_rb1_te2_mv1.md`.
+
 **Motor nocturno 30/11 (KB-1 1.36.0, motor 2.0.0-dev45, training 1.9.0): velocidad final relativa VF1–VF3.**
 - Regla `VELOCIDAD_FINAL_VF1_VF3` implementada en `estado.velocidad_final`: FS % = v final / v media × 100 del trabajo
   rápido más veloz (último 200 m en trabajos ≥ 600 m; últimos 600 m en trabajos ≥ 1000 m), definición de la Finishing

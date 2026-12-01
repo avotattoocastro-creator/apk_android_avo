@@ -575,7 +575,8 @@ EQ_TEST(cardio, history_kinetics_marks_and_wu3) {
   };
   std::vector<SessionSummary> hv;
   for (int i = 0; i < 8; i++) hv.push_back(mv(i, 15.0, 2000));
-  for (int i = 8; i < 11; i++) hv.push_back(mv(i, 13.8, 4000));
+  // 13,0 (−13 %): sin temperatura ni jinete A9 usa el TE2 no estandarizado del 4,5 % (umbral ≈ 1,43 m/s; TRAINING 1.10.0)
+  for (int i = 8; i < 11; i++) hv.push_back(mv(i, 13.0, 4000));
   TrainingResult ra = analyse_training(hv, "2026-09-12", c);
   bool a9 = false; for (const auto& f : ra.sessions.back().kb.flags) if (f.rule == "A9_PERDIDA_FORMA") a9 = true;
   CHECK(!a9);

@@ -104,6 +104,9 @@ struct HorseHistoryView: View {
         if r.velocidadFinal.present && r.velocidadFinal.available {
             FinalSpeedCard(fs: r.velocidadFinal)
         }
+        if r.errorTipico.present && r.errorTipico.available {
+            TypicalErrorCard(te: r.errorTipico)
+        }
         if r.sesiones.isEmpty {
             AvoCard { AvoNoData(text: "Sin sesiones con fecha y resumen para este caballo") }
         } else {

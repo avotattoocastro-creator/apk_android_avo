@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.9.0";   // 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.10.0";  // 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -144,6 +144,25 @@ struct TrainingConfig {
     int marks_days = 14;               // marcas de las sesiones de los últimos 14 días [I]
     int series_days = 90;              // sesiones que salen en la serie [I]
   } fs;
+  // Error típico PROPIO y repetibilidad (TRAINING 1.10.0, KB 1.37.0): RB1 (bloques de ≥ 3 sesiones comparables con ≤ 7 d
+  // entre ellas y temperatura registrada), TE2 (TE por defecto de V200 del 3 % en sesiones estandarizadas y del 4,5 % en
+  // las demás) y MV1 (TE solo dentro del mismo método de V200). TE = DE intra-bloque agrupada en escala logarítmica
+  // (Hopkins 2000 [E]); cambio mínimo detectable al 95 % = 1,96·√2·TE (Poinsard 2026 [E]). Todo SIN CALIBRAR [I]:
+  // descriptivo; A9 usa el TE propio cuando existe (o el de TE2) y nunca cambia por ello su nivel.
+  struct TypicalError {
+    bool enabled = true;
+    int window_days = 365;             // sesiones usadas para el TE propio [I]
+    int block_gap_days = 7;            // RB1: ≤ 7 d entre sesiones del bloque (Poinsard 2026 [E-r]) [I]
+    int block_min_sessions = 3;        // RB1: bloques de ≥ 3 sesiones (Poinsard 2026; Hopkins 2000: ≥ 3 pruebas [E]) [I]
+    int block_max_span_days = 21;      // un bloque no dura más de 21 d, para no confundir ruido con cambio real [I]
+    bool require_temperature = true;   // RB1: métricas de FC solo con temperatura anotada [I]
+    double block_temp_match_c = 5;     // RB1/TC2: dentro del bloque |ΔT| ≤ 5 °C respecto a la primera sesión [I]
+    int min_df = 2;                    // VT1: TE propio con ≥ 3 pruebas (gl ≥ 2) [I]
+    double floor_pct = 1.0;            // TE mínimo usado (no exagerar con historias muy regulares) [I]
+    double nonstd_pct = 4.5;           // TE2: TE por defecto de V200/VHRmax en sesiones no estandarizadas (4–5 %) [E-r/I]
+    bool use_in_a9 = true;             // A9 usa el TE propio del bloque de línea base o el de TE2
+    int series_days = 120;             // bloques que salen en el detalle [I]
+  } te;
   // Planificador semanal, capa 2 (TRAINING 1.3.0, KB 1.31.0): propuesta orientativa de la semana siguiente con P1, P2,
   // P4–P7, RT1–RT3 y DM1–DM4. Todo SIN CALIBRAR: sale como pautas informativas y nunca cambia el estado del caballo.
   struct Planner {
@@ -495,6 +514,43 @@ double training_fs_pct(double v_final, double v_mean, double effort_m, double mi
 FinalSpeedStatus training_final_speed(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
 std::string training_final_speed_json(const FinalSpeedStatus& f, const TrainingConfig& c);
 
+// Error típico propio (TRAINING 1.10.0, KB 1.37.0): RB1, TE2, MV1. Ver TrainingConfig::TypicalError.
+struct TePoint { long day = 0; double value = NAN, temp_c = NAN; };
+struct TeBlock { long from = 0, to = 0; int n = 0; double mean = NAN, cv_pct = NAN; };
+struct TeEstimate {
+  int blocks = 0, sessions = 0, df = 0;  // bloques válidos, sesiones dentro de ellos y grados de libertad Σ(n−1)
+  int no_temp = 0;                     // sesiones fuera por no tener temperatura (RB1)
+  double te_pct = NAN;                 // TE propio en % (escala log): 100·(e^s − 1); NaN si gl < min_df
+  double te_abs = NAN;                 // TE propio en las unidades de la métrica (DE intra-bloque agrupada)
+  bool own = false;                    // gl ≥ min_df
+  std::vector<TeBlock> detail;
+};
+// RB1: bloques de puntos en orden cronológico y TE agrupado. fc = true exige temperatura (si require_temperature).
+TeEstimate training_te_blocks(const std::vector<TePoint>& pts, bool fc, const TrainingConfig& c);
+// TE2: sesión estandarizada = superficie, jinete y temperatura anotados y meseta tras calentamiento suficiente (WU1).
+bool training_te2_standardized(const SessionSummary& s);
+struct TeMetric {
+  std::string metric, unit, group;     // V200 | VHRMAX | RECUPERACION_FC_1MIN | ZANCADA_V_REF_1 | V_ULTIMOS_600M | V_ULTIMOS_200M
+  std::string method, surface, band, going, kind, last_id;
+  long last_day = -1;
+  double last = NAN;
+  int comparables = 0;
+  TeEstimate est;
+  std::string origin;                  // PROPIO | POR_DEFECTO_TE2_ESTANDAR | POR_DEFECTO_TE2_NO_ESTANDAR | SIN_TE
+  double te_pct_used = NAN, te_abs_used = NAN, mdc_pct = NAN, mdc_abs = NAN;
+  double mdc_own_abs = NAN;            // CMD95 con el TE propio sin el mínimo (el que se compara con A7/A8)
+  double fixed_threshold = NAN;        // A7 (m) o A8 (m/s): umbral fijo del motor con el que se compara el ruido propio
+  std::string fixed_rule, fixed_class; // A7 | A8; POR_ENCIMA_DEL_RUIDO | DENTRO_DEL_RUIDO
+};
+struct TypicalErrorStatus {
+  bool available = false;
+  std::string reason;
+  std::vector<TeMetric> metrics;
+  std::vector<std::string> notes;
+};
+TypicalErrorStatus training_typical_error(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_typical_error_json(const TypicalErrorStatus& t, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -580,6 +636,7 @@ struct TrainingResult {
   ConditionsStatus cond;                            // TC1–TC4, PC1–PC3, GO1: comparables por condiciones (TRAINING 1.7.0)
   BodyWeightStatus weight;                          // PE1–PE3 y SO1: peso corporal (TRAINING 1.8.0)
   FinalSpeedStatus fs;                              // VF1–VF3: velocidad final relativa (TRAINING 1.9.0)
+  TypicalErrorStatus te;                            // RB1, TE2, MV1: error típico propio (TRAINING 1.10.0)
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
   std::string level = "NORMAL";
   std::vector<std::string> reasons, warnings;
