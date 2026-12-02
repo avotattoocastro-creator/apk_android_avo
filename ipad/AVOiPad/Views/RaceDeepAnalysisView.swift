@@ -31,9 +31,9 @@ struct RaceDeepAnalysisView: View {
 
     var body: some View {
         NavigationStack {
-            HStack(alignment: .top, spacing: 0) {
+            AvoAdaptiveStack(alignment: .top, spacing: 0) {
                 selector
-                    .frame(width: 320)
+                    .avoWidth(320, compactMaxHeight: 240)
                     .background(Avo.surface)
                 Divider().overlay(Avo.line)
                 ScrollView {
