@@ -47,11 +47,11 @@ struct FranceGalopView: View {
         VStack(spacing: 0) {
             topBar
             Divider().overlay(Avo.line)
-            HStack(spacing: 0) {
+            AvoAdaptiveStack(alignment: .center, spacing: 0) {
                 FGWebView(model: model)
                 Divider().overlay(Avo.line)
                 ScrollView { panel.padding(14) }
-                    .frame(width: 400)
+                    .avoWidth(400, compactMaxHeight: 300)
                     .background(Avo.surface)
             }
         }

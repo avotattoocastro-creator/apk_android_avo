@@ -87,7 +87,7 @@ struct CalendarView: View {
                 Text("Año").tag(2)
             }
             .pickerStyle(.segmented)
-            .frame(width: 300)
+            .avoWidth(300)
         }
     }
 

@@ -17,6 +17,8 @@ struct RootView: View {
     /// The start screen (Inicio) shows no sidebar; every other page shows it (restored when leaving Inicio).
     @State private var columns: NavigationSplitViewVisibility = .detailOnly
     @State private var quitAsked = false            // «SALIR»: confirmación antes de cerrar la app
+    /// iPhone (02/12/2026): en ancho compacto no hay columna lateral; el menú se abre en una hoja con el botón ☰.
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// Sidebar: GENERAL pages only. «Análisis» opens the selected training (its pages are in the training bar).
     static let mainEntries: [RootNavEntry] = [
@@ -78,19 +80,46 @@ struct RootView: View {
     /// cámara el menú queda oculto y solo se abre con su botón de menú flotante).
     static func hidesSidebar(_ p: Page) -> Bool { p == .home || p == .camera }
 
-    var body: some View {
-        NavigationSplitView(columnVisibility: $columns) {
-            sidebar
-                .navigationSplitViewColumnWidth(min: 230, ideal: 250, max: 280)
-        } detail: {
+    /// Columna lateral visible por defecto: en iPad, en todas las páginas menos Inicio y Cámara; en iPhone, nunca (menú).
+    static func defaultColumns(_ p: Page, compact: Bool) -> NavigationSplitViewVisibility {
+        (compact || hidesSidebar(p)) ? .detailOnly : .doubleColumn
+    }
+
+    @ViewBuilder
+    private var container: some View {
+        if sizeClass == .compact {
+            // iPhone: el contenido a pantalla completa; el botón ☰ de la cabecera (columns = .doubleColumn) abre el menú
             detail
+                .sheet(isPresented: Binding(get: { columns != .detailOnly && app.page != .home },
+                                            set: { (v: Bool) in if !v { columns = .detailOnly } })) {
+                    sidebar
+                        .background(Avo.surface)
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                        .environment(app)
+                        .avoColorScheme()
+                }
+        } else {
+            NavigationSplitView(columnVisibility: $columns) {
+                sidebar
+                    .navigationSplitViewColumnWidth(min: 230, ideal: 250, max: 280)
+            } detail: {
+                detail
+            }
+            .navigationSplitViewStyle(.balanced)
         }
-        .navigationSplitViewStyle(.balanced)
-        .onAppear { columns = RootView.hidesSidebar(app.page) ? .detailOnly : .doubleColumn }
+    }
+
+    var body: some View {
+        container
+        .onAppear { columns = RootView.defaultColumns(app.page, compact: sizeClass == .compact) }
         .onChange(of: app.page) { (_: Page, newPage: Page) in
             withAnimation(.easeInOut(duration: 0.25)) {
-                columns = RootView.hidesSidebar(newPage) ? .detailOnly : .doubleColumn
+                columns = RootView.defaultColumns(newPage, compact: sizeClass == .compact)
             }
+        }
+        .onChange(of: sizeClass) { (_: UserInterfaceSizeClass?, c: UserInterfaceSizeClass?) in
+            columns = RootView.defaultColumns(app.page, compact: c == .compact)
         }
         .fileImporter(isPresented: Binding(get: { app.showImporter }, set: { app.showImporter = $0 }),
                       allowedContentTypes: RootView.trainingTypes, allowsMultipleSelection: true) { result in
@@ -289,7 +318,9 @@ struct RootView: View {
         let locked: Bool = [.map, .analysis, .biomech].contains(e.page) && !(app.trainingOpened && app.selected != nil) && !app.captureMode
         return Button {
             app.page = e.page
-            if RootView.hidesSidebar(e.page) {
+            if sizeClass == .compact {
+                columns = .detailOnly              // iPhone: cierra el menú aunque la página sea la misma
+            } else if RootView.hidesSidebar(e.page) {
                 withAnimation(.easeInOut(duration: 0.25)) { columns = .detailOnly }
             }
         } label: {
@@ -432,7 +463,7 @@ private struct RootHeader: View {
                     Text("AVO").font(.system(size: 26, weight: .light)).foregroundStyle(Avo.silver)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("PERFORMANCE HORSE").font(.caption.weight(.semibold)).foregroundStyle(Avo.text)
-                        (Text("iPad · Advanced Analysis").foregroundColor(Avo.textDim)
+                        (Text("\(AvoDevice.name) · Advanced Analysis").foregroundColor(Avo.textDim)
                             + Text(" V2 PRO").foregroundColor(Avo.red).fontWeight(.semibold))
                             .font(.caption2)
                     }
@@ -461,6 +492,7 @@ private struct RootHeader: View {
             }
             .buttonStyle(.avoPrimary)
         }
+        .avoCompactLabels()
         .lineLimit(1)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

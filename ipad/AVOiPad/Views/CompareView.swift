@@ -69,6 +69,7 @@ struct CompareSelector: View {
 private struct CompareSelectorList: View {
     @Environment(AppModel.self) private var app
     var model: CompareModel
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         @Bindable var m = model
@@ -89,7 +90,8 @@ private struct CompareSelectorList: View {
                 Text("Ocultar entrenamientos sin recorrido (0 km)").font(.caption).foregroundStyle(Avo.text)
             }
             .tint(Avo.red)
-            ScrollView {
+            // iPhone: la tabla es más ancha que la pantalla → también se desplaza en horizontal
+            ScrollView(sizeClass == .compact ? [.vertical, .horizontal] : .vertical) {
                 LazyVStack(spacing: 0) {
                     ForEach(list) { (s: SessionItem) in
                         Button { model.toggle(s) } label: {
@@ -118,7 +120,7 @@ private struct CompareSelectorList: View {
             }
         }
         .padding(14)
-        .frame(width: 960)
+        .avoWidth(960)
         .frame(maxHeight: 560)
         .background(Avo.surface)
     }

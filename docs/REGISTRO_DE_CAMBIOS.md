@@ -24,6 +24,26 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-02 — iPad 1.0.0 — App universal: también funciona en iPhone y se adapta
+**Autor:** Claude (petición del usuario: «la app de iPad tenga versión iPhone también automática; tiene que funcionar en
+iPhone y adaptarse») · **Rama:** `claude/ipad-universal-iphone`
+**Qué cambia:**
+- `project.yml`: `TARGETED_DEVICE_FAMILY` "2" → **"1,2"** (misma app, mismo identificador y misma build de TestFlight
+  para iPad e iPhone).
+- `Info.plist`: orientaciones del iPhone (vertical y horizontal); las del iPad no cambian.
+- `RootView`: en ancho compacto (iPhone) el menú lateral se abre en una hoja con el botón ☰ y se cierra al elegir; la
+  cabecera muestra solo iconos. En el iPad todo sigue igual.
+- `Views/Adaptive.swift`: `AvoAdaptiveStack` (fila en iPad, columna en iPhone), `avoWidth` y `avoCompactLabels`.
+  Aplicado a los paneles fijos de análisis de carreras, vídeo de carrera, France Galop, selector del calendario y
+  comparación (que en iPhone también se desplaza en horizontal). El resto de pantallas ya tenían versión estrecha.
+- Pruebas `UniversalIPhoneTests`.
+**Aviso:** toca `Info.plist` y `project.yml` (aprobación del usuario antes de fusionar). Una vez publicada en App Store
+con iPhone, Apple no permite quitar el iPhone; hacen falta capturas de iPhone para la ficha.
+**No se ha tocado:** workflows, firmas, número de build. El CI sigue probando en el simulador del iPad.
+**Validación:** CI del iPad en la rama; NO VERIFICADO en iPhone.
+
+---
+
 ## 2026-12-02 — Motor 2.0.0-dev47 (KB-1 1.38.0, cardio 1.3.0, trabajo_pista 1.1.0, TRAINING 1.11.0) — Calidad de la velocidad GNSS GN1
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-02` (desde `develop`, sin PR de motor abiertos) · **Commits:** `cdca1d7`, `7fe742a` (PR #150) · **CI:** `build-equine-engine.yml` run 89 (`cdca1d7`) ✅ y run 90 (`7fe742a`) ✅ · iPad `build-avo-ipad.yml` run 269 (`7fe742a`, sin TestFlight) ✅
 **Qué cambia:** `src/gnss/speed_quality.cpp` nuevo (calidad_velocidad 1.0.0) → bloque `calidad_velocidad` en el análisis. **GN1 [I]:** época en movimiento (v ≥ 2 m/s) de confianza reducida si está en curva (|κ| ≥ 1/200 m y ≥ 2σκ; 200 m = recta en Parkes 2020 [E]) o con |a longitudinal| ≥ 0,5 m/s²; tiempos en curva, con aceleración alta y de baja confianza (sesión y tramo rápido ≥ 70 % de la v máxima); geometría RECTA (< 20 % de la distancia en curva) / CURVA (≥ 80 %) / MIXTA y confianza de cada parcial. **Cardio 1.3.0:** mesetas de la V200 con ≥ 50 % de épocas de baja confianza marcadas en `cardio.v200.gn1` (excluidas solo con `excluir_mesetas_v200`) y marca del cruce de 200 lpm. **Trabajo de pista 1.1.0:** `geometria_ultimos_200m` y `confianza_ultimos_200m` por trabajo. **Training 1.11.0:** el resumen lleva la geometría del último 200 m y VF2/VF3 comparan el último 200 m solo con trabajos de la misma geometría (`velocidad_final.misma_geometria_200m`). Opción nueva `calidad_velocidad` en `avo_eq_analyse_ex`. Todo INFO **sin calibrar**: nunca cambia el estado. iPad: la tarjeta «Velocidad final» indica si el último 200 m fue en recta, curva o mixto (`TrainingFinalSpeed.geometry200`).

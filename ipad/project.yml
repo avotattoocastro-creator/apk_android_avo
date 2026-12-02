@@ -32,7 +32,8 @@ targets:
       base:
         PRODUCT_NAME: AVO Horse
         PRODUCT_BUNDLE_IDENTIFIER: ${AVO_BUNDLE_ID}
-        TARGETED_DEVICE_FAMILY: "2"
+        # 02/12/2026: app universal (1 = iPhone, 2 = iPad). Una vez publicada con iPhone, App Store no deja quitarlo.
+        TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO
         INFOPLIST_FILE: AVOiPad/Resources/Info.plist
         CODE_SIGN_ENTITLEMENTS: AVOiPad/Resources/AVOiPad.entitlements

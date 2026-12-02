@@ -30,7 +30,7 @@ struct RaceVideoView: View {
         VStack(spacing: 0) {
             topBar
             Divider().overlay(Avo.line)
-            HStack(spacing: 0) {
+            AvoAdaptiveStack(alignment: .center, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
                     RaceVideoStage(model: model)
                     RaceVideoProgress(model: model)
@@ -56,7 +56,7 @@ struct RaceVideoView: View {
                     }
                     .padding(14)
                 }
-                .frame(width: 420)
+                .avoWidth(420, compactMaxHeight: 320)
                 .background(Avo.surface)
             }
         }
