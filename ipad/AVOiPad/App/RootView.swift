@@ -110,7 +110,8 @@ struct RootView: View {
         }
     }
 
-    var body: some View {
+    /// Contenedor con navegación, importador y avisos (separado de `body` para que el compilador lo resuelva rápido).
+    private var navigationRoot: some View {
         container
         .onAppear { columns = RootView.defaultColumns(app.page, compact: sizeClass == .compact) }
         .onChange(of: app.page) { (_: Page, newPage: Page) in
@@ -136,6 +137,10 @@ struct RootView: View {
         } message: {
             Text(app.alert?.message ?? "")
         }
+    }
+
+    var body: some View {
+        navigationRoot
         .sheet(isPresented: Binding(get: { app.stable.assignVisible }, set: { app.stable.assignVisible = $0 })) {
             AssignSheet()
                 .environment(app)
