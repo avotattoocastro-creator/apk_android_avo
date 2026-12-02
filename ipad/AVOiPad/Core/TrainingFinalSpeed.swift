@@ -97,6 +97,10 @@ struct TrainingFinalSpeed: Equatable {
     var distanceM: Double?
     var vMean: Double?
     var comparables: Int
+    /// GN1 (motor 2.0.0-dev47): geometría del último 200 m (RECTA | CURVA | MIXTA; vacío si no se conoce) y trabajos
+    /// comparables que quedaron fuera del par del 200 m por tener otra geometría.
+    var geometry200: String
+    var geometryExcluded: Int
     var pars: [FinalSpeedPar]
     var series: [FinalSpeedPoint]
     var marks: [FinalSpeedMark]
@@ -118,6 +122,8 @@ struct TrainingFinalSpeed: Equatable {
         distanceM = KbText.finite(J.num(u, "distancia_trabajo_m"))
         vMean = KbText.finite(J.num(u, "v_media"))
         comparables = J.int(J.num(u, "comparables") ?? 0)
+        geometry200 = J.str(u, "geometria_ultimos_200m")
+        geometryExcluded = J.int(J.num(u, "excluidas_por_geometria") ?? 0)
         pars = J.objs(u, "par").map { FinalSpeedPar($0) }
         series = J.objs(o, "serie").map {
             FinalSpeedPoint(date: J.str($0, "fecha"), session: J.str($0, "sesion"),
@@ -132,6 +138,16 @@ struct TrainingFinalSpeed: Equatable {
     }
 
     func par(_ metric: String) -> FinalSpeedPar? { pars.first { $0.metric == metric } }
+
+    /// «Último 200 m en recta» (GN1); nil si el motor no da la geometría.
+    var geometryText: String? {
+        switch geometry200 {
+        case "RECTA": return "Último 200 m en recta"
+        case "CURVA": return "Último 200 m en curva"
+        case "MIXTA": return "Último 200 m entre recta y curva"
+        default: return nil
+        }
+    }
 
     /// «1200 m a 15,00 m/s» o «sin datos».
     var effortText: String {
