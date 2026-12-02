@@ -223,7 +223,14 @@ CardioResult::TauFit fit_hr_recovery(const std::vector<double>& t, const std::ve
 
 void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const std::vector<double>& gv,
                 const std::vector<std::pair<double, double>>& gaps_in, double t_begin, double t_end, const CardioConfig& c,
-                CardioResult* r) {
+                CardioResult* r, const std::vector<uint8_t>* gnss_low, double gn1_low_fraction, bool gn1_exclude) {
+  // GN1 (KB 1.38.0): fracción de épocas GNSS de baja confianza en [a, b]; NaN sin máscara
+  auto gn1_low = [&](double a, double b) {
+    if (!gnss_low || gnss_low->size() != gt.size()) return std::nan("");
+    int k = 0, m = 0;
+    for (size_t q = 0; q < gt.size(); q++) if (gt[q] >= a - 1e-9 && gt[q] <= b + 1e-9) { k++; if ((*gnss_low)[q]) m++; }
+    return k ? (double)m / k : std::nan("");
+  };
   std::sort(beats.begin(), beats.end(), [](const EcgBeat& a, const EcgBeat& b) { return a.t < b.t; });
   std::vector<std::pair<double, double>> gaps = merge_intervals(gaps_in);
   const bool have_speed = !gt.empty() && gt.size() == gv.size();
@@ -500,6 +507,8 @@ void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const
       else {
         double cov, sp = window_mean(gt, gv, found, found + c.v200_hold_s, &cov);
         if (std::isfinite(sp) && cov >= 0.5) v.value = sp; else v.reason = "velocidad GNSS no utilizable en el cruce";
+        double lf = gn1_low(found, found + c.v200_hold_s);
+        if (std::isfinite(lf)) r->gn1_cross_low = lf >= gn1_low_fraction ? 1 : 0;
       }
     }
   }
@@ -538,7 +547,13 @@ void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const
             double sp = window_mean(gt, gv, w0, b, &cov);
             double hsum = 0; int hk = 0; double rrsum = 0;
             for (size_t q = 0; q < ht.size(); q++) if (ht[q] >= w0 && ht[q] <= b) { hsum += hv[q]; hk++; rrsum += 60.0 / hv[q]; }
-            if (std::isfinite(sp) && cov >= 0.8 && hk >= 3 && rrsum >= 0.8 * c.plateau_avg_s) { pts.push_back({sp, hsum / hk}); pt_t.push_back(w0); if (cf1) r->cf1_plateaus++; }
+            bool use = std::isfinite(sp) && cov >= 0.8 && hk >= 3 && rrsum >= 0.8 * c.plateau_avg_s;
+            if (use) {   // GN1: meseta en curva o con aceleración alta → marcada (y excluida solo si se pide)
+              r->gn1_plateaus++;
+              double lf = gn1_low(w0, b);
+              if (std::isfinite(lf) && lf >= gn1_low_fraction) { r->gn1_plateaus_low++; if (gn1_exclude) { r->gn1_plateaus_excluded++; use = false; } }
+            }
+            if (use) { pts.push_back({sp, hsum / hk}); pt_t.push_back(w0); if (cf1) r->cf1_plateaus++; }
           }
           i = last + 1;
         } else i++;
@@ -619,7 +634,8 @@ void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const
 
 // ------------------------------------------------------------------ sesión completa
 CardioResult analyse_cardio(const Session& s, const ClockMap& chest_to_gnss, const std::vector<double>& gnss_t,
-                            const std::vector<double>& gnss_v, const SyncConfig& sync, const CardioConfig& c) {
+                            const std::vector<double>& gnss_v, const SyncConfig& sync, const CardioConfig& c,
+                            const std::vector<uint8_t>* gnss_low, double gn1_low_fraction, bool gn1_exclude) {
   CardioResult r;
   if (!c.enabled || s.ecg.empty()) return r;
   r.present = true;
@@ -687,7 +703,8 @@ CardioResult analyse_cardio(const Session& s, const ClockMap& chest_to_gnss, con
   flush();
   if (!r.aligned_gnss) r.warnings.push_back("ECG sin alinear con el GNSS: tiempos en el reloj de la cincha, sin velocidad");
   if (std::isnan(t_begin)) return r;
-  analyse_rr(beats, r.aligned_gnss ? gnss_t : std::vector<double>(), r.aligned_gnss ? gnss_v : std::vector<double>(), gaps, t_begin, t_end, c, &r);
+  analyse_rr(beats, r.aligned_gnss ? gnss_t : std::vector<double>(), r.aligned_gnss ? gnss_v : std::vector<double>(), gaps, t_begin, t_end, c, &r,
+             r.aligned_gnss ? gnss_low : nullptr, gn1_low_fraction, gn1_exclude);
   return r;
 }
 
@@ -771,7 +788,10 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
       << ",\"etiqueta\":\"OFICIAL\",\"nota\":\"referencia institucional de la JRA, nunca una alerta\"}"
       << ",\"cf1\":{\"regla\":\"CF1\",\"activa\":" << (c.cf1_enabled ? "true" : "false") << ",\"mesetas_afectadas\":" << r.cf1_plateaus
       << ",\"descarte_s\":" << num(c.cf1_discard_s) << ",\"meseta_min_s\":" << num(c.cf1_min_s) << ",\"fraccion_rapida\":" << num(c.cf1_fast_fraction)
-      << ",\"salto_m_s\":" << num(c.cf1_jump_m_s) << ",\"etiquetas\":{\"tau_vo2\":\"E-r\",\"umbrales\":\"I\"}}}";
+      << ",\"salto_m_s\":" << num(c.cf1_jump_m_s) << ",\"etiquetas\":{\"tau_vo2\":\"E-r\",\"umbrales\":\"I\"}}"
+      << ",\"gn1\":{\"regla\":\"GN1\",\"mesetas\":" << r.gn1_plateaus << ",\"mesetas_baja_confianza\":" << r.gn1_plateaus_low
+      << ",\"mesetas_excluidas\":" << r.gn1_plateaus_excluded << ",\"cruce_baja_confianza\":" << (r.gn1_cross_low < 0 ? "null" : r.gn1_cross_low ? "true" : "false")
+      << ",\"etiqueta\":\"I\",\"nota\":\"mesetas o cruce en curva de radio < 200 m o con aceleración alta: velocidad GNSS de confianza reducida; sin calibrar\"}}";
   }
   o << ",\"avisos\":[";
   for (size_t i = 0; i < r.warnings.size(); i++) o << (i ? "," : "") << "\"" << esc(r.warnings[i]) << "\"";

@@ -103,7 +103,7 @@ std::vector<std::pair<std::string, std::string>> algorithm_versions() {
   return {{"motor", ENGINE_VERSION}, {"gnss", "1.1.0"}, {"aceleracion", KINEMATICS_VERSION}, {"curvas", CURVES_VERSION},
           {"cadencia", CADENCE_VERSION}, {GAIT_V1_ID, "1.0.1"}, {GAIT_V2_ID, "2.0.0"}, {"fusion", FUSION_VERSION},
           {"rendimiento", PERFORMANCE_VERSION}, {"eventos", EVENTS_VERSION}, {"simetria", SYMMETRY_VERSION}, {"trabajo_pista", RACING_VERSION},
-          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}};
+          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}};
 }
 
 std::string params_hash(const EngineConfig& c) {
@@ -129,6 +129,9 @@ std::string params_hash(const EngineConfig& c) {
   for (const auto& e : c.racing.manual_efforts_itow) { char x[64]; snprintf(x, sizeof(x), "|%.0f-%.0f", e.first, e.second); all += x; }
   { char x[160]; snprintf(x, sizeof(x), "|ECG%d|%g|%g|%g|%g|%g|%g|%g", c.cardio.enabled ? 1 : 0, c.cardio.band_lo_hz, c.cardio.band_hi_hz,
                           c.cardio.threshold_fraction, c.cardio.premature_pct, c.cardio.max_phase_bpm, c.cardio.recovery_bpm, c.cardio.v200_bpm); all += x; }
+  { const SpeedQualityConfig& q = c.racing.speed_quality; char x[160];
+    snprintf(x, sizeof(x), "|GN1|%d|%g|%g|%g|%g|%g|%g|%g|%g|%d", q.enabled ? 1 : 0, q.radius_max_m, q.kappa_k_sigma, q.accel_max_m_s2, q.min_speed_m_s,
+             q.fast_fraction, q.straight_max_fraction, q.curve_min_fraction, q.plateau_low_fraction, q.exclude_v200_plateaus ? 1 : 0); all += x; }
   { char x[96]; snprintf(x, sizeof(x), "|CG1|%g|%g|%d%d", c.cardio.trimp.hr_rest, c.cardio.trimp.hr_max, c.cardio.trimp.hr_rest_own ? 1 : 0, c.cardio.trimp.hr_max_own ? 1 : 0); all += x; }
   if (c.beach.any()) {   // AVO BEACH: líneas, alturas y curva de marea (resumida por FNV más abajo)
     char x[256];
@@ -194,7 +197,11 @@ Analysis analyse(const Session& s, const EngineConfig& c, const std::string& whe
   a.events = detect_events(in, c.events);
   a.racing = analyse_racing(a.gnss, a.imu, a.girth_to_gnss, chosen, s.imu_units, c.racing,
                             s.gnss.empty() ? NAN : (double)s.gnss[0].itow_ms); step();
-  a.cardio = analyse_cardio(s, a.chest_to_gnss, a.gnss.t, a.gnss.speed, c.sync, c.cardio); step();
+  a.speed_quality = analyse_speed_quality(a.gnss, c.racing.speed_quality);   // GN1 (KB 1.38.0)
+  a.cardio = analyse_cardio(s, a.chest_to_gnss, a.gnss.t, a.gnss.speed, c.sync, c.cardio, a.speed_quality.present ? &a.speed_quality.low : nullptr,
+                            c.racing.speed_quality.plateau_low_fraction, c.racing.speed_quality.exclude_v200_plateaus); step();
+  a.speed_quality.v200_plateaus = a.cardio.gn1_plateaus; a.speed_quality.v200_plateaus_low = a.cardio.gn1_plateaus_low;
+  a.speed_quality.v200_plateaus_excluded = a.cardio.gn1_plateaus_excluded; a.speed_quality.v200_cross_low = a.cardio.gn1_cross_low;
   a.beach = analyse_beach(s, a, c.beach);   // AVO BEACH 1.0.0: marea y franja automática (solo con opciones «marea» / «playa»)
   find_anomalies(a);
   assess_quality(s, a);
@@ -434,6 +441,7 @@ std::string to_json(const Analysis& a, const Session& s, const EngineConfig& c, 
   write_v2_blocks(o, a, s);
   o << ",\"trabajo_pista\":" << racing_json(a.racing, c.racing);
   o << ",\"cardio\":" << cardio_json(a.cardio, c.cardio, series);
+  o << ",\"calidad_velocidad\":" << speed_quality_json(a.speed_quality, c.racing.speed_quality);
   if (a.beach.present) o << ",\"entorno\":" << beach_json(a.beach);
   if (series) write_series(o, a, c);
   o << "}";

@@ -190,6 +190,30 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
     if (sm != 1 && sm != -1 && sm != 0) { *err = "signo_mano debe ser 1, -1 o 0"; return false; }
     o->cfg.racing.lead_sign = sm;
   }
+  // GN1 (KB 1.38.0): "calidad_velocidad": false | {"activa", "radio_max_m", "k_sigma_curvatura", "aceleracion_max_m_s2",
+  // "v_min_m_s", "fraccion_rapida", "fraccion_recta_max", "fraccion_curva_min", "fraccion_meseta_baja_confianza",
+  // "excluir_mesetas_v200"}. Umbrales de diseño [I] sin calibrar.
+  if (v.has("calidad_velocidad")) {
+    const auto& k = v["calidad_velocidad"];
+    auto& q = o->cfg.racing.speed_quality;
+    if (k.type == avoeq::json::Value::BOOL) q.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      q.enabled = k["activa"].boolean(true);
+      q.exclude_v200_plateaus = k["excluir_mesetas_v200"].boolean(q.exclude_v200_plateaus);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"radio_max_m", &q.radius_max_m, 30, 1000}, {"k_sigma_curvatura", &q.kappa_k_sigma, 0, 10},
+                      {"aceleracion_max_m_s2", &q.accel_max_m_s2, 0.05, 5}, {"v_min_m_s", &q.min_speed_m_s, 0.5, 10},
+                      {"fraccion_rapida", &q.fast_fraction, 0.1, 1}, {"fraccion_recta_max", &q.straight_max_fraction, 0, 1},
+                      {"fraccion_curva_min", &q.curve_min_fraction, 0, 1}, {"fraccion_meseta_baja_confianza", &q.plateau_low_fraction, 0.05, 1}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: calidad_velocidad.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (!(q.straight_max_fraction <= q.curve_min_fraction)) { *err = "calidad_velocidad: fraccion_recta_max debe ser ≤ fraccion_curva_min"; return false; }
+    } else { *err = "«calidad_velocidad» debe ser true/false o un objeto"; return false; }
+  }
   // training course: "recorrido" {salida, meta, salida_meta: {a:[lat,lon], b:[lat,lon], sentido}, geocerca:[[lat,lon],…], nombre}
   // or "plan_geocercas": the geocercas.json object written by AVO Windows / iPad (Lines with Role/Direction, Fences)
   if (!course_from_options(v, &o->cfg.racing.course, err)) return false;

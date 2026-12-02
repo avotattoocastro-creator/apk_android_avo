@@ -62,8 +62,29 @@ final class FinalSpeedTests: XCTestCase {
         XCTAssertEqual(p.parText, "Sin par propio (1 comparables)")
         XCTAssertEqual(p.clsText, "Sin par propio")
         XCTAssertEqual(f.notes.count, 1)
+        XCTAssertEqual(f.geometry200, "")
+        XCTAssertNil(f.geometryText)
+        XCTAssertEqual(f.geometryExcluded, 0)
         let none = TrainingFinalSpeed(nil)
         XCTAssertFalse(none.present || none.available)
         XCTAssertEqual(none.effortText, KbText.noData)
+    }
+
+    /// GN1 (motor 2.0.0-dev47): geometría del último 200 m y comparables excluidos por geometría.
+    func testGeometryOfLast200() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"disponible":true,"nivel":"INFO","validado":false,"cambia_estado":false,"motivo":null,
+            "ultima":{"fecha":"2026-12-01","sesion":"S5","superficie":"ARENA","franja":null,"tipo":"TRABAJO","distancia_trabajo_m":1200,
+            "v_media":15,"comparables":5,"excluidas":{"peso":0,"going":0,"jinete":0},
+            "geometria_ultimos_200m":"RECTA","excluidas_por_geometria":1,
+            "par":[{"metrica":"V_ULTIMOS_200M","regla":"VF3","unidad":"m/s","valor":14.25,"par":15.375,"de":0.19,"de_usada":0.19,"n":4,
+            "diferencia":-1.125,"diferencia_de":-5.9,"clase":"POR_DEBAJO"}]},
+            "serie":[],"marcas":[],"notas":[]}
+            """#)
+        let f = TrainingFinalSpeed(o)
+        XCTAssertEqual(f.geometry200, "RECTA")
+        XCTAssertEqual(f.geometryExcluded, 1)
+        XCTAssertEqual(f.geometryText, "Último 200 m en recta")
+        XCTAssertEqual(f.par("V_ULTIMOS_200M")?.n, 4)
     }
 }

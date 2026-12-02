@@ -79,6 +79,14 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   // invalid options and missing files: error code and JSON error, never a crash
   CHECK(avo_eq_analyse_ex(p, 1, "{\"modo\":\"MAGIA\"}", nullptr, &out) == 5); CHECK(json::parse(out, &v) && !v["error"].str().empty()); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{no json", nullptr, &out) == 5); avo_eq_free(out);
+  // GN1 (KB 1.38.0): opción calidad_velocidad (objeto o booleano; fuera de rango = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":{\"aceleracion_max_m_s2\":0.8,\"excluir_mesetas_v200\":true}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["calidad_velocidad"]["parametros"]["aceleracion_max_m_s2"].num() == 0.8 &&
+        v["calidad_velocidad"]["parametros"]["excluir_mesetas_v200"].boolean(false)); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["calidad_velocidad"]["presente"].boolean(true) == false); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":{\"radio_max_m\":5}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":7}", nullptr, &out) == 5); avo_eq_free(out);
   const char* missing[] = {"no_existe.avo"};
   CHECK(avo_eq_analyse_ex(missing, 1, nullptr, nullptr, &out) == 1); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(nullptr, 0, nullptr, nullptr, &out) == 2); avo_eq_free(out);

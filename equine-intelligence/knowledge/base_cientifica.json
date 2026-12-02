@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.37.0",
-  "fecha": "2026-12-01",
+  "version": "1.38.0",
+  "fecha": "2026-12-02",
   "razas": [
     "PSI",
     "ARABE"
@@ -197,6 +197,11 @@
       "fecha": "2026-12-01",
       "titulo": "Motor nocturno 01/12: error típico propio RB1, TE2 y MV1 (bloques de repetibilidad y cambio mínimo detectable)",
       "archivo": "estudios/2026-12-01_motor_error_tipico_rb1_te2_mv1.md"
+    },
+    {
+      "fecha": "2026-12-02",
+      "titulo": "Motor nocturno 02/12: calidad de la velocidad GNSS GN1 (curva, aceleración, mesetas de la V200 y geometría del último 200 m)",
+      "archivo": "estudios/2026-12-02_motor_calidad_velocidad_gnss_gn1.md"
     }
   ],
   "fuentes": [
@@ -5849,6 +5854,29 @@
       "estado": "IMPLEMENTADO",
       "opcion": "error_tipico",
       "nota": "KB 1.37.0, motor 2.0.0-dev46; fórmulas TE y CMD95 [E]; 7 d y ≥ 3 sesiones del diseño de Poinsard 2026 [E-r, trotones I-raza]; 21 d, ±5 °C, gl ≥ 2, TE mínimo 1 % y 4,5 % [I]; sin calibrar"
+    },
+    {
+      "id": "calidad_velocidad",
+      "valor": {
+        "radio_max_m": 200,
+        "k_sigma_curvatura": 2,
+        "aceleracion_max_m_s2": 0.5,
+        "v_min_m_s": 2,
+        "fraccion_rapida": 0.7,
+        "fraccion_recta_max": 0.2,
+        "fraccion_curva_min": 0.8,
+        "fraccion_meseta_baja_confianza": 0.5,
+        "excluir_mesetas_v200": false
+      },
+      "evidencia": "E / I",
+      "fuentes": [
+        "PARKES_2020_CURVAS_MANO",
+        "WITTE_2006",
+        "PARKES_2019_ANIMALS"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "calidad_velocidad",
+      "nota": "KB 1.38.0, motor 2.0.0-dev47; 200 m es la definición de recta de Parkes 2020 [E] usada como umbral [I]; 0,5 m/s², k = 2, 20/80 % y 50 % son de diseño [I]; sin calibrar"
     }
   ],
   "reglas": [
@@ -6464,6 +6492,23 @@
       "implementacion": "motor 2.0.0-dev45 (KB 1.36.0, training 1.9.0): src/training/final_speed.cpp → estado.velocidad_final (ultima, par, serie, marcas); resumen trabajo_pista.velocidad_final; opción «velocidad_final»",
       "falta": "calibrar el par y los cortes en DE con ≥ 4 trabajos comparables por caballo y superficie; anotar en la ficha lo que pidió el jinete (en mano / apretado) para separar comparables; par por pista concreta cuando haya varias de la misma superficie; Android y Windows",
       "nota": "INFO; descriptivo; no cambia el estado del caballo ni es una predicción de lesiones"
+    },
+    {
+      "id": "GNSS_CALIDAD_GN1",
+      "umbral": "GN1 velocidad GNSS de confianza reducida en épocas en movimiento (v ≥ 2 m/s) con curva de radio < 200 m (|κ| ≥ 1/200 y ≥ 2σκ) o |a longitudinal| ≥ 0,5 m/s²; parcial RECTA si < 20 % de su distancia en curva, CURVA si ≥ 80 %, MIXTA entre ambos; meseta de la V200 marcada si ≥ 50 % de sus épocas son de baja confianza (excluirla solo por opción); el último 200 m solo se compara con parciales de la misma geometría (VF2/VF3)",
+      "evidencia": "E (Parkes 2020: > 200 m = recta; Parkes 2019 y Witte 2006, cualitativo) / I-raza (Portas 2010, Guyard 2023) / I (todos los cortes)",
+      "fuentes": [
+        "PARKES_2020_CURVAS_MANO",
+        "PARKES_2019_ANIMALS",
+        "WITTE_2006",
+        "PORTAS_2010_GPS_GIROS",
+        "GUYARD_2023_ALOGO",
+        "SPENCE_2008_TURFTRAX"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.38.0 (estudio 20/11 17:09); sin cifra publicada de RTK a galope [NV]; INFO sin calibrar, nunca cambia el estado",
+      "implementacion": "motor 2.0.0-dev47: src/gnss/speed_quality.cpp → bloque calidad_velocidad del análisis (tiempos en curva, con aceleración alta y de baja confianza, tramo rápido, geometría de cada parcial, mesetas de la V200 marcadas/excluidas, cruce de 200 lpm); cardio 1.3.0 (cardio.v200.gn1); trabajo_pista 1.1.0 (geometria_ultimos_200m y confianza_ultimos_200m por trabajo); training 1.11.0 (VF2/VF3 del último 200 m solo con la misma geometría, opción velocidad_final.misma_geometria_200m); opción calidad_velocidad",
+      "falta": "calibrar los cortes (200 m, 0,5 m/s², 20/80 %) con fotocélulas cada 200 m en recta y curva (PROTOTIPO espalda RTK); decidir si las mesetas marcadas se excluyen por defecto; longitud de zancada solo por tramos ≥ 100–200 m; velocidad solo-IMU como relleno de cortes; geometría en la línea base de A8 y en el TE propio del último 200 m"
     }
   ],
   "pendiente_motor": [
@@ -6486,7 +6531,7 @@
     "NV1 (estudio 20/11 15:10, KB 1.17.0): subir severidad de A7/A8 solo con persistencia en ≥ 3 sesiones comparables (Hall 2026 StrideSAFE [E-r]: VPP 0,08–0,09 de una carrera frente a 0,74 con 3 salidas seguidas); [I], sin implementar",
     "CF1 (estudio 20/11 16:10, KB 1.18.0): en mesetas cerca del galope de trabajo o tras un salto grande de velocidad, descartar 30 s y exigir meseta ≥ 45–60 s para la V200 (τ del VO₂ 10→21 s sobre el umbral, Langsetmo 1997 [E-r]; deriva 204→221 lpm, Evans & Rose 1988 [E-r²]); [I], sin implementar hasta leer las fuentes completas · HECHO en 2.0.0-dev40 (KB 1.33.0): mesetas rápidas o tras salto ≥ 3 m/s con 30 s de descarte y ≥ 45 s, activo por defecto (opción cf1 en CardioConfig)",
     "CF2 (estudio 20/11 16:10): τ de recuperación de la FC solo como tendencia del propio caballo (exponencial sobre 1–10 min sin el primer minuto); nunca con valores de referencia (τ de PSI [NV]; solo ponis, Rugh 1992); velocidad de recuperación como covariable · HECHO en 2.0.0-dev40: cardio.cinetica.recuperacion_tau y tendencia en estado.cinetica_fc (INFO, sin calibrar)",
-    "GN1 (estudio 20/11 17:09, KB 1.19.0): calidad de la velocidad GNSS: menor confianza en tramos con radio < 200 m o aceleración longitudinal alta; no usarlos como mesetas de V200; comparar parciales de 200 m (A8) solo con igual geometría; longitud de zancada solo promediada por tramos ≥ 100–200 m (error ≈ 1–1,5 % [I]); velocidad solo-IMU únicamente como relleno de cortes cortos",
+    "GN1 (estudio 20/11 17:09, KB 1.19.0): calidad de la velocidad GNSS: menor confianza en tramos con radio < 200 m o aceleración longitudinal alta; no usarlos como mesetas de V200; comparar parciales de 200 m (A8) solo con igual geometría; longitud de zancada solo promediada por tramos ≥ 100–200 m (error ≈ 1–1,5 % [I]); velocidad solo-IMU únicamente como relleno de cortes cortos · PARCIAL en 2.0.0-dev47 (KB 1.38.0): calidad_velocidad por época y parcial (curva R < 200 m con |κ| ≥ 2σκ, |a| ≥ 0,5 m/s²), mesetas de la V200 marcadas (excluir es opción), geometría del último 200 m y VF2/VF3 solo con la misma geometría; falta la longitud de zancada por tramos ≥ 100–200 m, la velocidad solo-IMU como relleno y A8 por geometría en la línea base",
     "ML1 (estudio 20/11 17:09): mano de galope EXPERIMENTAL desde la IMU de la cincha (fase de balanceo/guiñada respecto al pico vertical, curvatura RTK como a priori) hasta validar con vídeo ≥ 120 fps; % de zancadas en mano incorrecta en curva y % de tiempo por mano, recta y curva por separado; sentido de la pista como campo y criterio de comparables; nunca como riesgo de lesión",
     "AU1 (estudio 20/11 18:09, KB 1.20.0): no citar fuentes con duplicado_de en reglas nuevas (usar la canónica) ni fuentes con acceso SIN_AUDITAR como base de un cambio de lógica hasta reclasificarlas; prueba futura que lo compruebe al empaquetar la KB [I]",
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
@@ -6795,6 +6840,11 @@
       "version": "1.37.0",
       "fecha": "2026-12-01",
       "cambio": "Error típico propio RB1/TE2/MV1 implementado (motor 2.0.0-dev46, training 1.10.0): estado.error_tipico con TE propio por métrica en bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d, temperatura), cambio mínimo detectable al 95 %, TE2 por defecto (3 % estandarizada, 4,5 % no) y comparación del umbral fijo de A7/A8 con el ruido propio; A9 usa el TE propio de su línea base; RB1 PARCIAL, TE2 y MV1 IMPLEMENTADO; parámetro error_tipico; todo sin calibrar"
+    },
+    {
+      "version": "1.38.0",
+      "fecha": "2026-12-02",
+      "cambio": "GN1 implementado como PARCIAL (motor 2.0.0-dev47, cardio 1.3.0, trabajo_pista 1.1.0, training 1.11.0): calidad de la velocidad GNSS por época y parcial (curva R < 200 m, |a| ≥ 0,5 m/s²), mesetas de la V200 en baja confianza marcadas (excluir por opción), geometría del último 200 m y VF2/VF3 solo con la misma geometría; regla GNSS_CALIDAD_GN1 y parámetro calidad_velocidad; todo INFO sin calibrar"
     }
   ]
 }

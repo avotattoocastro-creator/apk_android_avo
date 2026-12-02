@@ -13,7 +13,8 @@ struct FinalSpeedCard: View {
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 10)], spacing: 10) {
                     AvoMetric(label: "Trabajo de referencia", value: fs.effortText,
-                              caption: (fs.lastDate.isEmpty ? "" : dateText(fs.lastDate) + " · ") + (fs.surface.isEmpty ? "superficie sin anotar" : fs.surface.lowercased()))
+                              caption: (fs.lastDate.isEmpty ? "" : dateText(fs.lastDate) + " · ") + (fs.surface.isEmpty ? "superficie sin anotar" : fs.surface.lowercased())
+                                  + (fs.geometryText.map { " · " + $0.lowercased() } ?? ""))
                     ForEach(fs.pars) { (p: FinalSpeedPar) in
                         AvoMetric(label: p.title, value: p.valueText, caption: p.parText + " · " + p.clsText,
                                   accent: p.cls == "POR_DEBAJO" ? Avo.warn : Avo.text)

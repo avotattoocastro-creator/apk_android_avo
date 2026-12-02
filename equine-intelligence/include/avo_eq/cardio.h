@@ -37,7 +37,7 @@
 
 namespace avoeq {
 
-static const char* const CARDIO_VERSION = "1.2.0";   // 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
+static const char* const CARDIO_VERSION = "1.3.0";   // 1.3.0: GN1, mesetas de la V200 en tramos de velocidad GNSS de baja confianza (KB 1.38.0); 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
 static const char* const CARDIO_DETECTOR_ID = "AVO_ECG_S_ANCHOR_V1";
 static const char* const V200_METHOD_CROSSING = "CRUCE_200_10S";
 static const char* const V200_METHOD_REGRESSION = "REGRESION_FC_VELOCIDAD";
@@ -161,6 +161,9 @@ struct CardioResult {
   struct TauFit { double tau_s = NAN, asymptote = NAN, amplitude = NAN, r2 = NAN, coverage = NAN; int points = 0; std::string reason; } tau;   // CF2
   double thr100_s = NAN;    // RC1
   int cf1_plateaus = 0;     // mesetas a las que se aplicó CF1
+  // GN1 (KB 1.38.0): mesetas de la regresión en tramos de velocidad GNSS de baja confianza (−1/0 sin máscara GN1)
+  int gn1_plateaus = 0, gn1_plateaus_low = 0, gn1_plateaus_excluded = 0;
+  int gn1_cross_low = -1;   // −1 sin cruce o sin máscara; 0/1 si el cruce de 200 lpm cae en baja confianza
   std::vector<std::string> warnings;
 };
 
@@ -177,11 +180,13 @@ std::vector<EcgBeat> detect_beats(const std::vector<double>& mv, double fs, cons
 // gnss_t / gnss_v: tiempo (s) y velocidad (m/s, NaN si no es utilizable); pueden estar vacíos.
 // gap_t0 / gap_t1: intervalos sin señal (artefacto) en la misma escala de tiempo.
 void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gnss_t, const std::vector<double>& gnss_v,
-                const std::vector<std::pair<double, double>>& gaps, double t_begin, double t_end, const CardioConfig& c, CardioResult* r);
+                const std::vector<std::pair<double, double>>& gaps, double t_begin, double t_end, const CardioConfig& c, CardioResult* r,
+                const std::vector<uint8_t>* gnss_low = nullptr, double gn1_low_fraction = 0.5, bool gn1_exclude = false);
 
 // Análisis completo de la sesión (ECG de Session::ecg). chest_to_gnss: mapa del pecho al GNSS (puede estar vacío).
 CardioResult analyse_cardio(const Session& s, const ClockMap& chest_to_gnss, const std::vector<double>& gnss_t,
-                            const std::vector<double>& gnss_v, const SyncConfig& sync, const CardioConfig& c);
+                            const std::vector<double>& gnss_v, const SyncConfig& sync, const CardioConfig& c,
+                            const std::vector<uint8_t>* gnss_low = nullptr, double gn1_low_fraction = 0.5, bool gn1_exclude = false);
 
 // Bloque "cardio" del JSON avo-equine-analysis (series = épocas y latidos incluidos).
 std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool series);
