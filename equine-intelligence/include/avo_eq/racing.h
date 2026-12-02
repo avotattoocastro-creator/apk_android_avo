@@ -21,12 +21,13 @@
 #include <vector>
 #include "avo_eq/gnss.h"
 #include "avo_eq/motion.h"
+#include "avo_eq/speed_quality.h"
 #include "avo_eq/sync.h"
 #include "avo_eq/types.h"
 
 namespace avoeq {
 
-static const char* const RACING_VERSION = "1.0.0";
+static const char* const RACING_VERSION = "1.1.0";   // 1.1.0: GN1, geometría y confianza del último 200 m de cada trabajo (KB 1.38.0)
 
 struct BreedProfile {
   std::string name = "GENERICO";     // GENERICO | PSI | ARABE
@@ -59,6 +60,7 @@ struct CourseConfig {
 
 struct RacingConfig {
   BreedProfile breed;
+  SpeedQualityConfig speed_quality;  // GN1 (KB 1.38.0): calidad de la velocidad GNSS (también para la V200 y el análisis)
   CourseConfig course;
   double split_m = 200.0;            // parciales (201.168 = furlong)
   double effort_min_s = 10.0;        // duración mínima de un trabajo
@@ -113,6 +115,7 @@ struct Effort {
   double vmax = NAN, t_to_vmax_s = NAN, dist_above_90_m = NAN, accel_max = NAN;
   double v_last_200 = NAN, v_last_400 = NAN, fatigue_pct = NAN;   // caída: (vmax − media últimos 200 m) / vmax
   double last_200_s = NAN, last_400_s = NAN;
+  SegmentGeometry last_200_geometry;  // GN1: geometría del último 200 m (RECTA | CURVA | MIXTA)
   double last_600_s = NAN, v_last_600 = NAN;   // KB-1 1.1.0: velocidad final de Schrurs 2024 (últimos 600 m)
   std::vector<Sectional> sectionals;
   std::vector<BestSplit> best;

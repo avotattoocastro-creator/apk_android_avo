@@ -47,6 +47,23 @@ cada 5 s) y `latidos_rr` ([t, RR, candidato]). Tiempos en s GNSS desde la primer
 (`formula`, `coeficientes`, `fc_reposo`, `fc_max`), `histograma_fc` (`ancho_lpm` 5, `s`: [[límite inferior lpm, segundos], …]
 solo intervalos con tiempo) y `nota`. Opciones nuevas de `avo_eq_analyse_ex`: `fc_reposo_lpm` (20–60) y `fc_max_lpm` (150–260).
 
+**Calidad de la velocidad GNSS 1.0.0 (motor 2.0.0-dev47, KB 1.38.0, GN1) — ficha 13:** bloque nuevo
+`calidad_velocidad` en el análisis, siempre presente: `presente`, `version`, `regla` GN1, `parametros` (`radio_max_m`,
+`radio_max_etiqueta` E/I, `k_sigma_curvatura`, `aceleracion_max_m_s2`, `aceleracion_max_etiqueta` I, `v_min_m_s`,
+`fraccion_rapida`, `fraccion_recta_max`, `fraccion_curva_min`, `fraccion_meseta_baja_confianza`, `excluir_mesetas_v200`,
+`etiqueta` I, `calibrado: false`); sin movimiento solo `motivo`. Con datos: `en_movimiento_s`, `en_curva_s`,
+`aceleracion_alta_s`, `baja_confianza_s`, `fraccion_baja_confianza`, `tramo_rapido` (`v_desde_m_s`, `duracion_s`,
+`baja_confianza_s`, `fraccion_baja_confianza`), `parciales` (`recta`, `curva`, `mixta`, `lista[]` con `t0`, `t1`,
+`geometria` RECTA | CURVA | MIXTA, `confianza` ALTA | REDUCIDA, `fraccion_curva`, `fraccion_aceleracion`, `radio_min_m`,
+`aceleracion_abs_max_m_s2`), `v200` (`mesetas`, `mesetas_baja_confianza`, `mesetas_excluidas`, `cruce_baja_confianza`
+true | false | null), `nivel` INFO y `texto`. `procedencia.algoritmos.calidad_velocidad` = 1.0.0. **Cardio 1.3.0:**
+`cardio.v200.gn1` (`regla`, `mesetas`, `mesetas_baja_confianza`, `mesetas_excluidas`, `cruce_baja_confianza`, `etiqueta`,
+`nota`). **Trabajo de pista 1.1.0:** cada trabajo añade `geometria_ultimos_200m` y `confianza_ultimos_200m` (`null` sin
+último 200 m). Opción nueva de `avo_eq_analyse_ex`: `calidad_velocidad` (true/false u objeto con las claves de
+`parametros` y `activa`; fuera de rango = error 5). **Training 1.11.0:** el resumen añade
+`trabajo_pista.velocidad_final.geometria_ultimos_200m`; `estado.velocidad_final.ultima` añade `geometria_ultimos_200m` y
+`excluidas_por_geometria`, y `parametros` añade `misma_geometria_200m` (opción `velocidad_final.misma_geometria_200m`).
+
 ## Análisis de entrenamientos (AVO Training Analytics 1.0.0) — ficha 12
 API: `avo_eq_training_summary(analisis_json, extra_json, &json)` y `avo_eq_training_analyse(entrada_json, opciones_json, cancel, &json)`.
 Mismos códigos de retorno; el texto se libera con `avo_eq_free`.

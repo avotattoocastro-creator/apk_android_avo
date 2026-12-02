@@ -223,6 +223,16 @@ están **sin calibrar**. Para calibrarlos:
 - Con ≥ 3 bloques por caballo, comparar el TE propio de V200 con el 3 % por defecto y el CMD95 de la zancada con los
   10 cm de A7.
 
+## 6 nonies. Calidad de la velocidad GNSS en curva (motor 2.0.0-dev47)
+GN1 marca la velocidad de la espalda como de confianza reducida en curvas de radio < 200 m y con \|a\| ≥ 0,5 m/s²; los
+cortes están **sin calibrar**. Para calibrarlos:
+- **Fotocélulas o puertas de cronometraje cada 200 m** en una recta y en una curva de la misma pista (radio medido),
+  con la espalda RTK (FIX ≥ 90 %): comparar la velocidad media GNSS de cada parcial con la de las fotocélulas.
+- Hacer el mismo trabajo **a ritmo constante** y **acelerando/frenando** para ver desde qué \|a\| crece el error.
+- Anotar el **sentido de la pista** (horario o antihorario) y el radio de las curvas en la ficha de la pista.
+- Con ≥ 10 parciales por geometría: decidir el radio y la aceleración de corte y si las mesetas marcadas de la V200 se
+  excluyen por defecto (`excluir_mesetas_v200`).
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

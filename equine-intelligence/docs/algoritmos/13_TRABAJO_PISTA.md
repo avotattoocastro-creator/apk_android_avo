@@ -174,6 +174,32 @@ Con 2 comparables (las demás de otra distancia, otro tipo u otra superficie) sa
 Lo que pidió el jinete cambia el final («en mano» frente a «apretado»): sin ese dato en la ficha, comparar solo
 trabajos del mismo tipo. No es una predicción de lesiones ni cambia el estado del caballo.
 
+## Calidad de la velocidad GNSS GN1 (motor 2.0.0-dev47, trabajo_pista 1.1.0, KB-1 1.38.0)
+La velocidad GNSS de la espalda es menos exacta en curva y cuando el caballo acelera o frena: el GPS a 10 Hz infraestima
+la velocidad en curvas cerradas (Parkes 2019 [E]) y Witte 2006 [E] descarta las zancadas con aceleraciones rápidas. No
+hay ninguna cifra publicada de RTK a galope [NV], así que los cortes son de diseño y **sin calibrar**
+(`src/gnss/speed_quality.cpp`, opción `calidad_velocidad`).
+
+| Elemento | Fórmula / criterio | Defecto | Etiqueta |
+|---|---|---|---|
+| Época en curva | v ≥ `v_min_m_s` y \|κ\| ≥ 1/`radio_max_m` y \|κ\| ≥ `k_sigma_curvatura`·σκ (κ = ω/v de la espalda) | 200 m, k = 2, 2 m/s | 200 m = recta en Parkes 2020 [E]; como umbral [I] |
+| Época con aceleración alta | \|a longitudinal\| ≥ `aceleracion_max_m_s2` | 0,5 m/s² | I |
+| Baja confianza | curva **o** aceleración alta | — | I |
+| Geometría de un tramo | fracción de su **distancia** en curva: < `fraccion_recta_max` → RECTA; ≥ `fraccion_curva_min` → CURVA; si no, MIXTA. Confianza ALTA si < 20 % de la distancia es de baja confianza | 0,20 / 0,80 | I |
+| Mesetas de la V200 | meseta marcada si ≥ `fraccion_meseta_baja_confianza` de sus épocas GNSS son de baja confianza; se excluye **solo** con `excluir_mesetas_v200` | 0,5; `false` | I |
+| Último 200 m | cada trabajo lleva `geometria_ultimos_200m` y `confianza_ultimos_200m`; VF2/VF3 comparan el último 200 m solo con trabajos de la misma geometría (los resúmenes sin geometría siguen contando) | `velocidad_final.misma_geometria_200m` = true | I |
+
+**Ejemplo (a mano y en `tests/test_speed_quality.cpp`).** 20 s a 10 m/s (200 m): 10 s rectos y 10 s en curva de
+R = 100 m (κ = 0,01 1/m, σκ = 0,001 → 0,01 ≥ 0,005 y ≥ 0,002: curva). El tramo completo tiene 100 m de 200 en curva →
+fracción 0,5 → **MIXTA**, confianza REDUCIDA, radio mínimo 100 m. El tramo [0 s, 11,765 s] tiene 17,65 m de curva sobre
+117,65 m → 0,15 < 0,20 → **RECTA**. Con |a| = 0,6 m/s² en los 5 últimos segundos: tiempo en movimiento 20,1 s, en curva
+10,1 s, con aceleración alta 5,1 s, baja confianza 10,1 s (la aceleración cae dentro de la curva) → fracción 0,50.
+VF3: si el último 200 m de hoy es RECTA y uno de los cinco trabajos anteriores lo hizo en CURVA, el par sale de los otros
+cuatro (15,30 · 15,60 · 15,15 · 15,45 m/s → mediana **15,375 m/s**, n = 4) y la nota dice cuántos quedaron fuera.
+
+Todo es **INFO**: no cambia el estado del caballo ni es una predicción de lesiones. Probado solo con datos sintéticos;
+**NO VERIFICADO** con caballos reales.
+
 ## Base científica KB-1 (18/11/2026)
 - El perfil árabe compara la zancada a **13 y 14 m/s** (antes 13 y 15) y los perfiles llevan `v_carrera` (PSI 16,7; árabe 14,5).
 - Bloque nuevo `base_cientifica`: bandas relativas al ritmo de carrera, contadores de Verheyen y fatiga ósea por zancada. Ficha 14.

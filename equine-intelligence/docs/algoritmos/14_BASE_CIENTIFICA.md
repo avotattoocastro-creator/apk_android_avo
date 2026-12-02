@@ -499,6 +499,15 @@ Regla nueva `CINETICA_FC_CF1_CF2` (IMPLEMENTADO); `RECUPERACION_RC1` pasa a IMPL
 [E-r], JRA informe 134 (THR100, 200 s) [OFICIAL]; todos los cortes y umbrales son [I]. Todo INFO: no sube el estado.
 Estudio: `knowledge/estudios/2026-11-27_motor_cinetica_fc_cf_wu_rc1.md`.
 
+## 3 nonies. Calidad de la velocidad GNSS GN1 (KB-1 1.38.0, motor 2.0.0-dev47)
+GN1 pasa a **PARCIAL** (regla `GNSS_CALIDAD_GN1`, parámetro `calidad_velocidad`): épocas en curva (R < 200 m con
+\|κ\| ≥ 2σκ) o con \|a\| ≥ 0,5 m/s² = velocidad de confianza reducida; geometría RECTA/CURVA/MIXTA de cada parcial y del
+último 200 m de cada trabajo; mesetas de la V200 en baja confianza marcadas (excluirlas es opción); VF2/VF3 comparan el
+último 200 m solo con la misma geometría. 200 m es la definición de recta de Parkes 2020 [E]; el resto de cortes es [I] y
+está sin calibrar. Detalle, fórmulas y ejemplo en la ficha 13 (§ Calidad de la velocidad GNSS GN1). Falta: zancada solo
+por tramos ≥ 100–200 m, velocidad solo-IMU como relleno de cortes, geometría en la línea base de A8 y en el TE del último
+200 m, y la calibración con fotocélulas.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

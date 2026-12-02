@@ -293,6 +293,7 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
       if (!std::isnan(v) && e["tipo"].str() == "TRABAJO_RAPIDO" && v > best_vf_v) {
         best_vf_v = v; R.vf_dist_m = nnum(e["distancia_m"]); R.vf_v_mean = nnum(e["v_media"]);
         R.vf_v_last_200 = nnum(e["v_ultimos_200m"]); R.vf_v_last_400 = nnum(e["v_ultimos_400m"]); R.vf_v_last_600 = nnum(e["v_ultimos_600m"]);
+        R.vf_geom_200 = e["geometria_ultimos_200m"].str("");   // GN1 (KB 1.38.0)
       }
       if (!std::isnan(v) && v > best_v) { best_v = v; R.fatigue_pct = nnum(e["indice_caida_pct"]); R.sf_at_vmax = nnum(e["f_en_v_max_hz"]); R.sl_at_vmax = nnum(e["l_en_v_max_m"]); }
       for (int k = 0; k < 2; k++) {
@@ -410,7 +411,8 @@ std::string training_summary_to_json(const SessionSummary& s) {
       << ",\"v_ultimos_600m\":" << num(R.v_last_600);
     if (std::isfinite(R.vf_v_mean))
       o << ",\"velocidad_final\":{\"distancia_m\":" << num(R.vf_dist_m) << ",\"v_media\":" << num(R.vf_v_mean) << ",\"v_ultimos_200m\":" << num(R.vf_v_last_200)
-        << ",\"v_ultimos_400m\":" << num(R.vf_v_last_400) << ",\"v_ultimos_600m\":" << num(R.vf_v_last_600) << "}";
+        << ",\"v_ultimos_400m\":" << num(R.vf_v_last_400) << ",\"v_ultimos_600m\":" << num(R.vf_v_last_600)
+        << ",\"geometria_ultimos_200m\":" << (R.vf_geom_200.empty() ? std::string("null") : "\"" + json::escape(R.vf_geom_200) + "\"") << "}";
     o << ",\"referencia\":[";
     for (int k = 0; k < 2; k++) o << (k ? "," : "") << "{\"v\":" << num(R.ref_speed[k]) << ",\"f_hz\":" << num(R.sf_ref[k]) << ",\"l_m\":" << num(R.sl_ref[k]) << "}";
     o << "],\"f_en_v_max_hz\":" << num(R.sf_at_vmax) << ",\"l_en_v_max_m\":" << num(R.sl_at_vmax) << ",\"desplazamiento_vertical_m\":" << num(R.vert_disp_m)
@@ -489,7 +491,8 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     R.v_last_600 = nnum(rc["v_ultimos_600m"]);
     { const json::Value& vf = rc["velocidad_final"];   // VF1 (TRAINING 1.9.0); ausente en resúmenes anteriores
       R.vf_dist_m = nnum(vf["distancia_m"]); R.vf_v_mean = nnum(vf["v_media"]); R.vf_v_last_200 = nnum(vf["v_ultimos_200m"]);
-      R.vf_v_last_400 = nnum(vf["v_ultimos_400m"]); R.vf_v_last_600 = nnum(vf["v_ultimos_600m"]); }
+      R.vf_v_last_400 = nnum(vf["v_ultimos_400m"]); R.vf_v_last_600 = nnum(vf["v_ultimos_600m"]);
+      R.vf_geom_200 = vf["geometria_ultimos_200m"].str(""); }
     for (int k = 0; k < 2; k++) { R.ref_speed[k] = nnum(rc["referencia"][k]["v"]); R.sf_ref[k] = nnum(rc["referencia"][k]["f_hz"]); R.sl_ref[k] = nnum(rc["referencia"][k]["l_m"]); }
     R.sf_at_vmax = nnum(rc["f_en_v_max_hz"]); R.sl_at_vmax = nnum(rc["l_en_v_max_m"]); R.vert_disp_m = nnum(rc["desplazamiento_vertical_m"]);
     R.impacts = (int)rc["eventos"]["impactos_atipicos"].num(0); R.lateral_jolts = (int)rc["eventos"]["laterales_bruscos"].num(0);
@@ -805,6 +808,7 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     if (k.type == json::Value::BOOL) P.enabled = k.b;
     else if (k.type == json::Value::OBJ) {
       P.enabled = k["activa"].boolean(true);
+      P.same_geometry_200 = k["misma_geometria_200m"].boolean(P.same_geometry_200);   // GN1 (KB 1.38.0)
       const D kd[] = {{"fs200_min_trabajo_m", &P.fs200_min_effort_m, 200, 5000}, {"fs600_min_trabajo_m", &P.fs600_min_effort_m, 600, 5000},
                       {"distancia_comparable_pct", &P.distance_match_pct, 0, 100}, {"clase_de", &P.class_sd, 0.1, 5},
                       {"marca_de", &P.mark_sd, 0.1, 5}, {"de_minima_pct", &P.sd_floor_pct, 0, 10}, {"de_minima_v_m_s", &P.sd_floor_v, 0, 2}};

@@ -84,6 +84,7 @@ FinalSpeedStatus training_final_speed(const std::vector<SessionSummary>& ok, lon
   f.last_id = s.id; f.last_day = s.day; f.surface = s.surface; f.band = s.beach_band; f.type = session_kind(s);
   f.dist_m = s.race.vf_dist_m; f.v_mean = s.race.vf_v_mean; f.v200 = s.race.vf_v_last_200; f.v400 = s.race.vf_v_last_400; f.v600 = s.race.vf_v_last_600;
   f.fs200 = fs200(s); f.fs600 = fs600(s);
+  f.geom200 = s.race.vf_geom_200;
   // VF2: comparables (j < li) por superficie, franja, tipo, distancia, ventana y condiciones mecánicas (PC2, GO1)
   std::vector<size_t> idx = training_comparables(ok, (size_t)li, CondUse::MECANICA, [&](const SessionSummary& z) {
     if (!has(z) || z.surface != s.surface || z.beach_band != s.beach_band || z.counts_as_race() != s.counts_as_race()) return false;
@@ -104,7 +105,17 @@ FinalSpeedStatus training_final_speed(const std::vector<SessionSummary>& ok, lon
     FsPar p; p.metric = m.id; p.last = m.get(s);
     if (!std::isfinite(p.last)) continue;
     std::vector<double> x;
-    for (size_t j : comp) { double v = m.get(ok[j]); if (std::isfinite(v)) x.push_back(v); }
+    // GN1 (KB 1.38.0) [I]: el último 200 m solo se compara con parciales de la misma geometría (recta, curva o mixta);
+    // las sesiones sin geometría (resúmenes anteriores) siguen contando
+    const bool by_geom = P.same_geometry_200 && !s.race.vf_geom_200.empty() && p.metric != "FS_600_PCT";
+    int geo_out = 0;
+    for (size_t j : comp) {
+      double v = m.get(ok[j]);
+      if (!std::isfinite(v)) continue;
+      if (by_geom && !ok[j].race.vf_geom_200.empty() && ok[j].race.vf_geom_200 != s.race.vf_geom_200) { geo_out++; continue; }
+      x.push_back(v);
+    }
+    if (geo_out > f.geom_excluded) f.geom_excluded = geo_out;
     p.n = (int)x.size();
     if (p.n < P.min_sessions) { p.cls = "SIN_PAR"; f.pars.push_back(p); continue; }
     p.par = median(x); p.sd = sample_sd(x);
@@ -132,6 +143,9 @@ FinalSpeedStatus training_final_speed(const std::vector<SessionSummary>& ok, lon
                       num(P.distance_match_pct, 0) + " %) para tener el par propio");
   if (!std::isfinite(f.fs600) && std::isfinite(f.dist_m) && f.dist_m < P.fs600_min_effort_m)
     f.notes.push_back("trabajo de " + num(f.dist_m, 0) + " m: el FS % de los últimos 600 m necesita al menos " + num(P.fs600_min_effort_m, 0) + " m");
+  if (f.geom_excluded > 0)
+    f.notes.push_back(std::to_string(f.geom_excluded) + " trabajos comparables con el último 200 m en otra geometría (" + f.geom200 +
+                      " en esta sesión) quedan fuera del par del 200 m (GN1, sin calibrar)");
   if (f.count.weight + f.count.going + f.count.rider > 0)
     f.notes.push_back("sesiones fuera del par por condiciones: " + std::to_string(f.count.weight) + " por peso cargado, " + std::to_string(f.count.going) +
                       " por going y " + std::to_string(f.count.rider) + " de otro jinete (PC2/GO1)");
@@ -147,10 +161,10 @@ std::string training_final_speed_json(const FinalSpeedStatus& f, const TrainingC
     << ",\"fs200_min_trabajo_m\":" << num(P.fs200_min_effort_m) << ",\"fs600_min_trabajo_m\":" << num(P.fs600_min_effort_m)
     << ",\"distancia_comparable_pct\":" << num(P.distance_match_pct) << ",\"clase_de\":" << num(P.class_sd) << ",\"marca_de\":" << num(P.mark_sd)
     << ",\"de_minima_pct\":" << num(P.sd_floor_pct) << ",\"de_minima_v_m_s\":" << num(P.sd_floor_v) << ",\"dias_marcas\":" << P.marks_days
-    << ",\"dias_serie\":" << P.series_days
+    << ",\"dias_serie\":" << P.series_days << ",\"misma_geometria_200m\":" << (P.same_geometry_200 ? "true" : "false")
     << ",\"etiquetas\":{\"formula_fs_pct\":\"E\",\"par_propio\":\"I\",\"dias_ventana\":\"I\",\"min_sesiones\":\"I\",\"max_sesiones\":\"I\","
        "\"fs200_min_trabajo_m\":\"I\",\"fs600_min_trabajo_m\":\"I\",\"distancia_comparable_pct\":\"E/I\",\"clase_de\":\"I\",\"marca_de\":\"I\","
-       "\"de_minima_pct\":\"I\",\"de_minima_v_m_s\":\"E/I\",\"unidad_200m\":\"E\"}}";
+       "\"de_minima_pct\":\"I\",\"de_minima_v_m_s\":\"E/I\",\"unidad_200m\":\"E\",\"misma_geometria_200m\":\"I\"}}";
   o << ",\"ultima\":";
   if (!f.available) o << "null";
   else {
@@ -158,7 +172,7 @@ std::string training_final_speed_json(const FinalSpeedStatus& f, const TrainingC
       << ",\"franja\":" << q(f.band) << ",\"tipo\":" << q(f.type) << ",\"distancia_trabajo_m\":" << num(f.dist_m, 0) << ",\"v_media\":" << num(f.v_mean, 2)
       << ",\"v_ultimos_200m\":" << num(f.v200, 2) << ",\"v_ultimos_400m\":" << num(f.v400, 2) << ",\"v_ultimos_600m\":" << num(f.v600, 2)
       << ",\"fs_200_pct\":" << num(f.fs200, 1) << ",\"fs_600_pct\":" << num(f.fs600, 1) << ",\"comparables\":" << f.comparables
-      << ",\"excluidas\":{\"peso\":" << f.count.weight << ",\"going\":" << f.count.going << ",\"jinete\":" << f.count.rider << "},\"par\":[";
+      << ",\"excluidas\":{\"peso\":" << f.count.weight << ",\"going\":" << f.count.going << ",\"jinete\":" << f.count.rider << "},\"geometria_ultimos_200m\":" << q(f.geom200) << ",\"excluidas_por_geometria\":" << f.geom_excluded << ",\"par\":[";
     for (size_t i = 0; i < f.pars.size(); i++) {
       const FsPar& p = f.pars[i];
       int d = p.metric == "V_ULTIMOS_200M" ? 2 : 1;

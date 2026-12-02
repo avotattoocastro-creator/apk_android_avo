@@ -571,6 +571,7 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
         if (!make_track(a, b, &T)) continue;
         Effort e; e.id = ++id; e.manual = true;
         fill_effort(&e, T, r, c);
+        if (std::isfinite(e.last_200_s)) e.last_200_geometry = segment_geometry(g, e.t1 - e.last_200_s, e.t1, c.speed_quality);   // GN1
         e.type = e.vmax >= c.breed.fast_speed ? "TRABAJO_RAPIDO" : "GALOPE_TRABAJO";
         if (std::isnan(r.vmax) || e.vmax > r.vmax) r.vmax = e.vmax;
         for (const auto& bs : e.best) if (bs.distance_m == 200 && !std::isnan(bs.time_s) && (std::isnan(r.best_200_s) || bs.time_s < r.best_200_s)) r.best_200_s = bs.time_s;
@@ -607,6 +608,7 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       if (std::isnan(T.d.front()) || std::isnan(T.d.back())) continue;
       Effort e; e.id = ++id;
       fill_effort(&e, T, r, c);
+      if (std::isfinite(e.last_200_s)) e.last_200_geometry = segment_geometry(g, e.t1 - e.last_200_s, e.t1, c.speed_quality);   // GN1
       e.type = e.vmax >= c.breed.fast_speed ? "TRABAJO_RAPIDO" : "GALOPE_TRABAJO";
       e.t0_full = g.t[fa]; e.t1_full = g.t[fb]; e.distance_full_m = g.dist[fb] - g.dist[fa];
       if (std::isnan(r.vmax) || e.vmax > r.vmax) r.vmax = e.vmax;
@@ -672,6 +674,7 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       if (!make_track(sp.first, sp.second, &T)) continue;
       Effort e; e.id = ++id;
       fill_effort(&e, T, r, c);
+      if (std::isfinite(e.last_200_s)) e.last_200_geometry = segment_geometry(g, e.t1 - e.last_200_s, e.t1, c.speed_quality);   // GN1
       e.type = "PASADA";
       if (!std::isnan(r.gate_distance_m) && e.distance_m < 0.5 * r.gate_distance_m) continue;   // not a real pass
       if (std::isnan(r.best_pass_s) || e.duration_s < r.best_pass_s) r.best_pass_s = e.duration_s;
@@ -826,6 +829,8 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
       << ",\"distancia_90_pct_m\":" << num(e.dist_above_90_m) << ",\"aceleracion_max\":" << num(e.accel_max) << ",\"ultimos_200m_s\":" << num(e.last_200_s)
       << ",\"ultimos_400m_s\":" << num(e.last_400_s) << ",\"v_ultimos_200m\":" << num(e.v_last_200) << ",\"v_ultimos_400m\":" << num(e.v_last_400)
       << ",\"ultimos_600m_s\":" << num(e.last_600_s) << ",\"v_ultimos_600m\":" << num(e.v_last_600)
+      << ",\"geometria_ultimos_200m\":" << (e.last_200_geometry.present ? q(e.last_200_geometry.geometry) : std::string("null"))
+      << ",\"confianza_ultimos_200m\":" << (e.last_200_geometry.present ? q(e.last_200_geometry.confidence) : std::string("null"))
       << ",\"indice_caida_pct\":" << num(e.fatigue_pct) << ",\"parciales\":[";
     for (size_t k = 0; k < e.sectionals.size(); k++)
       o << (k ? "," : "") << "{\"desde_m\":" << num(e.sectionals[k].from_m) << ",\"hasta_m\":" << num(e.sectionals[k].to_m) << ",\"tiempo_s\":" << num(e.sectionals[k].time_s) << ",\"v\":" << num(e.sectionals[k].speed) << "}";

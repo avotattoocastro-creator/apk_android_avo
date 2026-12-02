@@ -86,6 +86,7 @@ struct Analysis {
   SymmetryResult symmetry;
   std::vector<Event> events;
   RacingResult racing;
+  SpeedQualityResult speed_quality;   // GN1 (KB 1.38.0): calidad de la velocidad GNSS por época y por parcial
   CardioResult cardio;            // empty (present = false) without ECG in the RAW
   BeachResult beach;              // AVO BEACH 1.0.0: tide of the work and automatic beach band (present = false without options)
   AnalysisMode mode = AnalysisMode::OFFLINE_ANALYSIS;

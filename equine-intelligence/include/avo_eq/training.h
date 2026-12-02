@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.10.0";  // 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.11.0";  // 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -143,6 +143,7 @@ struct TrainingConfig {
     double sd_floor_v = 0.10;          // VF3: DE mínima de la v del último 200 m (m/s); unidad de Wong 2023 [E/I]
     int marks_days = 14;               // marcas de las sesiones de los últimos 14 días [I]
     int series_days = 90;              // sesiones que salen en la serie [I]
+    bool same_geometry_200 = true;     // GN1 (KB 1.38.0): el último 200 m solo se compara con parciales de la misma geometría [I]
   } fs;
   // Error típico PROPIO y repetibilidad (TRAINING 1.10.0, KB 1.37.0): RB1 (bloques de ≥ 3 sesiones comparables con ≤ 7 d
   // entre ellas y temperatura registrada), TE2 (TE por defecto de V200 del 3 % en sesiones estandarizadas y del 4,5 % en
@@ -219,6 +220,7 @@ struct RaceSummary {
   // VF1–VF3 (TRAINING 1.9.0, KB 1.36.0): trabajo rápido de referencia (el de mayor v_max) para la velocidad final
   // relativa. NaN en análisis anteriores.
   double vf_dist_m = NAN, vf_v_mean = NAN, vf_v_last_200 = NAN, vf_v_last_400 = NAN, vf_v_last_600 = NAN;
+  std::string vf_geom_200;             // GN1 (KB 1.38.0): RECTA | CURVA | MIXTA del último 200 m ("" = desconocida)
   double ref_speed[2] = {NAN, NAN}, sf_ref[2] = {NAN, NAN}, sl_ref[2] = {NAN, NAN};
   double sf_at_vmax = NAN, sl_at_vmax = NAN, vert_disp_m = NAN;
   int impacts = 0, lateral_jolts = 0, saturations = 0;
@@ -502,6 +504,8 @@ struct FinalSpeedStatus {
   std::string reason, last_id, surface, band, type;
   long last_day = -1;
   double dist_m = NAN, v_mean = NAN, v200 = NAN, v400 = NAN, v600 = NAN, fs200 = NAN, fs600 = NAN;
+  std::string geom200;                 // GN1: geometría del último 200 m de la sesión ("" = desconocida)
+  int geom_excluded = 0;               // GN1: comparables con último 200 m de otra geometría (fuera del par del 200 m)
   int comparables = 0;                 // sesiones comparables del par (antes del mínimo)
   CondCount count;                     // exclusiones por condiciones (PC2, GO1)
   std::vector<FsPar> pars;
