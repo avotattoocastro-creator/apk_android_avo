@@ -15,6 +15,8 @@ struct ConditionsRuleCount: Identifiable, Equatable {
     var going: Int
     var weight: Int
     var otherRider: Int
+    /// PD1 (motor 2.0.0-dev48): excluidas por otro perfil de pendiente (0 en motores anteriores).
+    var slope: Int
     var sameRider: Bool
     var id: String { rule + metric }
 
@@ -30,6 +32,7 @@ struct ConditionsRuleCount: Identifiable, Equatable {
         going = J.int(J.num(x, "going") ?? 0)
         weight = J.int(J.num(x, "peso") ?? 0)
         otherRider = J.int(J.num(x, "otro_jinete") ?? 0)
+        slope = J.int(J.num(x, "pendiente") ?? 0)
         sameRider = J.bool(o, "mismo_jinete")
     }
 
@@ -52,6 +55,7 @@ struct ConditionsRuleCount: Identifiable, Equatable {
         if temperature > 0 { p.append("\(temperature) por temperatura") }
         if heat > 0 { p.append("\(heat) por calor") }
         if going > 0 { p.append("\(going) por going") }
+        if slope > 0 { p.append("\(slope) por pendiente") }
         if weight > 0 { p.append("\(weight) por peso") }
         if otherRider > 0 { p.append("\(otherRider) de otro jinete") }
         return p.isEmpty ? "Sin exclusiones" : "Fuera: " + p.joined(separator: ", ")
@@ -90,6 +94,11 @@ struct TrainingConditions: Equatable {
     var goingStratum: String
     var carriedPct: Double?
     var heatDay: Int?
+    /// PD1 (motor 2.0.0-dev48): perfil de pendiente de la última sesión (LLANO | SUBIDA | BAJADA | ONDULADO | "").
+    var slopeProfile: String
+    var slopeGradePct: Double?
+    /// AUTO (altitud RTK) | MANUAL (ficha de campo) | ""
+    var slopeOrigin: String
     var rules: [ConditionsRuleCount]
     var marks: [ConditionsMark]
     var notes: [String]
@@ -118,6 +127,10 @@ struct TrainingConditions: Equatable {
         goingStratum = J.str(c, "estrato_going")
         carriedPct = KbText.finite(J.num(c, "peso_cargado_pct"))
         heatDay = J.num(u, "dia_periodo_calor").map { J.int($0) }
+        let pd = J.obj(u, "pendiente")
+        slopeProfile = J.str(pd, "perfil")
+        slopeGradePct = KbText.finite(J.num(pd, "pendiente_pct"))
+        slopeOrigin = J.str(pd, "origen")
         rules = J.objs(u, "comparables").map { ConditionsRuleCount($0) }
         marks = J.objs(o, "marcas").map {
             ConditionsMark(date: J.str($0, "fecha"), sessionId: J.str($0, "id"), rule: J.str($0, "regla"),
@@ -154,6 +167,30 @@ struct TrainingConditions: Equatable {
         case "PESADO": return "Pesado"
         default: return KbText.noData
         }
+    }
+
+    /// «Subida · +3,0 %» o «Llano» o «sin datos».
+    var slopeText: String {
+        let t: String
+        switch slopeProfile {
+        case "LLANO": t = "Llano"
+        case "SUBIDA": t = "Subida"
+        case "BAJADA": t = "Bajada"
+        case "ONDULADO": t = "Ondulado"
+        default: return KbText.noData
+        }
+        guard let g = slopeGradePct else { return t }
+        return t + " · " + (g > 0 ? "+" : "") + AvoFormat.f(g, 1) + " %"
+    }
+
+    /// «Altitud GPS RTK · pulso ≈ 12–18 lpm más alto» / «Anotado en la ficha» / «Sin altitud RTK ni cuesta anotada».
+    var slopeCaption: String {
+        if slopeProfile.isEmpty { return "Sin altitud RTK ni cuesta anotada" }
+        let origin = slopeOrigin == "MANUAL" ? "Anotado en la ficha" : "Altitud GPS RTK"
+        if slopeProfile == "SUBIDA", let g = slopeGradePct, g > 0 {
+            return origin + " · pulso ≈ " + AvoFormat.f(4 * g, 0) + "–" + AvoFormat.f(6 * g, 0) + " lpm más alto"
+        }
+        return origin
     }
 
     /// «62 kg · 13,8 % del caballo» o «sin datos».

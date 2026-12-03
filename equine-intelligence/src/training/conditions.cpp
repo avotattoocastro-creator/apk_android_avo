@@ -10,6 +10,10 @@
 //  PC3  peso cargado / peso corporal > 13 % = INFO (límite de los datos de Lee & Park 2011 [E]); no es un umbral de riesgo.
 //  GO1  mismo estrato de going (FIRME = firme y bueno-firme; BUENO; BLANDO = bueno-blando y blando; PESADO) en A7, A8,
 //       A9 y la cinética de la FC [I]; la zancada corta en blando no es fatiga (GO2).
+//  PD1  (TRAINING 1.12.0, KB 1.39.0) mismo perfil de pendiente (LLANO | SUBIDA | BAJADA | ONDULADO, del bloque
+//       «pendiente» del análisis o de «cuesta» en la ficha) en A7, A8, A9 y la cinética de la FC [I]: en cuesta la FC a
+//       igual velocidad sube ≈ 4–6 lpm por 1 % (JRA, Haneda 2014 sobre Hiraga 1995 [E, OFICIAL, n 5]) y la frecuencia
+//       de zancada sube a igual velocidad (Parsons 2008 [E]). Sin corrección numérica de la V200.
 // Sin el dato en alguna de las dos sesiones, la comparación se mantiene (análisis anteriores). Sin coeficiente de
 // corrección (TC5, PC4). Todo SIN CALIBRAR: marcas INFO que nunca cambian el estado del caballo. No es un diagnóstico.
 #include <algorithm>
@@ -40,6 +44,9 @@ bool warmup_similar(double ref_m, double other_m, double pct) {
 const char* const EV_TC3 = "TC3 [I] (estudio 20/11 13:12): calor húmedo sube la FC submáxima ≈ +12 lpm a 7 m/s (Hargreaves 1999 [E-r]) sin "
                            "cambiar la FC de pico (Ebisuda 2023 [E]); WBGT 28 °C = norma citada por Nomura 2019 [E-r]; corte sin calibrar";
 const char* const EV_TC4 = "TC4 [I]: aclimatación al calor en unos 10 días (Geor 1996 [E-r]); 10–14 d sin calibrar";
+const char* const EV_PD1 = "PD1 [I] (estudios 22/11 y 03/12): FC +4–6 lpm por 1 % de pendiente desde el canter (JRA, Haneda 2014 sobre la "
+                           "cinta de Hiraga 1995 [E, OFICIAL, n 5]); frecuencia de zancada +0,07 zancadas/s a igual velocidad en 8–12 % frente a "
+                           "0–2 % (Parsons 2008 [E]); cortes del 1 % y 2 % sin calibrar";
 const char* const EV_PC3 = "PC3 [I]: mejores tiempos con peso cargado / peso corporal ≈ 12–12,7 % y peor por encima en PSI de Corea "
                            "(Lee & Park 2011 [E]); 13 % solo informativo, no es un umbral de riesgo";
 
@@ -91,6 +98,7 @@ bool training_conditions_comparable(const SessionSummary& ref, const SessionSumm
       return fail("TEMPERATURA");
   }
   if (P.going_strata && !a.going_stratum.empty() && !b.going_stratum.empty() && a.going_stratum != b.going_stratum) return fail("GOING");
+  if (P.slope_strata && !ref.slope_profile.empty() && !z.slope_profile.empty() && ref.slope_profile != z.slope_profile) return fail("PENDIENTE");
   if (use == CondUse::MECANICA && std::isfinite(ref.rider_kg) && std::isfinite(z.rider_kg) && std::fabs(ref.rider_kg - z.rider_kg) > P.weight_match_kg)
     return fail("PESO");
   return true;
@@ -109,6 +117,7 @@ std::vector<size_t> training_comparables(const std::vector<SessionSummary>& ok, 
     if (why == "TEMPERATURA") k.temperature++;
     else if (why == "CALOR") k.heat++;
     else if (why == "GOING") k.going++;
+    else if (why == "PENDIENTE") k.slope++;
     else if (why == "PESO") k.weight++;
   }
   if (use == CondUse::MECANICA && rider_min > 0 && c.cond.enabled && c.cond.prefer_same_rider && i < ok.size() && !ok[i].rider.empty()) {
@@ -135,6 +144,7 @@ ConditionsStatus training_conditions(const std::vector<SessionSummary>& ok, long
   const SessionSummary& s = ok[last_i];
   k.available = true;
   k.last_id = s.id; k.last_day = s.day; k.rider = s.rider; k.going = s.going;
+  k.slope_profile = s.slope_profile; k.slope_grade_pct = s.slope_grade_pct; k.slope_auto = s.slope_auto;
   k.temperature_c = s.temperature_c; k.humidity_pct = s.humidity_pct; k.rider_kg = s.rider_kg; k.horse_kg = s.horse_kg;
   k.info = training_condition_info(s, c);
   const auto& kc = c.kb;
@@ -201,6 +211,18 @@ ConditionsStatus training_conditions(const std::vector<SessionSummary>& ok, long
         k.marks.push_back({z.day, z.id, "TC4", b, EV_TC4});
       }
     }
+    // PD1: sesiones fuera del llano (solo se compararán con las del mismo perfil)
+    if (P.slope_strata && !z.slope_profile.empty() && z.slope_profile != "LLANO") {
+      if (z.slope_profile == "SUBIDA" && std::isfinite(z.slope_grade_pct))
+        snprintf(b, sizeof(b), "trabajo en SUBIDA (%+.1f %%%s): la FC a igual velocidad es ≈ %.0f–%.0f lpm más alta que en llano y la V200 sale más "
+                 "baja sin pérdida de forma; A7, A8 y A9 solo la comparan con sesiones en subida; orientativo, sin calibrar", z.slope_grade_pct,
+                 z.slope_auto ? ", altitud RTK" : ", ficha", 4.0 * z.slope_grade_pct, 6.0 * z.slope_grade_pct);
+      else
+        snprintf(b, sizeof(b), "trabajo %s%s: A7, A8 y A9 solo lo comparan con sesiones del mismo perfil de pendiente; sin calibrar",
+                 z.slope_profile == "SUBIDA" ? "en SUBIDA" : z.slope_profile == "BAJADA" ? "en BAJADA" : "ONDULADO",
+                 std::isfinite(z.slope_grade_pct) ? (" (" + num(z.slope_grade_pct, 1) + " %)").c_str() : " (anotado en la ficha)");
+      k.marks.push_back({z.day, z.id, "PD1", b, EV_PD1});
+    }
     if (std::isfinite(ci.cwbw_pct) && ci.cwbw_pct > P.cwbw_info_pct) {
       snprintf(b, sizeof(b), "peso del jinete con equipo %.1f kg sobre %.0f kg del caballo = %.1f %% (más del %.0f %%): solo informativo, "
                "no es un umbral de riesgo", z.rider_kg, z.horse_kg, ci.cwbw_pct, P.cwbw_info_pct);
@@ -213,6 +235,9 @@ ConditionsStatus training_conditions(const std::vector<SessionSummary>& ok, long
     k.notes.push_back("sin humedad en la última sesión: no se estima el WBGT; con ≥ 30 °C se trata como calor");
   if (!std::isfinite(s.rider_kg)) k.notes.push_back("sin peso del jinete con equipo: A7 y A8 se comparan sin criterio de peso (PC1)");
   if (s.rider.empty()) k.notes.push_back("sin jinete anotado: no se puede preferir el mismo jinete en A7 y A8 (PC2)");
+  if (s.slope_profile.empty())
+    k.notes.push_back("sin perfil de pendiente en la última sesión (sin altitud RTK FIXED suficiente ni «cuesta» en la ficha): las comparables "
+                      "no se separan por pendiente (PD1)");
   if (k.info.going_stratum.empty()) k.notes.push_back("sin going anotado: las comparables no se separan por estado del terreno (GO1)");
   if (k.info.wbgt_origin == "ESTIMADO_T_HR")
     k.notes.push_back("WBGT estimado con temperatura y humedad (aproximación del Bureau of Meteorology: supone sol y brisa ligera y tiende a "
@@ -230,22 +255,25 @@ std::string training_condition_info_json(const CondInfo& ci) {
 std::string training_conditions_json(const ConditionsStatus& k, const TrainingConfig& c) {
   const auto& P = c.cond;
   std::ostringstream o;
-  o << "{\"reglas\":[\"TC1\",\"TC2\",\"TC3\",\"TC4\",\"PC1\",\"PC2\",\"PC3\",\"GO1\"],\"disponible\":" << (k.available ? "true" : "false")
+  o << "{\"reglas\":[\"TC1\",\"TC2\",\"TC3\",\"TC4\",\"PC1\",\"PC2\",\"PC3\",\"GO1\",\"PD1\"],\"disponible\":" << (k.available ? "true" : "false")
     << ",\"activa\":" << (P.enabled ? "true" : "false") << ",\"nivel\":\"INFO\",\"validado\":false,\"motivo\":" << q(k.reason)
     << ",\"parametros\":{\"temperatura_dif_c\":" << num(P.temp_match_c) << ",\"wbgt_calor_c\":" << num(P.wbgt_heat_c)
     << ",\"calor_temperatura_c\":" << num(P.heat_temp_c) << ",\"calor_humedad_pct\":" << num(P.heat_humidity_pct)
     << ",\"wbgt_estimado\":" << (P.wbgt_estimate ? "true" : "false") << ",\"dias_aclimatacion\":" << P.acclim_days
     << ",\"dias_corte_calor\":" << P.heat_gap_days << ",\"peso_dif_kg\":" << num(P.weight_match_kg)
     << ",\"mismo_jinete\":" << (P.prefer_same_rider ? "true" : "false") << ",\"peso_cargado_info_pct\":" << num(P.cwbw_info_pct)
-    << ",\"estrato_going\":" << (P.going_strata ? "true" : "false") << ",\"dias_marcas\":" << P.marks_days
+    << ",\"estrato_going\":" << (P.going_strata ? "true" : "false") << ",\"estrato_pendiente\":" << (P.slope_strata ? "true" : "false")
+    << ",\"dias_marcas\":" << P.marks_days
     << ",\"etiquetas\":{\"temperatura_dif\":\"I\",\"wbgt_calor\":\"E-r/I\",\"calor_temperatura_humedad\":\"E-r/I\",\"wbgt_estimado\":\"E-r/I\","
        "\"dias_aclimatacion\":\"E-r/I\",\"dias_corte_calor\":\"I\",\"peso_dif\":\"I\",\"mismo_jinete\":\"I\",\"peso_cargado_info\":\"E/I\","
-       "\"estrato_going\":\"I\"}}"
+       "\"estrato_going\":\"I\",\"estrato_pendiente\":\"E-OFICIAL/I\"}}"
     << ",\"ultima\":";
   if (!k.available) o << "null";
   else {
     o << "{\"id\":" << q(k.last_id) << ",\"fecha\":" << q(training_day_text(k.last_day)) << ",\"temperatura_c\":" << num(k.temperature_c, 1)
-      << ",\"humedad_pct\":" << num(k.humidity_pct, 0) << ",\"going\":" << q(k.going) << ",\"jinete\":" << q(k.rider)
+      << ",\"humedad_pct\":" << num(k.humidity_pct, 0) << ",\"going\":" << q(k.going)
+      << ",\"pendiente\":{\"perfil\":" << q(k.slope_profile) << ",\"pendiente_pct\":" << num(k.slope_grade_pct, 2)
+      << ",\"origen\":" << q(k.slope_profile.empty() ? "" : k.slope_auto ? "AUTO" : "MANUAL") << "},\"jinete\":" << q(k.rider)
       << ",\"peso_jinete_kg\":" << num(k.rider_kg, 1) << ",\"peso_caballo_kg\":" << num(k.horse_kg, 0)
       << ",\"condiciones\":" << training_condition_info_json(k.info)
       << ",\"dia_periodo_calor\":" << (k.acclim_day < 0 ? std::string("null") : std::to_string(k.acclim_day)) << ",\"comparables\":[";
@@ -254,7 +282,7 @@ std::string training_conditions_json(const ConditionsStatus& k, const TrainingCo
       const CondCount& n = r.count;
       o << (i ? "," : "") << "{\"regla\":" << q(r.rule) << ",\"metrica\":" << q(r.metric) << ",\"sesiones_base\":" << n.base
         << ",\"sesiones_comparables\":" << n.kept << ",\"excluidas\":{\"temperatura\":" << n.temperature << ",\"calor\":" << n.heat
-        << ",\"going\":" << n.going << ",\"peso\":" << n.weight << ",\"otro_jinete\":" << n.rider << "},\"mismo_jinete\":"
+        << ",\"going\":" << n.going << ",\"pendiente\":" << n.slope << ",\"peso\":" << n.weight << ",\"otro_jinete\":" << n.rider << "},\"mismo_jinete\":"
         << (n.same_rider ? "true" : "false") << "}";
     }
     o << "]}";

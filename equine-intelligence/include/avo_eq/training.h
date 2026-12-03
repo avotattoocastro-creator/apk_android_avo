@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.11.0";  // 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.12.0";  // 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -99,6 +99,7 @@ struct TrainingConfig {
     bool prefer_same_rider = true;     // PC2: mismo jinete si hay comparables suficientes [I]
     double cwbw_info_pct = 13;         // PC3: peso cargado / peso corporal > 13 % = INFO (límite de Lee & Park 2011 [E]; no es riesgo)
     bool going_strata = true;          // GO1: mismo estrato de going (FIRME | BUENO | BLANDO | PESADO) [I]
+    bool slope_strata = true;          // PD1: mismo perfil de pendiente (LLANO | SUBIDA | BAJADA | ONDULADO) [I]
     int marks_days = 14;               // marcas de las sesiones de los últimos 14 días [I]
   } cond;
   // Peso corporal (TRAINING 1.8.0, KB 1.35.0): PE1 (solo pesajes matinales en ayunas y nunca < 12 h tras un trabajo
@@ -297,6 +298,11 @@ struct SessionSummary {
   double soil_moisture_pct = NAN; // humedad volumétrica del suelo (sonda TDR, media de 3–5 lecturas en la franja)
   double rain_48h_mm = NAN;       // lluvia de las 48 h anteriores
   std::string ground_note;        // nota del jinete sobre el suelo: DURO | NORMAL | BLANDO | PROFUNDO
+  // PD1 (TRAINING 1.12.0, KB 1.39.0): perfil de pendiente del trabajo (bloque «pendiente» del análisis, AUTO) o de la
+  // ficha de campo (pista.cuesta, MANUAL, que manda). Vacío = desconocido (análisis anteriores o sin altitud RTK).
+  std::string slope_profile;      // LLANO | SUBIDA | BAJADA | ONDULADO
+  double slope_grade_pct = NAN;   // pendiente neta del trabajo de referencia (%)
+  bool slope_auto = false;
   double temperature_c = NAN, humidity_pct = NAN;
   double wbgt_c = NAN;            // TC1 (TRAINING 1.7.0): WBGT medido, si la ficha lo trae (condiciones.wbgt_c)
   double rider_kg = NAN, horse_kg = NAN;        // peso del jinete (con equipo) y peso corporal del caballo
@@ -424,7 +430,7 @@ struct CondInfo {
 };
 struct CondCount {
   int base = 0, kept = 0;              // comparables con los criterios anteriores (superficie, franja, método…) y con las condiciones
-  int temperature = 0, heat = 0, going = 0, weight = 0, rider = 0;   // excluidas por cada criterio (la primera que falla)
+  int temperature = 0, heat = 0, going = 0, weight = 0, rider = 0, slope = 0;   // excluidas por cada criterio (la primera que falla)
   bool same_rider = false;             // PC2: se usó solo el mismo jinete
 };
 // Aproximación del WBGT del Bureau of Meteorology de Australia: 0,567·T + 0,393·e + 3,94, con e (hPa) =
@@ -432,7 +438,7 @@ struct CondCount {
 double training_wbgt_estimate(double temp_c, double humidity_pct);
 std::string training_going_stratum(const std::string& going);
 CondInfo training_condition_info(const SessionSummary& s, const TrainingConfig& c);
-// true si «z» es comparable con «ref» por condiciones; *why = criterio que falla (TEMPERATURA | CALOR | GOING | PESO).
+// true si «z» es comparable con «ref» por condiciones; *why = criterio que falla (TEMPERATURA | CALOR | GOING | PENDIENTE | PESO).
 bool training_conditions_comparable(const SessionSummary& ref, const SessionSummary& z, CondUse use, const TrainingConfig& c, std::string* why);
 // Índices j ≤ i que cumplen «base» y las condiciones; con MECANICA y rider_min > 0, solo el mismo jinete si hay ≥ rider_min.
 std::vector<size_t> training_comparables(const std::vector<SessionSummary>& ok, size_t i, CondUse use,
@@ -443,6 +449,9 @@ struct CondMark { long day = 0; std::string id, rule, text, evidence; };
 struct ConditionsStatus {
   bool available = false;              // hay una última sesión
   std::string reason, last_id, rider, going;
+  std::string slope_profile;           // PD1: perfil de pendiente de la última sesión ("" = desconocido)
+  double slope_grade_pct = NAN;
+  bool slope_auto = false;
   long last_day = -1;
   double temperature_c = NAN, humidity_pct = NAN, rider_kg = NAN, horse_kg = NAN;
   CondInfo info;

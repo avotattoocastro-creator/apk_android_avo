@@ -214,6 +214,29 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       if (!(q.straight_max_fraction <= q.curve_min_fraction)) { *err = "calidad_velocidad: fraccion_recta_max debe ser ≤ fraccion_curva_min"; return false; }
     } else { *err = "«calidad_velocidad» debe ser true/false o un objeto"; return false; }
   }
+  // PD1 (KB 1.39.0): "pendiente": false | {"activa", "solo_fix", "vacc_max_m", "llano_pct", "ondulado_pct", "ventana_m",
+  // "distancia_min_m", "cobertura_min", "histeresis_m", "suavizado_m", "fc_lpm_por_pct", "v_movimiento_m_s"}. [I] sin calibrar.
+  if (v.has("pendiente")) {
+    const auto& k = v["pendiente"];
+    auto& p = o->cfg.slope;
+    if (k.type == avoeq::json::Value::BOOL) p.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      p.enabled = k["activa"].boolean(true);
+      p.fixed_only = k["solo_fix"].boolean(p.fixed_only);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"vacc_max_m", &p.vacc_max_m, 0.005, 2}, {"llano_pct", &p.flat_pct, 0.1, 10}, {"ondulado_pct", &p.rolling_pct, 0.2, 20},
+                      {"ventana_m", &p.window_m, 20, 1000}, {"distancia_min_m", &p.min_distance_m, 50, 5000}, {"cobertura_min", &p.min_coverage, 0.1, 1},
+                      {"histeresis_m", &p.gain_hysteresis_m, 0, 10}, {"suavizado_m", &p.smooth_m, 0, 100}, {"fc_lpm_por_pct", &p.hr_bpm_per_pct, 0, 20},
+                      {"v_movimiento_m_s", &p.moving_min_m_s, 0.5, 15}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: pendiente.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (!(p.flat_pct <= p.rolling_pct)) { *err = "pendiente: llano_pct debe ser ≤ ondulado_pct"; return false; }
+    } else { *err = "«pendiente» debe ser true/false o un objeto"; return false; }
+  }
   // training course: "recorrido" {salida, meta, salida_meta: {a:[lat,lon], b:[lat,lon], sentido}, geocerca:[[lat,lon],…], nombre}
   // or "plan_geocercas": the geocercas.json object written by AVO Windows / iPad (Lines with Role/Direction, Fences)
   if (!course_from_options(v, &o->cfg.racing.course, err)) return false;

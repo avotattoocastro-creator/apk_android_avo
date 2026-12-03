@@ -26,6 +26,7 @@ struct TrainingRatingCard: View {
     @State private var pesoCaballo: String = ""
     @State private var pesoMomento: String = ""
     @State private var transporteHoras: String = ""
+    @State private var cuesta: String = ""
     @State private var incidenciaTipo: String = ""
     @State private var incidenciaTexto: String = ""
     @State private var message: String = ""
@@ -138,13 +139,14 @@ struct TrainingRatingCard: View {
             HStack(alignment: .top, spacing: 12) {
                 codePicker("PESAJE · MOMENTO", TrainingFieldSheet.weighMoments, $pesoMomento)
                 numberField("TRANSPORTE ESE DÍA (h)", "4", $transporteHoras)
+                codePicker("CUESTA / PENDIENTE", TrainingFieldSheet.slopes, $cuesta)
             }
             TextField("Incidencia: qué pasó y en qué tramo", text: $incidenciaTexto, axis: .vertical)
                 .lineLimit(1...3)
                 .padding(8)
                 .background(Avo.surface2, in: RoundedRectangle(cornerRadius: 7))
                 .overlay(RoundedRectangle(cornerRadius: 7).stroke(Avo.line, lineWidth: 1))
-            Text("CARRERA y TRIAL cuentan como carrera para la regla A4. La franja separa las líneas base de la playa (A7/A8). Incidencia COJERA → REVISAR; CAÍDA → VIGILAR. El peso del caballo solo cuenta para su tendencia si es de la mañana, en ayunas.")
+            Text("CARRERA y TRIAL cuentan como carrera para la regla A4. La franja separa las líneas base de la playa (A7/A8). Incidencia COJERA → REVISAR; CAÍDA → VIGILAR. El peso del caballo solo cuenta para su tendencia si es de la mañana, en ayunas. La cuesta sustituye a la pendiente medida con el GPS y separa las comparaciones de llano y cuesta.")
                 .font(.caption2).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 6)
@@ -190,7 +192,7 @@ struct TrainingRatingCard: View {
 
     private func clearSheet() {
         tipoSesion = ""; franja = ""; going = ""; mareaHora = ""; mareaTipo = ""; temperatura = ""; humedad = ""
-        pesoJinete = ""; pesoCaballo = ""; incidenciaTipo = ""; incidenciaTexto = ""; pesoMomento = ""; transporteHoras = ""
+        pesoJinete = ""; pesoCaballo = ""; incidenciaTipo = ""; incidenciaTexto = ""; pesoMomento = ""; transporteHoras = ""; cuesta = ""
     }
 
     private func loadSheet(_ f: TrainingFieldSheet?) {
@@ -205,6 +207,7 @@ struct TrainingRatingCard: View {
         pesoCaballo = TrainingRatingCard.numberText(f?.peso_caballo_kg)
         pesoMomento = f?.peso_caballo_momento ?? ""
         transporteHoras = TrainingRatingCard.numberText(f?.transporte_horas)
+        cuesta = f?.cuesta ?? ""
         incidenciaTipo = f?.incidencia_tipo ?? ""
         incidenciaTexto = f?.incidencia_texto ?? ""
         fichaOpen = !(f?.isEmpty ?? true)
@@ -219,7 +222,8 @@ struct TrainingRatingCard: View {
                                   peso_caballo_kg: TrainingRatingCard.parseNumber(pesoCaballo),
                                   incidencia_tipo: opt(incidenciaTipo), incidencia_texto: opt(incidenciaTexto),
                                   peso_caballo_momento: opt(pesoMomento),
-                                  transporte_horas: TrainingRatingCard.parseNumber(transporteHoras))
+                                  transporte_horas: TrainingRatingCard.parseNumber(transporteHoras),
+                                  cuesta: opt(cuesta))
     }
 
     /// Known options plus a stored value that is not in the list (never lose what was saved).

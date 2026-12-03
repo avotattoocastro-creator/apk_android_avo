@@ -18,6 +18,7 @@ struct ConditionsCard: View {
                               caption: cond.heat == "CALOR" ? "La V200 de hoy no se compara" : "Comparables con ±5 °C")
                     AvoMetric(label: "Going", value: TrainingConditions.stratumTitle(cond.goingStratum),
                               caption: "Mismo estado del terreno")
+                    AvoMetric(label: "Pendiente", value: cond.slopeText, caption: cond.slopeCaption)
                     AvoMetric(label: "Jinete con equipo", value: cond.weightText,
                               caption: cond.rider.isEmpty ? "Sin jinete anotado" : cond.rider)
                     ForEach(cond.rules) { (r: ConditionsRuleCount) in
@@ -37,7 +38,7 @@ struct ConditionsCard: View {
                 ForEach(Array(cond.notes.enumerated()), id: \.offset) { (n: (offset: Int, element: String)) in
                     Text(KbText.sentence(n.element)).font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Las sesiones con otro calor, otro going o más de 3 kg de diferencia de peso no se usan como referencia. Sin coeficiente de corrección; no cambia el estado del caballo.")
+                Text("Las sesiones con otro calor, otro going, otra pendiente (llano o cuesta) o más de 3 kg de diferencia de peso no se usan como referencia. Sin coeficiente de corrección; no cambia el estado del caballo.")
                     .font(.caption2).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
             }
         }

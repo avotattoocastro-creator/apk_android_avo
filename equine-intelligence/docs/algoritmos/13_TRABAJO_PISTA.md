@@ -200,6 +200,39 @@ cuatro (15,30 · 15,60 · 15,15 · 15,45 m/s → mediana **15,375 m/s**, n = 4) 
 Todo es **INFO**: no cambia el estado del caballo ni es una predicción de lesiones. Probado solo con datos sintéticos;
 **NO VERIFICADO** con caballos reales.
 
+## Pendiente del recorrido PD1 (motor 2.0.0-dev48, pendiente 1.0.0, training 1.12.0, KB-1 1.39.0)
+En cuesta, a igual velocidad, la FC es más alta (≈ 4–6 lpm por cada 1 % desde el canter: JRA, Haneda 2014, sobre la cinta
+de Hiraga 1995 con 5 PSI de 2 años [E, OFICIAL, sin revisión por pares]; Hiraga 1995 [E-r]: la FC sube lineal con la
+velocidad y con la pendiente y el volumen sistólico no cambia) y la zancada cambia (Parsons 2008 [E]: 6 PSI a 9,5–12,5 m/s,
+frecuencia de 2,01 a 2,08 zancadas/s a 9,5 m/s y de 2,10 a 2,17 a 12,5 m/s en 8–12 % frente a 0–2 %). Por eso PD1 separa
+las sesiones por **perfil de pendiente**: A7, A8, A9, VF2/VF3, el TE propio (RB1) y la cinética de la FC solo comparan
+sesiones del mismo perfil. No se corrige la V200 con ningún coeficiente (`src/gnss/slope.cpp`, opción `pendiente`).
+
+| Elemento | Fórmula / criterio | Defecto | Etiqueta |
+|---|---|---|---|
+| Altitud válida | hMSL de NAV-PVT en épocas utilizables con RTK FIXED (`solo_fix`) y vAcc ≤ `vacc_max_m` | FIXED, 0,10 m | I (ZED-F9P: 0,01 m + 1 ppm R50 vertical en hoja de datos [E]; en movimiento [NV]) |
+| Pendiente neta de un tramo | g = pendiente de la recta de mínimos cuadrados de h frente a la distancia acumulada × 100 | — | I |
+| Pendiente sostenida | máx. \|g\| en ventanas de `ventana_m` (paso ¼ de ventana, ≥ 80 % de la ventana con altitud) | 100 m | I |
+| Desnivel ± | media móvil ±`suavizado_m` de h y umbral de histéresis `histeresis_m` (filtra la oscilación del jinete) | 10 m, 0,5 m | I |
+| Tramo clasificable | distancia ≥ `distancia_min_m` y ≥ `cobertura_min` de la distancia con altitud válida | 200 m, 0,70 | I |
+| Perfil | SUBIDA si g ≥ `llano_pct`; BAJADA si g ≤ −`llano_pct`; ONDULADO si \|g\| < `llano_pct` y la sostenida llega a \|`ondulado_pct`\|; LLANO el resto | 1 %, 2 % | 1 % [I] (≈ 4–6 lpm, JRA [E]); 2 % = límite del «llano» de Parsons 2008 [E/I] |
+| Perfil de la sesión | el del TRABAJO_RAPIDO de mayor v_max (el de A8 y VF1; `perfil_origen` TRABAJO); sin él, el del tramo desde la primera a la última época ≥ `v_movimiento_m_s` (SESION) | 4 m/s | I |
+| FC orientativa | solo en SUBIDA: `fc_lpm_por_pct` × g (rango 4–6 × g) | 5 lpm/% | E-OFICIAL (n 5, cinta) |
+| Ficha de campo | `pista.cuesta` = LLANO \| SUBIDA \| BAJADA \| ONDULADO manda sobre el perfil automático (origen MANUAL; si lo contradice, la pendiente medida se descarta) | — | — |
+| Comparables | criterio PENDIENTE en `training_comparables` (A7, A8, A9, VF, RB1, CF2/RC1/FW1); sin perfil en alguna de las dos sesiones se mantiene la comparación | `condiciones.estrato_pendiente` = true | I |
+
+**Ejemplo (a mano y en `tests/test_slope.cpp`).** 600 m a 10 m/s con h = 100 + 0,03·d más una oscilación del jinete de
+±0,1 m cada 5 m: la regresión da **g = 3,0 %**, desnivel neto 0,03 × 600 = **18 m**, positivo ≈ 18 m → **SUBIDA**; FC
+orientativa 5 × 3 = **15 lpm** (12–18). Una loma simétrica de 4 m en el centro de 600 m llanos (100 m al 4 % y 100 m al
+−4 %) da g ≈ 0 pero una ventana de 100 m al 4 % ≥ 2 % → **ONDULADO**, desnivel +4/−4 m. Con 250 m de 600 sin altitud RTK
+la cobertura es 0,58 < 0,70 → sin perfil («altitud RTK insuficiente en el tramo»). En la historia, 9 trabajos LLANO con
+zancada 6,40 m y 3 en SUBIDA con 6,20 m: A7 compara los de subida solo entre sí (9 excluidos por pendiente) y no salta;
+sin perfil, la caída de 20 cm sí sale.
+
+Todo es **INFO**: no cambia el estado del caballo, no corrige la V200 y no es una predicción de lesiones. La antena va en
+el jinete: la altitud es la de su tronco, no la del caballo. Probado solo con datos sintéticos; **NO VERIFICADO** con
+caballos reales.
+
 ## Base científica KB-1 (18/11/2026)
 - El perfil árabe compara la zancada a **13 y 14 m/s** (antes 13 y 15) y los perfiles llevan `v_carrera` (PSI 16,7; árabe 14,5).
 - Bloque nuevo `base_cientifica`: bandas relativas al ritmo de carrera, contadores de Verheyen y fatiga ósea por zancada. Ficha 14.

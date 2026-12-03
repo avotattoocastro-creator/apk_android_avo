@@ -178,6 +178,13 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     s.tide_height_m = nnum(en["marea"]["altura_trabajo_m"]);
     if (!fb.empty()) s.beach_band_pct = nnum(en["franjas"]["trabajo_pct"]);   // PL6
   }
+  {  // PD1 (TRAINING 1.12.0): perfil de pendiente automático (la ficha de campo, que se aplica después, manda)
+    const json::Value& pd = a["pendiente"];
+    std::string pf = pd["perfil"].str();
+    if (pf == "LLANO" || pf == "SUBIDA" || pf == "BAJADA" || pf == "ONDULADO") {
+      s.slope_profile = pf; s.slope_auto = true; s.slope_grade_pct = nnum(pd["pendiente_pct"]);
+    }
+  }
 
   // Per-gait segments (rendimiento, format v2). Fallback: gait segments of v1 (durations only).
   std::vector<std::pair<double, double>> wm[3][4];   // stride, cadence, corr, cv : (value, duration)
@@ -394,7 +401,10 @@ std::string training_summary_to_json(const SessionSummary& s) {
     << ",\"going\":" << q(s.going) << ",\"marea\":{\"hora\":" << q(s.tide_time) << ",\"tipo\":" << q(s.tide_type)
     << ",\"nivel\":" << q(s.tide_level) << ",\"tendencia\":" << q(s.tide_trend) << ",\"altura_m\":" << num(s.tide_height_m) << "}"
     << ",\"franja_trabajo_pct\":" << num(s.beach_band_pct) << ",\"humedad_suelo_pct\":" << num(s.soil_moisture_pct)
-    << ",\"lluvia_48h_mm\":" << num(s.rain_48h_mm) << ",\"nota_suelo\":" << q(s.ground_note) << "}"
+    << ",\"lluvia_48h_mm\":" << num(s.rain_48h_mm) << ",\"nota_suelo\":" << q(s.ground_note)
+    << ",\"pendiente\":{\"perfil\":" << (s.slope_profile.empty() ? std::string("null") : q(s.slope_profile))
+    << ",\"pendiente_pct\":" << num(s.slope_grade_pct)
+    << ",\"origen\":" << (s.slope_profile.empty() ? std::string("null") : q(s.slope_auto ? "AUTO" : "MANUAL")) << "}}"
     << ",\"tipo_sesion\":" << q(s.session_type)
     << ",\"condiciones\":{\"temperatura_c\":" << num(s.temperature_c) << ",\"humedad_pct\":" << num(s.humidity_pct) << ",\"wbgt_c\":" << num(s.wbgt_c) << "}"
     << ",\"pesos\":{\"jinete_kg\":" << num(s.rider_kg) << ",\"caballo_kg\":" << num(s.horse_kg) << ",\"caballo_momento\":" << q(s.horse_kg_moment) << "}"
@@ -476,6 +486,13 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
   s.tide_level = v["pista"]["marea"]["nivel"].str(); s.tide_trend = v["pista"]["marea"]["tendencia"].str();
   s.tide_height_m = nnum(v["pista"]["marea"]["altura_m"]);
   s.beach_band_pct = s.beach_band_auto ? nnum(v["pista"]["franja_trabajo_pct"]) : NAN;   // PL6 (solo franja AUTO)
+  {  // PD1 (TRAINING 1.12.0)
+    const json::Value& pd = v["pista"]["pendiente"];
+    std::string pf = pd["perfil"].str();
+    if (pf == "LLANO" || pf == "SUBIDA" || pf == "BAJADA" || pf == "ONDULADO") {
+      s.slope_profile = pf; s.slope_grade_pct = nnum(pd["pendiente_pct"]); s.slope_auto = pd["origen"].str() == "AUTO";
+    }
+  }
   const json::Value& rc = v["trabajo_pista"];
   if (rc.type == json::Value::OBJ) {
     RaceSummary& R = s.race;
@@ -575,6 +592,14 @@ void training_read_field_sheet(const json::Value& x, SessionSummary* s) {
   number(p["lluvia_48h_mm"], 0, 500, "lluvia de 48 h", &s->rain_48h_mm);
   code(p["nota_suelo"], {"DURO", "NORMAL", "BLANDO", "PROFUNDO"}, "nota del suelo", &s->ground_note);
   code(p["going"], {"FIRME", "BUENO_FIRME", "BUENO", "BUENO_BLANDO", "BLANDO", "PESADO"}, "going", &s->going);
+  {  // PD1 (TRAINING 1.12.0): «cuesta» de la ficha de campo; manda sobre el perfil automático
+    std::string before = s->slope_profile;
+    code(p["cuesta"], {"LLANO", "SUBIDA", "BAJADA", "ONDULADO"}, "perfil de pendiente", &s->slope_profile);
+    if (p["cuesta"].type == json::Value::STR && !p["cuesta"].s.empty() && s->slope_profile == upper_ascii(p["cuesta"].s)) {
+      if (s->slope_auto && s->slope_profile != before) s->slope_grade_pct = NAN;   // la pendiente medida no corresponde a la anotada
+      s->slope_auto = false;
+    }
+  }
   const json::Value& m = p["marea"];
   if (m["hora"].type == json::Value::STR && !m["hora"].s.empty()) {
     const std::string& h = m["hora"].s;
@@ -756,6 +781,7 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       P.wbgt_estimate = k["wbgt_estimado"].boolean(P.wbgt_estimate);
       P.prefer_same_rider = k["mismo_jinete"].boolean(P.prefer_same_rider);
       P.going_strata = k["estrato_going"].boolean(P.going_strata);
+      P.slope_strata = k["estrato_pendiente"].boolean(P.slope_strata);   // PD1 (TRAINING 1.12.0)
       const D kd[] = {{"temperatura_dif_c", &P.temp_match_c, 0.5, 40}, {"wbgt_calor_c", &P.wbgt_heat_c, 15, 40},
                       {"calor_temperatura_c", &P.heat_temp_c, 15, 50}, {"calor_humedad_pct", &P.heat_humidity_pct, 0, 100},
                       {"peso_dif_kg", &P.weight_match_kg, 0.5, 50}, {"peso_cargado_info_pct", &P.cwbw_info_pct, 5, 40}};
@@ -1196,6 +1222,7 @@ void kb_cardio_flags(const std::vector<SessionSummary>& ok, size_t i, const Trai
                     "(Ebisuda 2023 [E]); WBGT ≥ 28 °C o ≥ 30 °C con humedad ≥ 70 % [I]"});
   }
   std::string surf = (s.surface.empty() ? "sin anotar" : s.surface) + (s.beach_band.empty() ? "" : " · " + s.beach_band);   // PL5
+  if (tc.cond.enabled && tc.cond.slope_strata && !s.slope_profile.empty()) surf += " · " + s.slope_profile;   // PD1
   char b[520];
   auto a9 = [&](const char* what, std::function<double(const SessionSummary&)> get, std::function<std::string(const SessionSummary&)> method) {
     double last = get(s);
@@ -1271,6 +1298,7 @@ void kb_drift_flags(const std::vector<SessionSummary>& ok, size_t i, const Train
   if (!s.race.present) return;
   std::string surf = (s.surface.empty() ? "sin anotar" : s.surface) + (s.beach_band.empty() ? "" : " · " + s.beach_band);
   { std::string gs = training_going_stratum(s.going); if (tc.cond.enabled && tc.cond.going_strata && !gs.empty()) surf += " · going " + gs; }
+  if (tc.cond.enabled && tc.cond.slope_strata && !s.slope_profile.empty()) surf += " · " + s.slope_profile;   // PD1
   // PC2/GO1 (TRAINING 1.7.0): además, peso del jinete ±3 kg, mismo estrato de going y el mismo jinete si hay suficientes
   auto run = [&](std::function<double(const SessionSummary&)> get, double delta) {
     std::vector<double> x;

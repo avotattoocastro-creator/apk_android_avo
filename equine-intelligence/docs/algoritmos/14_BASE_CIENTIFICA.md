@@ -508,6 +508,14 @@ está sin calibrar. Detalle, fórmulas y ejemplo en la ficha 13 (§ Calidad de l
 por tramos ≥ 100–200 m, velocidad solo-IMU como relleno de cortes, geometría en la línea base de A8 y en el TE del último
 200 m, y la calibración con fotocélulas.
 
+## 3 decies. Pendiente PD1 (KB-1 1.39.0, motor 2.0.0-dev48)
+PD1 pasa a **IMPLEMENTADO sin calibrar** (regla `PENDIENTE_PD1`, parámetro `pendiente`): perfil LLANO / SUBIDA / BAJADA /
+ONDULADO del trabajo rápido de referencia desde la altitud RTK FIXED (regresión altitud–distancia, tramos ≥ 200 m con ≥ 70 %
+de cobertura; cortes 1 % y 2 % [I]), «cuesta» en la ficha de campo, comparables por perfil en A7, A8, A9, VF, RB1 y la
+cinética de la FC, y FC orientativa +4–6 lpm por 1 % en subida (JRA [E, OFICIAL]). Fuentes nuevas: Parsons 2008 parte I
+[E] (zancada en 8–12 % frente a 0–2 %) y la hoja de datos del ZED-F9P [E]. Sin corrección de la V200. Detalle, fórmulas y
+ejemplo en la ficha 13 (§ Pendiente del recorrido PD1). Falta calibrar con una cuesta de perfil conocido.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

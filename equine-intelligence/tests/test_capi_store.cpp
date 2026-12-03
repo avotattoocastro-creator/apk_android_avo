@@ -87,6 +87,15 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(json::parse(out, &v) && v["calidad_velocidad"]["presente"].boolean(true) == false); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":{\"radio_max_m\":5}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":7}", nullptr, &out) == 5); avo_eq_free(out);
+  // PD1 (KB 1.39.0): opción pendiente (objeto o booleano; fuera de rango o llano > ondulado = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":{\"llano_pct\":1.5,\"solo_fix\":false}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["pendiente"]["parametros"]["llano_pct"].num() == 1.5 &&
+        v["pendiente"]["parametros"]["solo_fix"].boolean(true) == false); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["pendiente"]["presente"].boolean(true) == false); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":{\"vacc_max_m\":9}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":{\"llano_pct\":3,\"ondulado_pct\":2}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":\"si\"}", nullptr, &out) == 5); avo_eq_free(out);
   const char* missing[] = {"no_existe.avo"};
   CHECK(avo_eq_analyse_ex(missing, 1, nullptr, nullptr, &out) == 1); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(nullptr, 0, nullptr, nullptr, &out) == 2); avo_eq_free(out);
