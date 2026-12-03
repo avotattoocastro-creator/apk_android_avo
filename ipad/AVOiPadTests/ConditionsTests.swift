@@ -64,4 +64,44 @@ final class ConditionsTests: XCTestCase {
         let none = TrainingConditions(nil)
         XCTAssertFalse(none.present || none.available)
     }
+
+    /// PD1 (motor 2.0.0-dev48): perfil de pendiente de la última sesión, excluidas por pendiente y «cuesta» en la ficha.
+    func testSlopeProfilePD1() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"disponible":true,"nivel":"INFO","validado":false,"motivo":null,
+            "ultima":{"id":"P11","fecha":"2026-02-15","temperatura_c":null,"humedad_pct":null,"going":null,"jinete":null,
+            "pendiente":{"perfil":"SUBIDA","pendiente_pct":3,"origen":"AUTO"},
+            "peso_jinete_kg":null,"peso_caballo_kg":null,
+            "condiciones":{"wbgt_c":null,"wbgt_origen":null,"calor":null,"estrato_going":null,"peso_cargado_pct":null},
+            "dia_periodo_calor":null,"comparables":[{"regla":"A7","metrica":"ZANCADA_V_REF_1","sesiones_base":12,
+            "sesiones_comparables":3,"excluidas":{"temperatura":0,"calor":0,"going":0,"pendiente":9,"peso":0,"otro_jinete":0},
+            "mismo_jinete":false}]},"marcas":[{"fecha":"2026-02-15","id":"P11","regla":"PD1","nivel":"INFO",
+            "texto":"trabajo en SUBIDA (+3,0 %, altitud RTK)","evidencia":"PD1 [I]"}],"notas":[]}
+            """#)
+        let k = TrainingConditions(o)
+        XCTAssertEqual(k.slopeProfile, "SUBIDA")
+        XCTAssertEqual(k.slopeGradePct ?? 0, 3, accuracy: 1e-9)
+        XCTAssertEqual(k.slopeOrigin, "AUTO")
+        XCTAssertEqual(k.slopeText, "Subida · +3,0 %")
+        XCTAssertEqual(k.slopeCaption, "Altitud GPS RTK · pulso ≈ 12–18 lpm más alto")
+        let a7 = try XCTUnwrap(k.rules.first { $0.rule == "A7" })
+        XCTAssertEqual(a7.slope, 9)
+        XCTAssertEqual(a7.excludedText, "Fuera: 9 por pendiente")
+        XCTAssertTrue(k.marks.contains { $0.rule == "PD1" })
+        // motor anterior: sin bloque «pendiente» ni recuento
+        let old = TrainingConditions(try EngineJSON.root(#"{"disponible":true,"ultima":{"id":"A","comparables":[{"regla":"A9","excluidas":{"going":1}}]}}"#))
+        XCTAssertEqual(old.slopeProfile, "")
+        XCTAssertEqual(old.slopeText, KbText.noData)
+        XCTAssertEqual(old.slopeCaption, "Sin altitud RTK ni cuesta anotada")
+        XCTAssertEqual(old.rules.first?.slope, 0)
+        // ficha de campo: «cuesta» va en pista.cuesta
+        var f = TrainingFieldSheet()
+        XCTAssertTrue(f.isEmpty)
+        f.cuesta = "SUBIDA"
+        XCTAssertFalse(f.isEmpty)
+        var x: [String: Any] = [:]
+        f.merge(into: &x)
+        XCTAssertEqual((x["pista"] as? [String: Any])?["cuesta"] as? String, "SUBIDA")
+        XCTAssertEqual(TrainingFieldSheet.slopes, ["LLANO", "SUBIDA", "BAJADA", "ONDULADO"])
+    }
 }

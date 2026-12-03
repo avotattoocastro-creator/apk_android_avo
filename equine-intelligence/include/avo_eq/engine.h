@@ -13,6 +13,7 @@
 #include "avo_eq/motion.h"
 #include "avo_eq/performance.h"
 #include "avo_eq/racing.h"
+#include "avo_eq/slope.h"
 #include "avo_eq/symmetry.h"
 #include "avo_eq/sync.h"
 #include "avo_eq/types.h"
@@ -57,6 +58,7 @@ struct EngineConfig {
   RacingConfig racing;             // AVO Racing: breed profile (GENERICO | PSI | ARABE) and options
   CardioConfig cardio;             // ECG of the girth 0.5.x: beats, HR, V200, VHRmax, recovery, ectopy candidates
   BeachConfig beach;               // AVO BEACH 1.0.0: tide curve and beach lines (franja automática)
+  SlopeConfig slope;               // PD1 (KB 1.39.0): pendiente del recorrido desde la altitud RTK
   bool performance_uses_v2 = false;   // V1 stays the reference until V2 is shown better on labelled data
   const GaitModel* gait_model = nullptr;   // optional trained model for V2 (not owned)
   const volatile int* cancel = nullptr;    // non-zero = stop as soon as possible (throws Cancelled)
@@ -87,6 +89,7 @@ struct Analysis {
   std::vector<Event> events;
   RacingResult racing;
   SpeedQualityResult speed_quality;   // GN1 (KB 1.38.0): calidad de la velocidad GNSS por época y por parcial
+  SlopeResult slope;              // PD1 (KB 1.39.0): perfil de pendiente (LLANO | SUBIDA | BAJADA | ONDULADO)
   CardioResult cardio;            // empty (present = false) without ECG in the RAW
   BeachResult beach;              // AVO BEACH 1.0.0: tide of the work and automatic beach band (present = false without options)
   AnalysisMode mode = AnalysisMode::OFFLINE_ANALYSIS;

@@ -233,6 +233,17 @@ cortes están **sin calibrar**. Para calibrarlos:
 - Con ≥ 10 parciales por geometría: decidir el radio y la aceleración de corte y si las mesetas marcadas de la V200 se
   excluyen por defecto (`excluir_mesetas_v200`).
 
+## 6 decies. Pendiente del recorrido (motor 2.0.0-dev48)
+PD1 clasifica cada trabajo como LLANO, SUBIDA, BAJADA u ONDULADO con la altitud RTK FIXED de la espalda; los cortes (1 %
+neto, 2 % en 100 m, vAcc ≤ 0,10 m, tramo ≥ 200 m con ≥ 70 % de altitud) están **sin calibrar**. Para calibrarlos:
+- **Cuesta de perfil conocido** (levantamiento topográfico o perfil oficial de la pista) recorrida al paso, al trote y a
+  galope a velocidad fija, ida y vuelta, con la espalda RTK (FIX ≥ 90 %): comparar la pendiente por tramos de 100 y 200 m
+  con la del perfil y medir el ruido de la altitud en movimiento.
+- **Llano de referencia** (la recta de la pista) con el mismo protocolo: la pendiente medida debe quedar < 1 %.
+- **FC a igual velocidad en llano y en cuesta** (cincha 0.5.0 con ECG), mismo día, mismo jinete y calentamiento: estimar
+  los lpm por 1 % propios frente a los 4–6 de la JRA.
+- Anotar `pista.cuesta` en la ficha cuando el trabajo sea en cuesta, para contrastar el perfil automático.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

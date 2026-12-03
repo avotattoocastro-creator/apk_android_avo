@@ -47,6 +47,22 @@ cada 5 s) y `latidos_rr` ([t, RR, candidato]). Tiempos en s GNSS desde la primer
 (`formula`, `coeficientes`, `fc_reposo`, `fc_max`), `histograma_fc` (`ancho_lpm` 5, `s`: [[límite inferior lpm, segundos], …]
 solo intervalos con tiempo) y `nota`. Opciones nuevas de `avo_eq_analyse_ex`: `fc_reposo_lpm` (20–60) y `fc_max_lpm` (150–260).
 
+**Pendiente 1.0.0 (motor 2.0.0-dev48, KB 1.39.0, PD1) — ficha 13:** bloque nuevo `pendiente` en el análisis, siempre
+presente: `presente`, `version`, `regla` PD1, `parametros` (`solo_fix`, `vacc_max_m`, `llano_pct`, `ondulado_pct`,
+`ventana_m`, `distancia_min_m`, `cobertura_min`, `histeresis_m`, `suavizado_m`, `fc_lpm_por_pct`, `fc_lpm_por_pct_rango`,
+`v_movimiento_m_s`, `etiquetas`, `calibrado: false`); sin altitud RTK solo `motivo`, `perfil: null` y `nivel`. Con datos:
+`fraccion_altitud_valida`, `altitud_min_m`, `altitud_max_m`, `perfil` LLANO | SUBIDA | BAJADA | ONDULADO | null,
+`perfil_origen` TRABAJO | SESION, `pendiente_pct`, `trabajo_referencia` (id o null), `fc_extra_orientativa_lpm` y
+`fc_extra_rango_lpm` (solo SUBIDA; null en los demás), `sesion` y `trabajos[]` (`id`, `tipo`, `tramo`) con un tramo
+(`t0`, `t1`, `distancia_m`, `cobertura_altitud`, `pendiente_pct`, `desnivel_neto_m`, `desnivel_positivo_m`,
+`desnivel_negativo_m`, `pendiente_max_tramo_pct`, `perfil`, `motivo`), `parciales_pendiente_pct[]` (uno por parcial GNSS,
+null sin datos), `nivel` INFO, `texto` y `nota`. `procedencia.algoritmos.pendiente` = 1.0.0. Opción nueva de
+`avo_eq_analyse_ex`: `pendiente` (true/false u objeto con `activa`, `solo_fix` y las claves numéricas de `parametros`; fuera
+de rango o `llano_pct` > `ondulado_pct` = error 5). **Training 1.12.0:** el resumen añade `pista.pendiente` (`perfil`,
+`pendiente_pct`, `origen` AUTO | MANUAL; null sin dato) y la ficha de campo acepta `pista.cuesta` (LLANO | SUBIDA | BAJADA |
+ONDULADO); `estado.condiciones` añade PD1 a `reglas`, `parametros.estrato_pendiente` (opción
+`condiciones.estrato_pendiente`), `ultima.pendiente`, `excluidas.pendiente` en cada regla de `comparables` y marcas PD1.
+
 **Calidad de la velocidad GNSS 1.0.0 (motor 2.0.0-dev47, KB 1.38.0, GN1) — ficha 13:** bloque nuevo
 `calidad_velocidad` en el análisis, siempre presente: `presente`, `version`, `regla` GN1, `parametros` (`radio_max_m`,
 `radio_max_etiqueta` E/I, `k_sigma_curvatura`, `aceleracion_max_m_s2`, `aceleracion_max_etiqueta` I, `v_min_m_s`,

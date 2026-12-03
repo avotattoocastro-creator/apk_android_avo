@@ -33,6 +33,9 @@ struct TrainingFieldSheet: Codable, Equatable {
     var peso_caballo_momento: String? = nil
     /// PE3: horas de transporte de ese día.
     var transporte_horas: Double? = nil
+    /// PD1 (motor 2.0.0-dev48): perfil de pendiente del trabajo (LLANO | SUBIDA | BAJADA | ONDULADO); manda sobre el
+    /// perfil automático que el motor saca de la altitud RTK.
+    var cuesta: String? = nil
 
     static let sessionTypes: [String] = ["TRABAJO", "TRABAJO_REFERENCIA_1000", "CARRERA", "TRIAL", "DESCANSO_ACTIVO"]
     static let beachBands: [String] = ["ORILLA_FIRME", "HUMEDA_PROFUNDA", "SECA_PROFUNDA", "TRANSICION"]
@@ -40,6 +43,7 @@ struct TrainingFieldSheet: Codable, Equatable {
     static let tideTypes: [String] = ["BAJAMAR", "PLEAMAR"]
     static let incidentTypes: [String] = ["NINGUNA", "TROPIEZO", "CAIDA", "ESPANTADA", "COJERA", "HERRAJE", "EQUIPO", "OTRA"]
     static let weighMoments: [String] = ["MATINAL_AYUNAS", "OTRO"]
+    static let slopes: [String] = ["LLANO", "SUBIDA", "BAJADA", "ONDULADO"]
 
     /// Text shown in the pickers for an engine code.
     static func label(_ code: String) -> String {
@@ -68,7 +72,7 @@ struct TrainingFieldSheet: Codable, Equatable {
             && TrainingFieldSheet.text(marea_hora) == nil && TrainingFieldSheet.text(marea_tipo) == nil && temperatura_c == nil
             && humedad_pct == nil && peso_jinete_kg == nil && peso_caballo_kg == nil && TrainingFieldSheet.text(incidencia_tipo) == nil
             && TrainingFieldSheet.text(incidencia_texto) == nil && TrainingFieldSheet.text(peso_caballo_momento) == nil
-            && transporte_horas == nil
+            && transporte_horas == nil && TrainingFieldSheet.text(cuesta) == nil
     }
 
     /// Adds the sheet to an engine «extra» object: tipo_sesion, pista.{franja, going, marea}, condiciones, pesos, incidencia.
@@ -77,6 +81,7 @@ struct TrainingFieldSheet: Codable, Equatable {
         var pista: [String: Any] = (o["pista"] as? [String: Any]) ?? [:]
         if let f = TrainingFieldSheet.text(franja) { pista["franja"] = f }
         if let g = TrainingFieldSheet.text(going) { pista["going"] = g }
+        if let c = TrainingFieldSheet.text(cuesta) { pista["cuesta"] = c }
         var marea: [String: Any] = [:]
         if let h = TrainingFieldSheet.text(marea_hora) { marea["hora"] = h }
         if let t = TrainingFieldSheet.text(marea_tipo) { marea["tipo"] = t }

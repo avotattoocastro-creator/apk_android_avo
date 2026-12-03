@@ -103,7 +103,7 @@ std::vector<std::pair<std::string, std::string>> algorithm_versions() {
   return {{"motor", ENGINE_VERSION}, {"gnss", "1.1.0"}, {"aceleracion", KINEMATICS_VERSION}, {"curvas", CURVES_VERSION},
           {"cadencia", CADENCE_VERSION}, {GAIT_V1_ID, "1.0.1"}, {GAIT_V2_ID, "2.0.0"}, {"fusion", FUSION_VERSION},
           {"rendimiento", PERFORMANCE_VERSION}, {"eventos", EVENTS_VERSION}, {"simetria", SYMMETRY_VERSION}, {"trabajo_pista", RACING_VERSION},
-          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}};
+          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}, {"pendiente", SLOPE_VERSION}};
 }
 
 std::string params_hash(const EngineConfig& c) {
@@ -132,6 +132,9 @@ std::string params_hash(const EngineConfig& c) {
   { const SpeedQualityConfig& q = c.racing.speed_quality; char x[160];
     snprintf(x, sizeof(x), "|GN1|%d|%g|%g|%g|%g|%g|%g|%g|%g|%d", q.enabled ? 1 : 0, q.radius_max_m, q.kappa_k_sigma, q.accel_max_m_s2, q.min_speed_m_s,
              q.fast_fraction, q.straight_max_fraction, q.curve_min_fraction, q.plateau_low_fraction, q.exclude_v200_plateaus ? 1 : 0); all += x; }
+  { const SlopeConfig& p = c.slope; char x[200];
+    snprintf(x, sizeof(x), "|PD1|%d|%d|%g|%g|%g|%g|%g|%g|%g|%g|%g|%g", p.enabled ? 1 : 0, p.fixed_only ? 1 : 0, p.vacc_max_m, p.flat_pct, p.rolling_pct,
+             p.window_m, p.min_distance_m, p.min_coverage, p.gain_hysteresis_m, p.smooth_m, p.hr_bpm_per_pct, p.moving_min_m_s); all += x; }
   { char x[96]; snprintf(x, sizeof(x), "|CG1|%g|%g|%d%d", c.cardio.trimp.hr_rest, c.cardio.trimp.hr_max, c.cardio.trimp.hr_rest_own ? 1 : 0, c.cardio.trimp.hr_max_own ? 1 : 0); all += x; }
   if (c.beach.any()) {   // AVO BEACH: líneas, alturas y curva de marea (resumida por FNV más abajo)
     char x[256];
@@ -198,6 +201,7 @@ Analysis analyse(const Session& s, const EngineConfig& c, const std::string& whe
   a.racing = analyse_racing(a.gnss, a.imu, a.girth_to_gnss, chosen, s.imu_units, c.racing,
                             s.gnss.empty() ? NAN : (double)s.gnss[0].itow_ms); step();
   a.speed_quality = analyse_speed_quality(a.gnss, c.racing.speed_quality);   // GN1 (KB 1.38.0)
+  a.slope = analyse_slope(s, a.gnss, a.racing, c.slope);                       // PD1 (KB 1.39.0)
   a.cardio = analyse_cardio(s, a.chest_to_gnss, a.gnss.t, a.gnss.speed, c.sync, c.cardio, a.speed_quality.present ? &a.speed_quality.low : nullptr,
                             c.racing.speed_quality.plateau_low_fraction, c.racing.speed_quality.exclude_v200_plateaus); step();
   a.speed_quality.v200_plateaus = a.cardio.gn1_plateaus; a.speed_quality.v200_plateaus_low = a.cardio.gn1_plateaus_low;
@@ -442,6 +446,7 @@ std::string to_json(const Analysis& a, const Session& s, const EngineConfig& c, 
   o << ",\"trabajo_pista\":" << racing_json(a.racing, c.racing);
   o << ",\"cardio\":" << cardio_json(a.cardio, c.cardio, series);
   o << ",\"calidad_velocidad\":" << speed_quality_json(a.speed_quality, c.racing.speed_quality);
+  o << ",\"pendiente\":" << slope_json(a.slope, c.slope);
   if (a.beach.present) o << ",\"entorno\":" << beach_json(a.beach);
   if (series) write_series(o, a, c);
   o << "}";
