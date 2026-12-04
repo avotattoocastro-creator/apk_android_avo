@@ -244,6 +244,19 @@ neto, 2 % en 100 m, vAcc ≤ 0,10 m, tramo ≥ 200 m con ≥ 70 % de altitud) es
   los lpm por 1 % propios frente a los 4–6 de la JRA.
 - Anotar `pista.cuesta` en la ficha cuando el trabajo sea en cuesta, para contrastar el perfil automático.
 
+## 6 undecies. Prior poblacional por raza y edad (motor 2.0.0-dev49)
+ES1 sitúa la V200 de cada caballo frente a la población de su raza y edad y ES3 su FC pico frente a 220 ± 8 lpm. Solo
+hay prior publicado para PSI de 2 años (Kobayashi 2000, otro método de prueba); el resto está **sin calibrar**. Para
+calibrarlo con el PROTOTIPO (cincha 0.5.0 con ECG + espalda RTK):
+- **V200 de la cuadra por estrato:** ≥ 5 caballos del mismo estrato (p. ej. PSI de 3 años) con ≥ 3 V200 cada uno por el
+  método CRUCE_200_10S, en la misma pista y superficie, temperatura anotada y calentamiento suficiente (WU1). Con ellas,
+  μ_pop = media de las medias por caballo y DE entre caballos = √(varianza de las medias − TE²/n) (componentes de
+  varianza); cargarlas en `prior_poblacional.estratos` con `fuente: "CUADRA"`.
+- Rellenar siempre **fecha de nacimiento** (o edad) y **raza** del caballo en la app: sin ellas no hay estrato.
+- **FC máxima:** anotar las FC pico de trabajos rápidos a fondo con ECG BUENA; revisar a mano (trazado) todo pico
+  > 244 lpm para contrastar el corte de «posible artefacto» y los caballos con picos < 200 lpm en ≥ 3 rápidos.
+- Decidir con esos datos si A9 debe usar la línea base contraída en caballos con < 4 sesiones (hoy no la usa).
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

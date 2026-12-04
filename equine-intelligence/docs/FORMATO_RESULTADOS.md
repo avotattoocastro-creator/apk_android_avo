@@ -140,6 +140,23 @@ FS_600_PCT | V_ULTIMOS_200M, `regla` VF2 | VF3, `unidad`, `valor`, `par`, `de`, 
 `v_ultimos_200m`, `v_ultimos_600m`, `fs_200_pct`, `fs_600_pct`), `marcas[]` (`fecha`, `regla` VF2 | VF3, `nivel` INFO,
 `texto`, `evidencia`), `notas`, `evidencia` y `nota`. Ficha 13, § Velocidad final relativa; ficha 12, §5 octies.
 
+**Training 1.13.0 (motor 2.0.0-dev49, KB 1.40.0):** opción nueva `prior_poblacional` (true/false u objeto:
+`activo`, `dias_ventana`, `factor_tau2_jovenes`, `raza` PSI | ARABE | GENERICO, `fcmax_media`, `fcmax_de`,
+`fcmax_alta_de`, `fcmax_baja_de`, `percentil_bajo`, `percentil_alto`, `estratos[]` {`estrato` PSI_2 | PSI_3 | PSI_4_MAS |
+ARABE_3 | ARABE_4 | ARABE_5_MAS, `metrica` V200, `media` 4–16 m/s, `de` 0–4 m/s, `metodo`?, `etiqueta`? (I),
+`fuente`? (CUADRA)}, que sustituyen o se añaden por estrato y métrica). La historia añade `estado.prior_poblacional`
+(`algoritmo` AVO_POPULATION_PRIOR_V1, `reglas` ES1, ES3, `nivel` INFO, `validado: false`, `cambia_estado: false`,
+`usa_sexo: false`): `activo`, `raza`, `raza_origen` OPCION | SESIONES, `edad_anos`, `edad_origen` FECHA_NACIMIENTO |
+EDAD_ANOS, `estrato` (`null` sin raza PSI/ARABE o sin edad), `joven`, `parametros` (con `estratos` y `etiquetas`),
+`v200` {`disponible`, `motivo`, `metodo`, `ultima` {`fecha`, `sesion`}, `n`, `media_propia`, `de_propia` (`null` con
+n < 2), `sigma_dentro`, `sigma_origen` PROPIO | POR_DEFECTO_TE2_ESTANDAR | POR_DEFECTO_TE2_NO_ESTANDAR |
+POR_DEFECTO_V200_TE, `prior` {`media`, `de`, `tau`, `metodo`, `mismo_metodo`, `etiqueta`, `fuente`} o `null`,
+`linea_base_contraida`, `peso_propio`, `sesiones_peso_50`, `z`, `percentil`, `posicion` BAJA | DENTRO | ALTA, `etiqueta`}
+(todo `null` sin prior), `fcmax` {`disponible`, `poblacion` {`media`, `de`, `no_propia`, `etiqueta`}, `sesiones`,
+`trabajos_rapidos`, `pico_propio`, `pico_fecha`, `pico_sesion`, `z`, `percentil`, `limite_bajo`, `limite_alto`,
+`posicion` POR_ENCIMA_DE_LO_PLAUSIBLE | DENTRO | POR_DEBAJO | BAJA_POCOS_RAPIDOS | SIN_DATOS, `etiqueta`}, `notas`,
+`evidencia[]` y `nota`. Ficha 12, §5 decies.
+
 **Training 1.10.0 (motor 2.0.0-dev46):** opción nueva `error_tipico` (true/false u objeto: `dias_ventana`,
 `dias_entre_sesiones_bloque`, `min_sesiones_bloque`, `dias_max_bloque`, `exigir_temperatura`, `temperatura_bloque_c`,
 `min_gl`, `te_minimo_pct`, `te2_no_estandar_pct`, `usar_en_a9`, `dias_serie`). La historia añade `estado.error_tipico`

@@ -354,7 +354,9 @@ Detalle: `knowledge/estudios/2026-11-21_noche_auditoria_v200_metodo_fcmax_arabes
 - **Carga:** sin TRIMP ni ACWR validados en carreras; CG1–CG3 [I] solo descriptivos (TRIMP con FC propias, bandas
   GNSS de PSI, EWMA 7/28 d como «cambio relativo», nunca riesgo).
 - **Edad y sexo:** ES1–ES3 [I]: μ_pop por edad y raza (PSI 2 / 3 / 4+; árabe 3 / 4 / 5+), sexo solo en la velocidad
-  de carrera (≈ −0,4 % hembras), FCmax común con DE ≈ 8 lpm.
+  de carrera (≈ −0,4 % hembras), FCmax común con DE ≈ 8 lpm. **ES1 y ES3 IMPLEMENTADOS en 2.0.0-dev49 (KB 1.40.0):**
+  `estado.prior_poblacional` (V200 contraída hacia el prior del estrato, percentil, FC máxima común 220 ± 8 con clases
+  de plausibilidad); ficha 12 § 5 decies. ES2 sigue PROPUESTA: el motor no usa el sexo.
 Detalle: `knowledge/estudios/2026-11-23_noche_auditoria_estadistica_trimp_acwr_edad_sexo.md`.
 
 **Investigación nocturna 22/11 (KB-1 1.28.0, motor 2.0.0-dev30, sin cambios de lógica).**
