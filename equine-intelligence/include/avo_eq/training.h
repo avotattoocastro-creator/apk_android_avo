@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.12.0";  // 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.13.0";  // 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -196,6 +196,31 @@ struct TrainingConfig {
     long birth_day = -1000000;         // fecha de nacimiento (opción «fecha_nacimiento»); edad = año de referencia − año
     bool has_birth = false;            //   de nacimiento (convenio del 1 de enero, hemisferio norte) [OFICIAL]
   } planner;
+  // Prior poblacional ES1 y ES3 (TRAINING 1.13.0, KB 1.40.0): referencia de la población por raza y edad (no por sexo)
+  // para la V200 y FC máxima común. Todo SIN CALIBRAR: descriptivo, nivel INFO, nunca cambia el estado del caballo.
+  struct PriorStratum {
+    std::string stratum;               // PSI_2 | PSI_3 | PSI_4_MAS | ARABE_3 | ARABE_4 | ARABE_5_MAS
+    std::string metric = "V200";       // por ahora solo V200
+    double mean = NAN, sd = NAN;       // media y DE ENTRE caballos (m/s)
+    std::string method;                // método de la fuente (MV1: se avisa si no coincide con el propio)
+    std::string label, source;         // etiqueta de evidencia y fuente
+  };
+  struct PopulationPrior {
+    bool enabled = true;
+    int window_days = 60;              // ES1: V200 propias usadas para la media (60 d: la V200 de los jóvenes cambia) [I]
+    double young_tau2_factor = 2.0;    // ES1: τ² × 1,5–2 en PSI de 2 años y árabes de 3 (menos contracción) [I]
+    double hr_max_mean = 220;          // ES3: FC máxima de la población 215–226 lpm (Massie 2024 [E], Mukai 2007 [E-r]) [I]
+    double hr_max_sd = 8;              // ES3: DE entre caballos ≈ 8 lpm (Mukai 2007 EE→DE 8,2; Massie 2024 ± 7–9) [E-r/I]
+    double hr_max_high_sd = 3.0;       // ES3: FC máxima propia > μ + 3·DE: posible artefacto del ECG (revisar) [I]
+    double hr_max_low_sd = 2.5;        // ES3: < μ − 2,5·DE con ≥ N rápidos: quizá no alcanzó su máxima [I]
+    double low_pct = 10, high_pct = 90;// ES1: percentiles que separan BAJA / DENTRO / ALTA respecto a la referencia [I]
+    std::string breed;                 // opción «raza» (manda sobre la de las sesiones); "" = la de trabajo_pista
+    // Por defecto solo hay prior publicado para PSI de 2 años: Kobayashi 2000, 623 ± 55 → 691 ± 64 m/min en 5 meses
+    // (media 657 m/min = 10,95 m/s; DE agrupada 59,7 m/min = 0,995 m/s) [E-r]. Los demás estratos se configuran con
+    // la media y la DE de la propia cuadra («prior_poblacional.estratos»).
+    std::vector<PriorStratum> strata = {
+        {"PSI_2", "V200", 10.95, 0.995, "PRUEBA_CAMPO", "E-r", "KOBAYASHI_2000_V200"}};
+  } prior;
 };
 
 // Métricas de un aire dentro de una sesión. NaN = no disponible.
@@ -564,6 +589,52 @@ struct TypicalErrorStatus {
 TypicalErrorStatus training_typical_error(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
 std::string training_typical_error_json(const TypicalErrorStatus& t, const TrainingConfig& c);
 
+// Prior poblacional ES1 / ES3 (TRAINING 1.13.0, KB 1.40.0). Ver TrainingConfig::PopulationPrior.
+struct PriorV200 {
+  bool available = false;
+  std::string reason;
+  std::string method, last_id;         // método de la última V200 (MV1) y su sesión
+  long last_day = -1;
+  int n = 0;                           // V200 propias del mismo método en la ventana
+  double own_mean = NAN, own_sd = NAN; // media y DE propias (DE con n ≥ 2)
+  double sigma = NAN;                  // ruido dentro del caballo usado (TE de V200)
+  std::string sigma_origin;            // PROPIO | POR_DEFECTO_TE2_ESTANDAR | POR_DEFECTO_TE2_NO_ESTANDAR | POR_DEFECTO_V200_TE
+  bool has_prior = false;
+  double mu_pop = NAN, sd_pop = NAN, tau = NAN;   // tau = DE usada (con el factor de jóvenes)
+  std::string prior_method, prior_label, prior_source;
+  bool same_method = false;
+  double shrunk = NAN;                 // media contraída hacia la población (Efron & Morris)
+  double own_weight = NAN;             // peso del dato propio (0–1)
+  double n_half = NAN;                 // sesiones con las que el dato propio pesa el 50 % (σ²/τ²)
+  double z = NAN, percentile = NAN;    // posición de la media propia frente a la población
+  std::string position;                // BAJA | DENTRO | ALTA
+};
+struct PriorHrMax {
+  bool available = false;
+  int sessions = 0, fast_sessions = 0; // sesiones con ECG utilizable y, de ellas, trabajos rápidos
+  double own_max = NAN;                // FC pico máxima propia (todas las sesiones utilizables)
+  std::string own_id;
+  long own_day = -1;
+  double z = NAN, percentile = NAN;
+  std::string position;                // POR_ENCIMA_DE_LO_PLAUSIBLE | DENTRO | POR_DEBAJO | BAJA_POCOS_RAPIDOS | SIN_DATOS
+  double low = NAN, high = NAN;        // límites de la clase DENTRO
+};
+struct PriorStatus {
+  bool enabled = true;
+  std::string breed, breed_origin;     // OPCION | SESIONES | ""
+  int age_years = -1;
+  std::string age_origin;              // FECHA_NACIMIENTO | EDAD_ANOS | ""
+  std::string stratum;                 // "" si raza o edad desconocidas
+  bool young = false;                  // PSI_2 o ARABE_3 (factor de τ²)
+  PriorV200 v200;
+  PriorHrMax hrmax;
+  std::vector<std::string> notes;
+};
+// ES1: estrato de la población por raza y edad de carreras ("" si faltan o la raza es GENERICO).
+std::string training_prior_stratum(const std::string& breed, int age_years);
+PriorStatus training_population_prior(const std::vector<SessionSummary>& ok, long at, const TypicalErrorStatus& te, const TrainingConfig& c);
+std::string training_population_prior_json(const PriorStatus& p, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -651,6 +722,7 @@ struct TrainingResult {
   FinalSpeedStatus fs;                              // VF1–VF3: velocidad final relativa (TRAINING 1.9.0)
   TypicalErrorStatus te;                            // RB1, TE2, MV1: error típico propio (TRAINING 1.10.0)
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
+  PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
   std::string level = "NORMAL";
   std::vector<std::string> reasons, warnings;
 };

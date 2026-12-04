@@ -237,6 +237,48 @@ comparables con ≤ 7 d entre ellas, y cambio mínimo detectable al 95 %. A9 usa
 A7/A8 dicen si su umbral fijo queda dentro del ruido propio. Fórmulas, parámetros, etiquetas y ejemplo en la ficha 15
 (§7 quater). **Sin calibrar**: nunca cambia el estado del caballo.
 
+## 5 decies. Prior poblacional ES1 y ES3 (TRAINING 1.13.0, motor 2.0.0-dev49)
+`src/training/prior.cpp` → `estado.prior_poblacional`. Sitúa al caballo frente a la población de su **raza y edad**
+(nunca por sexo) y estabiliza la línea base de la V200 cuando hay pocas sesiones. Descriptivo y **sin calibrar**: nivel
+INFO, `cambia_estado: false`; no cambia A9 ni ningún umbral.
+
+**Estrato (ES1):** PSI `PSI_2` (≤ 2 años) / `PSI_3` / `PSI_4_MAS`; árabes `ARABE_3` (≤ 3) / `ARABE_4` / `ARABE_5_MAS`
+(maduran ≈ 1 año después [E-r/OFICIAL]). Raza de `trabajo_pista` (u opción `prior_poblacional.raza`); edad de
+`fecha_nacimiento` o `edad_anos` (como el planificador). GENERICO o sin edad → sin estrato.
+
+**V200 contraída (ES1):** con las n V200 propias del mismo método (MV1) de los últimos 60 d (ECG no POBRE), media x̄,
+ruido dentro del caballo σ = TE de V200 de `estado.error_tipico` (propio RB1 o TE2) × x̄ (si no hay, 3 %) y el prior del
+estrato (μ_pop, DE); τ² = DE² × 2 en `PSI_2` y `ARABE_3` [I]:
+
+    μ* = (n·x̄/σ² + μ_pop/τ²) / (n/σ² + 1/τ²)        (Efron & Morris 1975 [E])
+    peso propio = (n/σ²)/(n/σ² + 1/τ²);  n½ = σ²/τ²
+    z = (x̄ − μ_pop)/√(τ² + σ²/n);  percentil = 100·Φ(z) → BAJA (< P10) · DENTRO · ALTA (> P90) [I]
+
+Prior por defecto **solo** para `PSI_2`: Kobayashi 2000, 623 ± 55 → 691 ± 64 m/min en 5 meses → μ 10,95 m/s y DE
+agrupada 0,995 m/s [E-r] (método de campo distinto: `mismo_metodo: false` y nota MV1). Los demás estratos se configuran
+con la media y la DE de la cuadra.
+
+**FC máxima común (ES3):** población 220 ± 8 lpm «no propia» (Massie 2024 [E], Mukai 2007 EE→DE [E-r]); FC pico
+máxima propia (ECG no POBRE): > μ + 3·DE (244) = `POR_ENCIMA_DE_LO_PLAUSIBLE` (revisar artefacto); < μ − 2,5·DE (200)
+con ≥ 3 trabajos rápidos = `POR_DEBAJO` (quizá no alcanzó su máxima); con menos rápidos `BAJA_POCOS_RAPIDOS`.
+
+| Opción (`prior_poblacional`) | Defecto | Etiqueta |
+|---|---|---|
+| `activo` | true | — |
+| `dias_ventana` | 60 | [I] |
+| `factor_tau2_jovenes` | 2 (1,5–2) | [I] |
+| `estratos` | `[{PSI_2, V200, 10,95, 0,995, PRUEBA_CAMPO, E-r, KOBAYASHI_2000_V200}]` | [E-r] / cuadra [I] |
+| `raza` | — (de las sesiones) | — |
+| `fcmax_media` / `fcmax_de` | 220 / 8 lpm | [E/E-r/I] |
+| `fcmax_alta_de` / `fcmax_baja_de` | 3 / 2,5 | [I] |
+| `percentil_bajo` / `percentil_alto` | 10 / 90 | [I] |
+
+**Ejemplo (prueba `prior.es1_single_session_te2_low_position_and_no_age`):** PSI de 2 años, una V200 de 9,0 m/s sin
+temperatura → σ = 4,5 % (TE2) = 0,405; τ² = 0,995²·2 = 1,98005; peso propio = 6,0966/(6,0966 + 0,50504) = 0,9235;
+μ* = 9,149 m/s; z = (9,0 − 10,95)/√(1,98005 + 0,164025) = −1,332 → percentil 9,1 → **BAJA**. Con 3 V200 en bloque
+(11,5 · 11,6 · 11,4; TE 1 %) el peso propio sube a 0,998 y μ* = 11,499 (percentil 65, DENTRO).
+Evidencia: `knowledge/estudios/2026-12-04_motor_prior_poblacional_es1_es3.md`.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

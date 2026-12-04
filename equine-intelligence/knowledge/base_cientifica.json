@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.39.0",
-  "fecha": "2026-12-03",
+  "version": "1.40.0",
+  "fecha": "2026-12-04",
   "razas": [
     "PSI",
     "ARABE"
@@ -207,6 +207,11 @@
       "fecha": "2026-12-03",
       "titulo": "Motor nocturno 03/12: pendiente PD1 desde la altitud RTK y comparables por perfil",
       "archivo": "estudios/2026-12-03_motor_pendiente_pd1.md"
+    },
+    {
+      "fecha": "2026-12-04",
+      "titulo": "Motor nocturno 04/12: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común)",
+      "archivo": "estudios/2026-12-04_motor_prior_poblacional_es1_es3.md"
     }
   ],
   "fuentes": [
@@ -2344,8 +2349,8 @@
       "pais": "Japón",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "verificado_fecha": "2026-11-21",
-      "nota": "V200 623 ± 55 → 691 ± 64 m/min en 5 meses (P < 0,05); n ambiguo · KB 1.25.0 (auditoría 21/11): la repetibilidad entre días (31 pares) solo aparece en un capítulo de libro reproducido en un sitio de legalidad dudosa (veteriankey): NO se usa; texto original en Wiley sin acceso; cifras de repetibilidad [NV]",
+      "verificado_fecha": "2026-12-04",
+      "nota": "V200 623 ± 55 → 691 ± 64 m/min en 5 meses (P < 0,05); n ambiguo · KB 1.25.0 (auditoría 21/11): la repetibilidad entre días (31 pares) solo aparece en un capítulo de libro reproducido en un sitio de legalidad dudosa (veteriankey): NO se usa; texto original en Wiley sin acceso; cifras de repetibilidad [NV] · KB 1.40.0 (motor 04/12): prior ES1 de PSI_2 = media 657 m/min (10,95 m/s) y DE agrupada √((55²+64²)/2) = 59,7 m/min (0,995 m/s) [E-r, cálculo]; el resumen no dice si ± es DE o EE: con n ≈ 112 (o «5 a 112» por año) un EE de 55 m/min implicaría una DE de cientos de m/min, imposible para la V200, así que se toma como DE [I]; método de prueba de campo distinto del CRUCE_200_10S (MV1)",
       "doi": "10.1111/j.2042-3306.1999.tb05208.x"
     },
     {
@@ -5937,6 +5942,43 @@
       "estado": "IMPLEMENTADO",
       "opcion": "pendiente (análisis) y condiciones.estrato_pendiente (historia)",
       "nota": "KB 1.39.0, motor 2.0.0-dev48; 4–6 lpm por 1 % de la JRA [E, OFICIAL, n 5]; Parsons 2008 llama llano a 0–2 % [E]; el resto de cortes son de diseño [I]; sin calibrar"
+    },
+    {
+      "id": "prior_poblacional",
+      "valor": {
+        "dias_ventana": 60,
+        "factor_tau2_jovenes": 2.0,
+        "fcmax_media": 220,
+        "fcmax_de": 8,
+        "fcmax_alta_de": 3.0,
+        "fcmax_baja_de": 2.5,
+        "percentil_bajo": 10,
+        "percentil_alto": 90,
+        "estratos": [
+          {
+            "estrato": "PSI_2",
+            "metrica": "V200",
+            "media": 10.95,
+            "de": 0.995,
+            "metodo": "PRUEBA_CAMPO",
+            "etiqueta": "E-r",
+            "fuente": "KOBAYASHI_2000_V200"
+          }
+        ]
+      },
+      "evidencia": "E (contracción) / E-r (prior PSI_2, FCmax) / I (cortes y factor)",
+      "fuentes": [
+        "KOBAYASHI_2000_V200",
+        "MASSIE_2024_POTROS_JAPON",
+        "MUKAI_2007_JES",
+        "GRAMM_MARKSTEINER_2010",
+        "SOBCZYNSKA_2010",
+        "QREC_PROGRAMA_2025_26",
+        "EFRON_MORRIS_1975"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "prior_poblacional (historia): true/false u objeto; estratos de la cuadra por estrato y métrica",
+      "nota": "KB 1.40.0, motor 2.0.0-dev49; descriptivo, nunca cambia el estado ni usa el sexo"
     }
   ],
   "reglas": [
@@ -6466,8 +6508,10 @@
         "QREC_PROGRAMA_2025_26",
         "SOBCZYNSKA_2010"
       ],
-      "estado": "PROPUESTA",
-      "nota": "KB 1.29.0, sin implementar; nunca como predicción de lesiones"
+      "estado": "IMPLEMENTADO",
+      "nota": "KB 1.29.0 propuesta; KB 1.40.0 implementada (motor 2.0.0-dev49) como descriptiva [I]; nunca como predicción de lesiones",
+      "implementacion": "motor 2.0.0-dev49 (KB 1.40.0, TRAINING 1.13.0): estado.prior_poblacional.v200 en la historia: estrato PSI_2 / PSI_3 / PSI_4_MAS / ARABE_3 / ARABE_4 / ARABE_5_MAS por raza (trabajo_pista u opción) y edad (fecha_nacimiento o edad_anos), nunca por sexo; media propia de la V200 (60 d, mismo método MV1, ECG no POBRE), σ = TE de V200 de la historia (RB1/TE2) o 3 %, contracción de Efron & Morris hacia μ_pop con τ² × 2 en PSI_2 y ARABE_3, peso propio, n½ = σ²/τ², z y percentil (BAJA < P10, ALTA > P90); prior por defecto solo PSI_2 (Kobayashi 2000 [E-r]); el resto con prior_poblacional.estratos (cuadra); INFO sin calibrar, no cambia A9 ni el estado",
+      "falta": "priores publicados de PSI 3 y 4+ y de árabes [NV] (configurar con los de la cuadra); calibrar con las V200 del PROTOTIPO de varios caballos de la misma edad (μ y τ de la cuadra) y decidir si A9 usa la línea base contraída en caballos con < 4 sesiones"
     },
     {
       "id": "PRIOR_ES2",
@@ -6481,7 +6525,7 @@
         "BHA_PERFORMANCE_FIGURES"
       ],
       "estado": "PROPUESTA",
-      "nota": "KB 1.29.0, sin implementar; nunca como predicción de lesiones"
+      "nota": "KB 1.29.0, sin implementar; nunca como predicción de lesiones · KB 1.40.0: sigue PROPUESTA; el motor NO usa el sexo en ningún cálculo (usa_sexo = false en el bloque prior_poblacional)"
     },
     {
       "id": "PRIOR_ES3",
@@ -6492,8 +6536,10 @@
         "MASSIE_2024_POTROS_JAPON",
         "BTC_SHIOSE_80_FC"
       ],
-      "estado": "PROPUESTA",
-      "nota": "KB 1.29.0, sin implementar; nunca como predicción de lesiones"
+      "estado": "IMPLEMENTADO",
+      "nota": "KB 1.29.0 propuesta; KB 1.40.0 implementada (motor 2.0.0-dev49) como descriptiva [I]; nunca como predicción de lesiones",
+      "implementacion": "motor 2.0.0-dev49 (KB 1.40.0, TRAINING 1.13.0): estado.prior_poblacional.fcmax: FC pico máxima propia (ECG no POBRE) frente a la población común 220 ± 8 lpm («no propia»), z y percentil; > μ + 3·DE (244 lpm) = posible artefacto del ECG (revisar); < μ − 2,5·DE (200) con ≥ 3 trabajos rápidos = quizá no alcanzó su máxima; INFO sin calibrar",
+      "falta": "calibrar los cortes con las FC pico del PROTOTIPO; la FC máxima por defecto de FM1/CG1 (213 lpm) no se cambia hasta tener datos propios"
     },
     {
       "id": "CINETICA_FC_CF1_CF2",
@@ -6606,7 +6652,7 @@
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150)",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método)",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
-    "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3"
+    "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -6915,6 +6961,11 @@
       "version": "1.39.0",
       "fecha": "2026-12-03",
       "cambio": "PD1 implementado (motor 2.0.0-dev48, pendiente 1.0.0, training 1.12.0): perfil LLANO/SUBIDA/BAJADA/ONDULADO del trabajo desde la altitud RTK FIXED por regresión altitud–distancia, «cuesta» en la ficha de campo, comparables por perfil en A7/A8/A9/VF/RB1/cinética de la FC y FC orientativa +4–6 lpm por 1 %; fuentes nuevas Parsons 2008 (I y II) y hoja de datos del ZED-F9P; todo INFO sin calibrar"
+    },
+    {
+      "version": "1.40.0",
+      "fecha": "2026-12-04",
+      "cambio": "ES1 y ES3 implementados (motor 2.0.0-dev49, training 1.13.0): bloque estado.prior_poblacional con estrato por raza y edad (no sexo), V200 media propia contraída hacia μ_pop (Efron & Morris) con τ² × 2 en jóvenes, peso propio, n½, z y percentil; prior por defecto PSI_2 de Kobayashi 2000 (10,95 ± 0,995 m/s) y estratos de la cuadra por opción; FC máxima común 220 ± 8 lpm con clases de plausibilidad; todo INFO sin calibrar"
     }
   ]
 }

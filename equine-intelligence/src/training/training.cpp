@@ -961,6 +961,58 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       if (P.dm4_from_m > P.dm4_to_m) { if (err) *err = "planificador: dm4_desde_m debe ser ≤ dm4_hasta_m"; return false; }
     } else { if (err) *err = "«planificador» debe ser true/false o un objeto"; return false; }
   }
+  // Prior poblacional ES1/ES3 (TRAINING 1.13.0): «prior_poblacional»: true/false o un objeto.
+  if (v.has("prior_poblacional")) {
+    const json::Value& k = v["prior_poblacional"];
+    auto& P = c->prior;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"factor_tau2_jovenes", &P.young_tau2_factor, 1, 4}, {"fcmax_media", &P.hr_max_mean, 180, 260},
+                      {"fcmax_de", &P.hr_max_sd, 1, 30}, {"fcmax_alta_de", &P.hr_max_high_sd, 1, 6}, {"fcmax_baja_de", &P.hr_max_low_sd, 1, 6},
+                      {"percentil_bajo", &P.low_pct, 1, 49}, {"percentil_alto", &P.high_pct, 51, 99}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: prior_poblacional.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (k.has("dias_ventana")) {
+        const json::Value& x = k["dias_ventana"];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < 7 || x.n > 730) { if (err) *err = "opción fuera de rango: prior_poblacional.dias_ventana"; return false; }
+        P.window_days = (int)x.n;
+      }
+      if (k.has("raza")) {
+        const json::Value& x = k["raza"];
+        if (x.type != json::Value::STR || (x.s != "PSI" && x.s != "ARABE" && x.s != "GENERICO")) { if (err) *err = "prior_poblacional.raza debe ser PSI, ARABE o GENERICO"; return false; }
+        P.breed = x.s;
+      }
+      // estratos: sustituyen (por estrato y métrica) o se añaden a los de por defecto
+      if (k.has("estratos")) {
+        const json::Value& l = k["estratos"];
+        if (l.type != json::Value::ARR) { if (err) *err = "prior_poblacional.estratos debe ser una lista"; return false; }
+        static const char* const valid[] = {"PSI_2", "PSI_3", "PSI_4_MAS", "ARABE_3", "ARABE_4", "ARABE_5_MAS"};
+        for (const auto& e : l.a) {
+          if (e.type != json::Value::OBJ) { if (err) *err = "prior_poblacional.estratos: cada estrato debe ser un objeto"; return false; }
+          TrainingConfig::PriorStratum st;
+          st.stratum = e["estrato"].str();
+          bool okst = false; for (const char* x : valid) if (st.stratum == x) okst = true;
+          if (!okst) { if (err) *err = "prior_poblacional.estratos: estrato no válido (PSI_2, PSI_3, PSI_4_MAS, ARABE_3, ARABE_4, ARABE_5_MAS)"; return false; }
+          if (e.has("metrica") && e["metrica"].str() != "V200") { if (err) *err = "prior_poblacional.estratos: solo la métrica V200"; return false; }
+          const json::Value& m = e["media"]; const json::Value& sd = e["de"];
+          if (m.type != json::Value::NUM || !(m.n >= 4 && m.n <= 16)) { if (err) *err = "prior_poblacional.estratos: media de V200 fuera de rango (4–16 m/s)"; return false; }
+          if (sd.type != json::Value::NUM || !(sd.n > 0 && sd.n <= 4)) { if (err) *err = "prior_poblacional.estratos: de fuera de rango (0–4 m/s)"; return false; }
+          st.mean = m.n; st.sd = sd.n;
+          st.method = e["metodo"].str();
+          st.label = e.has("etiqueta") ? e["etiqueta"].str() : "I";
+          st.source = e.has("fuente") ? e["fuente"].str() : "CUADRA";
+          bool rep = false;
+          for (auto& old : P.strata) if (old.stratum == st.stratum && old.metric == st.metric) { old = st; rep = true; }
+          if (!rep) P.strata.push_back(st);
+        }
+      }
+    } else { if (err) *err = "«prior_poblacional» debe ser true/false o un objeto"; return false; }
+  }
   // Edad del caballo (planificador, DM1–DM4): «fecha_nacimiento» (AAAA-MM-DD) o «edad_anos» (edad de carreras).
   if (v.has("fecha_nacimiento")) {
     long d = 0;
@@ -1546,6 +1598,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   }
   r.fs = training_final_speed(ok, r.reference_day, c);      // VF1–VF3 (TRAINING 1.9.0)
   r.te = training_typical_error(ok, r.reference_day, c);    // RB1, TE2, MV1 (TRAINING 1.10.0)
+  r.prior = training_population_prior(ok, r.reference_day, r.te, c);   // ES1, ES3 (TRAINING 1.13.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1686,6 +1739,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"peso\":" << training_body_weight_json(r.weight, c);
   o << ",\"velocidad_final\":" << training_final_speed_json(r.fs, c);
   o << ",\"error_tipico\":" << training_typical_error_json(r.te, c);
+  o << ",\"prior_poblacional\":" << training_population_prior_json(r.prior, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";
