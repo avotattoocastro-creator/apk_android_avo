@@ -110,6 +110,9 @@ struct HorseHistoryView: View {
         if r.priorPoblacional.available {
             PopulationPriorCard(prior: r.priorPoblacional)
         }
+        if r.indiceTendinoso.available {
+            TendonIndexCard(tendon: r.indiceTendinoso)
+        }
         if r.sesiones.isEmpty {
             AvoCard { AvoNoData(text: "Sin sesiones con fecha y resumen para este caballo") }
         } else {

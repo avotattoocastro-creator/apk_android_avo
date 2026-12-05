@@ -140,6 +140,19 @@ FS_600_PCT | V_ULTIMOS_200M, `regla` VF2 | VF3, `unidad`, `valor`, `par`, `de`, 
 `v_ultimos_200m`, `v_ultimos_600m`, `fs_200_pct`, `fs_600_pct`), `marcas[]` (`fecha`, `regla` VF2 | VF3, `nivel` INFO,
 `texto`, `evidencia`), `notas`, `evidencia` y `nota`. Ficha 13, § Velocidad final relativa; ficha 12, §5 octies.
 
+**Training 1.14.0 (motor 2.0.0-dev50, KB 1.41.0):** opción nueva `indice_tendinoso` (true/false u objeto: `activo`,
+`antecedente_tfds` true | false | null, `ecografias_tfds[]` {`fecha` AAAA-MM-DD, `csa_mm2` 20–400, `extremidad`?},
+`meses_verano[]` 1–12, `raza` PSI | ARABE | GENERICO, `edad_min_psi`, `edad_min_arabe`, `edad_pico_arabe_hasta`,
+`dias_suelo_firme`, `fraccion_suelo_firme`, `csa_subida_pct`, `csa_dias_min`, `csa_dias_max`, `csa_antiguedad_max_dias`,
+`dias_fatiga`, `min_evaluables`, `presentes_alta`). La historia añade `estado.indice_tendinoso` (`reglas`
+TENDON_INDICE_HEURISTICO, TA1, TA2, `activo`, `nivel` INFO, `validado: false`): `raza`, `raza_origen` OPCION | SESIONES,
+`edad_anos` (o `null`), `componentes[]` {`componente` EDAD | REENTRADA | ANTECEDENTE_TFDS | SUELO_FIRME | VERANO |
+ECOGRAFIA_CSA | FATIGA_SESION, `estado` PRESENTE | AUSENTE | SIN_DATO, `valor` (edad, fracción firme, mes, % de CSA,
+1/0 del antecedente o `null`), `etiqueta`, `fuente`, `texto`}, `presentes`, `evaluables`, `sin_dato`, `banda` y
+`banda_maxima_posible` (BAJA | MODERADA | ALTA | SIN_DATOS_SUFICIENTES), `orden_presentacion` {`regla` TA1 | TA2,
+`origen` RAZA | POR_DEFECTO, `orden` [TENDON, HUESO] o [HUESO, TENDON], `evidencia`}, `parametros` (con `etiquetas`),
+`notas` y `nota`. Con `activo: false` solo salen `reglas`, `activo`, `nivel` y `validado`. Ficha 12, § 5 undecies.
+
 **Training 1.13.0 (motor 2.0.0-dev49, KB 1.40.0):** opción nueva `prior_poblacional` (true/false u objeto:
 `activo`, `dias_ventana`, `factor_tau2_jovenes`, `raza` PSI | ARABE | GENERICO, `fcmax_media`, `fcmax_de`,
 `fcmax_alta_de`, `fcmax_baja_de`, `percentil_bajo`, `percentil_alto`, `estratos[]` {`estrato` PSI_2 | PSI_3 | PSI_4_MAS |

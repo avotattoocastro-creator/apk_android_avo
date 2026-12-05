@@ -357,6 +357,12 @@ Detalle: `knowledge/estudios/2026-11-21_noche_auditoria_v200_metodo_fcmax_arabes
   de carrera (≈ −0,4 % hembras), FCmax común con DE ≈ 8 lpm. **ES1 y ES3 IMPLEMENTADOS en 2.0.0-dev49 (KB 1.40.0):**
   `estado.prior_poblacional` (V200 contraída hacia el prior del estrato, percentil, FC máxima común 220 ± 8 con clases
   de plausibilidad); ficha 12 § 5 decies. ES2 sigue PROPUESTA: el motor no usa el sexo.
+- **Índice tendinoso y TA1/TA2 (KB 1.41.0, motor 2.0.0-dev50):** `estado.indice_tendinoso` con 7 componentes
+  cualitativos (edad, reentrada A6/A6B/A6C, antecedente del TFDS, suelo firme, verano, subida de CSA ≥ 10 %, fatiga en
+  la sesión), banda por recuento sin pesos (PARCIAL: antecedente y ecografía solo por opción, sin calibrar) y orden de
+  presentación tendón/hueso por raza (TA1/TA2 IMPLEMENTADO); ficha 12 § 5 undecies. Auditoría 05/12: Reardon de
+  obstáculos es *Vet J* 2013 (online 2012); el corte ≥ 9,84 % de Beaumont solo está en fuente secundaria [NV] y se usa
+  el ≥ 10 % del resumen.
 Detalle: `knowledge/estudios/2026-11-23_noche_auditoria_estadistica_trimp_acwr_edad_sexo.md`.
 
 **Investigación nocturna 22/11 (KB-1 1.28.0, motor 2.0.0-dev30, sin cambios de lógica).**

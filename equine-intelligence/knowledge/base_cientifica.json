@@ -3,7 +3,7 @@
   "version_formato": 1,
   "base": "AVO_KB_1",
   "version": "1.41.0",
-  "fecha": "2026-12-04",
+  "fecha": "2026-12-05",
   "razas": [
     "PSI",
     "ARABE"
@@ -212,6 +212,11 @@
       "fecha": "2026-12-04",
       "titulo": "Motor nocturno 04/12: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común)",
       "archivo": "estudios/2026-12-04_motor_prior_poblacional_es1_es3.md"
+    },
+    {
+      "fecha": "2026-12-05",
+      "titulo": "Motor nocturno 05/12: índice tendinoso heurístico por bandas y orden TA1/TA2",
+      "archivo": "estudios/2026-12-05_motor_indice_tendinoso_ta1_ta2.md"
     }
   ],
   "fuentes": [
@@ -665,7 +670,8 @@
       "nota": "101 casos y 304 controles (319 eventos). Cociente (sección 2.3, fórmula MathML): (días de galope en 60 d / días de galope en 90 d) + 1, el +1 fuera de la fracción, recuentos brutos y ventanas anidadas que acaban en el último trabajo rápido; ≤ 1,6 frente a > 1,6 OR 2,190 (1,227–3,910), p 0,008, 46/99 frente a 55/220. Trabajo rápido = galope de entrenamiento, trial y carrera; la KRA no registra distancia ni velocidad. No dice cómo trata g90 = 0 ni cómo eligió 1,6. Tabla S1 sin leer",
       "verificado_fecha": "2026-11-20",
       "duplicado_de": "CHOI_PARKIN_2025",
-      "nota_auditoria": "misma obra que CHOI_PARKIN_2025 (auditoría 2026-11-20 18:09); el acceso que manda es el de CHOI_PARKIN_2025 (TEXTO_COMPLETO)"
+      "nota_auditoria": "misma obra que CHOI_PARKIN_2025 (auditoría 2026-11-20 18:09); el acceso que manda es el de CHOI_PARKIN_2025 (TEXTO_COMPLETO)",
+      "nota_1_41_0": "Auditoría 05/12 (PMC12699112): 1–2 periodos ≥ 90 d sin trabajo rápido en los 365 d previos frente a ninguno, OR 3,098 (IC 95 % 1,737–5,526); Seúl 2015–2019; EVJ 2025, doi 10.1111/evj.14493 [E]"
     },
     {
       "id": "ANWAR_2026_ARXIV_V1",
@@ -778,18 +784,20 @@
       "raza_fuente": "PSI",
       "doi": "10.1080/00480169.2005.36503",
       "nota": "capítulo 8 de la tesis de Massey (2005); IRR 6,76 (2,39–19,10) a 4 años y 15,26 (5,83–39,97) a ≥ 5; sin asociación con la distancia EN CARRERA de 30 d (p 0,4)",
-      "verificado_fecha": "2026-11-19"
+      "verificado_fecha": "2026-11-19",
+      "nota_1_41_0": "Auditoría 05/12: NZ Vet J 53(3):184–192, doi 10.1080/00480169.2005.36503; 51 TFDS en 1.571 PSI; IRR 6,76 (4 años) y 15,26 (≥ 5) frente a 2 años; sin asociación con la distancia de carreras de 30 d [E-r]"
     },
     {
       "id": "REARDON_2012",
-      "cita": "Reardon RJM et al. 2012, Vet J 195:325 y EVJ 44:564 (TFDS en carreras de obstáculos del Reino Unido; resúmenes)",
+      "cita": "Reardon RJM et al.: Vet J 2013;195(3):325–330 (obstáculos, online 2012, doi 10.1016/j.tvjl.2012.06.033) y EVJ 2012;44(5):564–569 (vallas, doi 10.1111/j.2042-3306.2012.00552.x); TFDS en carreras del Reino Unido",
       "url": "https://doi.org/10.1016/j.tvjl.2012.06.033",
-      "acceso": "SIN_AUDITAR",
-      "verificado_fecha": "[NV]",
-      "pais": "[NV]",
-      "idioma": "[NV]",
-      "raza_fuente": "[NV]",
-      "nota_auditoria": "campos acceso, verificado_fecha, pais, idioma, raza_fuente completados como SIN_AUDITAR/[NV] el 2026-11-20 sin releer la fuente"
+      "acceso": "RESUMEN",
+      "verificado_fecha": "2026-12-05",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "PSI de obstáculos y vallas [I-raza para llano]",
+      "nota_auditoria": "campos acceso, verificado_fecha, pais, idioma, raza_fuente completados como SIN_AUDITAR/[NV] el 2026-11-20 sin releer la fuente",
+      "nota_1_41_0": "obstáculos: 648 casos en 102.894 salidas; más riesgo con suelo más firme, más edad y verano frente a otras estaciones; menos con más salidas recientes. Vallas: 1.031 casos frente a 168.637 controles; suelo firme, edad en la primera carrera, lesión previa del TFDS y verano. Sin meses ni OR en los resúmenes [NV]"
     },
     {
       "id": "STEPHENS_1989",
@@ -834,7 +842,8 @@
       "pais": "Francia [I] (ENVA/CIRALE)",
       "idioma": "en",
       "raza_fuente": "trotón francés de 3 años (n 12) [I-raza]",
-      "nota": "KB 1.25.0 (auditoría 21/11): agregador + prensa: 4 meses en arena blanda (6) o dura (6); 3 de 6 en dura con tendinopatía bilateral del TFDS en M4; tendones sanos (18) CSA +6,8 % en M2 y +4,3 % en M4; futuros lesionados +13 % D0→M2 y +27,9 % M2→M4; regla de los autores ≥ 10 % en 2 meses; corte 9,84 % (S 100 %, E 77,8 %) solo en prensa [NV]"
+      "nota": "KB 1.25.0 (auditoría 21/11): agregador + prensa: 4 meses en arena blanda (6) o dura (6); 3 de 6 en dura con tendinopatía bilateral del TFDS en M4; tendones sanos (18) CSA +6,8 % en M2 y +4,3 % en M4; futuros lesionados +13 % D0→M2 y +27,9 % M2→M4; regla de los autores ≥ 10 % en 2 meses; corte 9,84 % (S 100 %, E 77,8 %) solo en prensa [NV]",
+      "nota_1_41_0": "Auditoría 05/12: +6,8 % (n 18 tendones sanos) y +13 % (n 6 tendones de 3 caballos que se lesionaron) del día 0 al mes 2 y recomendación de sospechar con ≥ 10 % [E-r]; el corte ≥ 9,84 % (S 100 %, E 77,8 %) solo aparece en un boletín secundario [NV]; el motor usa 10 % [I]"
     },
     {
       "id": "EVANS_1993",
@@ -1040,7 +1049,8 @@
       "raza_fuente": "PSI y árabe de carreras en llano",
       "doi": "10.47748/tjvr.1563380",
       "url": "https://dergipark.org.tr/en/download/article-file/4272043",
-      "nota": "misma serie de lesiones que YILDIRIM_2025 (337 PSI + 216 árabes = 553); descriptivo, sin superficie ni carrera/entrenamiento; árabes: tendón 137 (63,7 %), fractura 42 (19,5 %), fisura 29 (13,5 %), desmitis 4, rotura de tendón 2, chip 1; PSI: fractura 206 (61,5 %), tendón 86 (25,7 %); fin de carrera 102/216 árabes (47,2 %); tablas 1 y 2 discrepan (fracturas 208/43 frente a 206/42); el hospital ve ≈ 20 % de los caballos; licencia CC BY-NC 4.0 en cabecera y CC BY 4.0 al final (contradicción)"
+      "nota": "misma serie de lesiones que YILDIRIM_2025 (337 PSI + 216 árabes = 553); descriptivo, sin superficie ni carrera/entrenamiento; árabes: tendón 137 (63,7 %), fractura 42 (19,5 %), fisura 29 (13,5 %), desmitis 4, rotura de tendón 2, chip 1; PSI: fractura 206 (61,5 %), tendón 86 (25,7 %); fin de carrera 102/216 árabes (47,2 %); tablas 1 y 2 discrepan (fracturas 208/43 frente a 206/42); el hospital ve ≈ 20 % de los caballos; licencia CC BY-NC 4.0 en cabecera y CC BY 4.0 al final (contradicción)",
+      "nota_1_41_0": "Auditoría 05/12 (DergiPark, texto completo [E]): TJVR 9(1):33–40, doi 10.47748/tjvr.1563380; árabes: tendón 137/216 (63,7 %), fractura 42 (19,5 %); PSI: fractura 206/337 (61,5 %), tendón 86 (25,7 %); serie hospitalaria de İzmir Şirinyer 2018–2023; la tabla 1 cuenta 208 fracturas en PSI y 43 en árabes (incoherencia interna del original)"
     },
     {
       "id": "CALISKAN_2020_JEVS",
@@ -5979,6 +5989,43 @@
       "estado": "IMPLEMENTADO",
       "opcion": "prior_poblacional (historia): true/false u objeto; estratos de la cuadra por estrato y métrica",
       "nota": "KB 1.40.0, motor 2.0.0-dev49; descriptivo, nunca cambia el estado ni usa el sexo"
+    },
+    {
+      "id": "indice_tendinoso",
+      "valor": {
+        "edad_min_psi": 3,
+        "edad_min_arabe": 3,
+        "edad_pico_arabe_hasta": 4,
+        "dias_suelo_firme": 30,
+        "fraccion_suelo_firme": 0.5,
+        "meses_verano": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "csa_subida_pct": 10,
+        "csa_dias_min": 28,
+        "csa_dias_max": 90,
+        "csa_antiguedad_max_dias": 60,
+        "dias_fatiga": 14,
+        "min_evaluables": 3,
+        "presentes_alta": 3
+      },
+      "evidencia": "E-r (edad, suelo, verano, antecedente, CSA) / E (reentrada, orden TA1/TA2) / I (cortes, ventanas y bandas)",
+      "fuentes": [
+        "PERKINS_2005",
+        "REARDON_2012",
+        "BEAUMONT_2025",
+        "CHOI_PARKIN_2025_TEXTO",
+        "CALISKAN_2020A_JRVM",
+        "PAP_2026_ICRAV",
+        "THORPE_2014",
+        "YILDIRIM_KARAARSLAN_2025_TJVR"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "indice_tendinoso (historia): true/false u objeto; antecedente_tfds (true/false/null), ecografias_tfds [{fecha, csa_mm2, extremidad}], meses_verano, raza",
+      "nota": "KB 1.41.0, motor 2.0.0-dev50; bandas cualitativas sin calibrar, nivel INFO; nunca cambia el estado ni es una predicción de lesiones"
     }
   ],
   "reglas": [
@@ -6169,9 +6216,11 @@
         "BERTUGLIA_2014",
         "IIMORI_2022"
       ],
-      "estado": "PENDIENTE",
-      "falta": "campos de lesión previa, CSA y firmeza del suelo en la app; sin exponente de carga (no hay curva S-N del tendón)",
-      "nota": "árabes: sin OR/IRR del TFDS; edad 3–4 años reforzada (Çalışkan 2020a, Pap 2026); carga de 3 meses solo con la gravedad (Çalışkan 2020b); CSA árabe 62–94 mm² (Çelimli 2000); suelo duro [I-raza] Crevier-Denoix 2017; actividad protectora [I-raza] Bertuglia 2014 (estudio extra 4)"
+      "estado": "PARCIAL",
+      "falta": "campos de antecedente y ecografía en la ficha de las apps (hoy solo por opción); calibrar los cortes y las bandas con incidencias propias de la cuadra (PROTOTIPO); OR de árabes [NV]; meses de verano de Reardon [NV] (solo «verano»); corte de Beaumont ≥ 9,84 % solo en fuente secundaria [NV], se usa el ≥ 10 % del resumen; FATIGA_SESION sin validar",
+      "nota": "árabes: sin OR/IRR del TFDS; edad 3–4 años reforzada (Çalışkan 2020a, Pap 2026); carga de 3 meses solo con la gravedad (Çalışkan 2020b); CSA árabe 62–94 mm² (Çelimli 2000); suelo duro [I-raza] Crevier-Denoix 2017; actividad protectora [I-raza] Bertuglia 2014 (estudio extra 4)",
+      "implementacion": "motor 2.0.0-dev50 (KB 1.41.0, TRAINING 1.14.0): src/training/tendon.cpp → estado.indice_tendinoso en la historia. Siete componentes PRESENTE/AUSENTE/SIN_DATO: EDAD (PSI ≥ 3 años; árabe ≥ 3 con 3–4 como grupo de más casos), REENTRADA (A6, A6B o A6C activas), ANTECEDENTE_TFDS (opción indice_tendinoso.antecedente_tfds), SUELO_FIRME (≥ 50 % de los rápidos de 30 d con going anotado en FIRME/BUENO_FIRME o nota DURO), VERANO (mes de referencia en jun–sep, configurable para el hemisferio sur), ECOGRAFIA_CSA (subida ≥ 10 % entre dos ecografías de la misma extremidad separadas 28–90 d, la última de ≤ 60 d; opción ecografias_tfds) y FATIGA_SESION (último rápido de ≤ 14 d con FS_600/FS_200 por debajo de su par o A7/A8 activas). Banda por recuento sin pesos: < 3 evaluables SIN_DATOS_SUFICIENTES, 0 BAJA, 1–2 MODERADA, ≥ 3 ALTA, y banda máxima posible con los SIN_DATO; nivel INFO, «sin calibrar», nunca cambia el estado ni es una predicción de lesiones",
+      "nota_1_41_0": "Auditoría 05/12: Perkins 2005 NZ Vet J 53(3):184 confirmado [E-r]; Reardon obstáculos es Vet J 195(3):325 de 2013 (online 2012), vallas EVJ 44(5):564 (2012): suelo firme, verano, edad (en vallas, edad en la primera carrera), lesión previa del TFDS [E-r], sin meses ni OR [NV]; Beaumont 2025 +6,8 %/+13 % y recomendación ≥ 10 % [E-r]; Choi & Parkin 2025 OR 3,098 (1,737–5,526) con 1–2 periodos ≥ 90 d sin rápido en 365 d [E]"
     },
     {
       "id": "PLANIFICADOR_RESTRICCIONES_P1_P6",
@@ -6339,8 +6388,10 @@
         "YILDIRIM_KARAARSLAN_2025_TJVR",
         "YILDIRIM_2025"
       ],
-      "estado": "PROPUESTA",
-      "nota": "en la serie turca el tendón es el 63,7 % de las lesiones de árabes y la fractura el 61,5 % de las de PSI [E]; superficie sin OR [NV]; [I] de diseño, sin implementar"
+      "estado": "IMPLEMENTADO",
+      "nota": "en la serie turca el tendón es el 63,7 % de las lesiones de árabes y la fractura el 61,5 % de las de PSI [E]; superficie sin OR [NV]; [I] de diseño, sin implementar",
+      "implementacion": "motor 2.0.0-dev50 (KB 1.41.0): estado.indice_tendinoso.orden_presentacion = [TENDON, HUESO] en árabes (TA1) y [HUESO, TENDON] en PSI y raza desconocida (TA2, origen POR_DEFECTO); solo orden de presentación, no cambia umbrales",
+      "nota_1_41_0": "Auditoría 05/12 (DergiPark, texto completo [E]): TJVR 9(1):33–40, doi 10.47748/tjvr.1563380; árabes: tendón 137/216 (63,7 %), fractura 42 (19,5 %); PSI: fractura 206/337 (61,5 %), tendón 86 (25,7 %); serie hospitalaria de İzmir Şirinyer 2018–2023; la tabla 1 cuenta 208 fracturas en PSI y 43 en árabes (incoherencia interna del original)"
     },
     {
       "id": "REPETIBILIDAD_BLOQUE_RB1",
@@ -6628,7 +6679,7 @@
     "ECG por fase (≥ 250 SPS con interpolación del pico, preferible 500): detector anclado en S con rechazo de T y sin ceguera tras artefacto; prematuro ≥ 6 % frente a la mediana de 8 RR con FC > 100 lpm; pareja, triplete, racha ≥ 4, FA; puerta > 10 % no interpretable por fase; validar con galope real anotado a mano (objetivo VPP ≥ 99 %, S ≥ 98 %) (estudio extra 3); KB 1.11.0: con FC < 100 lpm usar 10 % (60–100) y 20 % (< 60) solo INFO (Flethøj 2016 [E] en árabes de raid [I-raza]) y FC pico como media de los 5 RR más cortos sin prematuros (Navas de Solis 2026 [E]) · HECHO en 2.0.0-dev27 salvo FA, multiformes y la validación con galope real anotado (pruebas sintéticas)",
     "Conectar las líneas base a A9 (V200) cuando el análisis traiga el ECG; A7 y A8 conectadas en 2.0.0-dev7 (KB 1.5.0) con superficie como criterio de comparables; falta el TE propio por métrica y la playa por franja · HECHO en 2.0.0-dev27 (KB 1.25.0): A9 conectada con kb_change_threshold + kb_drift_down sobre la V200 del ECG; falta el TE propio · KB 1.37.0 (dev46): TE propio por métrica HECHO (estado.error_tipico); A7/A8 informan si su umbral fijo queda dentro del ruido propio",
     "Velocidad final relativa propia de AVO (France Galop no publica ningún IDF; estudio extra 2 2026-11-19): v(últimos 600/400 m)/v media con par propio por pista y superficie, al estilo de la Finishing Speed % de Timeform; importador de los PDF de tracking por 200 m solo informativo; KB 1.10.0: FS % de Timeform = v final/v media frente al par de pista y distancia, sin umbrales; Wong 2023 usa v200 absoluta y longitudinal; ninguna fuente da umbral de riesgo: solo métrica descriptiva con par propio · HECHO en 2.0.0-dev45 (KB 1.36.0): estado.velocidad_final con FS % del último 200 m y de los últimos 600 m frente al par propio (VF1–VF2); falta el importador de los PDF de tracking y el par por pista concreta",
-    "Índice tendinoso heurístico por bandas cualitativas (prioritario en árabes de 3–4 años): sin exponente de carga; faltan en la app la lesión previa, la CSA ecográfica y la firmeza del suelo (estudio extra 2026-11-19); extra 4: sin OR de árabes (Golfo, Turquía, Polonia); edad 3–4 años con 3 fuentes; no añadir término de carga (Çalışkan 2020b, Perkins 2005); CSA árabe de referencia 62–94 mm²; KB 1.12.0: OR de Takahashi 2004 y Lam 2007 AJVR siguen [NV] (AVMA 403); entradas cualitativas propuestas [I]: lesión o exploración tendinosa previa (Lam 2007) y peso en carrera alto para la cuadra (Takahashi 2004, Ikeda 2019)",
+    "Índice tendinoso heurístico por bandas cualitativas (prioritario en árabes de 3–4 años): sin exponente de carga; faltan en la app la lesión previa, la CSA ecográfica y la firmeza del suelo (estudio extra 2026-11-19); extra 4: sin OR de árabes (Golfo, Turquía, Polonia); edad 3–4 años con 3 fuentes; no añadir término de carga (Çalışkan 2020b, Perkins 2005); CSA árabe de referencia 62–94 mm²; KB 1.12.0: OR de Takahashi 2004 y Lam 2007 AJVR siguen [NV] (AVMA 403); entradas cualitativas propuestas [I]: lesión o exploración tendinosa previa (Lam 2007) y peso en carrera alto para la cuadra (Takahashi 2004, Ikeda 2019) · PARCIAL en 2.0.0-dev50 (KB 1.41.0): estado.indice_tendinoso con 7 componentes y bandas por recuento; antecedente y ecografías por opción; falta la ficha en las apps y calibrar",
     "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar",
     "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4",
     "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo",
@@ -6649,7 +6700,7 @@
     "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar",
     "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
     "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes",
-    "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150)",
+    "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso)",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método)",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
     "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes"
@@ -6966,6 +7017,11 @@
       "version": "1.40.0",
       "fecha": "2026-12-04",
       "cambio": "ES1 y ES3 implementados (motor 2.0.0-dev49, training 1.13.0): bloque estado.prior_poblacional con estrato por raza y edad (no sexo), V200 media propia contraída hacia μ_pop (Efron & Morris) con τ² × 2 en jóvenes, peso propio, n½, z y percentil; prior por defecto PSI_2 de Kobayashi 2000 (10,95 ± 0,995 m/s) y estratos de la cuadra por opción; FC máxima común 220 ± 8 lpm con clases de plausibilidad; todo INFO sin calibrar"
+    },
+    {
+      "version": "1.41.0",
+      "fecha": "2026-12-05",
+      "cambio": "Índice tendinoso heurístico PARCIAL y TA1–TA2 IMPLEMENTADO (motor 2.0.0-dev50, training 1.14.0): bloque estado.indice_tendinoso con 7 componentes (edad, reentrada A6/A6B/A6C, antecedente del TFDS, suelo firme, verano, subida de CSA ≥ 10 %, fatiga en la sesión), banda por recuento y banda máxima posible, orden de presentación tendón/hueso por raza; auditoría de Reardon (obstáculos 2013), Beaumont (≥ 10 %; 9,84 % [NV]), Perkins, Choi & Parkin y Yıldırım & Karaarslan; todo INFO sin calibrar"
     }
   ]
 }
