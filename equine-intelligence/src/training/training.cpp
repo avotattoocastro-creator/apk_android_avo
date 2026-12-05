@@ -1013,6 +1013,71 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
     } else { if (err) *err = "«prior_poblacional» debe ser true/false o un objeto"; return false; }
   }
+  // Índice tendinoso y TA1/TA2 (TRAINING 1.14.0): «indice_tendinoso»: true/false o un objeto.
+  if (v.has("indice_tendinoso")) {
+    const json::Value& k = v["indice_tendinoso"];
+    auto& T = c->tendon;
+    if (k.type == json::Value::BOOL) T.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      T.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"fraccion_suelo_firme", &T.firm_min_fraction, 0.05, 1}, {"csa_subida_pct", &T.csa_increase_pct, 1, 50}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: indice_tendinoso.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      struct I { const char* k; int* p; int lo, hi; };
+      const I ki[] = {{"edad_min_psi", &T.psi_min_age, 2, 10}, {"edad_min_arabe", &T.arabe_min_age, 2, 10}, {"edad_pico_arabe_hasta", &T.arabe_peak_to, 2, 12},
+                      {"dias_suelo_firme", &T.firm_window_days, 7, 120}, {"csa_dias_min", &T.csa_min_gap_days, 7, 180}, {"csa_dias_max", &T.csa_max_gap_days, 14, 365},
+                      {"csa_antiguedad_max_dias", &T.csa_max_age_days, 7, 365}, {"dias_fatiga", &T.fatigue_window_days, 1, 60},
+                      {"min_evaluables", &T.min_evaluable, 1, 7}, {"presentes_alta", &T.high_count, 1, 7}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: indice_tendinoso.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (T.csa_min_gap_days > T.csa_max_gap_days) { if (err) *err = "indice_tendinoso: csa_dias_min debe ser ≤ csa_dias_max"; return false; }
+      if (k.has("antecedente_tfds")) {
+        const json::Value& x = k["antecedente_tfds"];
+        if (x.type == json::Value::BOOL) T.prior_injury = x.b ? 1 : 0;
+        else if (x.type == json::Value::NUL) T.prior_injury = -1;
+        else { if (err) *err = "indice_tendinoso.antecedente_tfds debe ser true, false o null"; return false; }
+      }
+      if (k.has("raza")) {
+        const json::Value& x = k["raza"];
+        if (x.type != json::Value::STR || (x.s != "PSI" && x.s != "ARABE" && x.s != "GENERICO")) { if (err) *err = "indice_tendinoso.raza debe ser PSI, ARABE o GENERICO"; return false; }
+        T.breed = x.s;
+      }
+      if (k.has("meses_verano")) {
+        const json::Value& l = k["meses_verano"];
+        if (l.type != json::Value::ARR) { if (err) *err = "indice_tendinoso.meses_verano debe ser una lista de meses (1–12)"; return false; }
+        T.summer_months.clear();
+        for (const auto& e : l.a) {
+          if (e.type != json::Value::NUM || e.n != std::floor(e.n) || e.n < 1 || e.n > 12) { if (err) *err = "indice_tendinoso.meses_verano: mes fuera de rango (1–12)"; return false; }
+          T.summer_months.push_back((int)e.n);
+        }
+      }
+      if (k.has("ecografias_tfds")) {
+        const json::Value& l = k["ecografias_tfds"];
+        if (l.type != json::Value::ARR) { if (err) *err = "indice_tendinoso.ecografias_tfds debe ser una lista"; return false; }
+        T.csa.clear();
+        for (const auto& e : l.a) {
+          TrainingConfig::TendonCsa m;
+          if (e.type != json::Value::OBJ || e["fecha"].type != json::Value::STR || !training_parse_day(e["fecha"].s, &m.day)) {
+            if (err) *err = "indice_tendinoso.ecografias_tfds: cada ecografía necesita «fecha» (AAAA-MM-DD)";
+            return false;
+          }
+          const json::Value& a = e["csa_mm2"];
+          if (a.type != json::Value::NUM || !(a.n >= 20 && a.n <= 400)) { if (err) *err = "indice_tendinoso.ecografias_tfds: csa_mm2 fuera de rango (20–400)"; return false; }
+          m.csa_mm2 = a.n;
+          m.limb = e["extremidad"].str();
+          T.csa.push_back(m);
+        }
+      }
+    } else { if (err) *err = "«indice_tendinoso» debe ser true/false o un objeto"; return false; }
+  }
   // Edad del caballo (planificador, DM1–DM4): «fecha_nacimiento» (AAAA-MM-DD) o «edad_anos» (edad de carreras).
   if (v.has("fecha_nacimiento")) {
     long d = 0;
@@ -1599,6 +1664,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.fs = training_final_speed(ok, r.reference_day, c);      // VF1–VF3 (TRAINING 1.9.0)
   r.te = training_typical_error(ok, r.reference_day, c);    // RB1, TE2, MV1 (TRAINING 1.10.0)
   r.prior = training_population_prior(ok, r.reference_day, r.te, c);   // ES1, ES3 (TRAINING 1.13.0)
+  r.tendon = training_tendon_index(ok, r.reference_day, r.kb, r.fs, c);   // índice tendinoso y TA1/TA2 (TRAINING 1.14.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1740,6 +1806,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"velocidad_final\":" << training_final_speed_json(r.fs, c);
   o << ",\"error_tipico\":" << training_typical_error_json(r.te, c);
   o << ",\"prior_poblacional\":" << training_population_prior_json(r.prior, c);
+  o << ",\"indice_tendinoso\":" << training_tendon_index_json(r.tendon, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";

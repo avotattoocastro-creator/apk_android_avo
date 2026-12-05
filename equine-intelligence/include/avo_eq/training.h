@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.13.0";  // 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.14.0";  // 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -221,6 +221,28 @@ struct TrainingConfig {
     std::vector<PriorStratum> strata = {
         {"PSI_2", "V200", 10.95, 0.995, "PRUEBA_CAMPO", "E-r", "KOBAYASHI_2000_V200"}};
   } prior;
+  // Índice tendinoso heurístico y orden TA1/TA2 (TRAINING 1.14.0, KB 1.41.0): bandas CUALITATIVAS por recuento de
+  // componentes presentes (sin pesos ni probabilidades: no hay curva S-N ni OR combinables del tendón [E: Thorpe 2014]).
+  // Todo SIN CALIBRAR: nivel INFO, nunca cambia el estado del caballo; no es una predicción de lesiones.
+  struct TendonCsa { long day = 0; double csa_mm2 = NAN; std::string limb; };   // ecografía anotada a mano
+  struct TendonIndex {
+    bool enabled = true;
+    int psi_min_age = 3;               // EDAD: PSI ≥ 3 años (Perkins 2005: IRR 6,76 a 4 años y 15,26 a ≥ 5 frente a 2 [E-r]) [I corte]
+    int arabe_min_age = 3;             // EDAD: árabes ≥ 3 años; 3–4 = grupo de más casos (Çalışkan 2020a, Pap 2026 [E-r]) [I]
+    int arabe_peak_to = 4;
+    int prior_injury = -1;             // ANTECEDENTE_TFDS (opción «antecedente_tfds»): -1 sin dato, 0 no, 1 sí (Reardon 2012 [E-r])
+    int firm_window_days = 30;         // SUELO_FIRME: trabajos rápidos de los últimos 30 d [I]
+    double firm_min_fraction = 0.5;    // presente si ≥ 50 % de los rápidos con going anotado fueron en FIRME o nota DURO [I]
+    std::vector<int> summer_months = {6, 7, 8, 9};   // VERANO: jun–sep (hemisferio norte; Reardon 2012/2013 «verano» sin meses [NV]) [I]
+    double csa_increase_pct = 10.0;    // ECOGRAFIA_CSA: ≥ +10 % en ≈ 2 meses (Beaumont 2025, trotones [E-r, I-raza]) [I]
+    int csa_min_gap_days = 28, csa_max_gap_days = 90;  // pareja de medidas de la misma extremidad separadas 28–90 d [I]
+    int csa_max_age_days = 60;         // la última ecografía debe ser de los últimos 60 d [I]
+    std::vector<TendonCsa> csa;        // opción «ecografias_tfds»: [{fecha, csa_mm2, extremidad}]
+    int fatigue_window_days = 14;      // FATIGA_SESION: último trabajo rápido de los últimos 14 d [I]
+    int min_evaluable = 3;             // menos componentes evaluables: SIN_DATOS_SUFICIENTES [I]
+    int high_count = 3;                // ≥ 3 presentes: ALTA; 1–2: MODERADA; 0: BAJA [I]
+    std::string breed;                 // opción «raza» ("" = la de las sesiones)
+  } tendon;
 };
 
 // Métricas de un aire dentro de una sesión. NaN = no disponible.
@@ -635,6 +657,28 @@ std::string training_prior_stratum(const std::string& breed, int age_years);
 PriorStatus training_population_prior(const std::vector<SessionSummary>& ok, long at, const TypicalErrorStatus& te, const TrainingConfig& c);
 std::string training_population_prior_json(const PriorStatus& p, const TrainingConfig& c);
 
+// Índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0, KB 1.41.0). Ver TrainingConfig::TendonIndex.
+struct TendonComponent {
+  std::string id;                      // EDAD | REENTRADA | ANTECEDENTE_TFDS | SUELO_FIRME | VERANO | ECOGRAFIA_CSA | FATIGA_SESION
+  std::string state;                   // PRESENTE | AUSENTE | SIN_DATO
+  double value = NAN;                  // valor numérico del componente (edad, fracción firme, % CSA, mes…) o NaN
+  std::string label, source, text;
+};
+struct TendonStatus {
+  bool enabled = true;
+  std::string breed, breed_origin;     // OPCION | SESIONES | ""
+  int age_years = -1;
+  std::vector<TendonComponent> comps;
+  int present = 0, evaluable = 0, unknown = 0;
+  std::string band, band_max;          // BAJA | MODERADA | ALTA | SIN_DATOS_SUFICIENTES; band_max = si los SIN_DATO fueran presentes
+  std::vector<std::string> order;      // TA1/TA2: orden de presentación del resumen de riesgo (TENDON, HUESO)
+  std::string order_rule, order_origin;// TA1 | TA2 ; RAZA | POR_DEFECTO
+  std::vector<std::string> notes;
+};
+std::string training_tendon_band(int present, int evaluable, const TrainingConfig& c);
+TendonStatus training_tendon_index(const std::vector<SessionSummary>& ok, long at, const KbStatus& kb, const FinalSpeedStatus& fs, const TrainingConfig& c);
+std::string training_tendon_index_json(const TendonStatus& t, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -723,6 +767,7 @@ struct TrainingResult {
   TypicalErrorStatus te;                            // RB1, TE2, MV1: error típico propio (TRAINING 1.10.0)
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
   PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
+  TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
   std::string level = "NORMAL";
   std::vector<std::string> reasons, warnings;
 };

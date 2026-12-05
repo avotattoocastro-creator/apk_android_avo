@@ -279,6 +279,51 @@ temperatura → σ = 4,5 % (TE2) = 0,405; τ² = 0,995²·2 = 1,98005; peso prop
 (11,5 · 11,6 · 11,4; TE 1 %) el peso propio sube a 0,998 y μ* = 11,499 (percentil 65, DENTRO).
 Evidencia: `knowledge/estudios/2026-12-04_motor_prior_poblacional_es1_es3.md`.
 
+## 5 undecies. Índice tendinoso heurístico y orden TA1/TA2 (TRAINING 1.14.0, motor 2.0.0-dev50)
+`src/training/tendon.cpp` → `estado.indice_tendinoso`. Junta en una sola lectura los factores del tendón flexor digital
+superficial (TFDS) cuya **dirección** está publicada, sin pesos ni probabilidades (no hay curva S-N ni exponente de daño
+del tendón equino, Thorpe 2014 [E]; las OR publicadas no se pueden combinar). **Sin calibrar**: nivel INFO, nunca cambia
+el estado del caballo y **no es una predicción de lesiones**.
+
+| Componente | PRESENTE si… | Etiqueta | Fuente |
+|---|---|---|---|
+| `EDAD` | PSI ≥ 3 años; árabe ≥ 3 (3–4 = grupo con más casos) | [E-r] dirección, corte [I] | Perkins 2005 (IRR 6,76 a 4 años y 15,26 a ≥ 5 frente a 2); Çalışkan 2020a, Pap 2026 |
+| `REENTRADA` | A6, A6B o A6C activas a la fecha | [E] | Choi & Parkin 2025 (OR 3,098; 1,737–5,526) |
+| `ANTECEDENTE_TFDS` | opción `antecedente_tfds: true` | [E-r] | Reardon 2012 (vallas) |
+| `SUELO_FIRME` | ≥ 50 % de los rápidos de 30 d con going anotado en FIRME/BUENO_FIRME o nota DURO | [E-r] / [I] | Reardon 2012 y 2013 |
+| `VERANO` | mes de la fecha de referencia en `meses_verano` (jun–sep) | [E-r] / meses [I] | Reardon 2012 y 2013 (sin meses [NV]) |
+| `ECOGRAFIA_CSA` | +≥ 10 % de área de sección entre 2 ecografías de la misma extremidad separadas 28–90 d (la base más cercana a 60 d), la última de ≤ 60 d | [E-r, I-raza] / [I] | Beaumont 2025 (trotones: +6,8 % sanos, +13 % antes de lesionarse) |
+| `FATIGA_SESION` | último rápido de ≤ 14 d con `FS_600_PCT`/`FS_200_PCT` POR_DEBAJO de su par (VF2) o A7/A8 activas | [I] no validado | Butcher 2007, Thorpe 2014 (plausible) |
+
+Cada componente sale `PRESENTE`, `AUSENTE` o `SIN_DATO` (nunca se inventa). **Banda** por recuento [I]: < 3 evaluables
+`SIN_DATOS_SUFICIENTES`; 0 presentes `BAJA`; 1–2 `MODERADA`; ≥ 3 `ALTA`. `banda_maxima_posible` es la banda que saldría
+si todos los `SIN_DATO` fueran presentes: dice qué falta anotar.
+
+**TA1/TA2 (orden de presentación):** en árabes `orden_presentacion.orden = [TENDON, HUESO]` (TA1); en PSI y raza
+desconocida `[HUESO, TENDON]` (TA2, `origen: POR_DEFECTO` si no hay raza). Yıldırım & Karaarslan 2025 [E]: tendón
+63,7 % de las 216 lesiones de árabes y fractura 61,5 % de las 337 de PSI (serie hospitalaria de İzmir). No cambia
+umbrales.
+
+| Opción (`indice_tendinoso`) | Defecto | Etiqueta |
+|---|---|---|
+| `activo` | true | — |
+| `antecedente_tfds` | null (sin dato) | [E-r] |
+| `ecografias_tfds` | [] (`{fecha, csa_mm2 20–400, extremidad}`) | — |
+| `edad_min_psi` / `edad_min_arabe` / `edad_pico_arabe_hasta` | 3 / 3 / 4 | [I] |
+| `dias_suelo_firme` / `fraccion_suelo_firme` | 30 / 0,5 | [I] |
+| `meses_verano` | [6, 7, 8, 9] (hemisferio sur: p. ej. [12, 1, 2, 3]) | [I] |
+| `csa_subida_pct` / `csa_dias_min` / `csa_dias_max` / `csa_antiguedad_max_dias` | 10 / 28 / 90 / 60 | [E-r] / [I] |
+| `dias_fatiga` | 14 | [I] |
+| `min_evaluables` / `presentes_alta` | 3 / 3 | [I] |
+| `raza` | — (de las sesiones o de `prior_poblacional.raza`) | — |
+
+**Ejemplo (prueba `tendon.arabe_all_components_high_and_ta1`):** árabe de 3 años, 15/07/2026, vuelve al trabajo
+rápido tras 100 d (A6 activa), 2 de 3 rápidos en going firme (0,667 ≥ 0,5), antecedente anotado, CSA 80 → 90 mm² en
+60 d (+12,5 % ≥ 10 %) y velocidad final sin caída → 6 presentes de 7 evaluables → **ALTA**, orden TA1. Un PSI de 4 años
+en diciembre sin going, ecografías ni antecedente da EDAD presente, REENTRADA y VERANO ausentes → 1 de 3 → **MODERADA**
+con `banda_maxima_posible` **ALTA** (4 sin dato).
+Evidencia: `knowledge/estudios/2026-12-05_motor_indice_tendinoso_ta1_ta2.md`.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

@@ -829,6 +829,8 @@ struct TrainingAnalysisResult: Equatable {
     var errorTipico: TrainingTypicalError
     /// «estado.prior_poblacional» (ES1, ES3; motor 2.0.0-dev49): frente a su grupo de raza y edad, informativo y sin calibrar.
     var priorPoblacional: TrainingPopulationPrior
+    /// «estado.indice_tendinoso» (índice tendinoso y TA1/TA2; motor 2.0.0-dev50): informativo y sin calibrar.
+    var indiceTendinoso: TrainingTendonIndex
     var nota: String
     var cargaDiaria: [TrainingDailyLoad]
     var lineasBase: [TrainingBaseline]
@@ -872,6 +874,7 @@ struct TrainingAnalysisResult: Equatable {
         velocidadFinal = TrainingFinalSpeed(TJ.obj(e, "velocidad_final"))
         errorTipico = TrainingTypicalError(TJ.obj(e, "error_tipico"))
         priorPoblacional = TrainingPopulationPrior(TJ.obj(e, "prior_poblacional"))
+        indiceTendinoso = TrainingTendonIndex(TJ.obj(e, "indice_tendinoso"))
         nota = TJ.str(e, "nota")
         cargaDiaria = TJ.objs(o, "carga_diaria").map { TrainingDailyLoad(fecha: TJ.str($0, "fecha"), carga: TJ.num($0, "carga") ?? 0) }
         lineasBase = TJ.objs(o, "lineas_base").map { TrainingBaseline($0) }

@@ -257,6 +257,19 @@ calibrarlo con el PROTOTIPO (cincha 0.5.0 con ECG + espalda RTK):
   > 244 lpm para contrastar el corte de «posible artefacto» y los caballos con picos < 200 lpm en ≥ 3 rápidos.
 - Decidir con esos datos si A9 debe usar la línea base contraída en caballos con < 4 sesiones (hoy no la usa).
 
+## 6 duodecies. Índice tendinoso heurístico (motor 2.0.0-dev50)
+El índice cuenta componentes cualitativos del tendón flexor superficial; sus cortes y bandas están **sin calibrar** y no
+es una predicción de lesiones. Para calibrarlo con los PROTOTIPOS (espalda RTK + cincha) y la ficha de campo:
+- Anotar en cada trabajo rápido el **going** (o la nota del suelo DURO/NORMAL/BLANDO/PROFUNDO): sin él `SUELO_FIRME`
+  queda SIN_DATO.
+- Pasar por opción (`indice_tendinoso.antecedente_tfds` y `ecografias_tfds`) el antecedente en el tendón y las
+  ecografías del veterinario (área de sección en mm² por extremidad, fecha); idealmente una al empezar la preparación y
+  otra a los 2 meses (como Beaumont 2025).
+- Registrar cualquier incidencia del tendón (fecha, extremidad, diagnóstico del veterinario) para contrastar después
+  las bandas BAJA/MODERADA/ALTA con lo ocurrido en la cuadra (mínimo una temporada completa por caballo).
+- Revisar si `FATIGA_SESION` (velocidad final por debajo del par o A7/A8) coincide con la valoración del jinete al
+  final del trabajo.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,
