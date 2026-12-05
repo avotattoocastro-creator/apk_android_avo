@@ -1,0 +1,530 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project AVOiPad.xcodeproj -scheme AVOiPad "-only-testing:AVOiPadTests" -destination "platform=iOS Simulator,name=iPad Pro 13-inch (M4)" -derivedDataPath ../dd -resultBundlePath ../unit.xcresult
+
+Writing result bundle at path:
+	/Users/runner/work/apk_android_avo/apk_android_avo/unit.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:07CB71D9-3F8E-42A8-BF10-47DFB4A93C15, OS:26.2, name:iPad Pro 13-inch (M4) }
+{ platform:iOS Simulator, arch:x86_64, id:07CB71D9-3F8E-42A8-BF10-47DFB4A93C15, OS:26.2, name:iPad Pro 13-inch (M4) }
+Test Suite 'All tests' started at 2026-12-05 05:47:21.076.
+Test Suite 'AVOiPadTests.xctest' started at 2026-12-05 05:47:21.077.
+Test Suite 'AemetTests' started at 2026-12-05 05:47:21.077.
+Test Case '-[AVOiPadTests.AemetTests testNearestStationForLaredoBeach]' started.
+Test Case '-[AVOiPadTests.AemetTests testNearestStationForLaredoBeach]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.AemetTests testParseObservation]' started.
+Test Case '-[AVOiPadTests.AemetTests testParseObservation]' passed (0.004 seconds).
+Test Suite 'AemetTests' passed at 2026-12-05 05:47:21.086.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'AnalysisAndReportsTests' started at 2026-12-05 05:47:21.087.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testAlignment]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testAlignment]' passed (0.012 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testDemoSessions]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testDemoSessions]' passed (3.109 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testDotNetFormatting]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testDotNetFormatting]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testDownsampling]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testDownsampling]' passed (0.056 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testExports]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testExports]' passed (0.770 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testGeometry]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testGeometry]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testImuBno085Units]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testImuBno085Units]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testImuNominalScaleAndNames]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testImuNominalScaleAndNames]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testSegmentsAndStore]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testSegmentsAndStore]' passed (0.032 seconds).
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testTimelineAndFilter]' started.
+Test Case '-[AVOiPadTests.AnalysisAndReportsTests testTimelineAndFilter]' passed (1.761 seconds).
+Test Suite 'AnalysisAndReportsTests' passed at 2026-12-05 05:47:26.911.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 5.749 (5.824) seconds
+Test Suite 'AssignmentTests' started at 2026-12-05 05:47:26.911.
+Test Case '-[AVOiPadTests.AssignmentTests testDownloadPackageCarriesTheWatchIdentity]' started.
+Test Case '-[AVOiPadTests.AssignmentTests testDownloadPackageCarriesTheWatchIdentity]' passed (0.031 seconds).
+Test Case '-[AVOiPadTests.AssignmentTests testEngineOption]' started.
+Test Case '-[AVOiPadTests.AssignmentTests testEngineOption]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.AssignmentTests testLibraryKeepsTheOldHashAndStableAdoptsNewerAssignments]' started.
+Test Case '-[AVOiPadTests.AssignmentTests testLibraryKeepsTheOldHashAndStableAdoptsNewerAssignments]' passed (0.322 seconds).
+Test Case '-[AVOiPadTests.AssignmentTests testRewriteKeepsTheRawAndWinsOnImport]' started.
+Test Case '-[AVOiPadTests.AssignmentTests testRewriteKeepsTheRawAndWinsOnImport]' passed (0.487 seconds).
+Test Suite 'AssignmentTests' passed at 2026-12-05 05:47:27.754.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.841 (0.843) seconds
+Test Suite 'AssistantTests' started at 2026-12-05 05:47:27.754.
+Test Case '-[AVOiPadTests.AssistantTests testCompactDropsSeriesAndSummarisesLongLists]' started.
+Test Case '-[AVOiPadTests.AssistantTests testCompactDropsSeriesAndSummarisesLongLists]' passed (0.007 seconds).
+Test Case '-[AVOiPadTests.AssistantTests testCostEstimate]' started.
+Test Case '-[AVOiPadTests.AssistantTests testCostEstimate]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.AssistantTests testErrorMessages]' started.
+Test Case '-[AVOiPadTests.AssistantTests testErrorMessages]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.AssistantTests testInvalidJsonGivesEmptyText]' started.
+Test Case '-[AVOiPadTests.AssistantTests testInvalidJsonGivesEmptyText]' passed (1.450 seconds).
+Test Case '-[AVOiPadTests.AssistantTests testKeyShape]' started.
+Test Case '-[AVOiPadTests.AssistantTests testKeyShape]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.AssistantTests testStreamUsageMerge]' started.
+Test Case '-[AVOiPadTests.AssistantTests testStreamUsageMerge]' passed (0.001 seconds).
+Test Suite 'AssistantTests' passed at 2026-12-05 05:47:29.216.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.460 (1.461) seconds
+Test Suite 'AvoSyncTests' started at 2026-12-05 05:47:29.216.
+Test Case '-[AVOiPadTests.AvoSyncTests testEstimatorKeepsMinimumDelayAndFitsDrift]' started.
+Test Case '-[AVOiPadTests.AvoSyncTests testEstimatorKeepsMinimumDelayAndFitsDrift]' passed (0.019 seconds).
+Test Case '-[AVOiPadTests.AvoSyncTests testFrameSizesAndRoundTrip]' started.
+Test Case '-[AVOiPadTests.AvoSyncTests testFrameSizesAndRoundTrip]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.AvoSyncTests testOldFileWithoutNewKeysAndTrim]' started.
+Test Case '-[AVOiPadTests.AvoSyncTests testOldFileWithoutNewKeysAndTrim]' passed (0.020 seconds).
+Test Case '-[AVOiPadTests.AvoSyncTests testOverlayDrawsWithoutTraining]' started.
+Test Case '-[AVOiPadTests.AvoSyncTests testOverlayDrawsWithoutTraining]' passed (0.033 seconds).
+Test Case '-[AVOiPadTests.AvoSyncTests testSampleOffsetAndDelaySymmetric]' started.
+Test Case '-[AVOiPadTests.AvoSyncTests testSampleOffsetAndDelaySymmetric]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.AvoSyncTests testVideoFileRoundTripAndTimeOfFrame]' started.
+Test Case '-[AVOiPadTests.AvoSyncTests testVideoFileRoundTripAndTimeOfFrame]' passed (0.078 seconds).
+Test Suite 'AvoSyncTests' passed at 2026-12-05 05:47:29.369.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.152 (0.154) seconds
+Test Suite 'BeachBaselineTests' started at 2026-12-05 05:47:29.370.
+Test Case '-[AVOiPadTests.BeachBaselineTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.BeachBaselineTests testEngineFixture]' passed (0.030 seconds).
+Test Case '-[AVOiPadTests.BeachBaselineTests testNullsAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.BeachBaselineTests testNullsAndMissingBlock]' passed (0.002 seconds).
+Test Suite 'BeachBaselineTests' passed at 2026-12-05 05:47:29.403.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.032 (0.033) seconds
+Test Suite 'BleDownloadTests' started at 2026-12-05 05:47:29.404.
+Test Case '-[AVOiPadTests.BleDownloadTests testCodecsChunkSizeAndGuardReset]' started.
+2026-12-05 05:47:30.517760+0000 AVO Horse[10552:35119] [WIFI] el reloj se reinició al activar el Wi-Fi (arranque 42 → 43): Wi-Fi desactivado para 3.7.6
+Test Case '-[AVOiPadTests.BleDownloadTests testCodecsChunkSizeAndGuardReset]' passed (0.019 seconds).
+Test Case '-[AVOiPadTests.BleDownloadTests testFullDownloadWithShaMatch]' started.
+Test Case '-[AVOiPadTests.BleDownloadTests testFullDownloadWithShaMatch]' passed (0.111 seconds).
+Test Case '-[AVOiPadTests.BleDownloadTests testPassPackagesAndImportsLikeWifi]' started.
+Test Case '-[AVOiPadTests.BleDownloadTests testPassPackagesAndImportsLikeWifi]' passed (0.044 seconds).
+Test Case '-[AVOiPadTests.BleDownloadTests testRefusedWhileRecording]' started.
+Test Case '-[AVOiPadTests.BleDownloadTests testRefusedWhileRecording]' passed (0.042 seconds).
+Test Case '-[AVOiPadTests.BleDownloadTests testResumeAfterCutMidSegment]' started.
+Test Case '-[AVOiPadTests.BleDownloadTests testResumeAfterCutMidSegment]' passed (0.039 seconds).
+Test Case '-[AVOiPadTests.BleDownloadTests testShaMismatchRejected]' started.
+Test Case '-[AVOiPadTests.BleDownloadTests testShaMismatchRejected]' passed (0.019 seconds).
+Test Suite 'BleDownloadTests' passed at 2026-12-05 05:47:30.777.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.273 (1.373) seconds
+Test Suite 'BodyWeightTests' started at 2026-12-05 05:47:31.751.
+Test Case '-[AVOiPadTests.BodyWeightTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.BodyWeightTests testEngineFixture]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.BodyWeightTests testFieldSheetWeighMomentAndTransport]' started.
+Test Case '-[AVOiPadTests.BodyWeightTests testFieldSheetWeighMomentAndTransport]' passed (0.008 seconds).
+Test Case '-[AVOiPadTests.BodyWeightTests testNullsTransportAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.BodyWeightTests testNullsTransportAndMissingBlock]' passed (0.001 seconds).
+Test Suite 'BodyWeightTests' passed at 2026-12-05 05:47:31.765.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+Test Suite 'CloudStorageTests' started at 2026-12-05 05:47:33.044.
+Test Case '-[AVOiPadTests.CloudStorageTests testFileNameSharedWithAndroid]' started.
+Test Case '-[AVOiPadTests.CloudStorageTests testFileNameSharedWithAndroid]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.CloudStorageTests testFingerprintSharedWithAndroid]' started.
+Test Case '-[AVOiPadTests.CloudStorageTests testFingerprintSharedWithAndroid]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.CloudStorageTests testListNames]' started.
+Test Case '-[AVOiPadTests.CloudStorageTests testListNames]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.CloudStorageTests testManifestIdentityPrefersAssignmentBlock]' started.
+Test Case '-[AVOiPadTests.CloudStorageTests testManifestIdentityPrefersAssignmentBlock]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.CloudStorageTests testParseMetadata]' started.
+Test Case '-[AVOiPadTests.CloudStorageTests testParseMetadata]' passed (0.873 seconds).
+Test Suite 'CloudStorageTests' passed at 2026-12-05 05:47:33.922.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.878 (0.879) seconds
+Test Suite 'ConditionsTests' started at 2026-12-05 05:47:33.923.
+Test Case '-[AVOiPadTests.ConditionsTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.ConditionsTests testEngineFixture]' passed (0.006 seconds).
+Test Case '-[AVOiPadTests.ConditionsTests testNullsAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.ConditionsTests testNullsAndMissingBlock]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.ConditionsTests testSlopeProfilePD1]' started.
+Test Case '-[AVOiPadTests.ConditionsTests testSlopeProfilePD1]' passed (0.001 seconds).
+Test Suite 'ConditionsTests' passed at 2026-12-05 05:47:33.931.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'CrashGuardTests' started at 2026-12-05 05:47:33.972.
+Test Case '-[AVOiPadTests.CrashGuardTests testLeftoverTaskBecomesSuspectUntilEngineChanges]' started.
+Test Case '-[AVOiPadTests.CrashGuardTests testLeftoverTaskBecomesSuspectUntilEngineChanges]' passed (0.018 seconds).
+Test Suite 'CrashGuardTests' passed at 2026-12-05 05:47:33.990.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'FinalSpeedTests' started at 2026-12-05 05:47:33.990.
+Test Case '-[AVOiPadTests.FinalSpeedTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.FinalSpeedTests testEngineFixture]' passed (0.005 seconds).
+Test Case '-[AVOiPadTests.FinalSpeedTests testGeometryOfLast200]' started.
+Test Case '-[AVOiPadTests.FinalSpeedTests testGeometryOfLast200]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.FinalSpeedTests testNullsAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.FinalSpeedTests testNullsAndMissingBlock]' passed (0.001 seconds).
+Test Suite 'FinalSpeedTests' passed at 2026-12-05 05:47:33.997.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'HrKineticsTests' started at 2026-12-05 05:47:34.009.
+Test Case '-[AVOiPadTests.HrKineticsTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.HrKineticsTests testEngineFixture]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.HrKineticsTests testNullsAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.HrKineticsTests testNullsAndMissingBlock]' passed (0.001 seconds).
+Test Suite 'HrKineticsTests' passed at 2026-12-05 05:47:34.015.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'ImportAndServicesTests' started at 2026-12-05 05:47:34.015.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testDemoSessions]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testDemoSessions]' passed (62.584 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testEquineEngine]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testEquineEngine]' passed (4.034 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testImporterSecurity]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testImporterSecurity]' passed (2.730 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testLibrary]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testLibrary]' passed (0.023 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testRawAvoExportsAndMarine]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testRawAvoExportsAndMarine]' passed (0.029 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testRawImuBno085Units]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testRawImuBno085Units]' passed (0.005 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testRawImuDecoding]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testRawImuDecoding]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testServerAndNetwork]' started.
+2026-12-05 05:48:43.495519+0000 AVO Horse[10552:35120] [Default] Task <7EAAA6AF-4A09-47FD-BE6C-5578DE762404>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <7EAAA6AF-4A09-47FD-BE6C-5578DE762404>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <7EAAA6AF-4A09-47FD-BE6C-5578DE762404>.<1>}
+Test Case '-[AVOiPadTests.ImportAndServicesTests testServerAndNetwork]' passed (0.096 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testTidesWeatherAndTime]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testTidesWeatherAndTime]' passed (0.015 seconds).
+Test Case '-[AVOiPadTests.ImportAndServicesTests testZipReaderCrcAndBounds]' started.
+Test Case '-[AVOiPadTests.ImportAndServicesTests testZipReaderCrcAndBounds]' passed (0.043 seconds).
+Test Suite 'ImportAndServicesTests' passed at 2026-12-05 05:48:43.582.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 69.563 (69.567) seconds
+Test Suite 'KeyDataTests' started at 2026-12-05 05:48:43.601.
+Test Case '-[AVOiPadTests.KeyDataTests testBestWindowsReferenceStrideAndSplits]' started.
+Test Case '-[AVOiPadTests.KeyDataTests testBestWindowsReferenceStrideAndSplits]' passed (0.009 seconds).
+Test Case '-[AVOiPadTests.KeyDataTests testCalendarGridStartsOnMonday]' started.
+Test Case '-[AVOiPadTests.KeyDataTests testCalendarGridStartsOnMonday]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.KeyDataTests testCalendarSummary]' started.
+Test Case '-[AVOiPadTests.KeyDataTests testCalendarSummary]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.KeyDataTests testCalendarWeek]' started.
+Test Case '-[AVOiPadTests.KeyDataTests testCalendarWeek]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.KeyDataTests testDashboardSummary]' started.
+Test Case '-[AVOiPadTests.KeyDataTests testDashboardSummary]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.KeyDataTests testKeyDataFromEngineJson]' started.
+Test Case '-[AVOiPadTests.KeyDataTests testKeyDataFromEngineJson]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.KeyDataTests testSessionNavigator]' started.
+Test Case '-[AVOiPadTests.KeyDataTests testSessionNavigator]' passed (0.001 seconds).
+Test Suite 'KeyDataTests' passed at 2026-12-05 05:48:43.692.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.020 (0.091) seconds
+Test Suite 'LiveCodecTests' started at 2026-12-05 05:48:43.692.
+Test Case '-[AVOiPadTests.LiveCodecTests testMalformedIsDiscarded]' started.
+Test Case '-[AVOiPadTests.LiveCodecTests testMalformedIsDiscarded]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.LiveCodecTests testSeriesGaitNeedsThreeSeconds]' started.
+Test Case '-[AVOiPadTests.LiveCodecTests testSeriesGaitNeedsThreeSeconds]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.LiveCodecTests testStreamEvents]' started.
+Test Case '-[AVOiPadTests.LiveCodecTests testStreamEvents]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.LiveCodecTests testUserCardLink]' started.
+Test Case '-[AVOiPadTests.LiveCodecTests testUserCardLink]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.LiveCodecTests testVectorSharedWithAndroid]' started.
+Test Case '-[AVOiPadTests.LiveCodecTests testVectorSharedWithAndroid]' passed (0.001 seconds).
+Test Suite 'LiveCodecTests' passed at 2026-12-05 05:48:43.700.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+Test Suite 'PlanFichaTests' started at 2026-12-05 05:48:43.701.
+Test Case '-[AVOiPadTests.PlanFichaTests testComparison]' started.
+Test Case '-[AVOiPadTests.PlanFichaTests testComparison]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.PlanFichaTests testPdfIsBuilt]' started.
+Test Case '-[AVOiPadTests.PlanFichaTests testPdfIsBuilt]' passed (0.022 seconds).
+Test Case '-[AVOiPadTests.PlanFichaTests testRecommendationStoreKeepsPastDays]' started.
+Test Case '-[AVOiPadTests.PlanFichaTests testRecommendationStoreKeepsPastDays]' passed (0.013 seconds).
+Test Suite 'PlanFichaTests' passed at 2026-12-05 05:48:43.740.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.038 (0.039) seconds
+Test Suite 'PopulationPriorTests' started at 2026-12-05 05:48:43.740.
+Test Case '-[AVOiPadTests.PopulationPriorTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.PopulationPriorTests testEngineFixture]' passed (0.019 seconds).
+Test Case '-[AVOiPadTests.PopulationPriorTests testNullsAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.PopulationPriorTests testNullsAndMissingBlock]' passed (0.001 seconds).
+Test Suite 'PopulationPriorTests' passed at 2026-12-05 05:48:43.760.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.020 (0.020) seconds
+Test Suite 'PpkTests' started at 2026-12-05 05:48:43.760.
+Test Case '-[AVOiPadTests.PpkTests testGzip]' started.
+Test Case '-[AVOiPadTests.PpkTests testGzip]' passed (0.005 seconds).
+Test Case '-[AVOiPadTests.PpkTests testGzipTrailerAndTruncation]' started.
+Test Case '-[AVOiPadTests.PpkTests testGzipTrailerAndTruncation]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.PpkTests testIgnNamesAndFolders]' started.
+Test Case '-[AVOiPadTests.PpkTests testIgnNamesAndFolders]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.PpkTests testNeedAndSummaryFromEngine]' started.
+Test Case '-[AVOiPadTests.PpkTests testNeedAndSummaryFromEngine]' passed (0.003 seconds).
+Test Suite 'PpkTests' passed at 2026-12-05 05:48:43.823.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.012 (0.063) seconds
+Test Suite 'RaceDeepEngineTests' started at 2026-12-05 05:48:43.823.
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testGoingCodableCompatibility]' started.
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testGoingCodableCompatibility]' passed (0.029 seconds).
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testGoingGroupsAndMissingGoing]' started.
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testGoingGroupsAndMissingGoing]' passed (0.008 seconds).
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testHeadToHeadAndHistory]' started.
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testHeadToHeadAndHistory]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testPhasesAndHeadline]' started.
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testPhasesAndHeadline]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testWinnerHeadline]' started.
+Test Case '-[AVOiPadTests.RaceDeepEngineTests testWinnerHeadline]' passed (0.001 seconds).
+Test Suite 'RaceDeepEngineTests' passed at 2026-12-05 05:48:43.864.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.040 (0.041) seconds
+Test Suite 'RaceGoingLookupTests' started at 2026-12-05 05:48:43.948.
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testEquidiaPage]' started.
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testEquidiaPage]' passed (0.026 seconds).
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testFileAndHippodrome]' started.
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testFileAndHippodrome]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testLabels]' started.
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testLabels]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testPdfHeaderLine]' started.
+Test Case '-[AVOiPadTests.RaceGoingLookupTests testPdfHeaderLine]' passed (0.003 seconds).
+Test Suite 'RaceGoingLookupTests' passed at 2026-12-05 05:48:43.980.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
+Test Suite 'RaceParserTests' started at 2026-12-05 05:48:43.980.
+Test Case '-[AVOiPadTests.RaceParserTests testAnalysisWithoutTrainings]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testAnalysisWithoutTrainings]' passed (0.155 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testCodableRoundTrip]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testCodableRoundTrip]' passed (0.107 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testCounterfactualWithTrainingsGainsPositions]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testCounterfactualWithTrainingsGainsPositions]' passed (0.084 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testDumpPdfKitText]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testDumpPdfKitText]' passed (0.068 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testEveryRunnerConsistent]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testEveryRunnerConsistent]' passed (0.084 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testHorseMatching]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testHorseMatching]' passed (0.704 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testParsesHeaderAndRunners]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testParsesHeaderAndRunners]' passed (0.074 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testParsesPdfKitTextOrder]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testParsesPdfKitTextOrder]' passed (0.031 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testParsesZakynaSectors]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testParsesZakynaSectors]' passed (0.072 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testRejectsOtherPdfText]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testRejectsOtherPdfText]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.RaceParserTests testTrainingWorkAnalyzer]' started.
+Test Case '-[AVOiPadTests.RaceParserTests testTrainingWorkAnalyzer]' passed (0.003 seconds).
+Test Suite 'RaceParserTests' passed at 2026-12-05 05:48:45.368.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.384 (1.388) seconds
+Test Suite 'RaceProfileTests' started at 2026-12-05 05:48:45.368.
+Test Case '-[AVOiPadTests.RaceProfileTests testEngineGradesAndProfile]' started.
+Test Case '-[AVOiPadTests.RaceProfileTests testEngineGradesAndProfile]' passed (0.010 seconds).
+Test Case '-[AVOiPadTests.RaceProfileTests testInputHasRunnersSectorsAndTrainings]' started.
+Test Case '-[AVOiPadTests.RaceProfileTests testInputHasRunnersSectorsAndTrainings]' passed (0.241 seconds).
+Test Case '-[AVOiPadTests.RaceProfileTests testProfilePdf]' started.
+Test Case '-[AVOiPadTests.RaceProfileTests testProfilePdf]' passed (0.131 seconds).
+Test Suite 'RaceProfileTests' passed at 2026-12-05 05:48:45.751.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.382 (0.382) seconds
+Test Suite 'RacingBreedTests' started at 2026-12-05 05:48:45.751.
+Test Case '-[AVOiPadTests.RacingBreedTests testEngineProfiles]' started.
+Test Case '-[AVOiPadTests.RacingBreedTests testEngineProfiles]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.RacingBreedTests testEveryListedBreedHasAProfileText]' started.
+Test Case '-[AVOiPadTests.RacingBreedTests testEveryListedBreedHasAProfileText]' passed (0.003 seconds).
+Test Suite 'RacingBreedTests' passed at 2026-12-05 05:48:45.841.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.090) seconds
+Test Suite 'ReleaseV1Tests' started at 2026-12-05 05:48:45.841.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testComplianceRules]' started.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testComplianceRules]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.ReleaseV1Tests testFriendlyRuleNames]' started.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testFriendlyRuleNames]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.ReleaseV1Tests testPrivacyManifestBundled]' started.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testPrivacyManifestBundled]' passed (0.015 seconds).
+Test Case '-[AVOiPadTests.ReleaseV1Tests testPulseCollapse]' started.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testPulseCollapse]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.ReleaseV1Tests testStableTodayStatus]' started.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testStableTodayStatus]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.ReleaseV1Tests testTrainerModeHidesOnlyTechnicalTabs]' started.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testTrainerModeHidesOnlyTechnicalTabs]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.ReleaseV1Tests testVersionText]' started.
+Test Case '-[AVOiPadTests.ReleaseV1Tests testVersionText]' passed (0.001 seconds).
+Test Suite 'ReleaseV1Tests' passed at 2026-12-05 05:48:45.911.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.026 (0.069) seconds
+Test Suite 'ScientificBaseTests' started at 2026-12-05 05:48:45.911.
+Test Case '-[AVOiPadTests.ScientificBaseTests testHistoryNullsStayNil]' started.
+Test Case '-[AVOiPadTests.ScientificBaseTests testHistoryNullsStayNil]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.ScientificBaseTests testHistoryStatusAndRules]' started.
+Test Case '-[AVOiPadTests.ScientificBaseTests testHistoryStatusAndRules]' passed (0.021 seconds).
+Test Case '-[AVOiPadTests.ScientificBaseTests testSessionBlockFromEngine]' started.
+Test Case '-[AVOiPadTests.ScientificBaseTests testSessionBlockFromEngine]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.ScientificBaseTests testSessionBlockWithoutRacePaceIsNoData]' started.
+Test Case '-[AVOiPadTests.ScientificBaseTests testSessionBlockWithoutRacePaceIsNoData]' passed (0.001 seconds).
+Test Suite 'ScientificBaseTests' passed at 2026-12-05 05:48:45.941.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.030 (0.030) seconds
+Test Suite 'SessionPulseLoadTests' started at 2026-12-05 05:48:45.941.
+Test Case '-[AVOiPadTests.SessionPulseLoadTests testExternalLoadBandsOfTheSession]' started.
+Test Case '-[AVOiPadTests.SessionPulseLoadTests testExternalLoadBandsOfTheSession]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.SessionPulseLoadTests testPulseTilesFromEngineCardio]' started.
+Test Case '-[AVOiPadTests.SessionPulseLoadTests testPulseTilesFromEngineCardio]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.SessionPulseLoadTests testPulseWithoutOrUnusableEcgStaysEmpty]' started.
+Test Case '-[AVOiPadTests.SessionPulseLoadTests testPulseWithoutOrUnusableEcgStaysEmpty]' passed (0.000 seconds).
+Test Suite 'SessionPulseLoadTests' passed at 2026-12-05 05:48:46.046.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.105) seconds
+Test Suite 'SmokeTests' started at 2026-12-05 05:48:46.046.
+Test Case '-[AVOiPadTests.SmokeTests testDemoBundled]' started.
+Test Case '-[AVOiPadTests.SmokeTests testDemoBundled]' passed (1.314 seconds).
+Test Case '-[AVOiPadTests.SmokeTests testEngineLinked]' started.
+Test Case '-[AVOiPadTests.SmokeTests testEngineLinked]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.SmokeTests testHaversine]' started.
+Test Case '-[AVOiPadTests.SmokeTests testHaversine]' passed (0.001 seconds).
+Test Suite 'SmokeTests' passed at 2026-12-05 05:48:47.363.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.315 (1.316) seconds
+Test Suite 'StableTests' started at 2026-12-05 05:48:47.363.
+Test Case '-[AVOiPadTests.StableTests testDeletedRecordsAreNotRecreatedFromTrainings]' started.
+Test Case '-[AVOiPadTests.StableTests testDeletedRecordsAreNotRecreatedFromTrainings]' passed (0.069 seconds).
+Test Case '-[AVOiPadTests.StableTests testIdentityUri]' started.
+Test Case '-[AVOiPadTests.StableTests testIdentityUri]' passed (0.080 seconds).
+Test Case '-[AVOiPadTests.StableTests testNdefCodec]' started.
+Test Case '-[AVOiPadTests.StableTests testNdefCodec]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.StableTests testStore]' started.
+Test Case '-[AVOiPadTests.StableTests testStore]' passed (0.049 seconds).
+Test Case '-[AVOiPadTests.StableTests testWindowsCuadraJsonInterchange]' started.
+Test Case '-[AVOiPadTests.StableTests testWindowsCuadraJsonInterchange]' passed (0.020 seconds).
+Test Suite 'StableTests' passed at 2026-12-05 05:48:47.586.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.222 (0.223) seconds
+Test Suite 'TendonIndexTests' started at 2026-12-05 05:48:47.587.
+Test Case '-[AVOiPadTests.TendonIndexTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.TendonIndexTests testEngineFixture]' passed (0.014 seconds).
+Test Case '-[AVOiPadTests.TendonIndexTests testMissingDataAndDisabled]' started.
+Test Case '-[AVOiPadTests.TendonIndexTests testMissingDataAndDisabled]' passed (0.001 seconds).
+Test Suite 'TendonIndexTests' passed at 2026-12-05 05:48:47.602.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+Test Suite 'TrackWorkTests' started at 2026-12-05 05:48:47.602.
+Test Case '-[AVOiPadTests.TrackWorkTests testEngineDemoSessionPsi]' started.
+Test Case '-[AVOiPadTests.TrackWorkTests testEngineDemoSessionPsi]' passed (33.015 seconds).
+Test Case '-[AVOiPadTests.TrackWorkTests testParseCourseWithLines]' started.
+Test Case '-[AVOiPadTests.TrackWorkTests testParseCourseWithLines]' passed (0.024 seconds).
+Test Case '-[AVOiPadTests.TrackWorkTests testParseFullBlockWithGirth]' started.
+Test Case '-[AVOiPadTests.TrackWorkTests testParseFullBlockWithGirth]' passed (0.009 seconds).
+Test Case '-[AVOiPadTests.TrackWorkTests testSpeedOverDistance]' started.
+Test Case '-[AVOiPadTests.TrackWorkTests testSpeedOverDistance]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.TrackWorkTests testTolerantDecoding]' started.
+Test Case '-[AVOiPadTests.TrackWorkTests testTolerantDecoding]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.TrackWorkTests testTrainingVsRaceSectorAlignment]' started.
+Test Case '-[AVOiPadTests.TrackWorkTests testTrainingVsRaceSectorAlignment]' passed (0.060 seconds).
+Test Suite 'TrackWorkTests' passed at 2026-12-05 05:49:20.722.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 33.112 (33.120) seconds
+Test Suite 'TrainingAnalyticsTests' started at 2026-12-05 05:49:20.726.
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testBaselineNeedsFourSessionsAndZFlags]' started.
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testBaselineNeedsFourSessionsAndZFlags]' passed (0.072 seconds).
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testFieldSheetAndPlannedRaces]' started.
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testFieldSheetAndPlannedRaces]' passed (0.020 seconds).
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testRatingStoreRoundTripAndTolerantDecoding]' started.
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testRatingStoreRoundTripAndTolerantDecoding]' passed (0.033 seconds).
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testSteadyLoadComputesAcwr]' started.
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testSteadyLoadComputesAcwr]' passed (0.048 seconds).
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testSummaryWrapperAndErrors]' started.
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testSummaryWrapperAndErrors]' passed (0.007 seconds).
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testTrainerRatingAndSrpe]' started.
+Test Case '-[AVOiPadTests.TrainingAnalyticsTests testTrainerRatingAndSrpe]' passed (0.010 seconds).
+Test Suite 'TrainingAnalyticsTests' passed at 2026-12-05 05:49:20.990.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.190 (0.263) seconds
+Test Suite 'TrainingListTests' started at 2026-12-05 05:49:20.990.
+Test Case '-[AVOiPadTests.TrainingListTests testCircleUsesHaversineRadius]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testCircleUsesHaversineRadius]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testCopyToInboxForExternalFolders]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testCopyToInboxForExternalFolders]' passed (0.018 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testDeleteTrainingRemovesItAndRemembersIt]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testDeleteTrainingRemovesItAndRemembersIt]' passed (0.699 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testFilterLogic]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testFilterLogic]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testFilterRoundTripsAsJson]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testFilterRoundTripsAsJson]' passed (0.010 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testPointInPolygon]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testPointInPolygon]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testScanFindsTrainingsAndSkipsDuplicates]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testScanFindsTrainingsAndSkipsDuplicates]' passed (0.077 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testScanLimitsDepthAndFileCount]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testScanLimitsDepthAndFileCount]' passed (0.332 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testSnapshotKeepsOnlyDefinedFences]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testSnapshotKeepsOnlyDefinedFences]' passed (0.005 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testSummary]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testSummary]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.TrainingListTests testVisitedFencesOfATrack]' started.
+Test Case '-[AVOiPadTests.TrainingListTests testVisitedFencesOfATrack]' passed (0.001 seconds).
+Test Suite 'TrainingListTests' passed at 2026-12-05 05:49:22.140.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.145 (1.150) seconds
+Test Suite 'TrainingLoadCgTests' started at 2026-12-05 05:49:22.141.
+Test Case '-[AVOiPadTests.TrainingLoadCgTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.TrainingLoadCgTests testEngineFixture]' passed (0.007 seconds).
+Test Case '-[AVOiPadTests.TrainingLoadCgTests testNullsAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.TrainingLoadCgTests testNullsAndMissingBlock]' passed (0.001 seconds).
+Test Suite 'TrainingLoadCgTests' passed at 2026-12-05 05:49:22.289.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.148) seconds
+Test Suite 'TypicalErrorTests' started at 2026-12-05 05:49:22.289.
+Test Case '-[AVOiPadTests.TypicalErrorTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.TypicalErrorTests testEngineFixture]' passed (0.018 seconds).
+Test Case '-[AVOiPadTests.TypicalErrorTests testNullsAndMissingBlock]' started.
+Test Case '-[AVOiPadTests.TypicalErrorTests testNullsAndMissingBlock]' passed (0.001 seconds).
+Test Suite 'TypicalErrorTests' passed at 2026-12-05 05:49:22.335.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.019 (0.045) seconds
+Test Suite 'UniversalIPhoneTests' started at 2026-12-05 05:49:22.335.
+Test Case '-[AVOiPadTests.UniversalIPhoneTests testColumnsOnIPadUnchanged]' started.
+Test Case '-[AVOiPadTests.UniversalIPhoneTests testColumnsOnIPadUnchanged]' passed (0.006 seconds).
+Test Case '-[AVOiPadTests.UniversalIPhoneTests testIPhoneHidesSidebarEverywhere]' started.
+Test Case '-[AVOiPadTests.UniversalIPhoneTests testIPhoneHidesSidebarEverywhere]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.UniversalIPhoneTests testIPhoneOrientationsDeclared]' started.
+Test Case '-[AVOiPadTests.UniversalIPhoneTests testIPhoneOrientationsDeclared]' passed (0.005 seconds).
+Test Suite 'UniversalIPhoneTests' passed at 2026-12-05 05:49:22.356.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.015 (0.021) seconds
+Test Suite 'WatchTests' started at 2026-12-05 05:49:22.356.
+Test Case '-[AVOiPadTests.WatchTests testEndToEnd]' started.
+Test Case '-[AVOiPadTests.WatchTests testEndToEnd]' passed (0.060 seconds).
+Test Case '-[AVOiPadTests.WatchTests testFramingAndReassembly]' started.
+Test Case '-[AVOiPadTests.WatchTests testFramingAndReassembly]' passed (0.008 seconds).
+Test Case '-[AVOiPadTests.WatchTests testLines]' started.
+Test Case '-[AVOiPadTests.WatchTests testLines]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.WatchTests testPlan]' started.
+Test Case '-[AVOiPadTests.WatchTests testPlan]' passed (0.041 seconds).
+Test Case '-[AVOiPadTests.WatchTests testPlanReadsWindowsJson]' started.
+Test Case '-[AVOiPadTests.WatchTests testPlanReadsWindowsJson]' passed (0.019 seconds).
+Test Case '-[AVOiPadTests.WatchTests testVectors]' started.
+Test Case '-[AVOiPadTests.WatchTests testVectors]' passed (0.011 seconds).
+Test Case '-[AVOiPadTests.WatchTests testWifiStartRefusalCodes]' started.
+Test Case '-[AVOiPadTests.WatchTests testWifiStartRefusalCodes]' passed (0.037 seconds).
+Test Case '-[AVOiPadTests.WatchTests testWifiSyncOverBle]' started.
+Test Case '-[AVOiPadTests.WatchTests testWifiSyncOverBle]' passed (0.016 seconds).
+Test Suite 'WatchTests' passed at 2026-12-05 05:49:22.555.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.196 (0.199) seconds
+Test Suite 'WeekPlanTests' started at 2026-12-05 05:49:22.556.
+Test Case '-[AVOiPadTests.WeekPlanTests testCalendarWeekWithDoneDays]' started.
+Test Case '-[AVOiPadTests.WeekPlanTests testCalendarWeekWithDoneDays]' passed (0.003 seconds).
+Test Case '-[AVOiPadTests.WeekPlanTests testEngineFixture]' started.
+Test Case '-[AVOiPadTests.WeekPlanTests testEngineFixture]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.WeekPlanTests testHistoryOptionsBirthYear]' started.
+Test Case '-[AVOiPadTests.WeekPlanTests testHistoryOptionsBirthYear]' passed (0.056 seconds).
+Test Case '-[AVOiPadTests.WeekPlanTests testMissingBlock]' started.
+Test Case '-[AVOiPadTests.WeekPlanTests testMissingBlock]' passed (0.001 seconds).
+Test Suite 'WeekPlanTests' passed at 2026-12-05 05:49:22.621.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.064 (0.065) seconds
+Test Suite 'WifiSyncTests' started at 2026-12-05 05:49:22.621.
+Test Case '-[AVOiPadTests.WifiSyncTests testCancelWhileConnecting]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testCancelWhileConnecting]' passed (0.083 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testCredentialsDecodeAndNoSecretsInDescription]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testCredentialsDecodeAndNoSecretsInDescription]' passed (0.004 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testDuplicateAlreadyVerifiedNotDownloadedAgain]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testDuplicateAlreadyVerifiedNotDownloadedAgain]' passed (0.026 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testEtagChangeDiscardsAndRepeats]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testEtagChangeDiscardsAndRepeats]' passed (0.320 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testJsonParsing]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testJsonParsing]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testNoMicroSdAndLowBattery]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testNoMicroSdAndLowBattery]' passed (0.002 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testRebootInvalidatesToken]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testRebootInvalidatesToken]' passed (0.062 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testRecordingDuringDownloadStops]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testRecordingDuringDownloadStops]' passed (0.125 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testRecordingNeverStartsWifi]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testRecordingNeverStartsWifi]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testRestartResumesFromDisk]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testRestartResumesFromDisk]' passed (0.234 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testResumeAfterCut]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testResumeAfterCut]' passed (0.536 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testSeveralSegmentsWithOneActivation]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testSeveralSegmentsWithOneActivation]' passed (0.088 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testShaMismatchRejected]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testShaMismatchRejected]' passed (0.018 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testSmallFile]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testSmallFile]' passed (0.008 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testSyncAvailableListsClosedTrainings]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testSyncAvailableListsClosedTrainings]' passed (0.021 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testUnsupportedOrNotJoinedFallsBack]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testUnsupportedOrNotJoinedFallsBack]' passed (0.001 seconds).
+Test Case '-[AVOiPadTests.WifiSyncTests testUrlWatchHttpRequestsAndStatus]' started.
+Test Case '-[AVOiPadTests.WifiSyncTests testUrlWatchHttpRequestsAndStatus]' passed (0.003 seconds).
+Test Suite 'WifiSyncTests' passed at 2026-12-05 05:49:24.217.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 1.532 (1.597) seconds
+Test Suite 'AVOiPadTests.xctest' passed at 2026-12-05 05:49:24.237.
+	 Executed 192 tests, with 0 failures (0 unexpected) in 118.830 (123.160) seconds
+Test Suite 'All tests' passed at 2026-12-05 05:49:24.238.
+	 Executed 192 tests, with 0 failures (0 unexpected) in 118.830 (123.161) seconds
+2026-12-05 05:49:29.092 xcodebuild[9147:28995] [MT] IDETestOperationsObserverDebug: 260.066 elapsed -- Testing started completed.
+2026-12-05 05:49:29.095 xcodebuild[9147:28995] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-05 05:49:29.095 xcodebuild[9147:28995] [MT] IDETestOperationsObserverDebug: 260.072 sec, +260.072 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/apk_android_avo/apk_android_avo/unit.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
