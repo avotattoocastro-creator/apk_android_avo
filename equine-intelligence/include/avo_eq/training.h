@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.14.0";  // 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.15.0";  // 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -243,6 +243,18 @@ struct TrainingConfig {
     int high_count = 3;                // ≥ 3 presentes: ALTA; 1–2: MODERADA; 0: BAJA [I]
     std::string breed;                 // opción «raza» ("" = la de las sesiones)
   } tendon;
+  // NV1 y SO1 (comportamiento) (TRAINING 1.15.0, KB 1.42.0). NV1: A7 y A8 solo suben a VIGILAR si la caída persiste en
+  // las `min_sessions` últimas sesiones comparables SEGUIDAS (Hall 2026, StrideSAFE [E-r]: VPP ≈ 0,08–0,09 de una sola
+  // carrera frente a 0,74 con 3 salidas seguidas; el corte de 3 es diseño [I]); sin persistencia salen INFO. SO1: cuenta
+  // las señales coincidentes de sobrecarga (A9, bajada de peso PE2 y comportamiento anotado por el entrenador) [I];
+  // todo SIN CALIBRAR: el bloque es INFO y SO1 nunca cambia el estado.
+  struct Persistence {
+    bool enabled = true;               // NV1 activo (limita A7/A8); false = comportamiento anterior a 2.0.0-dev51
+    int min_sessions = 3;              // sesiones comparables seguidas bajo el umbral [E-r/I]
+    bool so1_behaviour = true;         // SO1: tercera señal (comportamiento) [I]
+    int behaviour_days = 14;           // ventana de las anotaciones de comportamiento [I]
+    int behaviour_min = 2;             // ≥ 2 sesiones anotadas CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA en la ventana [I]
+  } persist;
 };
 
 // Métricas de un aire dentro de una sesión. NaN = no disponible.
@@ -679,6 +691,37 @@ std::string training_tendon_band(int present, int evaluable, const TrainingConfi
 TendonStatus training_tendon_index(const std::vector<SessionSummary>& ok, long at, const KbStatus& kb, const FinalSpeedStatus& fs, const TrainingConfig& c);
 std::string training_tendon_index_json(const TendonStatus& t, const TrainingConfig& c);
 
+// NV1 (persistencia de A7/A8) y SO1 con la señal de comportamiento (TRAINING 1.15.0, KB 1.42.0).
+// training_nv1_run: x = serie de la métrica en sesiones comparables (orden cronológico, la última es la evaluada).
+// Línea base = mediana de las ≤ 12 anteriores a las `window` últimas (≥ min_baseline); «bajo umbral» = x ≤ base − delta.
+struct Nv1Run {
+  int n = 0, baseline_n = 0, window = 0;
+  int hits = 0;                        // sesiones bajo el umbral entre las `window` últimas
+  int streak = 0;                      // racha: sesiones seguidas bajo el umbral contando desde la última
+  double last = NAN, baseline = NAN, threshold = NAN, drop = NAN;
+  bool evaluable = false, persistent = false;
+  std::string state;                   // PERSISTENTE | PARCIAL | SIN_CAIDA | SIN_LINEA_BASE | SIN_DATO
+};
+Nv1Run training_nv1_run(const std::vector<double>& x, double delta, int window, int min_baseline);
+// Serie de A7 (metric 0 y 1: zancada a la 1.ª y 2.ª velocidad de referencia) o A8 (metric 2: últimos 600 m) en las
+// sesiones comparables con ok[i] (mismos criterios que kb_drift_flags). Vacía si ok[i] no tiene el dato.
+std::vector<double> training_drift_series(const std::vector<SessionSummary>& ok, size_t i, int metric, const TrainingConfig& tc);
+struct Nv1Metric { std::string rule, metric; double delta = NAN; Nv1Run run; };
+struct PersistenceStatus {
+  bool enabled = true;
+  std::string session_id; long session_day = -1;
+  std::vector<Nv1Metric> metrics;      // A7 (2) y A8 (1) de la última sesión dentro de los días agudos
+  // SO1
+  bool a9 = false, weight_down = false, behaviour = false;
+  int behaviour_sessions = 0, signals = 0;
+  std::vector<std::string> behaviour_marks;   // «AAAA-MM-DD ESTADO»
+  std::string so1_text;
+  std::vector<std::string> notes;
+};
+PersistenceStatus training_persistence(const std::vector<SessionSummary>& ok, long at, int days_since_last, bool a9,
+                                       const BodyWeightStatus& w, const TrainingConfig& c);
+std::string training_persistence_json(const PersistenceStatus& p, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -768,6 +811,7 @@ struct TrainingResult {
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
   PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
   TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
+  PersistenceStatus persist;                        // NV1 y SO1 con comportamiento (TRAINING 1.15.0)
   std::string level = "NORMAL";
   std::vector<std::string> reasons, warnings;
 };

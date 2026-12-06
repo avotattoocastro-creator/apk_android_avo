@@ -1078,6 +1078,25 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
     } else { if (err) *err = "«indice_tendinoso» debe ser true/false o un objeto"; return false; }
   }
+  // NV1 y SO1 (TRAINING 1.15.0): «persistencia»: true/false o un objeto.
+  if (v.has("persistencia")) {
+    const json::Value& k = v["persistencia"];
+    auto& P = c->persist;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      P.so1_behaviour = k["so1_comportamiento"].boolean(true);
+      struct I { const char* k; int* p; int lo, hi; };
+      const I ki[] = {{"sesiones_minimas", &P.min_sessions, 2, 6}, {"dias_comportamiento", &P.behaviour_days, 3, 60},
+                      {"min_comportamiento", &P.behaviour_min, 1, 10}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: persistencia.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+    } else { if (err) *err = "«persistencia» debe ser true/false o un objeto"; return false; }
+  }
   // Edad del caballo (planificador, DM1–DM4): «fecha_nacimiento» (AAAA-MM-DD) o «edad_anos» (edad de carreras).
   if (v.has("fecha_nacimiento")) {
     long d = 0;
@@ -1406,6 +1425,26 @@ void kb_cardio_flags(const std::vector<SessionSummary>& ok, size_t i, const Trai
   }
 }
 
+}  // namespace
+
+// Serie de A7/A8 en las sesiones comparables con ok[i] (KB 1.5.0, PC2/GO1 de TRAINING 1.7.0): misma superficie y franja,
+// y además peso del jinete ±3 kg, mismo estrato de going y el mismo jinete si hay suficientes.
+std::vector<double> training_drift_series(const std::vector<SessionSummary>& ok, size_t i, int metric, const TrainingConfig& tc) {
+  std::vector<double> x;
+  if (i >= ok.size() || metric < 0 || metric > 2) return x;
+  const SessionSummary& s = ok[i];
+  if (!s.race.present) return x;
+  auto get = [metric](const SessionSummary& z) { return metric < 2 ? z.race.sl_ref[metric] : z.race.v_last_600; };
+  if (std::isnan(get(s))) return x;
+  int want = tc.kb.drift_min_baseline + std::max(3, tc.persist.min_sessions);
+  std::vector<size_t> idx = training_comparables(ok, i, CondUse::MECANICA, [&](const SessionSummary& z) {
+    return z.surface == s.surface && z.beach_band == s.beach_band && z.race.present; }, tc, want, nullptr);
+  for (size_t j : idx) x.push_back(get(ok[j]));
+  return x;
+}
+
+namespace {
+
 void kb_drift_flags(const std::vector<SessionSummary>& ok, size_t i, const TrainingConfig& tc, std::vector<KbFlag>* out) {
   const KbRuleConfig& kc = tc.kb;
   if (!kc.enabled) return;
@@ -1416,39 +1455,53 @@ void kb_drift_flags(const std::vector<SessionSummary>& ok, size_t i, const Train
   std::string surf = (s.surface.empty() ? "sin anotar" : s.surface) + (s.beach_band.empty() ? "" : " · " + s.beach_band);
   { std::string gs = training_going_stratum(s.going); if (tc.cond.enabled && tc.cond.going_strata && !gs.empty()) surf += " · going " + gs; }
   if (tc.cond.enabled && tc.cond.slope_strata && !s.slope_profile.empty()) surf += " · " + s.slope_profile;   // PD1
-  // PC2/GO1 (TRAINING 1.7.0): además, peso del jinete ±3 kg, mismo estrato de going y el mismo jinete si hay suficientes
-  auto run = [&](std::function<double(const SessionSummary&)> get, double delta) {
-    std::vector<double> x;
-    std::vector<size_t> idx = training_comparables(ok, i, CondUse::MECANICA, [&](const SessionSummary& z) {
-      return z.surface == s.surface && z.beach_band == s.beach_band && z.race.present; }, tc, kc.drift_min_baseline + 3, nullptr);
-    for (size_t j : idx) x.push_back(get(ok[j]));
+  auto drift = [&](const std::vector<double>& x, double delta) {
     KbDriftConfig dc; dc.delta = delta; dc.h = kc.drift_h; dc.warmup = kc.drift_warmup; dc.min_baseline = kc.drift_min_baseline;
     return kb_drift_down(x, dc);
   };
-  char b[400];
+  // NV1 (TRAINING 1.15.0): solo sube a VIGILAR con persistencia en las N últimas comparables seguidas
+  const auto& P = tc.persist;
+  auto nv1 = [&](const std::vector<double>& x, double delta, bool* persistent) {
+    *persistent = true;
+    if (!P.enabled) return std::string();
+    Nv1Run p = training_nv1_run(x, delta, P.min_sessions, kc.drift_min_baseline);
+    *persistent = p.persistent;
+    char t[260];
+    if (p.persistent) snprintf(t, sizeof(t), "; persistente en las %d últimas sesiones comparables seguidas (NV1)", p.window);
+    else snprintf(t, sizeof(t), "; NV1: racha de %d de %d sesiones comparables seguidas bajo el umbral, no sube el estado hasta que persista "
+                  "(sin calibrar)", p.streak, p.window);
+    return std::string(t);
+  };
+  char b[640];
   for (int k = 0; k < 2; k++) {
     if (std::isnan(s.race.sl_ref[k])) continue;
-    KbDriftResult d = run([k](const SessionSummary& z) { return z.race.sl_ref[k]; }, kc.stride_drop_m);
+    std::vector<double> x = training_drift_series(ok, i, k, tc);
+    KbDriftResult d = drift(x, kc.stride_drop_m);
     if (!d.delta_alarm && !d.cusum_alarm) continue;
-    snprintf(b, sizeof(b), "zancada a la %s velocidad de referencia %.2f m, %.2f m por debajo de su línea base (%.2f m, %d sesiones en «%s»)%s%s",
+    bool pers = true; std::string nt = nv1(x, kc.stride_drop_m, &pers);
+    snprintf(b, sizeof(b), "zancada a la %s velocidad de referencia %.2f m, %.2f m por debajo de su línea base (%.2f m, %d sesiones en «%s»)%s%s%s",
              k == 0 ? "1.ª" : "2.ª", d.last, d.drop, d.baseline, d.baseline_n, surf.c_str(),
              d.delta_alarm ? (", en " + std::to_string(d.hits) + " de las 3 últimas").c_str() : "",
-             d.cusum_alarm ? "; deriva confirmada por el CUSUM autoiniciado" : "");
-    out->push_back({"A7_CAIDA_ZANCADA", "VIGILAR", "AVISO", b,
+             d.cusum_alarm ? "; deriva confirmada por el CUSUM autoiniciado" : "", nt.c_str());
+    out->push_back({"A7_CAIDA_ZANCADA", pers ? "VIGILAR" : "INFO", "AVISO", b,
                     "Wong 2023: HR 1,11 de lesión por cada 10 cm menos de zancada [E]; umbral de 10 cm en 2 de 3 sesiones y CUSUM "
-                    "autoiniciado de Hawkins (h 5) [I]; indicador para revisar al caballo, no predicción de lesión"});
+                    "autoiniciado de Hawkins (h 5) [I]; VIGILAR solo con 3 sesiones comparables seguidas (NV1, Hall 2026 [E-r]/[I]); "
+                    "indicador para revisar al caballo, no predicción de lesión"});
   }
   if (!std::isnan(s.race.v_last_600)) {
-    KbDriftResult d = run([](const SessionSummary& z) { return z.race.v_last_600; }, kc.final_speed_drop);
+    std::vector<double> x = training_drift_series(ok, i, 2, tc);
+    KbDriftResult d = drift(x, kc.final_speed_drop);
     if (d.delta_alarm || d.cusum_alarm) {
-      snprintf(b, sizeof(b), "velocidad en los últimos 600 m del trabajo rápido %.2f m/s, %.2f m/s por debajo de su línea base (%.2f m/s, %d sesiones en «%s»)%s%s",
+      bool pers = true; std::string nt = nv1(x, kc.final_speed_drop, &pers);
+      snprintf(b, sizeof(b), "velocidad en los últimos 600 m del trabajo rápido %.2f m/s, %.2f m/s por debajo de su línea base (%.2f m/s, %d sesiones en «%s»)%s%s%s",
                d.last, d.drop, d.baseline, d.baseline_n, surf.c_str(),
                d.delta_alarm ? (", en " + std::to_string(d.hits) + " de las 3 últimas").c_str() : "",
-               d.cusum_alarm ? "; deriva confirmada por el CUSUM autoiniciado" : "");
+               d.cusum_alarm ? "; deriva confirmada por el CUSUM autoiniciado" : "", nt.c_str());
       bool both = d.delta_alarm && d.cusum_alarm;
-      out->push_back({"A8_CAIDA_VELOCIDAD_FINAL", both ? "VIGILAR" : "INFO", "AVISO", b,
+      out->push_back({"A8_CAIDA_VELOCIDAD_FINAL", both && pers ? "VIGILAR" : "INFO", "AVISO", b,
                       "Wong 2023 (la velocidad baja antes de la lesión) y Schrurs 2024 (últimos 600 m) [E]; umbral 0,2 m/s y CUSUM "
-                      "autoiniciado [I]; depende de lo que pida el jinete: comprobar que el trabajo fue comparable"});
+                      "autoiniciado [I]; VIGILAR solo con 3 sesiones comparables seguidas (NV1, Hall 2026 [E-r]/[I]); depende de lo que "
+                      "pida el jinete: comprobar que el trabajo fue comparable"});
     }
   }
 }
@@ -1665,6 +1718,11 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.te = training_typical_error(ok, r.reference_day, c);    // RB1, TE2, MV1 (TRAINING 1.10.0)
   r.prior = training_population_prior(ok, r.reference_day, r.te, c);   // ES1, ES3 (TRAINING 1.13.0)
   r.tendon = training_tendon_index(ok, r.reference_day, r.kb, r.fs, c);   // índice tendinoso y TA1/TA2 (TRAINING 1.14.0)
+  {
+    bool a9 = false;
+    for (const auto& f : r.kb.flags) if (f.rule == "A9_PERDIDA_FORMA") a9 = true;
+    r.persist = training_persistence(ok, r.reference_day, r.days_since_last, a9, r.weight, c);   // NV1 y SO1 (TRAINING 1.15.0)
+  }
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1807,6 +1865,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"error_tipico\":" << training_typical_error_json(r.te, c);
   o << ",\"prior_poblacional\":" << training_population_prior_json(r.prior, c);
   o << ",\"indice_tendinoso\":" << training_tendon_index_json(r.tendon, c);
+  o << ",\"persistencia\":" << training_persistence_json(r.persist, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";

@@ -270,6 +270,17 @@ es una predicción de lesiones. Para calibrarlo con los PROTOTIPOS (espalda RTK 
 - Revisar si `FATIGA_SESION` (velocidad final por debajo del par o A7/A8) coincide con la valoración del jinete al
   final del trabajo.
 
+## 6 terdecies. Persistencia NV1 y señales de sobrecarga SO1 (motor 2.0.0-dev51)
+NV1 traslada a sesiones de trabajo la regla de «3 salidas seguidas» de StrideSAFE; está **sin calibrar**. Para
+calibrarla con los PROTOTIPOS (espalda RTK + cincha):
+- Repetir el mismo trabajo de referencia (misma pista, superficie, jinete y distancia) al menos 1 vez por semana, para
+  que haya ≥ 8 comparables por caballo: sin ellas `estado` queda SIN_LINEA_BASE.
+- Anotar cada vez que A7/A8 salgan INFO por falta de racha y si a la sesión siguiente se repite; contrastar con la
+  revisión del veterinario o del herrador. Objetivo: ≥ 20 caballos-temporada para decidir si N = 3 sobra o falta.
+- En la valoración del iPad usar los estados CANSADO, RARO, MAL, IRRITABLE o NO_COMPLETA cuando proceda (no BIEN por
+  defecto): es la tercera señal de SO1. Anotar también el apetito aparte (no cuenta: la evidencia no lo respalda).
+- Con pesajes matinales y ECG en las mismas semanas, revisar cuántas veces coinciden 2 o 3 señales y qué pasó después.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,
