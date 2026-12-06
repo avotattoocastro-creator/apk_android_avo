@@ -116,7 +116,7 @@ EQ_TEST(persistence, nv1_gates_a7_a8_in_training) {
 EQ_TEST(persistence, so1_signals) {
   long d0 = 20500;
   std::vector<SessionSummary> ss;
-  const char* st[] = {"BIEN", "CANSADO", "", "raro", "MAL"};
+  const char* st[] = {"BIEN", "CANSADO", "", "raro", "No_Completa"};
   for (int i = 0; i < 5; i++) { SessionSummary s = mk(i, 6.40, 15.8, st[i]); s.date_utc = training_day_text(d0 + 4 * i); s.day = d0 + 4 * i; ss.push_back(s); }
   // at = d0+16: ventana de 14 d = días d0+3 … d0+16 → CANSADO (d0+4), RARO (d0+12), MAL (d0+16) = 3
   TrainingConfig c;
@@ -125,6 +125,7 @@ EQ_TEST(persistence, so1_signals) {
   CHECK(p.behaviour_sessions == 3 && p.behaviour && p.a9 && p.weight_down && p.signals == 3);
   CHECK(p.so1_text.find("3 señales coinciden") != std::string::npos);
   CHECK(p.behaviour_marks.size() == 3 && p.behaviour_marks[1].find("RARO") != std::string::npos);
+  CHECK(p.behaviour_marks[2].find("NO_COMPLETA") != std::string::npos);
   // ventana de 7 d: d0+10 … d0+16 → RARO y MAL = 2 (≥ 2); sin A9 → 2 señales (peso + comportamiento)
   c.persist.behaviour_days = 7;
   PersistenceStatus p2 = training_persistence(ss, d0 + 16, 0, false, w, c);

@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.41.0",
-  "fecha": "2026-12-05",
+  "version": "1.42.0",
+  "fecha": "2026-12-06",
   "razas": [
     "PSI",
     "ARABE"
@@ -217,6 +217,11 @@
       "fecha": "2026-12-05",
       "titulo": "Motor nocturno 05/12: índice tendinoso heurístico por bandas y orden TA1/TA2",
       "archivo": "estudios/2026-12-05_motor_indice_tendinoso_ta1_ta2.md"
+    },
+    {
+      "fecha": "2026-12-06",
+      "titulo": "Motor nocturno 06/12: persistencia NV1 de A7/A8 y SO1 con la señal de comportamiento (auditoría dominical)",
+      "archivo": "estudios/2026-12-06_motor_persistencia_nv1_so1.md"
     }
   ],
   "fuentes": [
@@ -459,7 +464,8 @@
       "nota": "485 caballos, 3.418 galopes y 1.419 jumpouts; rendimiento predicho por el TIEMPO de los últimos 600 m hasta una meta virtual, categorizado de lento a rápido (p < 0,008); recuperación de FC a 1 min no predictiva (p 0,21); velocidad a 600 m de una prueba de 1 km no predictiva (p 0,94). Texto completo bloqueado (MDPI permiso, PMC reCAPTCHA): las ventanas 2–15 min no están en lo leído",
       "verificado_fecha": "2026-11-20",
       "duplicado_de": "SCHRURS_2024_FCR_TEMP",
-      "nota_auditoria": "misma obra que SCHRURS_2024_FCR_TEMP (auditoría 2026-11-20 18:09); el acceso que manda es el de SCHRURS_2024_FCR_TEMP (TEXTO_COMPLETO)"
+      "nota_auditoria": "misma obra que SCHRURS_2024_FCR_TEMP (auditoría 2026-11-20 18:09); el acceso que manda es el de SCHRURS_2024_FCR_TEMP (TEXTO_COMPLETO)",
+      "nota_auditoria_2026_12_06": "texto completo en PMC releído: 485 PSI (474 en el modelo), 3.418 galopes, 1.419 jumpouts, 3.810 carreras; predice la velocidad EN LOS ÚLTIMOS 600 m de la prueba (p < 0,008), no la velocidad al paso por los 600 m de la prueba de 1 km (p 0,94); A8 ya usa los últimos 600 m: sin cambio"
     },
     {
       "id": "MARTIG_2013",
@@ -630,17 +636,18 @@
       "id": "SCHRURS_2024_TEXTO",
       "cita": "Schrurs et al. 2024, Animals 14:1342, texto completo",
       "url": "https://www.mdpi.com/2076-2615/14/9/1342/htm",
-      "acceso": "RESUMEN",
+      "acceso": "TEXTO_COMPLETO",
       "pais": "Australia (un establo)",
       "idioma": "en",
       "raza_fuente": "PSI",
       "doi": "10.3390/ani14091342",
       "pmcid": "PMC11083884",
       "nota": "485 caballos, 3.418 galopes y 1.419 jumpouts; rendimiento predicho por el TIEMPO de los últimos 600 m hasta una meta virtual, categorizado de lento a rápido (p < 0,008); recuperación de FC a 1 min no predictiva (p 0,21); velocidad a 600 m de una prueba de 1 km no predictiva (p 0,94). Texto completo bloqueado (MDPI permiso, PMC reCAPTCHA): las ventanas 2–15 min no están en lo leído",
-      "verificado_fecha": "2026-11-20",
+      "verificado_fecha": "2026-12-06",
       "duplicado_de": "SCHRURS_2024_FCR_TEMP",
       "nota_auditoria": "misma obra que SCHRURS_2024_FCR_TEMP (auditoría 2026-11-20 18:09); el acceso que manda es el de SCHRURS_2024_FCR_TEMP (TEXTO_COMPLETO)",
-      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: texto completo MDPI leído (parcial): 474 caballos en el modelo; predicen la victoria el sexo (entero), la distancia y ser relativamente rápido en los últimos 600 m de un test de referencia (p < 0,008); la recuperación de la FC a 1 min no predijo (p = 0,21); confirma A8 como medida RELATIVA"
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: texto completo MDPI leído (parcial): 474 caballos en el modelo; predicen la victoria el sexo (entero), la distancia y ser relativamente rápido en los últimos 600 m de un test de referencia (p < 0,008); la recuperación de la FC a 1 min no predijo (p = 0,21); confirma A8 como medida RELATIVA",
+      "nota_auditoria_2026_12_06": "texto completo en PMC releído: 485 PSI (474 en el modelo), 3.418 galopes, 1.419 jumpouts, 3.810 carreras; predice la velocidad EN LOS ÚLTIMOS 600 m de la prueba (p < 0,008), no la velocidad al paso por los 600 m de la prueba de 1 km (p 0,94); A8 ya usa los últimos 600 m: sin cambio"
     },
     {
       "id": "POINSARD_2026",
@@ -1284,7 +1291,8 @@
       "raza_fuente": "trotón (Standardbred)",
       "nota": "10 trotones, 34 semanas (24 + 8 de sobrecarga + 2); V200 baja «sustancialmente» sin % en el resumen; últimos 1200 m +4,0 % (1,7–5,8) y velocidad pico −6,9 % (4,7–8,9) [E-r]; repositorio VU bloqueado (Anubis) · KB 1.25.0 (auditoría 21/11): resumen reconfirmado (agregador + TheHorse): % de V200 sigue [NV]; VUIR con antibots",
       "verificado_fecha": "2026-11-21",
-      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: Equine Vet J 34(4):383–388 (número regular); el resumen dice además que el PESO CORPORAL baja sustancialmente con la sobrecarga (sin kg ni %, [NV]): apoyo [E-r/I-raza] de SO1 con PE2"
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: Equine Vet J 34(4):383–388 (número regular); el resumen dice además que el PESO CORPORAL baja sustancialmente con la sobrecarga (sin kg ni %, [NV]): apoyo [E-r/I-raza] de SO1 con PE2",
+      "nota_auditoria_2026_12_06": "resumen (Scilit) releído: −4,0 % (1,7–5,8) en los últimos 1.200 m y −6,9 % (4,7–8,9) de velocidad pico; peso, V200, lactato y cortisol post-ejercicio útiles; sin % de V200 ni de peso en el resumen (cualquier % sigue [NV]); repositorio VU con antibots, no esquivado"
     },
     {
       "id": "LELEU_2005",
@@ -2495,7 +2503,8 @@
       "raza_fuente": "PSI",
       "verificado_fecha": "2026-11-20",
       "nota": "133 fracturas pélvicas catastróficas; más layups, −31 % tiempo de ejercicio y −40 % eventos desde el último layup frente a controles; OR [NV]",
-      "doi": "10.1177/10406387261462107"
+      "doi": "10.1177/10406387261462107",
+      "nota_auditoria_2026_12_06": "reseñas (MadBarn, CiteDrive): 133 fracturas pélvicas 1992–2018, 2,7 % de las muertes musculoesqueléticas; −31 % tiempo de ejercicio y −40 % eventos desde el último layup; sin OR ni IC en el resumen; sigue RESUMEN"
     },
     {
       "id": "HALL_2026_STRIDESAFE",
@@ -2505,9 +2514,10 @@
       "pais": "EE. UU.",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "verificado_fecha": "2026-11-20",
+      "verificado_fecha": "2026-12-06",
       "nota": "42.623 carreras; 89 % de 53 fracturas en grupo rojo; VPP de una carrera ≈0,08–0,09; media >3 en 3 salidas: VPP 0,74, OR 133 (IC 23,5–753); recuentos incoherentes en la reseña; 23 caballos condilares (54 carreras) + 31 sesamoideos (90 carreras) = 54, la reseña dice 53 (posible caballo con ambas [I])",
-      "doi": "10.2460/javma.25.08.0556"
+      "doi": "10.2460/javma.25.08.0556",
+      "nota_auditoria_2026_12_06": "auditoría dominical: reseña de MadBarn releída (editor y PubMed 41689963 sin abrir desde la nube): jul 2021–dic 2024, 42.623 carreras de 15.755 caballos; 53 fracturas, 89 % en rojo (verde 1, ámbar 2, rojo 3–5); VPP 0,09 condílea y 0,08 sesamoidea; con ≥ 3 salidas y media > 3,0 en 3 consecutivas VPP 0,74 y OR 133 (23,5–753) frente a media < 3,0; 23 + 31 caballos = 54 frente a 53 fracturas sin resolver; NO confundir con Mc Sweeney 2025 (doi 10.2460/javma.25.04.0268, 28.481 salidas, 74 lesiones mortales, escala 1–6); sigue AGREGADOR; sin cambio de umbral"
     },
     {
       "id": "LEGG_2026_CESPED_NZ",
@@ -2894,7 +2904,7 @@
       "nota": "mismo experimento de Utrecht; −19 % tiempo hasta la fatiga; lactato máx. 4,3 frente a 8,3 mmol/L; peso sube 392 → 427 kg en ambos grupos"
     },
     {
-      "verificado_fecha": "2026-11-20",
+      "verificado_fecha": "2026-12-06",
       "idioma": "en",
       "id": "TYLER_1996_VO2",
       "cita": "Tyler CM, Golland LC, Evans DL, Hodgson DR, Rose RJ 1996, J Appl Physiol 81:2244–2249",
@@ -2903,10 +2913,11 @@
       "acceso": "AGREGADOR",
       "pais": "Australia",
       "raza_fuente": "Standardbred [I-raza]",
-      "nota": "VO2max 117 → 151 mL/kg/min en control y sobrecarga (no cae); 13 trotones"
+      "nota": "VO2max 117 → 151 mL/kg/min en control y sobrecarga (no cae); 13 trotones",
+      "nota_auditoria_2026_12_06": "reseña de MadBarn releída: VO2max 117 ± 2 → 151 ± 2 mL/kg/min en la semana 31 IGUAL en control y sobrecarga (no es marcador de sobreentreno); bajaron el VCO2 máximo (147 frente a 159) y el RER (1,04 frente a 1,11); desentreno 137 a 6 sem y 134 a 12; peso menor en sobrecarga (P < 0,05)"
     },
     {
-      "verificado_fecha": "2026-11-20",
+      "verificado_fecha": "2026-12-06",
       "idioma": "en",
       "id": "TYLER_MCGOWAN_1999",
       "cita": "Tyler-McGowan CM et al. 1999, Equine Vet J Suppl 30:621–625",
@@ -2915,7 +2926,8 @@
       "acceso": "RESUMEN",
       "pais": "Australia",
       "raza_fuente": "Standardbred [I-raza]",
-      "nota": "pérdida de peso desde la semana 28, sobreentreno tras 31; ingesta sin cambio; magnitud [NV]; antes citado como 1998"
+      "nota": "pérdida de peso desde la semana 28, sobreentreno tras 31; ingesta sin cambio; magnitud [NV]; antes citado como 1998",
+      "nota_auditoria_2026_12_06": "resumen de PubMed releído: 13 trotones machos, 7 + 9 + 18 semanas; peso menor desde la semana 28 (P < 0,05) y sobreentreno desde la 31; los observadores notaron conducta distinta de los controles; ingesta SIN cambio (el apetito no es signo aquí); magnitud del peso [NV]"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -2942,7 +2954,7 @@
       "nota": "148/348 (42,5 %) vías altas solas, 33/348 (9,5 %) arritmias solas, 92/348 (26,4 %) sin diagnóstico"
     },
     {
-      "verificado_fecha": "2026-11-20",
+      "verificado_fecha": "2026-12-06",
       "idioma": "en",
       "id": "MCGOWAN_WHITWORTH_2008",
       "cita": "McGowan CM, Whitworth DJ 2008, Comp Exerc Physiol 5:57–65",
@@ -2951,7 +2963,8 @@
       "acceso": "RESUMEN",
       "pais": "Reino Unido [NV]",
       "raza_fuente": "revisión",
-      "nota": "ningún marcador aislado identifica el síndrome de sobreentrenamiento"
+      "nota": "ningún marcador aislado identifica el síndrome de sobreentrenamiento",
+      "nota_auditoria_2026_12_06": "resumen de Cambridge releído: ningún marcador fisiológico aislado identifica el síndrome; los cambios de conducta fueron un signo precoz constante en los estudios longitudinales y piden escalas mejores; también pérdida de peso, FC de ejercicio más alta, cortisol atenuado y enzimas musculares/GGT"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -4461,6 +4474,19 @@
       "raza_fuente": "",
       "nota": "RTK: 0,01 m + 1 ppm CEP horizontal y 0,01 m + 1 ppm R50 vertical (línea base 1 km, antena con plano de tierra, sin desfase de centro de fase) [E]; la hoja de datos se leyó en una copia de distribuidor; en movimiento sobre el jinete el ruido será mayor [NV]",
       "verificado_fecha": "2026-12-03"
+    },
+    {
+      "id": "BRUIN_1994",
+      "cita": "Bruin G, Kuipers H, Keizer HA, Vander Vusse GJ 1994, J Appl Physiol 76(5):1908–1913",
+      "doi": "10.1152/jappl.1994.76.5.1908",
+      "pmid": "8063649",
+      "url": "https://madbarn.com/research/adaptation-and-overtraining-in-horses-subjected-to-increasing-training-loads",
+      "acceso": "AGREGADOR",
+      "pais": "Países Bajos",
+      "idioma": "en",
+      "raza_fuente": "caballos de silla [I-raza]",
+      "verificado_fecha": "2026-12-06",
+      "nota": "7 caballos, 272 días de carga creciente: pérdida de peso, irritabilidad e incapacidad de completar el entrenamiento sin caída del rendimiento en la prueba; ningún parámetro detectó de forma fiable el sobreentreno precoz"
     }
   ],
   "parametros": [
@@ -6026,6 +6052,33 @@
       "estado": "IMPLEMENTADO",
       "opcion": "indice_tendinoso (historia): true/false u objeto; antecedente_tfds (true/false/null), ecografias_tfds [{fecha, csa_mm2, extremidad}], meses_verano, raza",
       "nota": "KB 1.41.0, motor 2.0.0-dev50; bandas cualitativas sin calibrar, nivel INFO; nunca cambia el estado ni es una predicción de lesiones"
+    },
+    {
+      "id": "persistencia",
+      "valor": {
+        "sesiones_minimas": 3,
+        "so1_comportamiento": true,
+        "dias_comportamiento": 14,
+        "min_comportamiento": 2,
+        "estados_comportamiento": [
+          "CANSADO",
+          "RARO",
+          "MAL",
+          "IRRITABLE",
+          "NO_COMPLETA"
+        ]
+      },
+      "evidencia": "E-r (3 salidas seguidas, Hall 2026; conducta como signo precoz, Tyler-McGowan 1999, McGowan & Whitworth 2008, Bruin 1994) / I (traslado a sesiones de trabajo, ventana de 14 d y mínimo de 2 anotaciones)",
+      "fuentes": [
+        "HALL_2026_STRIDESAFE",
+        "TYLER_MCGOWAN_1999",
+        "MCGOWAN_WHITWORTH_2008",
+        "BRUIN_1994",
+        "DEGRAAF_ROELFSEMA_2009"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "persistencia (historia): true/false u objeto {activo, sesiones_minimas 2–6, so1_comportamiento, dias_comportamiento 3–60, min_comportamiento 1–10}",
+      "nota": "sin calibrar; INFO; calibrar con ≥ 20 caballos-temporada del PROTOTIPO (protocolo § 6 terdecies)"
     }
   ],
   "reglas": [
@@ -6110,7 +6163,7 @@
         "WONG_2023"
       ],
       "estado": "IMPLEMENTADO",
-      "nota": "motor 2.0.0-dev7 (KB 1.5.0); indicador para revisar al caballo, no predicción de lesión; superficie sin anotar = otra superficie; KB 1.9.0 (texto completo, Tasmania): HR 1,11 (1,02–1,21) por cada 10 cm de caída a lo largo de las salidas en el último parcial de 200 m de CARRERA; 0,10 m es la unidad del HR, el umbral es diseño [I]"
+      "nota": "motor 2.0.0-dev7 (KB 1.5.0); indicador para revisar al caballo, no predicción de lesión; superficie sin anotar = otra superficie; KB 1.9.0 (texto completo, Tasmania): HR 1,11 (1,02–1,21) por cada 10 cm de caída a lo largo de las salidas en el último parcial de 200 m de CARRERA; 0,10 m es la unidad del HR, el umbral es diseño [I] · KB 1.42.0 (NV1): VIGILAR solo con la caída en las 3 últimas comparables seguidas; si no, INFO"
     },
     {
       "id": "A8_CAIDA_VELOCIDAD_FINAL",
@@ -6123,7 +6176,7 @@
         "WONG_2023"
       ],
       "estado": "IMPLEMENTADO",
-      "nota": "motor 2.0.0-dev7 (KB 1.5.0); la velocidad la decide el jinete: comprobar que el trabajo fue comparable; la velocidad puntual a 600 m no predice (Schrurs 2024); KB 1.9.0: Wong 2023 (texto completo) usó el último parcial de 200 m de carrera: HR 1,18 (1,09–1,28) por 0,1 m/s de caída; la ventana de 600 m en trabajo y el umbral 0,20 m/s son [I]; Schrurs 2024 usa el TIEMPO de los últimos 600 m categorizado (resumen); KB 1.10.0: confirmado que en Wong 2023 el riesgo sube al BAJAR la velocidad absoluta del último 200 m a lo largo de las salidas (sentido de A8 correcto); ninguna fuente publica umbral de velocidad final relativa",
+      "nota": "motor 2.0.0-dev7 (KB 1.5.0); la velocidad la decide el jinete: comprobar que el trabajo fue comparable; la velocidad puntual a 600 m no predice (Schrurs 2024); KB 1.9.0: Wong 2023 (texto completo) usó el último parcial de 200 m de carrera: HR 1,18 (1,09–1,28) por 0,1 m/s de caída; la ventana de 600 m en trabajo y el umbral 0,20 m/s son [I]; Schrurs 2024 usa el TIEMPO de los últimos 600 m categorizado (resumen); KB 1.10.0: confirmado que en Wong 2023 el riesgo sube al BAJAR la velocidad absoluta del último 200 m a lo largo de las salidas (sentido de A8 correcto); ninguna fuente publica umbral de velocidad final relativa · KB 1.42.0 (NV1): VIGILAR solo con la caída en las 3 últimas comparables seguidas; si no, INFO",
       "nota_1_14_0": "Estudio 12:10: ruido entre carreras ≈ 0,66 m/s (CV ≈ 4 %, [I] desde Legg 2025) frente al umbral 0,20 m/s: se mantiene el diseño por tendencia; sin cambio de umbral"
     },
     {
@@ -6297,12 +6350,13 @@
         "WIJNBERG_2008",
         "HAMLIN_2002",
         "TYLER_MCGOWAN_1999",
-        "MCGOWAN_WHITWORTH_2008"
+        "MCGOWAN_WHITWORTH_2008",
+        "BRUIN_1994"
       ],
       "estado": "PARCIAL",
-      "falta": "SO1 con la tercera señal (comportamiento/valoración del jinete) y subida de severidad tras calibrar; SO2 (VLa4, sin lactato en el PROTOTIPO); SO3 (A10 no implementada)",
+      "falta": "subida de severidad tras calibrar; SO2 (VLa4, sin lactato en el PROTOTIPO); SO3 (A10 no implementada); escala de conducta estructurada (McGowan & Whitworth 2008 piden mejores escalas)",
       "nota": "estudio 20/11 19:08; trotones [I-raza]; no diagnóstico",
-      "implementacion": "motor 2.0.0-dev43 (KB 1.35.0): SO1 parcial: si A9_PERDIDA_FORMA está activa a la fecha de referencia y PE2 da una bajada de peso persistente, estado.peso.coincide_a9 = true y marca SO1 «dos señales coincidentes» (AVISO informativo, sin calibrar, no sube el estado)"
+      "implementacion": "motor 2.0.0-dev43 (KB 1.35.0): SO1 parcial: si A9_PERDIDA_FORMA está activa a la fecha de referencia y PE2 da una bajada de peso persistente, estado.peso.coincide_a9 = true y marca SO1 «dos señales coincidentes» (AVISO informativo, sin calibrar, no sube el estado) · motor 2.0.0-dev51 (KB 1.42.0): tercera señal de COMPORTAMIENTO (≥ 2 sesiones CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA anotadas por el entrenador en 14 d [I]) y recuento de señales coincidentes (A9, peso PE2, comportamiento) en estado.persistencia.so1; ≥ 2 señales = AVISO informativo; nunca cambia el estado"
     },
     {
       "id": "RECUPERACION_RT1_RT3",
@@ -6671,6 +6725,17 @@
       "nota": "KB 1.38.0 (estudio 20/11 17:09); sin cifra publicada de RTK a galope [NV]; INFO sin calibrar, nunca cambia el estado",
       "implementacion": "motor 2.0.0-dev47: src/gnss/speed_quality.cpp → bloque calidad_velocidad del análisis (tiempos en curva, con aceleración alta y de baja confianza, tramo rápido, geometría de cada parcial, mesetas de la V200 marcadas/excluidas, cruce de 200 lpm); cardio 1.3.0 (cardio.v200.gn1); trabajo_pista 1.1.0 (geometria_ultimos_200m y confianza_ultimos_200m por trabajo); training 1.11.0 (VF2/VF3 del último 200 m solo con la misma geometría, opción velocidad_final.misma_geometria_200m); opción calidad_velocidad",
       "falta": "calibrar los cortes (200 m, 0,5 m/s², 20/80 %) con fotocélulas cada 200 m en recta y curva (PROTOTIPO espalda RTK); decidir si las mesetas marcadas se excluyen por defecto; longitud de zancada solo por tramos ≥ 100–200 m; velocidad solo-IMU como relleno de cortes; geometría en la línea base de A8 y en el TE propio del último 200 m"
+    },
+    {
+      "id": "PERSISTENCIA_NV1",
+      "umbral": "A7 y A8 solo suben a VIGILAR si la caída (≥ 0,10 m de zancada o ≥ 0,20 m/s en los últimos 600 m bajo la mediana de las ≤ 12 comparables anteriores, ≥ 5) se repite en las 3 últimas sesiones comparables SEGUIDAS (racha desde la última); sin persistencia salen INFO con la racha en el texto",
+      "evidencia": "E-r (Hall 2026 StrideSAFE: VPP ≈ 0,08–0,09 de una sola carrera frente a 0,74 y OR 133 con media > 3 en 3 salidas seguidas; reseña reproducida, auditada el 06/12) / I (trasladar 3 salidas de carrera a 3 sesiones comparables de trabajo)",
+      "fuentes": [
+        "HALL_2026_STRIDESAFE",
+        "WONG_2023"
+      ],
+      "estado": "IMPLEMENTADO",
+      "nota": "motor 2.0.0-dev51 (KB 1.42.0, training 1.15.0): bloque estado.persistencia (metricas con linea_base, umbral, bajo_umbral, racha, faltan, persistente) y gating en kb_drift_flags; opción «persistencia» (activo, sesiones_minimas 2–6); sin calibrar; nunca una predicción de lesiones"
     }
   ],
   "pendiente_motor": [
@@ -6690,14 +6755,14 @@
     "Comparables por temperatura y peso (estudio 20/11 13:12, KB 1.15.0): campos de temperatura, humedad/WBGT, jinete y peso cargado en Session; A9 y recuperación solo con |ΔT| ≤ 5 °C y marca «no comparable por calor» (WBGT ≥ 28 °C); A7/A8 con |Δpeso| ≤ 3 kg y mismo jinete preferente; todo [I], sin coeficiente de corrección hasta calibrarlo con datos propios · HECHO en 2.0.0-dev41 (KB 1.34.0): TC1–TC4 y PC1–PC3 en estado.condiciones y en los comparables de A7, A8, A9 y la cinética de la FC; faltan TC5 y PC4 (coeficientes propios)",
     "VC1–VC4 (estudio 20/11 14:10, KB 1.16.0): regla combinada Verheyen (canter > 44 km Y galope > 6 km en 30 d) como LIMITAR; A1 aislada solo AVISO; A2 aislada a INFO; base: resumen [E-r] + 3 secundarios en texto completo; OR [NV]; cambia severidades de alertas existentes, implementar con aprobación del usuario",
     "VT1–VT3 (estudio 20/11 14:10): TE por defecto de V200 del 3 % marcado «no validado» hasta TE propio (≥ 3 pruebas); aviso de posible artefacto si |ΔV200| > 5 % en ≤ 31 d; V200 de árabes (Piccione 2004) solo como contexto · VT1 y VT2 HECHOS en 2.0.0-dev27 (te_v200_pct 3, salto 5 % en 31 d); VT3 solo contexto · KB 1.37.0 (dev46): el «TE propio con ≥ 3 pruebas» existe ya (estado.error_tipico, RB1) y A9 lo usa",
-    "NV1 (estudio 20/11 15:10, KB 1.17.0): subir severidad de A7/A8 solo con persistencia en ≥ 3 sesiones comparables (Hall 2026 StrideSAFE [E-r]: VPP 0,08–0,09 de una carrera frente a 0,74 con 3 salidas seguidas); [I], sin implementar",
+    "NV1 (estudio 20/11 15:10, KB 1.17.0): subir severidad de A7/A8 solo con persistencia en ≥ 3 sesiones comparables (Hall 2026 StrideSAFE [E-r]: VPP 0,08–0,09 de una carrera frente a 0,74 con 3 salidas seguidas); [I], sin implementar · HECHO en 2.0.0-dev51 (KB 1.42.0): estado.persistencia y A7/A8 VIGILAR solo con racha de 3 comparables seguidas; falta calibrar",
     "CF1 (estudio 20/11 16:10, KB 1.18.0): en mesetas cerca del galope de trabajo o tras un salto grande de velocidad, descartar 30 s y exigir meseta ≥ 45–60 s para la V200 (τ del VO₂ 10→21 s sobre el umbral, Langsetmo 1997 [E-r]; deriva 204→221 lpm, Evans & Rose 1988 [E-r²]); [I], sin implementar hasta leer las fuentes completas · HECHO en 2.0.0-dev40 (KB 1.33.0): mesetas rápidas o tras salto ≥ 3 m/s con 30 s de descarte y ≥ 45 s, activo por defecto (opción cf1 en CardioConfig)",
     "CF2 (estudio 20/11 16:10): τ de recuperación de la FC solo como tendencia del propio caballo (exponencial sobre 1–10 min sin el primer minuto); nunca con valores de referencia (τ de PSI [NV]; solo ponis, Rugh 1992); velocidad de recuperación como covariable · HECHO en 2.0.0-dev40: cardio.cinetica.recuperacion_tau y tendencia en estado.cinetica_fc (INFO, sin calibrar)",
     "GN1 (estudio 20/11 17:09, KB 1.19.0): calidad de la velocidad GNSS: menor confianza en tramos con radio < 200 m o aceleración longitudinal alta; no usarlos como mesetas de V200; comparar parciales de 200 m (A8) solo con igual geometría; longitud de zancada solo promediada por tramos ≥ 100–200 m (error ≈ 1–1,5 % [I]); velocidad solo-IMU únicamente como relleno de cortes cortos · PARCIAL en 2.0.0-dev47 (KB 1.38.0): calidad_velocidad por época y parcial (curva R < 200 m con |κ| ≥ 2σκ, |a| ≥ 0,5 m/s²), mesetas de la V200 marcadas (excluir es opción), geometría del último 200 m y VF2/VF3 solo con la misma geometría; falta la longitud de zancada por tramos ≥ 100–200 m, la velocidad solo-IMU como relleno y A8 por geometría en la línea base",
     "ML1 (estudio 20/11 17:09): mano de galope EXPERIMENTAL desde la IMU de la cincha (fase de balanceo/guiñada respecto al pico vertical, curvatura RTK como a priori) hasta validar con vídeo ≥ 120 fps; % de zancadas en mano incorrecta en curva y % de tiempo por mano, recta y curva por separado; sentido de la pista como campo y criterio de comparables; nunca como riesgo de lesión",
     "AU1 (estudio 20/11 18:09, KB 1.20.0): no citar fuentes con duplicado_de en reglas nuevas (usar la canónica) ni fuentes con acceso SIN_AUDITAR como base de un cambio de lógica hasta reclasificarlas; prueba futura que lo compruebe al empaquetar la KB [I]",
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
-    "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar",
+    "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); faltan SO2, SO3 y calibrar",
     "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
     "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes",
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso)",
@@ -6810,7 +6875,8 @@
     "V200/VHRmax/FCmax por sexo o castración dentro de PSI o árabe de carreras: no publicado (búsqueda EN, JA, KO, ZH, AR, TR, PL, ES/PT 23/11); figuras por sexo de Takahashi 2015 y suplemento S1 de Sharman & Wilson 2022",
     "Golfo y China: siguen sin datos de carga, edad o sexo con FC en árabes de llano (búsqueda en árabe y chino 23/11)",
     "Validación de la aproximación del WBGT del BoM frente a WBGT medido (PMC7240860, bloqueado el 28/11) y página original del BoM; coeficiente de la V200 por °C en PSI/árabe (TC5)",
-    "Error típico del peso corporal en báscula en PSI/árabe (CV día a día; candidato PMC5563038, bloqueado por captcha el 29/11) para calibrar PE2; texto completo de Hamlin 2002 (kg de la bajada de peso)"
+    "Error típico del peso corporal en báscula en PSI/árabe (CV día a día; candidato PMC5563038, bloqueado por captcha el 29/11) para calibrar PE2; texto completo de Hamlin 2002 (kg de la bajada de peso)",
+    "Hall 2026 (JAVMA, PMID 41689963) en el editor o PubMed desde un navegador: confirmar VPP 0,74 / OR 133 con 3 salidas y 53 frente a 54 caballos; Espil 2026 texto completo (OR); escala de conducta del sobreentreno (McGowan & Whitworth 2008)"
   ],
   "historial": [
     {
@@ -7022,6 +7088,11 @@
       "version": "1.41.0",
       "fecha": "2026-12-05",
       "cambio": "Índice tendinoso heurístico PARCIAL y TA1–TA2 IMPLEMENTADO (motor 2.0.0-dev50, training 1.14.0): bloque estado.indice_tendinoso con 7 componentes (edad, reentrada A6/A6B/A6C, antecedente del TFDS, suelo firme, verano, subida de CSA ≥ 10 %, fatiga en la sesión), banda por recuento y banda máxima posible, orden de presentación tendón/hueso por raza; auditoría de Reardon (obstáculos 2013), Beaumont (≥ 10 %; 9,84 % [NV]), Perkins, Choi & Parkin y Yıldırım & Karaarslan; todo INFO sin calibrar"
+    },
+    {
+      "version": "1.42.0",
+      "fecha": "2026-12-06",
+      "cambio": "NV1 IMPLEMENTADO (motor 2.0.0-dev51, training 1.15.0): A7/A8 solo VIGILAR con la caída en las 3 últimas comparables seguidas, bloque estado.persistencia; SO1 con la tercera señal de comportamiento (CANSADO/RARO/MAL/IRRITABLE/NO_COMPLETA ≥ 2 en 14 d) y recuento de señales; fuente nueva Bruin 1994; auditoría dominical de Hall 2026, Tyler-McGowan 1999, Hamlin 2002, McGowan & Whitworth 2008, Tyler 1996, Schrurs 2024 y Espil 2026 (sin cambio de umbrales)"
     }
   ]
 }

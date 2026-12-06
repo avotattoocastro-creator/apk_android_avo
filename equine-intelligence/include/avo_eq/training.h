@@ -253,7 +253,7 @@ struct TrainingConfig {
     int min_sessions = 3;              // sesiones comparables seguidas bajo el umbral [E-r/I]
     bool so1_behaviour = true;         // SO1: tercera señal (comportamiento) [I]
     int behaviour_days = 14;           // ventana de las anotaciones de comportamiento [I]
-    int behaviour_min = 2;             // ≥ 2 sesiones anotadas CANSADO / RARO / MAL en la ventana [I]
+    int behaviour_min = 2;             // ≥ 2 sesiones anotadas CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA en la ventana [I]
   } persist;
 };
 

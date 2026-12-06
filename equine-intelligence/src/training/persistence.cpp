@@ -7,7 +7,10 @@
 //       A7/A8 salen INFO con la racha en el texto. La línea base es la misma de A7/A8 (mediana de las ≤ 12 comparables
 //       anteriores a la ventana, ≥ 5) y el umbral también (0,10 m y 0,20 m/s) [I].
 //  SO1  cuenta las señales coincidentes de sobrecarga: A9 (V200/VHRmax bajo su línea base), bajada de peso persistente
-//       (PE2) y comportamiento anotado por el entrenador (≥ 2 sesiones CANSADO / RARO / MAL en 14 días) [I]. Con ≥ 2
+//       (PE2) y comportamiento anotado por el entrenador (≥ 2 sesiones CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA en
+//       14 días) [I]; irritabilidad, resistencia al ejercicio y no completar el trabajo son el signo más precoz en los
+//       estudios longitudinales (Bruin 1994 [E-ag], de Graaf-Roelfsema 2009 [E], Tyler-McGowan 1999 [E-r], McGowan &
+//       Whitworth 2008 [E-r]; trotones y otras razas [I-raza]); el apetito NO (ingesta sin cambio, Tyler-McGowan 1999). Con ≥ 2
 //       señales se anota «señales coincidentes»; SO1 de la KB pide 2 señales para severidad alta (de Graaf-Roelfsema
 //       2009, Wijnberg 2008, trotones [E/I-raza]; Hamlin 2002 [E-r/I-raza]). Sin calibrar: NUNCA cambia el estado.
 // No es un diagnóstico ni una predicción de lesiones.
@@ -35,7 +38,9 @@ std::string upper(std::string s) { for (auto& ch : s) if (ch >= 'a' && ch <= 'z'
 const char* const EV_NV1 = "NV1 [E-r/I] (estudio 20/11 15:10): Hall 2026, StrideSAFE, VPP ≈ 0,08–0,09 de una sola carrera frente a 0,74 con "
                            "3 salidas seguidas [E-r, reseña]; 3 sesiones comparables de trabajo es diseño [I], sin calibrar";
 const char* const EV_SO1 = "SO1 [I] (estudio 20/11 19:08): severidad alta solo con 2 señales (V200/rendimiento, peso, comportamiento); "
-                           "de Graaf-Roelfsema 2009 y Wijnberg 2008 (trotones [E/I-raza]), Hamlin 2002 [E-r/I-raza]; no es un diagnóstico";
+                           "de Graaf-Roelfsema 2009 y Wijnberg 2008 (trotones [E/I-raza]), Hamlin 2002 [E-r/I-raza]; conducta (irritabilidad, resistencia "
+                           "al ejercicio, no completar el trabajo) como signo precoz: Bruin 1994, Tyler-McGowan 1999, McGowan & Whitworth 2008 "
+                           "[E-r/I-raza]; no es un diagnóstico";
 
 }  // namespace
 
@@ -98,7 +103,7 @@ PersistenceStatus training_persistence(const std::vector<SessionSummary>& ok, lo
     for (const auto& s : ok) {
       if (s.day > at || s.day <= at - P.behaviour_days) continue;
       std::string st = upper(s.state);
-      if (st == "CANSADO" || st == "RARO" || st == "MAL") { p.behaviour_sessions++; p.behaviour_marks.push_back(training_day_text(s.day) + " " + st); }
+      if (st == "CANSADO" || st == "RARO" || st == "MAL" || st == "IRRITABLE" || st == "NO_COMPLETA") { p.behaviour_sessions++; p.behaviour_marks.push_back(training_day_text(s.day) + " " + st); }
     }
     p.behaviour = p.behaviour_sessions >= P.behaviour_min;
   }

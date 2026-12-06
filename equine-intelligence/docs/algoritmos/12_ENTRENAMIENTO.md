@@ -324,6 +324,39 @@ en diciembre sin going, ecografías ni antecedente da EDAD presente, REENTRADA y
 con `banda_maxima_posible` **ALTA** (4 sin dato).
 Evidencia: `knowledge/estudios/2026-12-05_motor_indice_tendinoso_ta1_ta2.md`.
 
+## 5 duodecies. Persistencia NV1 de A7/A8 y SO1 con el comportamiento (TRAINING 1.15.0, motor 2.0.0-dev51)
+`src/training/persistence.cpp` → `estado.persistencia` y cambio de nivel de A7/A8 en `kb_drift_flags`.
+
+**NV1 [E-r/I].** A7 (zancada a la velocidad de referencia) y A8 (últimos 600 m) solo suben a **VIGILAR** si la caída se
+repite en las N = 3 últimas sesiones comparables **seguidas**. Con la serie `x` de la métrica en las comparables (mismos
+criterios que A7/A8: superficie, franja, going, pendiente, peso del jinete ±3 kg, mismo jinete):
+- línea base `B` = mediana de las ≤ 12 comparables anteriores a las N últimas (≥ 5);
+- umbral `U = B − δ` con δ = 0,10 m (A7, [E] unidad de Wong 2023, corte [I]) o 0,20 m/s (A8, [I]);
+- `bajo_umbral` = nº de las N últimas con x ≤ U; `racha` = nº seguidas con x ≤ U contando desde la última;
+- `persistente` = racha ≥ N. Sin persistencia, A7/A8 salen **INFO** con «NV1: racha de r de N…».
+A8 sigue necesitando además umbral y CUSUM para VIGILAR. Base: Hall 2026 (StrideSAFE, 42.623 carreras): VPP de una
+sola carrera ≈ 0,08–0,09 frente a 0,74 (OR 133, IC 23,5–753) con media > 3 en 3 salidas seguidas [E-r, reseña]; pasar
+de 3 salidas de carrera a 3 sesiones comparables de trabajo es diseño [I]. **Nunca una predicción de lesiones.**
+
+**SO1, tercera señal [I].** Cuenta las señales de sobrecarga que coinciden a la fecha: A9 activa, bajada de peso
+persistente (PE2) y **comportamiento**: ≥ 2 sesiones con valoración CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA en
+14 días. Irritabilidad, resistencia al ejercicio y no completar el trabajo son el signo más precoz en los estudios
+longitudinales (Bruin 1994, Tyler-McGowan 1999, McGowan & Whitworth 2008 [E-r/I-raza]; de Graaf-Roelfsema 2009 [E]); el
+apetito no (ingesta sin cambio, Tyler-McGowan 1999). Con ≥ 2 señales: AVISO informativo «n señales coinciden»; **nunca
+cambia el estado** ni es un diagnóstico.
+
+| Parámetro (opción `persistencia`) | Defecto | Etiqueta |
+|---|---|---|
+| `activo` | true | — (false = A7/A8 como antes de dev51) |
+| `sesiones_minimas` (2–6) | 3 | [E-r/I] |
+| `so1_comportamiento` | true | [I] |
+| `dias_comportamiento` (3–60) | 14 | [I] |
+| `min_comportamiento` (1–10) | 2 | [I] |
+
+**Ejemplo (prueba `persistence.nv1_gates_a7_a8_in_training`).** Zancada en 10 comparables 6,37–6,43 m → B = 6,405 m,
+U = 6,305 m. Últimas tres 6,40 / 6,22 / 6,22: bajo_umbral 2, racha 2, faltan 1 → A7 INFO (antes VIGILAR). Con una
+cuarta sesión a 6,22 m: racha 3 → PERSISTENTE y A7 VIGILAR.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

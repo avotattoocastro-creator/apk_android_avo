@@ -524,6 +524,18 @@ cinética de la FC, y FC orientativa +4–6 lpm por 1 % en subida (JRA [E, OFICI
 [E] (zancada en 8–12 % frente a 0–2 %) y la hoja de datos del ZED-F9P [E]. Sin corrección de la V200. Detalle, fórmulas y
 ejemplo en la ficha 13 (§ Pendiente del recorrido PD1). Falta calibrar con una cuesta de perfil conocido.
 
+## 3 undecies. Persistencia NV1 y SO1 con comportamiento (KB-1 1.42.0, motor 2.0.0-dev51)
+NV1 pasa a **IMPLEMENTADO sin calibrar** (regla `PERSISTENCIA_NV1`, parámetro `persistencia`): A7/A8 solo VIGILAR con la
+caída en las 3 últimas comparables seguidas (Hall 2026 [E-r]; traslado a sesiones de trabajo [I]). SO1 suma la señal de
+comportamiento (≥ 2 valoraciones CANSADO/RARO/MAL/IRRITABLE/NO_COMPLETA en 14 d [I]) y el recuento de señales
+coincidentes; sigue PARCIAL (faltan SO2, SO3 y calibrar). Fuente nueva: Bruin 1994 [E-ag]. **Auditoría dominical
+(06/12):** Hall 2026 (reseña; 53 fracturas frente a 23 + 31 caballos sin resolver; no confundir con Mc Sweeney 2025),
+Tyler-McGowan 1999 (conducta distinta; ingesta sin cambio), Hamlin 2002 (sin % de V200 ni de peso en el resumen),
+McGowan & Whitworth 2008 (ningún marcador aislado; conducta como signo precoz), Tyler 1996 (VO2max igual en control y
+sobrecarga; bajan VCO2 y RER), Schrurs 2024 (texto completo: velocidad EN los últimos 600 m, p < 0,008) y Espil 2026
+(sin OR en el resumen). Ningún umbral del motor cambia. Detalle en la ficha 12 (§ 5 duodecies) y en
+`knowledge/estudios/2026-12-06_motor_persistencia_nv1_so1.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

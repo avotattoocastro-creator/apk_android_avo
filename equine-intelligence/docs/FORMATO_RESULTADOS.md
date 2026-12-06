@@ -140,6 +140,18 @@ FS_600_PCT | V_ULTIMOS_200M, `regla` VF2 | VF3, `unidad`, `valor`, `par`, `de`, 
 `v_ultimos_200m`, `v_ultimos_600m`, `fs_200_pct`, `fs_600_pct`), `marcas[]` (`fecha`, `regla` VF2 | VF3, `nivel` INFO,
 `texto`, `evidencia`), `notas`, `evidencia` y `nota`. Ficha 13, § Velocidad final relativa; ficha 12, §5 octies.
 
+**Training 1.15.0 (motor 2.0.0-dev51, KB 1.42.0):** opción nueva `persistencia` (true/false u objeto: `activo`,
+`sesiones_minimas` 2–6, `so1_comportamiento`, `dias_comportamiento` 3–60, `min_comportamiento` 1–10). **Cambio de
+nivel:** A7_CAIDA_ZANCADA y A8_CAIDA_VELOCIDAD_FINAL salen `INFO` (no `VIGILAR`) si la caída no se repite en las 3
+últimas comparables seguidas; su texto añade «NV1: racha de r de N…» o «persistente en las N últimas…». La historia
+añade `estado.persistencia` (`reglas` NV1, SO1, `activa`, `nivel` INFO, `validado: false`, `cambia_estado: false`,
+`limita_a7_a8`, `parametros` con `etiquetas`, `sesion`, `fecha`): `metricas[]` {`regla` A7 | A8, `metrica`
+zancada_v1_m | zancada_v2_m | v_ultimos_600m, `valor`, `linea_base`, `linea_base_n`, `umbral`, `caida`, `ventana`,
+`bajo_umbral`, `racha`, `faltan` (null sin línea base), `persistente`, `estado` PERSISTENTE | PARCIAL | SIN_CAIDA |
+SIN_LINEA_BASE | SIN_DATO, `comparables`}; `so1` {`senales` 0–3, `a9`, `peso`, `comportamiento` (null si desactivado),
+`sesiones_comportamiento`, `anotaciones[]` «AAAA-MM-DD ESTADO», `coinciden`, `nivel` AVISO | null, `texto`, `evidencia`};
+`evidencia_nv1`, `notas`, `nota`. Ficha 12, § 5 duodecies.
+
 **Training 1.14.0 (motor 2.0.0-dev50, KB 1.41.0):** opción nueva `indice_tendinoso` (true/false u objeto: `activo`,
 `antecedente_tfds` true | false | null, `ecografias_tfds[]` {`fecha` AAAA-MM-DD, `csa_mm2` 20–400, `extremidad`?},
 `meses_verano[]` 1–12, `raza` PSI | ARABE | GENERICO, `edad_min_psi`, `edad_min_arabe`, `edad_pico_arabe_hasta`,
