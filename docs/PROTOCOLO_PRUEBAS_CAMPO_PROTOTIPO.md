@@ -281,6 +281,15 @@ calibrarla con los PROTOTIPOS (espalda RTK + cincha):
   defecto): es la tercera señal de SO1. Anotar también el apetito aparte (no cuenta: la evidencia no lo respalda).
 - Con pesajes matinales y ECG en las mismas semanas, revisar cuántas veces coinciden 2 o 3 señales y qué pasó después.
 
+## 6 quaterdecies. Peso de los potros frente a su tendencia (SO3, motor 2.0.0-dev52)
+SO3 compara el peso de los potros de 2 años con su propia tendencia de crecimiento; ventana, hueco y cortes están
+**sin calibrar**. Para calibrarlo:
+- Anotar la fecha de nacimiento (o la edad) en la historia: sin edad SO3 no se evalúa.
+- Pesar a cada potro **cada mañana en ayunas** (mínimo 3 por semana) durante toda la preparación, también en invierno y
+  primavera, para medir su ganancia propia por estación (kg/semana) y su dispersión en báscula.
+- Anotar aparte las incidencias (cólico, cambios de ración, transporte, enfermedad) para ver si SO3 las detecta antes
+  que PE2 y cuántos avisos son ruido. Objetivo: ≥ 10 potros-temporada.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

@@ -817,14 +817,22 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       const I ki[] = {{"dias_referencia", &P.ref_days, 3, 60}, {"min_pesajes_referencia", &P.min_ref, 1, 30}, {"mananas_persistencia", &P.persist_mornings, 1, 14},
                       {"max_dias_entre_pesajes", &P.max_gap_days, 1, 14}, {"dias_gracia_transporte", &P.transport_grace_days, 0, 14},
-                      {"dias_marcas", &P.marks_days, 1, 120}, {"dias_serie", &P.series_days, 7, 730}};
+                      {"dias_marcas", &P.marks_days, 1, 120}, {"dias_serie", &P.series_days, 7, 730},
+                      {"crecimiento_edad_max_anos", &P.growth_max_age, 0, 10}, {"crecimiento_dias_ajuste", &P.growth_fit_days, 14, 365},
+                      {"crecimiento_dias_hueco", &P.growth_gap_days, 0, 60}, {"crecimiento_min_pesajes", &P.growth_min_points, 3, 100},
+                      {"crecimiento_min_dias", &P.growth_min_span_days, 7, 365}, {"crecimiento_max_extrapolacion_dias", &P.growth_max_extrap_days, 1, 90}};
       for (const auto& d : ki) {
         if (!k.has(d.k)) continue;
         const json::Value& x = k[d.k];
         if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: peso_corporal.") + d.k; return false; }
         *d.p = (int)x.n;
       }
+      if (k.has("crecimiento")) {
+        if (k["crecimiento"].type != json::Value::BOOL) { if (err) *err = "peso_corporal.crecimiento debe ser true/false"; return false; }
+        P.growth_enabled = k["crecimiento"].b;
+      }
       if (P.warn_pct > P.high_pct) { if (err) *err = "peso_corporal: aviso_pct debe ser ≤ alto_pct"; return false; }
+      if (P.growth_min_span_days >= P.growth_fit_days) { if (err) *err = "peso_corporal: crecimiento_min_dias debe ser < crecimiento_dias_ajuste"; return false; }
     } else { if (err) *err = "«peso_corporal» debe ser true/false o un objeto"; return false; }
   }
   // Velocidad final relativa (TRAINING 1.9.0): «velocidad_final»: true/false o un objeto.

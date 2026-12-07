@@ -536,6 +536,15 @@ sobrecarga; bajan VCO2 y RER), Schrurs 2024 (texto completo: velocidad EN los ú
 (sin OR en el resumen). Ningún umbral del motor cambia. Detalle en la ficha 12 (§ 5 duodecies) y en
 `knowledge/estudios/2026-12-06_motor_persistencia_nv1_so1.md`.
 
+## 3 duodecies. SO3: peso del potro frente a su tendencia de crecimiento (KB-1 1.43.0, motor 2.0.0-dev52)
+SO3 pasa a **PARCIAL sin calibrar** (regla `SOBREENTRENO_SO1_SO3`, parámetro `peso_crecimiento_so3`): en potros
+(edad ≤ 2) el último pesaje válido se compara con su tendencia propia (recta de 56 d que acaba 7 d antes; ≥ 6 pesajes en
+≥ 21 d; pendiente negativa recortada a 0) con la persistencia y los cortes de PE2 [I]. La bajada frente a la tendencia
+cuenta como señal de peso de SO1. Fuentes nuevas: Onoda 2013 [E] (crecimiento compensatorio de primavera hacia los 26
+meses), Tozaki 2017 [E] (peso de carrera 468,8 → 473,9 → 478,8 kg de 2 a 4 años, transversal) y Takahashi 2017 [E-r]
+(≈ 30 kg en la vida deportiva y variación estacional). Faltan SO2 y calibrar. Detalle en la ficha 12 (§ 5 terdecies) y
+en `knowledge/estudios/2026-12-07_motor_peso_crecimiento_so3.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].
