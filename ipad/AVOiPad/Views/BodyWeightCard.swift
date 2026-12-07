@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Peso corporal (PE1–PE3, SO1; motor 2.0.0-dev43) en la historia del caballo: último pesaje matinal válido, desvío frente
-/// a su mediana de 7 días, persistencia y transportes. Sin calibrar: no cambia el estado ni es un diagnóstico.
+/// a su mediana de 7 días, persistencia, transportes y, en potros, frente a su tendencia de crecimiento (SO3, dev52). Sin calibrar: no cambia el estado ni es un diagnóstico.
 struct BodyWeightCard: View {
     let weight: TrainingBodyWeight
 
@@ -20,6 +20,12 @@ struct BodyWeightCard: View {
                               accent: weight.grade == "AVISO" || weight.grade == "ALTO" ? Avo.warn : Avo.text)
                     AvoMetric(label: "Pesajes", value: "\(weight.valid) válidos",
                               caption: weight.excluded > 0 ? "\(weight.excluded) fuera (tarde, tras un rápido o un viaje)" : "Ninguno fuera")
+                    if weight.growth.applies {
+                        AvoMetric(label: "Frente a su crecimiento (potro)", value: weight.growth.evaluated ? weight.growth.deviationText : KbText.noData,
+                                  caption: weight.growth.evaluated ? weight.growth.gradeText + " · " + weight.growth.slopeText
+                                                                   : (weight.growth.reason.isEmpty ? "Faltan pesajes" : KbText.sentence(weight.growth.reason)),
+                                  accent: weight.growth.grade == "AVISO" || weight.growth.grade == "ALTO" ? Avo.warn : Avo.text)
+                    }
                     ForEach(weight.transports) { (t: WeightTransportInfo) in
                         AvoMetric(label: "Transporte " + dateText(t.date), value: t.text, caption: "No cuentan los 3 días siguientes")
                     }

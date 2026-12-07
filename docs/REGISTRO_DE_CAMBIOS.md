@@ -30,7 +30,8 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 **Por qué:** SO3 era lo único de SO1–SO3 medible con el PROTOTIPO que faltaba; en un potro que crece, la mediana plana de PE2 va por detrás y oculta pérdidas reales (ejemplo: −2,13 % frente a la tendencia y solo −1,43 % frente a la mediana).
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios. A1/A2 (VC1–VC4) siguen esperando la aprobación del usuario.
 **Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 211 casos, 5 nuevos en `tests/test_growth_weight.cpp`; Release y fixtures ✅) · NO VERIFICADO con caballos reales. Sin calibrar: nunca cambia el estado ni es un diagnóstico.
-**Pendiente:** mostrar `estado.peso.crecimiento` en iPad, Android y Windows; calibrar con pesajes de potros del PROTOTIPO; SO2.
+**iPad:** la tarjeta «Peso del caballo» de la historia muestra, en potros, «Frente a su crecimiento (potro)» (desvío frente al esperado, grado y pendiente en kg/semana) con `WeightGrowth` en `TrainingBodyWeight.swift` y prueba `testGrowthTrendSO3` sobre la salida del motor; sin compilar en local (CI del iPad en la rama).
+**Pendiente:** mostrar `estado.peso.crecimiento` en Android y Windows; línea de tendencia en la gráfica del iPad; calibrar con pesajes de potros del PROTOTIPO; SO2.
 
 ## 2026-12-06 — Motor 2.0.0-dev51 (KB-1 1.42.0, TRAINING 1.15.0) — Persistencia NV1 de A7/A8 y SO1 con el comportamiento
 **Autor:** Claude (sesión nocturna del motor, domingo) · **Rama:** `claude/motor-noche-2026-12-06` (desde `develop`, sin PR de motor abiertos) · **Commits:** `b0efd2a`, `6dc932c`, `87cdc5c` (PR #155) · **CI:** `build-equine-engine.yml` run 102 (`87cdc5c`) ✅ · iPad `build-avo-ipad.yml` run 284 (`87cdc5c`, sin TestFlight) ✅ (compilación, pruebas unitarias y capturas)

@@ -79,4 +79,49 @@ final class BodyWeightTests: XCTestCase {
         let data = try JSONEncoder().encode(f)
         XCTAssertEqual(try JSONDecoder().decode(TrainingFieldSheet.self, from: data), f)
     }
+
+    /// SO3 (motor 2.0.0-dev52): bloque «crecimiento» escrito por el motor para un potro de 2 años que crece 0,5 kg/d
+    /// (recta de 38 pesajes, 3,5 kg/semana) y pesa 412 / 412,5 / 413 kg los 3 últimos días: −2,13 % frente a 422 kg
+    /// esperados → AVISO, BAJA; frente a la mediana de PE2 solo −1,43 %.
+    func testGrowthTrendSO3() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"disponible":true,"nivel":"INFO","validado":false,"cambia_estado":false,"motivo":null,"referencia_kg":419,
+            "ultimo":{"fecha":"2026-04-01","kg":413,"desvio_pct":-1.43},"grado":"NORMAL",
+            "persistencia":{"direccion":null,"mananas":0,"desde":null},"coincide_a9":false,
+            "crecimiento":{"regla":"SO3","aplica":true,"evaluado":true,"validado":false,"edad_anos":2,"edad_origen":"EDAD_ANOS",
+            "motivo":null,"ajuste":{"desde":"2026-01-29","hasta":"2026-03-25","pesajes":38,"ultimo_pesaje":"2026-03-25"},
+            "pendiente_kg_semana":3.5,"pendiente_ajuste_kg_semana":3.5,"pendiente_recortada":false,"dispersion_kg":0,
+            "dias_extrapolados":7,"esperado_kg":422,"desvio_pct":-2.13,"grado":"AVISO",
+            "persistencia":{"direccion":"BAJA","mananas":3,"desde":"2026-03-30"},"evidencia":"SO3"},
+            "pesajes_validos":45,"pesajes_excluidos":0,
+            "serie":[{"fecha":"2026-04-01","hora_utc":null,"kg":413,"origen":"PESAJE","sesion":null,"estado":"VALIDO",
+            "referencia_kg":419,"referencia_n":7,"desvio_pct":-1.43,"tendencia_kg":422,"desvio_tendencia_pct":-2.13}],
+            "transportes":[],"marcas":[],"notas":[]}
+            """#)
+        let w = TrainingBodyWeight(o)
+        XCTAssertEqual(w.grade, "NORMAL")
+        let g = w.growth
+        XCTAssertTrue(g.present && g.applies && g.evaluated)
+        XCTAssertEqual(g.ageYears, 2)
+        XCTAssertEqual(g.fitPoints, 38)
+        XCTAssertEqual(g.grade, "AVISO")
+        XCTAssertEqual(g.direction, "BAJA")
+        XCTAssertEqual(g.mornings, 3)
+        XCTAssertEqual(g.expectedKg ?? 0, 422, accuracy: 1e-9)
+        XCTAssertEqual(g.deviationText, "-2,1 % (esperado 422 kg)")
+        XCTAssertEqual(g.slopeText, "+3,5 kg/semana")
+        XCTAssertEqual(g.gradeText, "Por debajo de su tendencia")
+        XCTAssertEqual(w.series[0].trendKg ?? 0, 422, accuracy: 1e-9)
+        XCTAssertEqual(w.series[0].trendDevPct ?? 0, -2.13, accuracy: 1e-9)
+        // motor antiguo o caballo adulto: sin bloque o sin aplicar
+        let old = WeightGrowth(nil)
+        XCTAssertFalse(old.present || old.applies || old.evaluated)
+        XCTAssertNil(old.ageYears)
+        XCTAssertEqual(old.deviationText, KbText.noData)
+        XCTAssertEqual(old.gradeText, KbText.noData)
+        let adult = WeightGrowth(try EngineJSON.root(#"{"aplica":false,"evaluado":false,"edad_anos":4,"motivo":"edad 4 años (> 2): basta la mediana de PE2","ajuste":null,"esperado_kg":null,"grado":"SIN_DATOS"}"#))
+        XCTAssertFalse(adult.applies)
+        XCTAssertEqual(adult.ageYears, 4)
+        XCTAssertNil(adult.slopeKgWeek)
+    }
 }
