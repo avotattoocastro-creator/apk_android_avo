@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.15.0";  // 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.16.0";  // 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -123,6 +123,17 @@ struct TrainingConfig {
     double transport_loss_pct_h = 0.5; // PE3: pérdida esperada 0,45–0,55 %/h de transporte (Oikawa & Maeda 2011, PSI [E]); solo informativa
     int marks_days = 14;               // marcas y estado con pesajes de los últimos 14 días [I]
     int series_days = 60;              // pesajes que salen en la serie [I]
+    // SO3 (TRAINING 1.16.0, KB 1.43.0): en potros en crecimiento (≤ 2 años por defecto) el desvío se mide además frente a
+    // la TENDENCIA PROPIA de crecimiento (recta por mínimos cuadrados de los pesajes válidos de 56 d que acaban 7 d antes
+    // del último pesaje), no solo frente a la mediana plana de PE2: un potro que deja de crecer o pierde peso mientras su
+    // tendencia sube queda oculto en la mediana (crecimiento compensatorio de primavera, Onoda 2013 [E]). SIN CALIBRAR [I].
+    bool growth_enabled = true;
+    int growth_max_age = 2;            // SO3: edad de carreras máxima (año de nacimiento, 1 de enero) [I]
+    int growth_fit_days = 56;          // SO3: ventana de ajuste de la tendencia (8 semanas) [I]
+    int growth_gap_days = 7;           // SO3: la ventana de ajuste acaba 7 d antes del último pesaje (= ventana de PE2) [I]
+    int growth_min_points = 6;         // SO3: pesajes válidos mínimos para la recta [I]
+    int growth_min_span_days = 21;     // SO3: el ajuste debe abarcar ≥ 21 d [I]
+    int growth_max_extrap_days = 21;   // SO3: no se extrapola más de 21 d desde el último pesaje del ajuste [I]
     std::vector<Weighing> weighings;   // opción «pesajes»
     std::vector<Transport> transports; // opción «transportes» (y «transporte.horas» de la ficha de campo)
   } bw;
@@ -527,6 +538,7 @@ std::string training_condition_info_json(const CondInfo& ci);
 struct WeightPoint {
   long day = 0; int minute_utc = -1;
   double kg = NAN, ref_kg = NAN, dev_pct = NAN;
+  double trend_kg = NAN, trend_dev_pct = NAN;   // SO3: peso esperado por la tendencia de crecimiento y desvío frente a ella
   int ref_n = 0;
   std::string origin;                  // PESAJE (opción «pesajes») | FICHA (pesos.caballo_kg de una sesión)
   std::string status;                  // VALIDO | NO_MATINAL | TRAS_RAPIDO | GRACIA_TRANSPORTE
@@ -534,6 +546,20 @@ struct WeightPoint {
 };
 struct WeightTransport { long day = 0; double hours = NAN, expected_pct = NAN, expected_kg = NAN, first_dev_pct = NAN; long first_day = -1; };
 struct WeightMark { long day = 0; std::string rule, level, text, evidence; };
+// SO3: tendencia propia de crecimiento (TRAINING 1.16.0).
+struct WeightGrowth {
+  bool applies = false, evaluated = false;
+  int age_years = -1; std::string age_origin;    // FECHA_NACIMIENTO | EDAD_ANOS | ""
+  std::string reason;                  // por qué no se evalúa
+  int n = 0; long fit_from = -1, fit_to = -1, fit_last = -1;
+  double slope_kg_day = NAN, raw_slope_kg_day = NAN, intercept_kg = NAN, resid_sd_kg = NAN;
+  bool slope_clamped = false;          // pendiente negativa en el ajuste: se espera peso estable (no pérdida) [I]
+  double expected_kg = NAN, dev_pct = NAN;   // último pesaje válido frente a la tendencia
+  int extrap_days = 0;
+  std::string grade = "SIN_DATOS";     // NORMAL | AVISO | ALTO | SIN_DATOS
+  std::string direction;               // BAJA | SUBE | ""
+  int run = 0; long run_from = -1;
+};
 struct BodyWeightStatus {
   bool available = false;
   std::string reason;
@@ -544,7 +570,8 @@ struct BodyWeightStatus {
   std::string direction;               // BAJA | SUBE | "" (persistencia de PE2)
   int run = 0;                         // mañanas seguidas con |desvío| ≥ warn_pct en esa dirección
   long run_from = -1;
-  bool so1 = false;                    // SO1: A9 (pérdida de forma) y bajada de peso persistente coinciden
+  bool so1 = false;                    // SO1: A9 (pérdida de forma) y bajada de peso persistente (PE2 o SO3) coinciden
+  WeightGrowth growth;                 // SO3
   int valid = 0, excluded = 0;
   std::vector<WeightPoint> series;
   std::vector<WeightTransport> transports;

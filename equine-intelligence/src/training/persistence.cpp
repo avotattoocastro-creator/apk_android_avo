@@ -98,7 +98,7 @@ PersistenceStatus training_persistence(const std::vector<SessionSummary>& ok, lo
   if (!P.enabled) p.notes.push_back("NV1 desactivado por opción: A7 y A8 vuelven a subir a VIGILAR sin persistencia");
   // SO1: señales coincidentes
   p.a9 = a9;
-  p.weight_down = w.available && w.direction == "BAJA";
+  p.weight_down = w.available && (w.direction == "BAJA" || w.growth.direction == "BAJA");   // PE2 o SO3 (potros)
   if (P.so1_behaviour) {
     for (const auto& s : ok) {
       if (s.day > at || s.day <= at - P.behaviour_days) continue;
@@ -111,7 +111,7 @@ PersistenceStatus training_persistence(const std::vector<SessionSummary>& ok, lo
   if (p.signals >= 2) {
     std::vector<std::string> v;
     if (p.a9) v.push_back("pérdida de forma (A9)");
-    if (p.weight_down) v.push_back("bajada de peso persistente (PE2)");
+    if (p.weight_down) v.push_back(w.direction == "BAJA" ? "bajada de peso persistente (PE2)" : "peso por debajo de su tendencia de crecimiento (SO3)");
     if (p.behaviour) v.push_back("comportamiento anotado " + std::to_string(p.behaviour_sessions) + " veces en " + std::to_string(P.behaviour_days) + " días");
     std::string t = std::to_string(p.signals) + " señales coinciden: ";
     for (size_t i = 0; i < v.size(); i++) t += (i ? (i + 1 == v.size() ? " y " : ", ") : "") + v[i];

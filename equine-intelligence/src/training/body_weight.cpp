@@ -9,6 +9,13 @@
 //       recuperación en 3–7 d, Oikawa & Maeda 2011 [E]); se informa de la pérdida esperada y de la observada.
 //  SO1  si A9 (pérdida de forma) está activa y el peso baja de forma persistente, se anotan «dos señales coincidentes»
 //       (Hamlin 2002: la V200 y el peso bajan juntos en trotones sobrecargados [E-r/I-raza]).
+//  SO3  (TRAINING 1.16.0, KB 1.43.0) en potros en crecimiento (edad de carreras ≤ 2 por defecto) el último pesaje se
+//       compara además con su TENDENCIA PROPIA: recta por mínimos cuadrados de los pesajes válidos de los 56 d que acaban
+//       7 d antes del último pesaje (≥ 6 pesajes en ≥ 21 d; pendiente negativa recortada a 0: no se «espera» perder
+//       peso); desvío = 100·(kg − esperado)/esperado; persistencia y cortes de PE2 (≥ 3 mañanas, 2 % / 4 %) [I]. Los
+//       potros siguen creciendo en el entrenamiento (Wijnberg 2008: 392 → 427 kg [E, I-raza trotón]) y lo hacen a
+//       saltos (crecimiento compensatorio de primavera a ≈ 26 meses, Onoda 2013 [E]); la mediana plana de PE2 tarda en
+//       ver que un potro deja de crecer. Sin curva de crecimiento poblacional: solo la tendencia propia.
 // Todo SIN CALIBRAR: marcas INFO / AVISO informativas que nunca cambian el estado del caballo. No es un diagnóstico.
 #include <algorithm>
 #include <cmath>
@@ -55,6 +62,12 @@ const char* const EV_PE1 = "PE1 [I] (estudio 20/11 20:08): −2,71 % tras la car
 const char* const EV_PE2 = "PE2 [I] (estudio 20/11 20:08): mediana propia de 7 d, ≥ 3 mañanas, AVISO ≥ 2 % y ALTO ≥ 4 %; cortes sin calibrar "
                            "con datos propios (falta el error típico del peso en báscula)";
 const char* const EV_PE3 = "PE3 [E/I]: 0,45–0,55 %/h de transporte y recuperación en 3–7 d (Oikawa & Maeda 2011, PSI [E]); 3 d de gracia [I]";
+const char* const EV_SO3 = "SO3 [E/I] (estudio 20/11 19:08 y noche 07/12): potros en crecimiento durante el entrenamiento (Wijnberg 2008, "
+                           "392 → 427 kg [E, I-raza trotón]); crecimiento compensatorio de primavera hacia los 26 meses (Onoda 2013, JES 24:63 [E]); "
+                           "en PSI japoneses el peso de carrera sigue subiendo de 2 a 4 años (Tozaki 2017, JES 28:127 [E]); recta propia, "
+                           "ventana de 56 d, hueco de 7 d, recorte de la pendiente negativa y cortes sin calibrar [I]";
+int year_of(long day) { return std::atoi(training_day_text(day).substr(0, 4).c_str()); }
+
 const char* const EV_SO1 = "SO1 [I] (estudio 20/11 19:08): severidad alta solo con 2 señales; la V200 y el peso bajan juntos con sobrecarga "
                            "(Hamlin 2002, trotones [E-r/I-raza]); no es un diagnóstico";
 
@@ -200,11 +213,96 @@ BodyWeightStatus training_body_weight(const std::vector<SessionSummary>& ok, lon
              P.transport_grace_days);
     w.marks.push_back({tr.day, "PE3", "INFO", b, EV_PE3});
   }
+  // SO3: desvío frente a la tendencia propia de crecimiento (potros)
+  {
+    WeightGrowth& g = w.growth;
+    if (c.planner.has_birth) { g.age_years = year_of(at) - year_of(c.planner.birth_day); g.age_origin = "FECHA_NACIMIENTO"; }
+    else if (c.planner.age_years >= 0) { g.age_years = c.planner.age_years; g.age_origin = "EDAD_ANOS"; }
+    if (!P.growth_enabled) g.reason = "SO3 desactivado por opción";
+    else if (g.age_years < 0) g.reason = "sin edad del caballo (opción fecha_nacimiento o edad_anos): SO3 solo se aplica a potros en crecimiento";
+    else if (g.age_years > P.growth_max_age) g.reason = "edad " + std::to_string(g.age_years) + " años (> " + std::to_string(P.growth_max_age) + "): basta la mediana de PE2";
+    else if (valid.empty() || at - valid.back()->day > P.marks_days) { g.applies = true; g.reason = "sin pesaje válido reciente"; }
+    else {
+      g.applies = true;
+      const long Ld = valid.back()->day;
+      g.fit_to = Ld - P.growth_gap_days; g.fit_from = g.fit_to - P.growth_fit_days + 1;
+      double sx = 0, sy = 0, sxx = 0, sxy = 0; long first = -1, last = -1;
+      for (const WeightPoint* z : valid) {
+        if (z->day < g.fit_from || z->day > g.fit_to) continue;
+        double x = (double)(z->day - g.fit_to);
+        sx += x; sy += z->kg; sxx += x * x; sxy += x * z->kg; g.n++;
+        if (first < 0) first = z->day;
+        last = z->day;
+      }
+      g.fit_last = last;
+      double den = g.n * sxx - sx * sx;
+      if (g.n < P.growth_min_points) g.reason = "pocos pesajes válidos en la ventana de ajuste (" + std::to_string(g.n) + " de " + std::to_string(P.growth_min_points) + ")";
+      else if (last - first < P.growth_min_span_days) g.reason = "el ajuste abarca " + std::to_string(last - first) + " d (mínimo " + std::to_string(P.growth_min_span_days) + ")";
+      else if (Ld - last > P.growth_max_extrap_days) g.reason = "el último pesaje del ajuste está a " + std::to_string(Ld - last) + " d (máximo " + std::to_string(P.growth_max_extrap_days) + "): no se extrapola";
+      else if (!(den > 0)) g.reason = "ajuste degenerado";
+      else {
+        g.evaluated = true;
+        g.raw_slope_kg_day = (g.n * sxy - sx * sy) / den;
+        g.slope_kg_day = g.raw_slope_kg_day;
+        g.intercept_kg = (sy - g.slope_kg_day * sx) / g.n;
+        if (g.slope_kg_day < 0) { g.slope_clamped = true; g.slope_kg_day = 0; g.intercept_kg = sy / g.n; }
+        double ss = 0;
+        for (const WeightPoint* z : valid) {
+          if (z->day < g.fit_from || z->day > g.fit_to) continue;
+          double r = z->kg - (g.intercept_kg + g.slope_kg_day * (double)(z->day - g.fit_to));
+          ss += r * r;
+        }
+        if (g.n > 2) g.resid_sd_kg = std::sqrt(ss / (g.n - 2));
+        g.extrap_days = (int)(Ld - last);
+        // desvío de los pesajes válidos posteriores al ajuste
+        for (auto& p : pts) {
+          if (p.status != "VALIDO" || p.day <= g.fit_to || p.day > Ld) continue;
+          p.trend_kg = g.intercept_kg + g.slope_kg_day * (double)(p.day - g.fit_to);
+          if (p.trend_kg > 0) p.trend_dev_pct = 100.0 * (p.kg - p.trend_kg) / p.trend_kg;
+        }
+        const WeightPoint& L = *valid.back();
+        g.expected_kg = L.trend_kg; g.dev_pct = L.trend_dev_pct;
+        int dir = g.dev_pct <= -P.warn_pct ? -1 : g.dev_pct >= P.warn_pct ? 1 : 0;
+        int run = 0; bool all_high = true; long from = Ld, next_day = Ld;
+        if (dir != 0) {
+          for (size_t k = valid.size(); k-- > 0;) {
+            const WeightPoint& z = *valid[k];
+            if (z.day <= g.fit_to || !std::isfinite(z.trend_dev_pct) || next_day - z.day > P.max_gap_days) break;
+            if (dir < 0 ? !(z.trend_dev_pct <= -P.warn_pct) : !(z.trend_dev_pct >= P.warn_pct)) break;
+            if (run < P.persist_mornings && std::fabs(z.trend_dev_pct) < P.high_pct) all_high = false;
+            run++; from = z.day; next_day = z.day;
+          }
+        }
+        g.run = run;
+        g.grade = "NORMAL";
+        if (dir != 0 && run >= P.persist_mornings) {
+          g.direction = dir < 0 ? "BAJA" : "SUBE";
+          g.run_from = from;
+          g.grade = all_high ? "ALTO" : "AVISO";
+          snprintf(b, sizeof(b), "potro de %d años: peso %s de su tendencia de crecimiento en un %.1f %% (%.0f kg frente a %.0f kg esperados, "
+                   "tendencia %+.2f kg/semana) durante %d mañanas seguidas desde el %s; %s, sin calibrar: no cambia el estado del caballo",
+                   g.age_years, dir < 0 ? "por debajo" : "por encima", std::fabs(g.dev_pct), L.kg, g.expected_kg, 7 * g.slope_kg_day, run,
+                   training_day_text(from).c_str(), all_high ? "grado ALTO" : "grado AVISO");
+          w.marks.push_back({Ld, "SO3", dir < 0 ? "AVISO" : "INFO", b, EV_SO3});
+        } else if (dir != 0) {
+          snprintf(b, sizeof(b), "último pesaje válido %+.1f %% frente a la tendencia de crecimiento (%d de %d mañanas seguidas): aún no es persistente; sin calibrar",
+                   g.dev_pct, run, P.persist_mornings);
+          w.marks.push_back({Ld, "SO3", "INFO", b, EV_SO3});
+        }
+        if (g.slope_clamped)
+          w.notes.push_back("SO3: el peso ya bajaba en la ventana de ajuste (" + num(7 * g.raw_slope_kg_day, 2) +
+                            " kg/semana): se toma como esperado un peso estable, no la pérdida");
+      }
+    }
+  }
+  const bool down = w.direction == "BAJA" || w.growth.direction == "BAJA";
   // SO1: coincidencia con A9
-  if (a9 && w.direction == "BAJA") {
+  if (a9 && down) {
     w.so1 = true;
     w.marks.push_back({w.last_day, "SO1", "AVISO",
-                       "dos señales coinciden: pérdida de forma (A9) y bajada de peso persistente (PE2); revisar carga, descanso y "
+                       w.direction == "BAJA" ? "dos señales coinciden: pérdida de forma (A9) y bajada de peso persistente (PE2); revisar carga, descanso y "
+                       "alimentación con el veterinario; sin calibrar, no cambia el estado ni es un diagnóstico" :
+                       "dos señales coinciden: pérdida de forma (A9) y peso por debajo de su tendencia de crecimiento (SO3); revisar carga, descanso y "
                        "alimentación con el veterinario; sin calibrar, no cambia el estado ni es un diagnóstico", EV_SO1});
   }
   if (no_moment > 0)
@@ -217,7 +315,7 @@ BodyWeightStatus training_body_weight(const std::vector<SessionSummary>& ok, lon
 std::string training_body_weight_json(const BodyWeightStatus& w, const TrainingConfig& c) {
   const auto& P = c.bw;
   std::ostringstream o;
-  o << "{\"reglas\":[\"PE1\",\"PE2\",\"PE3\",\"SO1\"],\"disponible\":" << (w.available ? "true" : "false")
+  o << "{\"reglas\":[\"PE1\",\"PE2\",\"PE3\",\"SO1\",\"SO3\"],\"disponible\":" << (w.available ? "true" : "false")
     << ",\"activa\":" << (P.enabled ? "true" : "false") << ",\"nivel\":\"INFO\",\"validado\":false,\"cambia_estado\":false,\"motivo\":" << q(w.reason)
     << ",\"parametros\":{\"dias_referencia\":" << P.ref_days << ",\"min_pesajes_referencia\":" << P.min_ref
     << ",\"aviso_pct\":" << num(P.warn_pct) << ",\"alto_pct\":" << num(P.high_pct) << ",\"mananas_persistencia\":" << P.persist_mornings
@@ -225,21 +323,43 @@ std::string training_body_weight_json(const BodyWeightStatus& w, const TrainingC
     << ",\"hora_pesaje_supuesta_utc\":" << q(hhmm(P.assumed_weigh_minute_utc)) << ",\"hora_sesion_supuesta_utc\":" << q(hhmm(P.assumed_session_minute_utc))
     << ",\"dias_gracia_transporte\":" << P.transport_grace_days << ",\"perdida_transporte_pct_h\":" << num(P.transport_loss_pct_h)
     << ",\"dias_marcas\":" << P.marks_days << ",\"dias_serie\":" << P.series_days
+    << ",\"crecimiento\":" << (P.growth_enabled ? "true" : "false") << ",\"crecimiento_edad_max_anos\":" << P.growth_max_age
+    << ",\"crecimiento_dias_ajuste\":" << P.growth_fit_days << ",\"crecimiento_dias_hueco\":" << P.growth_gap_days
+    << ",\"crecimiento_min_pesajes\":" << P.growth_min_points << ",\"crecimiento_min_dias\":" << P.growth_min_span_days
+    << ",\"crecimiento_max_extrapolacion_dias\":" << P.growth_max_extrap_days
     << ",\"etiquetas\":{\"dias_referencia\":\"I\",\"min_pesajes_referencia\":\"I\",\"aviso_pct\":\"I\",\"alto_pct\":\"I\","
        "\"mananas_persistencia\":\"I\",\"max_dias_entre_pesajes\":\"I\",\"horas_min_tras_rapido\":\"E-r/I-raza/I\",\"hora_supuesta\":\"I\","
-       "\"dias_gracia_transporte\":\"E/I\",\"perdida_transporte_pct_h\":\"E\",\"coincidencia_so1\":\"E-r/I-raza/I\"}}";
+       "\"dias_gracia_transporte\":\"E/I\",\"perdida_transporte_pct_h\":\"E\",\"coincidencia_so1\":\"E-r/I-raza/I\","
+       "\"crecimiento_edad_max_anos\":\"E/I\",\"crecimiento_dias_ajuste\":\"I\",\"crecimiento_dias_hueco\":\"I\",\"crecimiento_min_pesajes\":\"I\","
+       "\"crecimiento_min_dias\":\"I\",\"crecimiento_max_extrapolacion_dias\":\"I\",\"recorte_pendiente_negativa\":\"I\"}}";
   o << ",\"referencia_kg\":" << num(w.ref_kg, 1) << ",\"referencia_n\":" << w.ref_n << ",\"ultimo\":";
   if (w.last_day < 0) o << "null";
   else o << "{\"fecha\":" << q(training_day_text(w.last_day)) << ",\"kg\":" << num(w.last_kg, 1) << ",\"desvio_pct\":" << num(w.last_dev_pct, 2) << "}";
   o << ",\"grado\":" << q(w.grade) << ",\"persistencia\":{\"direccion\":" << q(w.direction) << ",\"mananas\":" << w.run
     << ",\"desde\":" << (w.run_from < 0 ? std::string("null") : q(training_day_text(w.run_from))) << "}"
-    << ",\"coincide_a9\":" << (w.so1 ? "true" : "false") << ",\"pesajes_validos\":" << w.valid << ",\"pesajes_excluidos\":" << w.excluded
+    << ",\"coincide_a9\":" << (w.so1 ? "true" : "false");
+  {
+    const WeightGrowth& g = w.growth;
+    o << ",\"crecimiento\":{\"regla\":\"SO3\",\"aplica\":" << (g.applies ? "true" : "false") << ",\"evaluado\":" << (g.evaluated ? "true" : "false")
+      << ",\"validado\":false,\"edad_anos\":" << (g.age_years < 0 ? std::string("null") : std::to_string(g.age_years)) << ",\"edad_origen\":" << q(g.age_origin)
+      << ",\"motivo\":" << q(g.reason)
+      << ",\"ajuste\":" << (g.fit_to < 0 ? std::string("null") : "{\"desde\":" + q(training_day_text(g.fit_from)) + ",\"hasta\":" + q(training_day_text(g.fit_to)) +
+                              ",\"pesajes\":" + std::to_string(g.n) + ",\"ultimo_pesaje\":" + (g.fit_last < 0 ? std::string("null") : q(training_day_text(g.fit_last))) + "}")
+      << ",\"pendiente_kg_semana\":" << num(7 * g.slope_kg_day, 3) << ",\"pendiente_ajuste_kg_semana\":" << num(7 * g.raw_slope_kg_day, 3)
+      << ",\"pendiente_recortada\":" << (g.slope_clamped ? "true" : "false") << ",\"dispersion_kg\":" << num(g.resid_sd_kg, 2)
+      << ",\"dias_extrapolados\":" << (g.evaluated ? std::to_string(g.extrap_days) : std::string("null"))
+      << ",\"esperado_kg\":" << num(g.expected_kg, 1) << ",\"desvio_pct\":" << num(g.dev_pct, 2) << ",\"grado\":" << q(g.grade)
+      << ",\"persistencia\":{\"direccion\":" << q(g.direction) << ",\"mananas\":" << g.run
+      << ",\"desde\":" << (g.run_from < 0 ? std::string("null") : q(training_day_text(g.run_from))) << "},\"evidencia\":" << q(EV_SO3) << "}";
+  }
+  o << ",\"pesajes_validos\":" << w.valid << ",\"pesajes_excluidos\":" << w.excluded
     << ",\"serie\":[";
   for (size_t i = 0; i < w.series.size(); i++) {
     const WeightPoint& p = w.series[i];
     o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(p.day)) << ",\"hora_utc\":" << q(hhmm(p.minute_utc)) << ",\"kg\":" << num(p.kg, 1)
       << ",\"origen\":" << q(p.origin) << ",\"sesion\":" << q(p.session_id) << ",\"estado\":" << q(p.status)
-      << ",\"referencia_kg\":" << num(p.ref_kg, 1) << ",\"referencia_n\":" << p.ref_n << ",\"desvio_pct\":" << num(p.dev_pct, 2) << "}";
+      << ",\"referencia_kg\":" << num(p.ref_kg, 1) << ",\"referencia_n\":" << p.ref_n << ",\"desvio_pct\":" << num(p.dev_pct, 2)
+      << ",\"tendencia_kg\":" << num(p.trend_kg, 1) << ",\"desvio_tendencia_pct\":" << num(p.trend_dev_pct, 2) << "}";
   }
   o << "],\"transportes\":[";
   for (size_t i = 0; i < w.transports.size(); i++) {
