@@ -211,7 +211,7 @@ informativo y **nunca cambia el estado del caballo**; no es un diagnóstico.
 | PE1 | Solo pesajes matinales en ayunas; fuera los que quedan < 12 h después de un trabajo rápido (galope ≥ `gallop_session_min_m`) o una carrera/trial. Sin hora: pesaje a las 06:00 UTC y sesión a las 12:00 UTC | `horas_min_tras_rapido` 12 | E-r / I-raza / I |
 | PE2 | Desvío = (kg − mediana de los pesajes válidos de los 7 d anteriores, ≥ 3) / mediana × 100. Persistente si ≥ 3 mañanas seguidas (separadas ≤ 3 d) en la misma dirección con \|desvío\| ≥ 2 %: grado AVISO; ALTO si las tres ≥ 4 %. Menos mañanas: marca INFO | `dias_referencia` 7, `min_pesajes_referencia` 3, `aviso_pct` 2, `alto_pct` 4, `mananas_persistencia` 3, `max_dias_entre_pesajes` 3 | I |
 | PE3 | Los pesajes de los 3 días siguientes a un transporte no cuentan; pérdida esperada = horas × 0,5 % (y en kg sobre la mediana) frente a la observada en el primer pesaje | `dias_gracia_transporte` 3, `perdida_transporte_pct_h` 0,5 | E / I |
-| SO1 | A9 (pérdida de forma) activa + bajada de peso persistente (PE2) = «dos señales coincidentes» (marca AVISO informativa, `coincide_a9`) | — | E-r / I-raza / I |
+| SO1 | A9 (pérdida de forma) activa + bajada de peso persistente (PE2, o SO3 en potros desde 2.0.0-dev52) = «dos señales coincidentes» (marca AVISO informativa, `coincide_a9`) | — | E-r / I-raza / I |
 
 **Ejemplo (calculado a mano y en `tests/test_body_weight.cpp`).** Pesajes matinales de 500, 502, 498, 500 y 501 kg y
 después 490, 489 y 488 kg. Día 6: mediana de {500, 502, 498, 500, 501} = 500 → 490 kg = **−2,0 %**. Día 7: mediana de
@@ -356,6 +356,47 @@ cambia el estado** ni es un diagnóstico.
 **Ejemplo (prueba `persistence.nv1_gates_a7_a8_in_training`).** Zancada en 10 comparables 6,37–6,43 m → B = 6,405 m,
 U = 6,305 m. Últimas tres 6,40 / 6,22 / 6,22: bajo_umbral 2, racha 2, faltan 1 → A7 INFO (antes VIGILAR). Con una
 cuarta sesión a 6,22 m: racha 3 → PERSISTENTE y A7 VIGILAR.
+
+## 5 terdecies. SO3: peso del potro frente a su tendencia de crecimiento (TRAINING 1.16.0, motor 2.0.0-dev52)
+`src/training/body_weight.cpp`. Un potro de 2 años **sigue creciendo** mientras entrena (Wijnberg 2008: 392 → 427 kg
+en ambos grupos [E, I-raza trotón]; en PSI japoneses el peso de carrera sube de 2 a 4 años, Tozaki 2017 [E]) y lo hace
+a saltos (crecimiento compensatorio de primavera hacia los 26 meses, Onoda 2013 [E]). La mediana plana de 7 d de PE2
+va por detrás de esa subida: una pérdida real puede quedar por debajo del 2 % frente a la mediana y, sin embargo, ser
+mayor del 2 % frente a lo que el potro **debería** pesar. SO3 añade esa comparación. **Sin calibrar**: marca INFO o
+AVISO informativa, nunca cambia el estado del caballo; no es un diagnóstico.
+
+    se aplica si edad de carreras ≤ crecimiento_edad_max_anos (2) — fecha_nacimiento o edad_anos —
+    L = último pesaje válido (PE1, PE3); ajuste = pesajes válidos de [L − 7 − 56 + 1, L − 7]
+    recta por mínimos cuadrados kg = a + b·(día − fin del ajuste); si b < 0 → b = 0 y a = media (no se «espera» perder)
+    requisitos: ≥ 6 pesajes, que abarquen ≥ 21 d, y L − último pesaje del ajuste ≤ 21 d (sin extrapolar más)
+    esperado(d) = a + b·(d − fin); desvío_tendencia(d) = 100·(kg − esperado)/esperado
+    persistencia y cortes de PE2: ≥ 3 mañanas seguidas (≤ 3 d entre ellas) con |desvío| ≥ 2 % → AVISO; las tres ≥ 4 % → ALTO
+    BAJA → marca SO3 AVISO y cuenta como señal de peso de SO1; SUBE → marca INFO
+
+| Parámetro (`peso_corporal`) | Defecto | Etiqueta |
+|---|---|---|
+| `crecimiento` | true | — |
+| `crecimiento_edad_max_anos` | 2 | E (siguen creciendo) / I (corte) |
+| `crecimiento_dias_ajuste` | 56 | I |
+| `crecimiento_dias_hueco` | 7 (= ventana de PE2) | I |
+| `crecimiento_min_pesajes` | 6 | I |
+| `crecimiento_min_dias` | 21 | I |
+| `crecimiento_max_extrapolacion_dias` | 21 | I |
+| cortes y persistencia | los de PE2 (2 %, 4 %, 3 mañanas) | I |
+
+**Ejemplo (calculado a mano y en `tests/test_growth_weight.cpp`).** Potro de 2 años pesado cada mañana: 400 kg el día 0
+y +0,5 kg/d hasta el día 41 (420,5 kg); los días 42, 43 y 44 pesa 412, 412,5 y 413 kg. Ajuste: días 0–37 (38 pesajes),
+recta exacta de **3,5 kg/semana** y 418,5 kg el día 37. Esperado: 421, 421,5 y 422 kg → desvíos **−2,14 %, −2,14 % y
+−2,13 %** → 3 mañanas: SO3 **AVISO**, BAJA. PE2, en cambio, compara 413 kg con la mediana de los días 37–43 (419 kg):
+−1,43 % → NORMAL. Si el potro ya perdía 0,2 kg/d en el ajuste, la pendiente se recorta a 0: esperado = media del ajuste
+(446,3 kg) y 430 kg da −3,65 % (AVISO, con una nota).
+
+**Límite conocido:** con el hueco de 7 d, un estancamiento puro del crecimiento solo separa ≈ 7·b kg de la tendencia
+(3,5 kg ≈ 0,8 % con 0,5 kg/d): SO3 ve pérdidas frente a la tendencia, no un frenazo. Faltan curvas de ganancia de PSI y
+árabes de 2 años en entrenamiento por estación para pasar de la tendencia propia a un esperado poblacional.
+
+Salida: `estado.peso.crecimiento` (ver `docs/FORMATO_RESULTADOS.md`) y, en `estado.peso.serie[]`, `tendencia_kg` y
+`desvio_tendencia_pct` (solo en los pesajes posteriores al ajuste). Evidencia: `knowledge/estudios/2026-12-07_motor_peso_crecimiento_so3.md`.
 
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |

@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.42.0",
-  "fecha": "2026-12-06",
+  "version": "1.43.0",
+  "fecha": "2026-12-07",
   "razas": [
     "PSI",
     "ARABE"
@@ -222,6 +222,11 @@
       "fecha": "2026-12-06",
       "titulo": "Motor nocturno 06/12: persistencia NV1 de A7/A8 y SO1 con la señal de comportamiento (auditoría dominical)",
       "archivo": "estudios/2026-12-06_motor_persistencia_nv1_so1.md"
+    },
+    {
+      "fecha": "2026-12-07",
+      "titulo": "Motor nocturno 07/12: SO3, peso del potro frente a su tendencia propia de crecimiento",
+      "archivo": "estudios/2026-12-07_motor_peso_crecimiento_so3.md"
     }
   ],
   "fuentes": [
@@ -4487,6 +4492,42 @@
       "raza_fuente": "caballos de silla [I-raza]",
       "verificado_fecha": "2026-12-06",
       "nota": "7 caballos, 272 días de carga creciente: pérdida de peso, irritabilidad e incapacidad de completar el entrenamiento sin caída del rendimiento en la prueba; ningún parámetro detectó de forma fiable el sobreentreno precoz"
+    },
+    {
+      "id": "ONODA_2013_CRECIMIENTO",
+      "cita": "Onoda T, Yamamoto R, Sawamura K, Murase H, Nambo Y, Inoue Y, Matsui A, Miyake T, Hirai N 2013, J Equine Sci 24(4):63–69",
+      "doi": "10.1294/jes.24.63",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4013990",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Japón",
+      "idioma": "en",
+      "raza_fuente": "PSI",
+      "verificado_fecha": "2026-12-07",
+      "nota": "curvas de percentiles del peso de PSI japoneses de 0 a ≈ 1.100 días (271 machos y 237 hembras, Hidaka 1999–2009); el crecimiento se frena en invierno y repunta en primavera (periodos compensatorios centrados en ≈ 432 y ≈ 797 días, ≈ 14 y ≈ 26 meses); peso adulto supuesto 575 kg; sin ganancias diarias en el texto"
+    },
+    {
+      "id": "TOZAKI_2017_PESO",
+      "cita": "Tozaki T, Kikuchi M, Kakoi H, Hirota K, Nagata S 2017, J Equine Sci 28(4):127–134",
+      "doi": "10.1294/jes.28.127",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5735309",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Japón",
+      "idioma": "en",
+      "raza_fuente": "PSI",
+      "verificado_fecha": "2026-12-07",
+      "nota": "peso en la última carrera (JRA): 2 años 468,8 ± 26,1 kg (n 535), 3 años 473,9 ± 28,0 (n 851), 4 años 478,8 ± 27,6 (n 734); diferencia entre edades significativa; datos transversales (la subida ≈ 5 kg/año es cálculo propio [I])"
+    },
+    {
+      "id": "TAKAHASHI_2017_PESO_ESTACIONAL",
+      "cita": "Takahashi Y, Takahashi T 2017, BMC Vet Res 13:257",
+      "doi": "10.1186/s12917-017-1184-3",
+      "url": "https://agris.fao.org/search/fr/records/65dffc994c5aef494fe75a84",
+      "acceso": "RESUMEN",
+      "pais": "Japón",
+      "idioma": "en",
+      "raza_fuente": "PSI",
+      "verificado_fecha": "2026-12-07",
+      "nota": "632.540 pesos de carrera JRA 2002–2014: ≈ 30 kg de ganancia en la vida deportiva, sobre todo hasta los 5 años; variación estacional (machos y castrados más pesados en otoño–invierno y más ligeros en verano); amplitud [NV]; el texto del editor no se abrió desde la nube"
     }
   ],
   "parametros": [
@@ -6079,6 +6120,29 @@
       "estado": "IMPLEMENTADO",
       "opcion": "persistencia (historia): true/false u objeto {activo, sesiones_minimas 2–6, so1_comportamiento, dias_comportamiento 3–60, min_comportamiento 1–10}",
       "nota": "sin calibrar; INFO; calibrar con ≥ 20 caballos-temporada del PROTOTIPO (protocolo § 6 terdecies)"
+    },
+    {
+      "id": "peso_crecimiento_so3",
+      "valor": {
+        "edad_max_anos": 2,
+        "dias_ajuste": 56,
+        "dias_hueco": 7,
+        "min_pesajes": 6,
+        "min_dias": 21,
+        "max_extrapolacion_dias": 21,
+        "aviso_pct": 2.0,
+        "alto_pct": 4.0,
+        "mananas_persistencia": 3,
+        "pendiente_negativa": "recortada a 0"
+      },
+      "evidencia": "E (los potros siguen creciendo durante el entrenamiento, Wijnberg 2008 [I-raza trotón]; crecimiento compensatorio de primavera, Onoda 2013; peso de carrera sube de 2 a 4 años, Tozaki 2017) / I (recta propia, ventana, hueco, mínimos, extrapolación, recorte y cortes)",
+      "fuentes": [
+        "WIJNBERG_2008",
+        "ONODA_2013_CRECIMIENTO",
+        "TOZAKI_2017_PESO",
+        "TAKAHASHI_2017_PESO_ESTACIONAL"
+      ],
+      "estado": "SIN_CALIBRAR"
     }
   ],
   "reglas": [
@@ -6351,12 +6415,15 @@
         "HAMLIN_2002",
         "TYLER_MCGOWAN_1999",
         "MCGOWAN_WHITWORTH_2008",
-        "BRUIN_1994"
+        "BRUIN_1994",
+        "ONODA_2013_CRECIMIENTO",
+        "TOZAKI_2017_PESO",
+        "TAKAHASHI_2017_PESO_ESTACIONAL"
       ],
       "estado": "PARCIAL",
-      "falta": "subida de severidad tras calibrar; SO2 (VLa4, sin lactato en el PROTOTIPO); SO3 (A10 no implementada); escala de conducta estructurada (McGowan & Whitworth 2008 piden mejores escalas)",
+      "falta": "subida de severidad tras calibrar; SO2 (VLa4, sin lactato en el PROTOTIPO); SO3 sin calibrar (ventana de 56 d, hueco de 7 d, corte del 2 % y edad ≤ 2 con pesajes propios de potros del PROTOTIPO); un estancamiento puro del crecimiento no se ve con el hueco de 7 d (máx. ≈ 7·pendiente); escala de conducta estructurada (McGowan & Whitworth 2008 piden mejores escalas)",
       "nota": "estudio 20/11 19:08; trotones [I-raza]; no diagnóstico",
-      "implementacion": "motor 2.0.0-dev43 (KB 1.35.0): SO1 parcial: si A9_PERDIDA_FORMA está activa a la fecha de referencia y PE2 da una bajada de peso persistente, estado.peso.coincide_a9 = true y marca SO1 «dos señales coincidentes» (AVISO informativo, sin calibrar, no sube el estado) · motor 2.0.0-dev51 (KB 1.42.0): tercera señal de COMPORTAMIENTO (≥ 2 sesiones CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA anotadas por el entrenador en 14 d [I]) y recuento de señales coincidentes (A9, peso PE2, comportamiento) en estado.persistencia.so1; ≥ 2 señales = AVISO informativo; nunca cambia el estado"
+      "implementacion": "motor 2.0.0-dev43 (KB 1.35.0): SO1 parcial: si A9_PERDIDA_FORMA está activa a la fecha de referencia y PE2 da una bajada de peso persistente, estado.peso.coincide_a9 = true y marca SO1 «dos señales coincidentes» (AVISO informativo, sin calibrar, no sube el estado) · motor 2.0.0-dev51 (KB 1.42.0): tercera señal de COMPORTAMIENTO (≥ 2 sesiones CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA anotadas por el entrenador en 14 d [I]) y recuento de señales coincidentes (A9, peso PE2, comportamiento) en estado.persistencia.so1; ≥ 2 señales = AVISO informativo; nunca cambia el estado · motor 2.0.0-dev52 (KB 1.43.0, TRAINING 1.16.0): SO3 PARCIAL: en potros (edad de carreras ≤ 2, opción) el último pesaje válido se compara también con la tendencia propia de crecimiento (recta por mínimos cuadrados de los pesajes válidos de 56 d que acaban 7 d antes; ≥ 6 pesajes en ≥ 21 d; extrapolación ≤ 21 d; pendiente negativa recortada a 0) con la persistencia y los cortes de PE2 (≥ 3 mañanas, AVISO ≥ 2 %, ALTO ≥ 4 %); bloque estado.peso.crecimiento y tendencia_kg/desvio_tendencia_pct en la serie; la bajada frente a la tendencia cuenta como señal de peso de SO1; INFO/AVISO sin calibrar, nunca cambia el estado"
     },
     {
       "id": "RECUPERACION_RT1_RT3",
@@ -6762,7 +6829,7 @@
     "ML1 (estudio 20/11 17:09): mano de galope EXPERIMENTAL desde la IMU de la cincha (fase de balanceo/guiñada respecto al pico vertical, curvatura RTK como a priori) hasta validar con vídeo ≥ 120 fps; % de zancadas en mano incorrecta en curva y % de tiempo por mano, recta y curva por separado; sentido de la pista como campo y criterio de comparables; nunca como riesgo de lesión",
     "AU1 (estudio 20/11 18:09, KB 1.20.0): no citar fuentes con duplicado_de en reglas nuevas (usar la canónica) ni fuentes con acceso SIN_AUDITAR como base de un cambio de lógica hasta reclasificarlas; prueba futura que lo compruebe al empaquetar la KB [I]",
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
-    "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); faltan SO2, SO3 y calibrar",
+    "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); SO3 PARCIAL en 2.0.0-dev52 (estado.peso.crecimiento: desvío del potro frente a su tendencia propia de crecimiento, sin calibrar); faltan SO2 y calibrar",
     "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
     "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes",
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso)",
@@ -6876,7 +6943,8 @@
     "Golfo y China: siguen sin datos de carga, edad o sexo con FC en árabes de llano (búsqueda en árabe y chino 23/11)",
     "Validación de la aproximación del WBGT del BoM frente a WBGT medido (PMC7240860, bloqueado el 28/11) y página original del BoM; coeficiente de la V200 por °C en PSI/árabe (TC5)",
     "Error típico del peso corporal en báscula en PSI/árabe (CV día a día; candidato PMC5563038, bloqueado por captcha el 29/11) para calibrar PE2; texto completo de Hamlin 2002 (kg de la bajada de peso)",
-    "Hall 2026 (JAVMA, PMID 41689963) en el editor o PubMed desde un navegador: confirmar VPP 0,74 / OR 133 con 3 salidas y 53 frente a 54 caballos; Espil 2026 texto completo (OR); escala de conducta del sobreentreno (McGowan & Whitworth 2008)"
+    "Hall 2026 (JAVMA, PMID 41689963) en el editor o PubMed desde un navegador: confirmar VPP 0,74 / OR 133 con 3 salidas y 53 frente a 54 caballos; Espil 2026 texto completo (OR); escala de conducta del sobreentreno (McGowan & Whitworth 2008)",
+    "SO3: ganancia de peso de PSI y árabes de 2 años EN ENTRENAMIENTO (kg/semana, por estación) en fuente primaria; Takahashi 2017 (BMC Vet Res 13:257) en texto completo para la amplitud estacional; error típico de la báscula de la cuadra"
   ],
   "historial": [
     {
@@ -7093,6 +7161,11 @@
       "version": "1.42.0",
       "fecha": "2026-12-06",
       "cambio": "NV1 IMPLEMENTADO (motor 2.0.0-dev51, training 1.15.0): A7/A8 solo VIGILAR con la caída en las 3 últimas comparables seguidas, bloque estado.persistencia; SO1 con la tercera señal de comportamiento (CANSADO/RARO/MAL/IRRITABLE/NO_COMPLETA ≥ 2 en 14 d) y recuento de señales; fuente nueva Bruin 1994; auditoría dominical de Hall 2026, Tyler-McGowan 1999, Hamlin 2002, McGowan & Whitworth 2008, Tyler 1996, Schrurs 2024 y Espil 2026 (sin cambio de umbrales)"
+    },
+    {
+      "version": "1.43.0",
+      "fecha": "2026-12-07",
+      "cambio": "SO3 PARCIAL (motor 2.0.0-dev52, training 1.16.0): peso del potro (≤ 2 años) frente a su tendencia propia de crecimiento (recta de 56 d con hueco de 7 d, persistencia y cortes de PE2, sin calibrar), bloque estado.peso.crecimiento; la bajada frente a la tendencia cuenta en SO1; fuentes nuevas Onoda 2013, Tozaki 2017 y Takahashi 2017; parámetro peso_crecimiento_so3"
     }
   ]
 }

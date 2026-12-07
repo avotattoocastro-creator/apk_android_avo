@@ -197,6 +197,18 @@ POR_ENCIMA_DEL_RUIDO | DENTRO_DEL_RUIDO | `null` sin TE propio} o `null`, `etiqu
 `hasta`, `n`, `media`, `cv_pct`}), `notas`, `evidencia[]` y `nota`. El texto de `A9_PERDIDA_FORMA` dice qué TE usó.
 Ficha 15, §7 quater; ficha 12, §5 nonies.
 
+**Training 1.16.0 (motor 2.0.0-dev52):** `estado.peso.reglas` incluye SO3. `estado.peso.parametros` añade
+`crecimiento` (bool), `crecimiento_edad_max_anos`, `crecimiento_dias_ajuste`, `crecimiento_dias_hueco`,
+`crecimiento_min_pesajes`, `crecimiento_min_dias` y `crecimiento_max_extrapolacion_dias` (con sus `etiquetas`, más
+`recorte_pendiente_negativa`); las mismas claves son opciones de `peso_corporal`. Bloque nuevo `estado.peso.crecimiento`:
+`regla` "SO3", `aplica`, `evaluado`, `validado: false`, `edad_anos` (o `null`), `edad_origen` (FECHA_NACIMIENTO |
+EDAD_ANOS | `null`), `motivo` (por qué no se evalúa, o `null`), `ajuste` (`desde`, `hasta`, `pesajes`, `ultimo_pesaje`)
+o `null`, `pendiente_kg_semana` (usada), `pendiente_ajuste_kg_semana` (de la recta), `pendiente_recortada`,
+`dispersion_kg` (DE de los residuos), `dias_extrapolados`, `esperado_kg`, `desvio_pct`, `grado` (NORMAL | AVISO | ALTO |
+SIN_DATOS), `persistencia` (`direccion` BAJA | SUBE | `null`, `mananas`, `desde`) y `evidencia`. Cada `serie[]` añade
+`tendencia_kg` y `desvio_tendencia_pct` (`null` fuera del tramo evaluado). `marcas[].regla` puede ser SO3. Si SO3 da
+BAJA, `estado.persistencia.so1.peso` es true. Ficha 12, § 5 terdecies.
+
 **Training 1.8.0 (motor 2.0.0-dev43):** el resumen añade `pesos.caballo_momento` (MATINAL_AYUNAS | OTRO) y
 `transporte.horas` (`null` sin anotar). Opciones nuevas en la raíz: `pesajes` (`[{"fecha","kg","hora_utc"?,"momento"?}]`),
 `transportes` (`[{"fecha","horas"?}]`) y `peso_corporal` (true/false u objeto). La historia añade `estado.peso`
