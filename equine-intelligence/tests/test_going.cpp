@@ -35,14 +35,14 @@ EQ_TEST(going, index_and_prior_shift_by_hand) {
   CHECK(training_going_index("FIRME") == 1 && training_going_index("BUENO") == 3 && training_going_index("PESADO") == 6);
   CHECK(training_going_index("") == 0 && training_going_index("MOJADO") == 0);
   TrainingConfig c;
-  // L = 6,40 m → 31,25 zancadas/200 m; BLANDO +0,24 → 200/31,49 = 6,351223 (−0,048777 m)
-  CHECK_NEAR(training_going_prior_shift(6.40, 5, c), -0.04877739, 1e-7);
-  // PESADO +0,49 → 200/31,74 − 6,40 = −0,098803
-  CHECK_NEAR(training_going_prior_shift(6.40, 6, c), -0.09880277, 1e-7);
-  // entre BUENO_BLANDO y BLANDO: 0,5·0,03 + 0,5·0,24 = 0,135 → −0,027529
-  CHECK_NEAR(training_going_prior_shift(6.40, 4.5, c), -0.02752907, 1e-7);
+  // L = 6,40 m → 31,25 zancadas/200 m; BLANDO +0,246 → 200/31,496 = 6,350013 (−0,049987 m)
+  CHECK_NEAR(training_going_prior_shift(6.40, 5, c), -0.04998730, 1e-7);
+  // PESADO +0,495 → 200/31,745 − 6,40 = −0,099795
+  CHECK_NEAR(training_going_prior_shift(6.40, 6, c), -0.09979524, 1e-7);
+  // entre BUENO_BLANDO y BLANDO: 0,5·0,034 + 0,5·0,246 = 0,14 → −0,028544
+  CHECK_NEAR(training_going_prior_shift(6.40, 4.5, c), -0.02854412, 1e-7);
   CHECK_NEAR(training_going_prior_shift(6.40, 3, c), 0.0, 1e-12);
-  CHECK_NEAR(training_going_prior_shift(6.40, 1, c), 0.0, 1e-12);   // FIRME sin dato publicado → 0 [I]
+  CHECK_NEAR(training_going_prior_shift(6.40, 1, c), 0.01066735, 1e-7);   // FIRME −0,052 → zancada algo más larga
   CHECK(std::isnan(training_going_prior_shift(NAN, 5, c)) && std::isnan(training_going_prior_shift(6.4, NAN, c)));
 }
 
@@ -94,9 +94,9 @@ EQ_TEST(going, go2_prior_turf_and_no_model) {
   CHECK(g.model == "PRIOR_CESPED" && g.n == 5 && g.levels == 1);
   CHECK_NEAR(g.baseline, 6.40, 1e-12);
   CHECK_NEAR(g.diff, -0.10, 1e-9);                       // caída bruta justo en el umbral de A7
-  CHECK_NEAR(g.prior_shift_m, -0.09880277, 1e-7);        // 200/31,74 − 6,40
+  CHECK_NEAR(g.prior_shift_m, -0.09979524, 1e-7);        // 200/31,745 − 6,40
   CHECK_NEAR(g.baseline_adj, 6.40, 1e-12);
-  CHECK_NEAR(g.diff_adj, -0.10 + 0.09880277, 1e-7);
+  CHECK_NEAR(g.diff_adj, -0.10 + 0.09979524, 1e-7);
   CHECK(g.state == "EXPLICADA_POR_GOING");
   // sin el prior o fuera del césped: sin modelo, no se ajusta
   TrainingConfig off = c; off.going.prior_turf = false;
@@ -204,7 +204,7 @@ EQ_TEST(going, no_data_disabled_json_and_options) {
   CHECK(g["nivel"].str() == "INFO" && !g["validado"].boolean(true) && !g["cambia_estado"].boolean(true));
   CHECK(g["sesion"].type == json::Value::NUL && g["go2"]["pendiente_m"].type == json::Value::NUL);
   CHECK(g["go4"]["mejora_m_s"].type == json::Value::NUL && g["go4"]["nivel"].type == json::Value::NUL);
-  CHECK(g["parametros"]["prior_zancadas_200m"]["PESADO"].n == 0.49);
+  CHECK(g["parametros"]["prior_zancadas_200m"]["PESADO"].n == 0.495);
   CHECK(g["parametros"]["etiquetas"]["oficial_51_pct"].str() == "E");
   // desactivado
   TrainingConfig off; off.going.enabled = false;
@@ -216,7 +216,7 @@ EQ_TEST(going, no_data_disabled_json_and_options) {
                     "\"prior_zancadas_200m\":{\"BLANDO\":0.3},\"superficies_prior\":[\"cesped\",\"PLAYA\"]}}", &v, &err));
   CHECK(training_config_from_json(v, &o, &err));
   CHECK(o.going.min_own == 6 && !o.going.prior_turf && !o.going.official_in_comparables);
-  CHECK(o.going.prior_strides_200m[4] == 0.3 && o.going.prior_strides_200m[5] == 0.49);
+  CHECK(o.going.prior_strides_200m[4] == 0.3 && o.going.prior_strides_200m[5] == 0.495);
   CHECK(o.going.prior_surfaces.size() == 2 && o.going.prior_surfaces[0] == "CESPED");
   TrainingConfig bad;
   CHECK(json::parse("{\"going\":{\"min_niveles\":1}}", &v, &err));

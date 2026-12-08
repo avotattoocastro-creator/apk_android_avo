@@ -53,8 +53,8 @@ double median(std::vector<double> x) {
 const char* const LEVEL_NAMES[6] = {"FIRME", "BUENO_FIRME", "BUENO", "BUENO_BLANDO", "BLANDO", "PESADO"};
 
 const char* const EV_GO2 = "GO2 [E/I] (estudio 20/11 21:08): a igual velocidad, más zancadas por 200 m cuanto más blando (Morrice-West 2020, "
-                           "PSI en césped, Tasmania [E]: Good 4 +0,05, Soft 5 +0,08, Soft 7 +0,29, Heavy 8 +0,44, Heavy 10 +0,64 frente a "
-                           "sintética); Pfau 2024 en tierra [E]: hasta 0,186 m entre suelos a 16,5 m/s; conversión a metros, modelo lineal "
+                           "PSI en césped, Tasmania, tabla 3 [E]: Firm 2 −0,005, Good 4 +0,047, Soft 5 +0,081, Soft 7 +0,293, Heavy 8 +0,442, "
+                           "Heavy 10 +0,642 frente a sintética, −1,134 por m/s); Pfau 2024 en tierra [E]: hasta 0,186 m entre suelos a 16,5 m/s; conversión a metros, modelo lineal "
                            "propio y umbral de 0,10 m (A7) [I], sin calibrar";
 const char* const EV_GO3 = "GO3 [E/I] (estudio 20/11 21:08): el going oficial coincide con el deducido del rendimiento solo en el 51 % en "
                            "llano y el GoingStick varía un 14,4 % entre puntos de un hipódromo (Northrop 2024 [E]); la penetración se "
@@ -282,7 +282,7 @@ std::string training_going_json(const GoingStatus& g, const TrainingConfig& c) {
   o << "],\"caida_zancada_m\":" << num(c.kb.stride_drop_m) << ",\"mejora_firme_m_s\":" << num(c.kb.final_speed_drop)
     << ",\"oficial_en_comparables\":" << (P.official_in_comparables ? "true" : "false") << ",\"dias_firme\":" << P.go4_days
     << ",\"min_comparables_firme\":" << P.go4_min_comparables
-    << ",\"etiquetas\":{\"dias_ventana\":\"I\",\"min_propias\":\"I\",\"min_niveles\":\"I\",\"prior_zancadas_200m\":\"E (Morrice-West 2020; FIRME y BUENO_FIRME NV → 0 I)\","
+    << ",\"etiquetas\":{\"dias_ventana\":\"I\",\"min_propias\":\"I\",\"min_niveles\":\"I\",\"prior_zancadas_200m\":\"E (Morrice-West 2020, tabla 3; BUENO_FIRME NV → punto medio I)\","
        "\"conversion_a_metros\":\"I\",\"caida_zancada_m\":\"E/I\",\"mejora_firme_m_s\":\"I\",\"oficial_51_pct\":\"E\",\"dias_firme\":\"I\",\"min_comparables_firme\":\"I\"}}";
   o << ",\"sesion\":" << q(g.session_id) << ",\"fecha\":" << (g.session_day < 0 ? std::string("null") : q(training_day_text(g.session_day)))
     << ",\"superficie\":" << q(g.surface) << ",\"going\":" << q(g.going) << ",\"estrato\":" << q(g.stratum) << ",\"penetracion\":" << num(g.penetration);

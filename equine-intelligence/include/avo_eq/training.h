@@ -280,9 +280,11 @@ struct TrainingConfig {
     int min_own = 8;                   // GO2: sesiones con zancada y going para la pendiente propia [I]
     int min_levels = 2;                // GO2: niveles de going distintos para la pendiente propia [I]
     bool prior_turf = true;            // GO2: prior de Morrice-West 2020 en césped si no hay pendiente propia
-    // zancadas de más por 200 m a igual velocidad frente a BUENO (Good 4), por nivel FIRME … PESADO: Good 4 → Soft 5
-    // +0,03, → Soft 7 +0,24, → Heavy 8–10 +0,39–0,59 (media 0,49) [E]; FIRME y BUENO_FIRME sin dato [NV] → 0 [I]
-    double prior_strides_200m[6] = {0, 0, 0, 0.03, 0.24, 0.49};
+    // zancadas de más por 200 m a igual velocidad frente a BUENO (Good 4), por nivel FIRME … PESADO, de la tabla 3 de
+    // Morrice-West 2020 (frente a sintética: Firm 2 −0,005, Good 4 +0,047, Soft 5 +0,081, Soft 7 +0,293, Heavy 8 +0,442,
+    // Heavy 10 +0,642) [E]: FIRME −0,052 (IC amplio, ns), BUENO_BLANDO +0,034, BLANDO +0,246, PESADO +0,495 (media de
+    // Heavy 8 y 10); BUENO_FIRME (Good 3) no publicado [NV] → punto medio −0,026 [I]
+    double prior_strides_200m[6] = {-0.052, -0.026, 0, 0.034, 0.246, 0.495};
     std::vector<std::string> prior_surfaces = {"CESPED", "HIERBA", "TURF"};
     bool official_in_comparables = true;   // GO3: false = el going OFICIAL no cuenta como estrato de GO1 [I]
     int go4_days = 30;                 // GO4: ventana de la carga en firme [I]
