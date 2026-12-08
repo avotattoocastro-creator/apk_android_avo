@@ -51,6 +51,11 @@ double median(std::vector<double> x) {
 }
 
 const char* const LEVEL_NAMES[6] = {"FIRME", "BUENO_FIRME", "BUENO", "BUENO_BLANDO", "BLANDO", "PESADO"};
+const char* const LEVEL_TEXT[6] = {"firme", "bueno-firme", "bueno", "bueno-blando", "blando", "pesado"};
+std::string going_text(const std::string& g) {
+  for (int i = 0; i < 6; i++) if (g == LEVEL_NAMES[i]) return LEVEL_TEXT[i];
+  return g;
+}
 
 const char* const EV_GO2 = "GO2 [E/I] (estudio 20/11 21:08): a igual velocidad, más zancadas por 200 m cuanto más blando (Morrice-West 2020, "
                            "PSI en césped, Tasmania, tabla 3 [E]: Firm 2 −0,005, Good 4 +0,047, Soft 5 +0,081, Soft 7 +0,293, Heavy 8 +0,442, "
@@ -116,7 +121,7 @@ GoingStatus training_going(const std::vector<SessionSummary>& ok, long at, int d
   }
   if (!s.going.empty() && s.going_source == "OFICIAL" && !std::isfinite(s.penetration)) {
     g.go3.warn = true;
-    g.go3.text = "going oficial (" + s.going + ") sin medida propia: la descripción oficial coincide con el rendimiento solo en ≈ 51 % de las "
+    g.go3.text = "going oficial (" + going_text(s.going) + ") sin medida propia: la descripción oficial coincide con el rendimiento solo en ≈ 51 % de las "
                  "reuniones; anota también el going del jinete o mide la penetración (no la cizalla)";
     if (!P.official_in_comparables) g.go3.text += "; por opción, no cuenta como estrato de going en los comparables (GO1)";
   } else if (s.going.empty() && !std::isfinite(s.penetration)) {
@@ -199,7 +204,7 @@ GoingStatus training_going(const std::vector<SessionSummary>& ok, long at, int d
         const double T = c.kb.stride_drop_m, eps = 1e-9;
         bool raw_drop = -z2.diff >= T - eps, adj_drop = -z2.diff_adj >= T - eps;
         bool softer = z2.x > z2.x_ref + eps;   // más blando (índice o penetración mayor)
-        std::string rf = use_pen ? "penetración " + num(z2.x_ref, 2) : "going " + std::string(LEVEL_NAMES[std::min(5, std::max(0, (int)std::lround(z2.x_ref) - 1))]);
+        std::string rf = use_pen ? "penetración " + num(z2.x_ref, 2) : "going " + std::string(LEVEL_TEXT[std::min(5, std::max(0, (int)std::lround(z2.x_ref) - 1))]);
         if (raw_drop && !adj_drop && softer) {
           z2.state = "EXPLICADA_POR_GOING";
           z2.text = "zancada " + fmt2(-z2.diff) + " m más corta que su línea base, pero a igual terreno (" + rf + ") la diferencia es de " + fmt2(-z2.diff_adj) +
@@ -238,7 +243,7 @@ GoingStatus training_going(const std::vector<SessionSummary>& ok, long at, int d
     z4.text = "sin going anotado en el último trabajo rápido: GO4 no se evalúa";
   } else if (!firm_stratum(s.going)) {
     z4.state = "NO_FIRME";
-    z4.text = "último trabajo rápido en going " + s.going + ": GO4 solo se aplica en firme o bueno-firme";
+    z4.text = "último trabajo rápido en going " + going_text(s.going) + ": GO4 solo se aplica en firme o bueno-firme";
   } else {
     std::vector<double> v;
     for (size_t i = 0; i < li; i++) {

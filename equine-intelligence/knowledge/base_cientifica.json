@@ -3,7 +3,7 @@
   "version_formato": 1,
   "base": "AVO_KB_1",
   "version": "1.44.0",
-  "fecha": "2026-12-07",
+  "fecha": "2026-12-08",
   "razas": [
     "PSI",
     "ARABE"
@@ -227,6 +227,11 @@
       "fecha": "2026-12-07",
       "titulo": "Motor nocturno 07/12: SO3, peso del potro frente a su tendencia propia de crecimiento",
       "archivo": "estudios/2026-12-07_motor_peso_crecimiento_so3.md"
+    },
+    {
+      "fecha": "2026-12-08",
+      "titulo": "Motor nocturno 08/12: GO2–GO4, going como covariable de la zancada, fuente del going y mejora en firme",
+      "archivo": "estudios/2026-12-08_motor_going_go2_go4.md"
     }
   ],
   "fuentes": [
@@ -2090,8 +2095,8 @@
       "pais": "Australia (Tasmania)",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "nota": "manuscrito aceptado en minerva-access; 2.678 caballos, 25.259 salidas; StrideMASTER por parciales de 200 m; 16,63 ± 1,04 m/s, 7,08 ± 0,39 m, 28,32 ± 1,56 zancadas/200 m; R² velocidad–nº zancadas en fase final 0,536; ICC caballo 0,658 (nº zancadas) y 0,655 (duración); sin DE intra-caballo del último parcial",
-      "verificado_fecha": "2026-11-20"
+      "nota": "manuscrito aceptado en minerva-access; 2.678 caballos, 25.259 salidas; StrideMASTER por parciales de 200 m; 16,63 ± 1,04 m/s, 7,08 ± 0,39 m, 28,32 ± 1,56 zancadas/200 m; R² velocidad–nº zancadas en fase final 0,536; ICC caballo 0,658 (nº zancadas) y 0,655 (duración); sin DE intra-caballo del último parcial; KB 1.44.0 (08/12): tabla 3 (modelo multivariable de zancadas/200 m, referencia sintética) leída en el manuscrito de autor: Firm 2 −0,005 (IC −0,257 a 0,246), Good 4 +0,047 (0,013–0,081), Soft 5 +0,081 (0,045–0,117), Soft 7 +0,293 (0,236–0,349), Heavy 8 +0,442 (0,389–0,494), Heavy 10 +0,642 (0,510–0,774); velocidad −1,134 (−1,138 a −1,130) por m/s; base del prior de GO2",
+      "verificado_fecha": "2026-12-08"
     },
     {
       "id": "LEGG_2025_NZ",
@@ -6143,6 +6148,43 @@
         "TAKAHASHI_2017_PESO_ESTACIONAL"
       ],
       "estado": "SIN_CALIBRAR"
+    },
+    {
+      "id": "going_go2_go4",
+      "valor": {
+        "dias_ventana": 120,
+        "min_propias": 8,
+        "min_niveles": 2,
+        "prior_cesped": true,
+        "prior_zancadas_200m_frente_a_bueno": {
+          "FIRME": -0.052,
+          "BUENO_FIRME": -0.026,
+          "BUENO": 0,
+          "BUENO_BLANDO": 0.034,
+          "BLANDO": 0.246,
+          "PESADO": 0.495
+        },
+        "superficies_prior": [
+          "CESPED",
+          "HIERBA",
+          "TURF"
+        ],
+        "caida_zancada_m": 0.1,
+        "mejora_firme_m_s": 0.2,
+        "oficial_en_comparables": true,
+        "dias_firme": 30,
+        "min_comparables_firme": 3
+      },
+      "evidencia": "E (Morrice-West 2020 tabla 3: zancadas/200 m por going a igual velocidad; Northrop 2024: going oficial 51 %; Schmitt 2024: penetración sí, cizalla no; Morrice-West 2022 y Rosanowski 2018: más carga y riesgo en firme) / I (conversión a metros, BUENO_FIRME interpolado, pendiente propia, mínimos, ventana y cortes de 0,10 m y 0,20 m/s tomados de A7 y A8)",
+      "fuentes": [
+        "MORRICE_WEST_2020_VARIACION",
+        "NORTHROP_2024_GROUND_GOING",
+        "SCHMITT_2024_ANIMALS",
+        "MORRICE_WEST_2022",
+        "ROSANOWSKI_2018_AAM",
+        "PFAU_2024_SENSORS_TIERRA"
+      ],
+      "estado": "SIN_CALIBRAR"
     }
   ],
   "reglas": [
@@ -6469,12 +6511,15 @@
         "MORRICE_WEST_2022",
         "NORTHROP_2024_GROUND_GOING",
         "SCHMITT_2024_ANIMALS",
-        "YILDIRIM_2019_KOCATEPE"
+        "YILDIRIM_2019_KOCATEPE",
+        "PFAU_2024_SENSORS_TIERRA",
+        "MORRICE_WEST_2024_PREPARACION",
+        "ROSANOWSKI_2018_AAM"
       ],
-      "estado": "PARCIAL",
+      "estado": "IMPLEMENTADO",
       "nota": "estudio 20/11 21:08; nunca predicción de lesiones",
-      "implementacion": "motor 2.0.0-dev41 (KB 1.34.0, training 1.7.0): GO1 estrato de going (FIRME = firme y bueno-firme; BUENO; BLANDO = bueno-blando y blando; PESADO) como criterio de comparables de A7, A8, A9 y la cinética de la FC; GO2 solo por estratos",
-      "falta": "GO2 going como covariable continua (penetrómetro); GO3 sin implementar (no hay going oficial en el análisis); GO4 sin implementar"
+      "implementacion": "motor 2.0.0-dev41 (KB 1.34.0, training 1.7.0): GO1 estrato de going (FIRME = firme y bueno-firme; BUENO; BLANDO = bueno-blando y blando; PESADO) como criterio de comparables de A7, A8, A9 y la cinética de la FC; GO2 solo por estratos · motor 2.0.0-dev53 (KB 1.44.0, training 1.17.0): src/training/going.cpp → estado.going. GO2: zancada a la 1.ª velocidad de referencia con el going (índice FIRME 1 … PESADO 6) o la penetración medida (≥ 8 comparables con ella) como covariable; pendiente propia por mínimos cuadrados (≥ 8 sesiones, ≥ 2 niveles, misma superficie, franja y velocidad de referencia, 120 d) o, en césped, prior de Morrice-West 2020 tabla 3 convertido a metros con L' = 200/(200/L + Δn); se ajustan la última sesión y las comparables al going de referencia (mediana) y, si la caída bruta llega a 0,10 m (A7) y la ajustada no, con going más blando: EXPLICADA_POR_GOING («no indica fatiga»); si la ajustada también: PERSISTE_TRAS_AJUSTE. GO3: pista.going_fuente (OFICIAL | JINETE | MEDIDO) y pista.penetracion (nunca la cizalla) en la ficha; aviso INFO con going oficial sin medida (51 %, Northrop 2024); opción going.oficial_en_comparables (true por defecto) para que GO1 no use el going oficial. GO4: si el último trabajo rápido fue en FIRME/BUENO_FIRME y sus últimos 600 m mejoran ≥ 0,20 m/s la mediana de ≥ 3 trabajos en going bueno o más blando: MEJORA_EN_FIRME (no implica mejor forma; más carga ósea), con la carga en firme de 30 d. Todo INFO sin calibrar, nunca cambia el estado",
+      "falta": "calibrar con el PROTOTIPO: pendiente propia de la zancada por going en arena y playa (≥ 8 sesiones en ≥ 2 goings), umbral de GO2 (0,10 m) y de GO4 (0,20 m/s); penetrómetro de la cuadra (escala y error típico); going efectivo del propio caballo en un tramo de referencia (GO3, a futuro); prior solo publicado para césped (fuera del césped, solo pendiente propia); BUENO_FIRME sin cifra publicada [NV]; GO1 con el going como covariable continua en A7/A8 (hoy solo estratos)"
     },
     {
       "id": "CALENTAMIENTO_WU1_WU4",
@@ -6831,7 +6876,7 @@
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
     "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); SO3 PARCIAL en 2.0.0-dev52 (estado.peso.crecimiento: desvío del potro frente a su tendencia propia de crecimiento, sin calibrar); faltan SO2 y calibrar",
     "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
-    "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes",
+    "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes · GO2–GO4 HECHOS en 2.0.0-dev53 (KB 1.44.0): estado.going (zancada con el going como covariable, fuente del going y penetración, mejora en firme), sin calibrar",
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso)",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método)",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
@@ -6944,7 +6989,8 @@
     "Validación de la aproximación del WBGT del BoM frente a WBGT medido (PMC7240860, bloqueado el 28/11) y página original del BoM; coeficiente de la V200 por °C en PSI/árabe (TC5)",
     "Error típico del peso corporal en báscula en PSI/árabe (CV día a día; candidato PMC5563038, bloqueado por captcha el 29/11) para calibrar PE2; texto completo de Hamlin 2002 (kg de la bajada de peso)",
     "Hall 2026 (JAVMA, PMID 41689963) en el editor o PubMed desde un navegador: confirmar VPP 0,74 / OR 133 con 3 salidas y 53 frente a 54 caballos; Espil 2026 texto completo (OR); escala de conducta del sobreentreno (McGowan & Whitworth 2008)",
-    "SO3: ganancia de peso de PSI y árabes de 2 años EN ENTRENAMIENTO (kg/semana, por estación) en fuente primaria; Takahashi 2017 (BMC Vet Res 13:257) en texto completo para la amplitud estacional; error típico de la báscula de la cuadra"
+    "SO3: ganancia de peso de PSI y árabes de 2 años EN ENTRENAMIENTO (kg/semana, por estación) en fuente primaria; Takahashi 2017 (BMC Vet Res 13:257) en texto completo para la amplitud estacional; error típico de la báscula de la cuadra",
+    "GO2–GO4: efecto del going en la zancada en arena y tierra (no césped) a igual velocidad en PSI o árabes; escala y error típico de los penetrómetros de cuadra; cifra de Good 3 (BUENO_FIRME) en Morrice-West; going efectivo deducido del rendimiento propio"
   ],
   "historial": [
     {
@@ -7163,9 +7209,14 @@
       "cambio": "NV1 IMPLEMENTADO (motor 2.0.0-dev51, training 1.15.0): A7/A8 solo VIGILAR con la caída en las 3 últimas comparables seguidas, bloque estado.persistencia; SO1 con la tercera señal de comportamiento (CANSADO/RARO/MAL/IRRITABLE/NO_COMPLETA ≥ 2 en 14 d) y recuento de señales; fuente nueva Bruin 1994; auditoría dominical de Hall 2026, Tyler-McGowan 1999, Hamlin 2002, McGowan & Whitworth 2008, Tyler 1996, Schrurs 2024 y Espil 2026 (sin cambio de umbrales)"
     },
     {
-      "version": "1.44.0",
+      "version": "1.43.0",
       "fecha": "2026-12-07",
       "cambio": "SO3 PARCIAL (motor 2.0.0-dev52, training 1.16.0): peso del potro (≤ 2 años) frente a su tendencia propia de crecimiento (recta de 56 d con hueco de 7 d, persistencia y cortes de PE2, sin calibrar), bloque estado.peso.crecimiento; la bajada frente a la tendencia cuenta en SO1; fuentes nuevas Onoda 2013, Tozaki 2017 y Takahashi 2017; parámetro peso_crecimiento_so3"
+    },
+    {
+      "version": "1.44.0",
+      "fecha": "2026-12-08",
+      "cambio": "GO2–GO4 IMPLEMENTADOS (motor 2.0.0-dev53, training 1.17.0): bloque estado.going; GO2 zancada a la velocidad de referencia con el going (índice 1–6) o la penetración medida como covariable (pendiente propia por mínimos cuadrados con ≥ 8 sesiones y ≥ 2 niveles, o prior de Morrice-West 2020 tabla 3 en césped), estado EXPLICADA_POR_GOING / PERSISTE_TRAS_AJUSTE; GO3 fuente del going (OFICIAL | JINETE | MEDIDO) y penetración en la ficha, aviso del 51 % y opción oficial_en_comparables para GO1; GO4 mejora de los últimos 600 m ≥ 0,20 m/s en firme frente a going bueno o más blando y carga en firme de 30 d; todo INFO sin calibrar; tabla 3 de Morrice-West 2020 leída en el manuscrito de autor (Firm 2 −0,005, Good 4 +0,047, Soft 5 +0,081, Soft 7 +0,293, Heavy 8 +0,442, Heavy 10 +0,642 zancadas/200 m frente a sintética; −1,134 por m/s); parámetro going_go2_go4; corregida la versión de la entrada del 07/12 (era 1.43.0)"
     }
   ]
 }
