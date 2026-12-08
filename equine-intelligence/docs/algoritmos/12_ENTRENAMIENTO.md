@@ -398,6 +398,75 @@ recta exacta de **3,5 kg/semana** y 418,5 kg el día 37. Esperado: 421, 421,5 y 
 Salida: `estado.peso.crecimiento` (ver `docs/FORMATO_RESULTADOS.md`) y, en `estado.peso.serie[]`, `tendencia_kg` y
 `desvio_tendencia_pct` (solo en los pesajes posteriores al ajuste). Evidencia: `knowledge/estudios/2026-12-07_motor_peso_crecimiento_so3.md`.
 
+## 5 quaterdecies. Going y estado del terreno GO2–GO4 (TRAINING 1.17.0, motor 2.0.0-dev53)
+`src/training/going.cpp` → `estado.going`. GO1 (el estrato de going como criterio de comparables de A7, A8, A9 y la
+cinética de la FC) existe desde TRAINING 1.7.0; esta pieza añade las otras tres reglas. **Sin calibrar**: todo es INFO,
+nunca cambia el estado del caballo y nunca es una predicción de lesiones.
+
+**GO2 — zancada con el going como covariable.** A igual velocidad, el caballo da más zancadas por 200 m cuanto más
+blando está el suelo (Morrice-West 2020, PSI en césped, tabla 3 [E]): una zancada corta en blando no es fatiga.
+
+    sesión = la última ≤ referencia con datos de carrera, dentro de dias_aguda; L = zancada a la 1.ª velocidad de referencia (A7)
+    comparables = misma superficie, franja y velocidad de referencia, en los 120 d anteriores, con zancada y going (o penetración)
+    x = índice del going (FIRME 1, BUENO_FIRME 2, BUENO 3, BUENO_BLANDO 4, BLANDO 5, PESADO 6)
+        o la penetración medida, si la sesión la trae y ≥ 8 comparables también
+    x_ref = mediana de x en las comparables; línea base bruta = mediana de L (≥ 5 comparables)
+    modelo PROPIO (≥ 8 comparables y ≥ 2 niveles): L = a + b·x por mínimos cuadrados; efecto(x) = b·(x − x_ref)
+    si no, en césped, PRIOR_CESPED: Δn(x) = zancadas de más por 200 m frente a BUENO (tabla), L'(x) = 200 / (200/L₀ + Δn(x)),
+        efecto(x) = [L'(x) − L₀] − [L'(x_ref) − L₀], con L₀ = línea base bruta
+    si no: SIN_MODELO (no se ajusta; fuera del césped no hay prior publicado)
+    ajustada = L − efecto(x); línea base ajustada = mediana de las comparables ajustadas
+    caída bruta ≥ 0,10 m (A7) y ajustada < 0,10 m con x > x_ref → EXPLICADA_POR_GOING («no indica fatiga»)
+    caída ajustada ≥ 0,10 m → PERSISTE_TRAS_AJUSTE (ver A7 y NV1); si no → SIN_CAIDA
+
+| Prior GO2 (`prior_zancadas_200m`, frente a BUENO) | Valor | Origen (frente a sintética, Morrice-West 2020 tabla 3) | Etiqueta |
+|---|---|---|---|
+| FIRME | −0,052 | Firm 2 −0,005 (IC −0,257 a 0,246, ns) − Good 4 0,047 | E (impreciso) |
+| BUENO_FIRME | −0,026 | Good 3 no publicado → punto medio | NV → I |
+| BUENO | 0 | Good 4 +0,047 (referencia) | E |
+| BUENO_BLANDO | +0,034 | Soft 5 +0,081 | E |
+| BLANDO | +0,246 | Soft 7 +0,293 | E |
+| PESADO | +0,495 | media de Heavy 8 +0,442 y Heavy 10 +0,642 | E / I |
+
+La conversión a metros, la pendiente propia y los mínimos son diseño [I]. En tierra Pfau 2024 [E] midió hasta 0,186 m
+entre preparaciones a 16,5 m/s y la zancada era **más larga** en la pista media que en la dura: fuera del césped el
+sentido no está asegurado y solo se usa la pendiente propia (si sale positiva con el going, el texto lo señala).
+
+**GO3 — fuente del going.** La ficha de campo admite `pista.going_fuente` (OFICIAL | JINETE | MEDIDO) y
+`pista.penetracion` (penetrómetro o penetración del GoingStick, 0–30; **nunca** la cizalla). El going oficial coincide
+con el deducido del rendimiento solo en el 51 % de las reuniones de llano (Northrop 2024 [E]); la penetración se
+relaciona con la amortiguación (r = 0,41) y la cizalla no (Schmitt 2024 [E]). Con going OFICIAL sin medida sale un
+aviso INFO; con `going.oficial_en_comparables: false`, ese going deja de contar como estrato en GO1.
+
+**GO4 — mejora en firme.** Si el último trabajo rápido fue en FIRME o BUENO_FIRME y sus últimos 600 m superan en
+≥ 0,20 m/s (corte de A8 [I]) la mediana de ≥ 3 trabajos rápidos en going BUENO o más blando (misma superficie y franja,
+120 d): MEJORA_EN_FIRME — la mejora no implica mejor forma y la carga ósea por trabajo es mayor (Morrice-West 2022:
+10,0 % de vida a fatiga subcondral por salida en Good 3 frente a 9,5 % en Soft 5 [E]; Rosanowski 2018: fractura distal
+OR 1,31 en good to firm [E]). Se añade la carga en firme de 30 d (trabajos rápidos, cuántos en firme, metros rápidos).
+
+| Opción (`going`, true/false u objeto) | Defecto | Etiqueta |
+|---|---|---|
+| `activo` | true | — |
+| `dias_ventana` | 120 | I |
+| `min_propias` / `min_niveles` | 8 / 2 | I |
+| `prior_cesped` / `superficies_prior` | true / CESPED, HIERBA, TURF | E (solo césped) |
+| `prior_zancadas_200m` (objeto por nivel) | tabla anterior | E / NV→I |
+| `oficial_en_comparables` | true | I |
+| `dias_firme` / `min_comparables_firme` | 30 / 3 | I |
+| caída de zancada / mejora en firme | 0,10 m (A7) / 0,20 m/s (A8) | E/I · I |
+
+**Ejemplo (a mano y en `tests/test_going.cpp`).** Arena, 8 comparables a 14 m/s: BUENO 6,40 · 6,42 · 6,38 · 6,41 m
+(media 6,4025) y BLANDO 6,30 · 6,32 · 6,28 · 6,31 m (media 6,3025). Pendiente propia b = (6,3025 − 6,4025)/2 =
+**−0,05 m por nivel** (r² = 0,92); x_ref = 4; línea base bruta 6,35 m. Última sesión en PESADO (x = 6) con 6,22 m:
+caída bruta **0,13 m** (≥ 0,10). Efecto del going = −0,05 · (6 − 4) = −0,10 m → ajustada 6,32 m; comparables ajustadas
+(BUENO −0,05, BLANDO +0,05) → mediana 6,355 m; caída ajustada **0,035 m** → EXPLICADA_POR_GOING. Con 6,10 m la caída
+ajustada es 0,155 m → PERSISTE_TRAS_AJUSTE. En césped, con 5 comparables en BUENO (6,40 m) y 6,30 m en PESADO, el prior
+da L' = 200 / (31,25 + 0,495) = 6,3002 m → efecto −0,0998 m: la caída de 0,10 m queda en 0,0002 m (explicada). GO4: 4
+trabajos en BUENO/BLANDO con últimos 600 m de 15,78–15,85 m/s (mediana 15,81) y 16,10 m/s en FIRME → +0,29 m/s →
+MEJORA_EN_FIRME, 2 de 6 trabajos rápidos de 30 d en firme (1300 m).
+
+Evidencia: `knowledge/estudios/2026-12-08_motor_going_go2_go4.md` y el estudio del 20/11 21:08.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

@@ -833,6 +833,8 @@ struct TrainingAnalysisResult: Equatable {
     var indiceTendinoso: TrainingTendonIndex
     /// «estado.persistencia» (NV1 y SO1; motor 2.0.0-dev51): persistencia de A7/A8 y señales coincidentes, sin calibrar.
     var persistencia: TrainingPersistence
+    /// «estado.going» (GO2–GO4; motor 2.0.0-dev53): zancada y terreno, fuente del going y mejora en firme, sin calibrar.
+    var going: TrainingGoing
     var nota: String
     var cargaDiaria: [TrainingDailyLoad]
     var lineasBase: [TrainingBaseline]
@@ -878,6 +880,7 @@ struct TrainingAnalysisResult: Equatable {
         priorPoblacional = TrainingPopulationPrior(TJ.obj(e, "prior_poblacional"))
         indiceTendinoso = TrainingTendonIndex(TJ.obj(e, "indice_tendinoso"))
         persistencia = TrainingPersistence(TJ.obj(e, "persistencia"))
+        going = TrainingGoing(TJ.obj(e, "going"))
         nota = TJ.str(e, "nota")
         cargaDiaria = TJ.objs(o, "carga_diaria").map { TrainingDailyLoad(fecha: TJ.str($0, "fecha"), carga: TJ.num($0, "carga") ?? 0) }
         lineasBase = TJ.objs(o, "lineas_base").map { TrainingBaseline($0) }

@@ -290,6 +290,17 @@ SO3 compara el peso de los potros de 2 años con su propia tendencia de crecimie
 - Anotar aparte las incidencias (cólico, cambios de ración, transporte, enfermedad) para ver si SO3 las detecta antes
   que PE2 y cuántos avisos son ruido. Objetivo: ≥ 10 potros-temporada.
 
+## 6 quindecies. Going y estado del terreno (GO2–GO4, motor 2.0.0-dev53)
+GO2 separa la zancada corta por suelo blando de la fatiga; GO4 marca las mejoras que solo vienen del suelo firme. La
+pendiente propia, los cortes (0,10 m y 0,20 m/s) y el prior (publicado solo para césped) están **sin calibrar**. Para
+calibrarlo con la espalda RTK y la cincha del PROTOTIPO:
+- Anotar en cada sesión el **going** y su **fuente** (OFICIAL, JINETE o MEDIDO) y, si la cuadra tiene penetrómetro,
+  la **penetración** media de 3–5 lecturas en el tramo rápido (nunca la cizalla).
+- Repetir el mismo trabajo de referencia a la misma velocidad en al menos **dos goings distintos** de la misma pista
+  (≥ 8 sesiones en total por caballo) para tener la pendiente propia de la zancada.
+- Anotar a la vez la nota del jinete y cualquier cojera o cansancio, para ver cuántas caídas de zancada «explicadas
+  por el going» eran de verdad fatiga y cuántas mejoras en firme se mantienen en going bueno.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

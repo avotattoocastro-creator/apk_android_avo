@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.16.0";  // 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.17.0";  // 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -266,6 +266,30 @@ struct TrainingConfig {
     int behaviour_days = 14;           // ventana de las anotaciones de comportamiento [I]
     int behaviour_min = 2;             // ≥ 2 sesiones anotadas CANSADO / RARO / MAL / IRRITABLE / NO_COMPLETA en la ventana [I]
   } persist;
+  // GO2–GO4 (TRAINING 1.17.0, KB 1.44.0): going y estado del terreno. GO2: zancada a la velocidad de referencia con el
+  // going (o la penetración medida) como covariable: pendiente propia por mínimos cuadrados con ≥ min_own sesiones y
+  // ≥ min_levels niveles, o, en césped, prior de Morrice-West 2020 (zancadas de más por 200 m a igual velocidad [E],
+  // convertido a metros de zancada [I]); una zancada corta que se explica por el going más blando no es fatiga. GO3: la
+  // descripción oficial del going coincide con la deducida del rendimiento solo en ≈ 51 % (Northrop 2024 [E]); se avisa
+  // y, por opción, no se usa en los comparables de GO1. GO4: una mejora de los últimos 600 m en firme frente a los
+  // trabajos en going bueno o más blando no implica mejor forma y supone más carga ósea (Morrice-West 2022, Rosanowski
+  // 2018 [E]; corte [I]). Todo SIN CALIBRAR: INFO, nunca cambia el estado ni es una predicción de lesiones.
+  struct Going {
+    bool enabled = true;
+    int window_days = 120;             // ventana de las sesiones comparables (misma superficie y franja) [I]
+    int min_own = 8;                   // GO2: sesiones con zancada y going para la pendiente propia [I]
+    int min_levels = 2;                // GO2: niveles de going distintos para la pendiente propia [I]
+    bool prior_turf = true;            // GO2: prior de Morrice-West 2020 en césped si no hay pendiente propia
+    // zancadas de más por 200 m a igual velocidad frente a BUENO (Good 4), por nivel FIRME … PESADO, de la tabla 3 de
+    // Morrice-West 2020 (frente a sintética: Firm 2 −0,005, Good 4 +0,047, Soft 5 +0,081, Soft 7 +0,293, Heavy 8 +0,442,
+    // Heavy 10 +0,642) [E]: FIRME −0,052 (IC amplio, ns), BUENO_BLANDO +0,034, BLANDO +0,246, PESADO +0,495 (media de
+    // Heavy 8 y 10); BUENO_FIRME (Good 3) no publicado [NV] → punto medio −0,026 [I]
+    double prior_strides_200m[6] = {-0.052, -0.026, 0, 0.034, 0.246, 0.495};
+    std::vector<std::string> prior_surfaces = {"CESPED", "HIERBA", "TURF"};
+    bool official_in_comparables = true;   // GO3: false = el going OFICIAL no cuenta como estrato de GO1 [I]
+    int go4_days = 30;                 // GO4: ventana de la carga en firme [I]
+    int go4_min_comparables = 3;       // GO4: trabajos no firmes mínimos para comparar [I]
+  } going;
 };
 
 // Métricas de un aire dentro de una sesión. NaN = no disponible.
@@ -356,6 +380,8 @@ struct SessionSummary {
   std::string session_type;   // TRABAJO | TRABAJO_REFERENCIA_1000 | CARRERA | TRIAL | DESCANSO_ACTIVO
   std::string beach_band;     // franja de playa: ORILLA_FIRME | HUMEDA_PROFUNDA | SECA_PROFUNDA | TRANSICION
   std::string going;          // FIRME | BUENO_FIRME | BUENO | BUENO_BLANDO | BLANDO | PESADO
+  std::string going_source;   // GO3 (TRAINING 1.17.0): OFICIAL | JINETE | MEDIDO ("" = sin anotar)
+  double penetration = NAN;   // GO2/GO3: penetración del penetrómetro o del GoingStick (nunca la cizalla); NaN = sin medir
   std::string tide_time;      // HH:MM (hora local) de la bajamar o pleamar de referencia
   std::string tide_type;      // BAJAMAR | PLEAMAR
   // AVO BEACH 1.0.0 (motor dev36): franja AUTOMÁTICA (GPS + líneas de playa + marea) y marea del trabajo (predicción).
@@ -745,6 +771,42 @@ struct PersistenceStatus {
   std::string so1_text;
   std::vector<std::string> notes;
 };
+// GO2–GO4 (TRAINING 1.17.0, KB 1.44.0): going y estado del terreno en la historia. Informativo y sin calibrar.
+struct GoingStratumStat { std::string stratum; double median = NAN; int n = 0; };
+struct GoingGo2 {
+  std::string state = "SIN_DATOS";     // EXPLICADA_POR_GOING | PERSISTE_TRAS_AJUSTE | SIN_CAIDA | SIN_MODELO | SIN_DATOS
+  std::string covariate;               // GOING | PENETRACION
+  std::string model = "SIN_MODELO";    // PROPIO | PRIOR_CESPED | SIN_MODELO
+  double slope = NAN, r2 = NAN;        // m de zancada por nivel de going o por unidad de penetración (PROPIO)
+  int n = 0, levels = 0;
+  double v_ref = NAN, stride = NAN, x = NAN, x_ref = NAN;
+  double baseline = NAN, baseline_adj = NAN, stride_adj = NAN, diff = NAN, diff_adj = NAN, prior_shift_m = NAN;
+  std::vector<GoingStratumStat> strata;
+  std::string text;
+};
+struct GoingGo3 { std::string source; bool warn = false; int pool = 0, official = 0; std::string text; };
+struct GoingGo4 {
+  std::string state = "SIN_DATOS";     // MEJORA_EN_FIRME | SIN_MEJORA | NO_FIRME | SIN_COMPARABLES | SIN_DATOS
+  double v600 = NAN, baseline = NAN, gain = NAN;
+  int n = 0;
+  int fast_30d = 0, fast_firm_30d = 0;
+  double firm_m_30d = NAN, firm_fraction = NAN;
+  std::string text;
+};
+struct GoingStatus {
+  bool enabled = true;
+  std::string session_id, surface, going, stratum; long session_day = -1;
+  double penetration = NAN;
+  GoingGo2 go2; GoingGo3 go3; GoingGo4 go4;
+  std::vector<std::string> notes;
+};
+// Índice ordinal del going: FIRME 1, BUENO_FIRME 2, BUENO 3, BUENO_BLANDO 4, BLANDO 5, PESADO 6; 0 = desconocido.
+int training_going_index(const std::string& going);
+// GO2 prior: metros que cambia una zancada de longitud l0 al pasar de BUENO al nivel x (interpolado entre niveles).
+double training_going_prior_shift(double l0, double x, const TrainingConfig& c);
+GoingStatus training_going(const std::vector<SessionSummary>& ok, long at, int days_since_last, const TrainingConfig& c);
+std::string training_going_json(const GoingStatus& g, const TrainingConfig& c);
+
 PersistenceStatus training_persistence(const std::vector<SessionSummary>& ok, long at, int days_since_last, bool a9,
                                        const BodyWeightStatus& w, const TrainingConfig& c);
 std::string training_persistence_json(const PersistenceStatus& p, const TrainingConfig& c);
@@ -839,6 +901,7 @@ struct TrainingResult {
   PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
   TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
   PersistenceStatus persist;                        // NV1 y SO1 con comportamiento (TRAINING 1.15.0)
+  GoingStatus going;                                // GO2–GO4: going y estado del terreno (TRAINING 1.17.0)
   std::string level = "NORMAL";
   std::vector<std::string> reasons, warnings;
 };

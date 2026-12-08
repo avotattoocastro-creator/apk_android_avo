@@ -197,6 +197,22 @@ POR_ENCIMA_DEL_RUIDO | DENTRO_DEL_RUIDO | `null` sin TE propio} o `null`, `etiqu
 `hasta`, `n`, `media`, `cv_pct`}), `notas`, `evidencia[]` y `nota`. El texto de `A9_PERDIDA_FORMA` dice qué TE usó.
 Ficha 15, §7 quater; ficha 12, §5 nonies.
 
+**Training 1.17.0 (motor 2.0.0-dev53):** el resumen añade en `pista` `going_fuente` (OFICIAL | JINETE | MEDIDO) y
+`penetracion` (número 0–30; `null` sin medir), que también se leen de la ficha de campo. Opción nueva `going` (true/false
+u objeto: `activo`, `dias_ventana`, `min_propias`, `min_niveles`, `prior_cesped`, `prior_zancadas_200m` {FIRME …
+PESADO}, `superficies_prior`, `oficial_en_comparables`, `dias_firme`, `min_comparables_firme`). La historia añade
+`estado.going`: `reglas` [GO2, GO3, GO4], `activa`, `nivel` INFO, `validado: false`, `cambia_estado: false`,
+`parametros` (con `etiquetas`), `sesion`, `fecha`, `superficie`, `going`, `estrato`, `penetracion`; `go2` {`estado`
+EXPLICADA_POR_GOING | PERSISTE_TRAS_AJUSTE | SIN_CAIDA | SIN_MODELO | SIN_DATOS, `covariable` GOING | PENETRACION,
+`modelo` PROPIO | PRIOR_CESPED | SIN_MODELO, `pendiente_m`, `r2`, `n`, `niveles`, `v_referencia`, `zancada_m`, `x`,
+`x_referencia`, `linea_base_m`, `diferencia_m`, `efecto_going_m`, `zancada_ajustada_m`, `linea_base_ajustada_m`,
+`diferencia_ajustada_m`, `por_estrato[]` {`estrato`, `mediana_m`, `n`}, `texto`, `evidencia`}; `go3` {`fuente`, `aviso`,
+`nivel` INFO | `null`, `comparables_con_going`, `comparables_oficiales`, `oficiales_pct`, `texto`, `evidencia`}; `go4`
+{`estado` MEJORA_EN_FIRME | SIN_MEJORA | NO_FIRME | SIN_COMPARABLES | SIN_DATOS, `nivel` INFO | `null`,
+`v_ultimos_600m`, `linea_base_no_firme`, `n`, `mejora_m_s`, `carga_firme` {`dias`, `rapidos`, `en_firme`,
+`metros_rapidos_firme`, `fraccion_firme`}, `texto`, `evidencia`}; `notas` y `nota`. Los campos sin dato salen `null`.
+Ficha 12, § 5 quaterdecies.
+
 **Training 1.16.0 (motor 2.0.0-dev52):** `estado.peso.reglas` incluye SO3. `estado.peso.parametros` añade
 `crecimiento` (bool), `crecimiento_edad_max_anos`, `crecimiento_dias_ajuste`, `crecimiento_dias_hueco`,
 `crecimiento_min_pesajes`, `crecimiento_min_dias` y `crecimiento_max_extrapolacion_dias` (con sus `etiquetas`, más

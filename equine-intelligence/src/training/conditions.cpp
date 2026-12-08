@@ -83,6 +83,7 @@ CondInfo training_condition_info(const SessionSummary& s, const TrainingConfig& 
   }
   if (known) ci.heat = hot ? "CALOR" : "NORMAL";
   ci.going_stratum = training_going_stratum(s.going);
+  if (!c.going.official_in_comparables && s.going_source == "OFICIAL" && !std::isfinite(s.penetration)) ci.going_stratum.clear();   // GO3
   if (std::isfinite(s.rider_kg) && std::isfinite(s.horse_kg) && s.horse_kg > 0) ci.cwbw_pct = 100.0 * s.rider_kg / s.horse_kg;
   return ci;
 }

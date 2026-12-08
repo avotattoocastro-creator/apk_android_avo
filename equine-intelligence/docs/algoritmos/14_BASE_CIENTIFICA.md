@@ -545,6 +545,15 @@ meses), Tozaki 2017 [E] (peso de carrera 468,8 → 473,9 → 478,8 kg de 2 a 4 a
 (≈ 30 kg en la vida deportiva y variación estacional). Faltan SO2 y calibrar. Detalle en la ficha 12 (§ 5 terdecies) y
 en `knowledge/estudios/2026-12-07_motor_peso_crecimiento_so3.md`.
 
+## 3 terdecies. Going y estado del terreno GO2–GO4 (KB-1 1.44.0, motor 2.0.0-dev53)
+La regla `GOING_GO1_GO4` pasa a **IMPLEMENTADO sin calibrar** (parámetro `going_go2_go4`): GO2 ajusta la zancada a la
+velocidad de referencia por el going (pendiente propia o, en césped, prior de la tabla 3 de Morrice-West 2020, leída
+el 08/12 en el manuscrito de autor [E]; conversión a metros [I]); GO3 registra la fuente del going y la penetración y
+avisa del going oficial (51 %, Northrop 2024 [E]); GO4 marca la mejora de los últimos 600 m en firme (Morrice-West 2022,
+Rosanowski 2018 [E]; corte [I]). Todo INFO; nunca cambia el estado ni predice lesiones. Se corrige la versión de la
+entrada del historial del 07/12 (1.43.0). Detalle en la ficha 12 (§ 5 quaterdecies) y en
+`knowledge/estudios/2026-12-08_motor_going_go2_go4.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].
