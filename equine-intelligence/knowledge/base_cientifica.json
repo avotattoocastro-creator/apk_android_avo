@@ -2,7 +2,7 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.43.0",
+  "version": "1.44.0",
   "fecha": "2026-12-07",
   "razas": [
     "PSI",
@@ -7163,7 +7163,7 @@
       "cambio": "NV1 IMPLEMENTADO (motor 2.0.0-dev51, training 1.15.0): A7/A8 solo VIGILAR con la caída en las 3 últimas comparables seguidas, bloque estado.persistencia; SO1 con la tercera señal de comportamiento (CANSADO/RARO/MAL/IRRITABLE/NO_COMPLETA ≥ 2 en 14 d) y recuento de señales; fuente nueva Bruin 1994; auditoría dominical de Hall 2026, Tyler-McGowan 1999, Hamlin 2002, McGowan & Whitworth 2008, Tyler 1996, Schrurs 2024 y Espil 2026 (sin cambio de umbrales)"
     },
     {
-      "version": "1.43.0",
+      "version": "1.44.0",
       "fecha": "2026-12-07",
       "cambio": "SO3 PARCIAL (motor 2.0.0-dev52, training 1.16.0): peso del potro (≤ 2 años) frente a su tendencia propia de crecimiento (recta de 56 d con hueco de 7 d, persistencia y cortes de PE2, sin calibrar), bloque estado.peso.crecimiento; la bajada frente a la tendencia cuenta en SO1; fuentes nuevas Onoda 2013, Tozaki 2017 y Takahashi 2017; parámetro peso_crecimiento_so3"
     }

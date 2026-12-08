@@ -398,7 +398,7 @@ std::string training_summary_to_json(const SessionSummary& s) {
     << ",\"valoracion\":{\"rpe\":" << num(s.rpe) << ",\"estado\":" << q(s.state) << ",\"nota\":" << q(s.note) << "}"
     << ",\"pista\":{\"superficie\":" << q(s.surface) << ",\"estado\":" << q(s.track_state) << ",\"franja\":" << q(s.beach_band)
     << ",\"franja_origen\":" << q(s.beach_band.empty() ? "" : s.beach_band_auto ? "AUTO" : "MANUAL")
-    << ",\"going\":" << q(s.going) << ",\"marea\":{\"hora\":" << q(s.tide_time) << ",\"tipo\":" << q(s.tide_type)
+    << ",\"going\":" << q(s.going) << ",\"going_fuente\":" << q(s.going_source) << ",\"penetracion\":" << num(s.penetration) << ",\"marea\":{\"hora\":" << q(s.tide_time) << ",\"tipo\":" << q(s.tide_type)
     << ",\"nivel\":" << q(s.tide_level) << ",\"tendencia\":" << q(s.tide_trend) << ",\"altura_m\":" << num(s.tide_height_m) << "}"
     << ",\"franja_trabajo_pct\":" << num(s.beach_band_pct) << ",\"humedad_suelo_pct\":" << num(s.soil_moisture_pct)
     << ",\"lluvia_48h_mm\":" << num(s.rain_48h_mm) << ",\"nota_suelo\":" << q(s.ground_note)
@@ -592,6 +592,8 @@ void training_read_field_sheet(const json::Value& x, SessionSummary* s) {
   number(p["lluvia_48h_mm"], 0, 500, "lluvia de 48 h", &s->rain_48h_mm);
   code(p["nota_suelo"], {"DURO", "NORMAL", "BLANDO", "PROFUNDO"}, "nota del suelo", &s->ground_note);
   code(p["going"], {"FIRME", "BUENO_FIRME", "BUENO", "BUENO_BLANDO", "BLANDO", "PESADO"}, "going", &s->going);
+  code(p["going_fuente"], {"OFICIAL", "JINETE", "MEDIDO"}, "fuente del going", &s->going_source);   // GO3 (TRAINING 1.17.0)
+  number(p["penetracion"], 0, 30, "penetración del suelo", &s->penetration);                         // GO2/GO3: nunca la cizalla
   {  // PD1 (TRAINING 1.12.0): «cuesta» de la ficha de campo; manda sobre el perfil automático
     std::string before = s->slope_profile;
     code(p["cuesta"], {"LLANO", "SUBIDA", "BAJADA", "ONDULADO"}, "perfil de pendiente", &s->slope_profile);
@@ -1104,6 +1106,46 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
     } else { if (err) *err = "«persistencia» debe ser true/false o un objeto"; return false; }
+  }
+  // GO2–GO4 (TRAINING 1.17.0): «going»: true/false o un objeto.
+  if (v.has("going")) {
+    const json::Value& k = v["going"];
+    auto& G = c->going;
+    if (k.type == json::Value::BOOL) G.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      G.enabled = k["activo"].boolean(true);
+      G.prior_turf = k["prior_cesped"].boolean(G.prior_turf);
+      G.official_in_comparables = k["oficial_en_comparables"].boolean(G.official_in_comparables);
+      struct I { const char* k; int* p; int lo, hi; };
+      const I ki[] = {{"dias_ventana", &G.window_days, 14, 730}, {"min_propias", &G.min_own, 3, 100}, {"min_niveles", &G.min_levels, 2, 6},
+                      {"dias_firme", &G.go4_days, 7, 120}, {"min_comparables_firme", &G.go4_min_comparables, 1, 50}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: going.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (k.has("prior_zancadas_200m")) {
+        const json::Value& m = k["prior_zancadas_200m"];
+        if (m.type != json::Value::OBJ) { if (err) *err = "going.prior_zancadas_200m debe ser un objeto {FIRME: …, PESADO: …}"; return false; }
+        const char* names[6] = {"FIRME", "BUENO_FIRME", "BUENO", "BUENO_BLANDO", "BLANDO", "PESADO"};
+        for (int i = 0; i < 6; i++) {
+          if (!m.has(names[i])) continue;
+          const json::Value& x = m[names[i]];
+          if (x.type != json::Value::NUM || !(x.n >= -2 && x.n <= 5)) { if (err) *err = std::string("opción fuera de rango: going.prior_zancadas_200m.") + names[i]; return false; }
+          G.prior_strides_200m[i] = x.n;
+        }
+      }
+      if (k.has("superficies_prior")) {
+        const json::Value& l = k["superficies_prior"];
+        if (l.type != json::Value::ARR) { if (err) *err = "going.superficies_prior debe ser una lista"; return false; }
+        G.prior_surfaces.clear();
+        for (const auto& e : l.a) {
+          if (e.type != json::Value::STR || e.s.empty()) { if (err) *err = "going.superficies_prior: cada superficie debe ser un texto"; return false; }
+          G.prior_surfaces.push_back(upper_ascii(e.s));
+        }
+      }
+    } else { if (err) *err = "«going» debe ser true/false o un objeto"; return false; }
   }
   // Edad del caballo (planificador, DM1–DM4): «fecha_nacimiento» (AAAA-MM-DD) o «edad_anos» (edad de carreras).
   if (v.has("fecha_nacimiento")) {
@@ -1731,6 +1773,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
     for (const auto& f : r.kb.flags) if (f.rule == "A9_PERDIDA_FORMA") a9 = true;
     r.persist = training_persistence(ok, r.reference_day, r.days_since_last, a9, r.weight, c);   // NV1 y SO1 (TRAINING 1.15.0)
   }
+  r.going = training_going(ok, r.reference_day, r.days_since_last, c);   // GO2–GO4 (TRAINING 1.17.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1874,6 +1917,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"prior_poblacional\":" << training_population_prior_json(r.prior, c);
   o << ",\"indice_tendinoso\":" << training_tendon_index_json(r.tendon, c);
   o << ",\"persistencia\":" << training_persistence_json(r.persist, c);
+  o << ",\"going\":" << training_going_json(r.going, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";
