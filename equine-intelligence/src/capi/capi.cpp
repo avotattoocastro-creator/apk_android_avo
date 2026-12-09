@@ -190,6 +190,13 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
     if (sm != 1 && sm != -1 && sm != 0) { *err = "signo_mano debe ser 1, -1 o 0"; return false; }
     o->cfg.racing.lead_sign = sm;
   }
+  // ML1 (KB 1.45.0): "sentido_pista": "ANTIHORARIO" | "HORARIO" | "" (deducir de los giros en galope)
+  if (v.has("sentido_pista")) {
+    std::string sp = v["sentido_pista"].str();
+    for (auto& ch : sp) if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 'a' + 'A');
+    if (!sp.empty() && sp != "ANTIHORARIO" && sp != "HORARIO") { *err = "sentido_pista debe ser ANTIHORARIO, HORARIO o vacío"; return false; }
+    o->cfg.racing.track_direction = sp;
+  }
   // GN1 (KB 1.38.0): "calidad_velocidad": false | {"activa", "radio_max_m", "k_sigma_curvatura", "aceleracion_max_m_s2",
   // "v_min_m_s", "fraccion_rapida", "fraccion_recta_max", "fraccion_curva_min", "fraccion_meseta_baja_confianza",
   // "excluir_mesetas_v200"}. Umbrales de diseño [I] sin calibrar.

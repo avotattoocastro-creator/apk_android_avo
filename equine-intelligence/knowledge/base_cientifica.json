@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.44.0",
-  "fecha": "2026-12-08",
+  "version": "1.45.0",
+  "fecha": "2026-12-09",
   "razas": [
     "PSI",
     "ARABE"
@@ -232,6 +232,11 @@
       "fecha": "2026-12-08",
       "titulo": "Motor nocturno 08/12: GO2–GO4, going como covariable de la zancada, fuente del going y mejora en firme",
       "archivo": "estudios/2026-12-08_motor_going_go2_go4.md"
+    },
+    {
+      "fecha": "2026-12-09",
+      "titulo": "Motor nocturno 09/12: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado",
+      "archivo": "estudios/2026-12-09_motor_mano_galope_ml1.md"
     }
   ],
   "fuentes": [
@@ -2764,8 +2769,8 @@
       "pais": "Reino Unido",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "verificado_fecha": "2026-11-20",
-      "nota": "18,6 % de zancadas en mano incorrecta (359/1.931); duty factor mayor en el miembro interior con mano correcta; −0,61 % por m/s² centrípeto; 7 PSI, 6–13,7 m/s",
+      "verificado_fecha": "2026-12-09",
+      "nota": "18,6 % de zancadas en mano incorrecta (359/1.931); duty factor mayor en el miembro interior con mano correcta; −0,61 % por m/s² centrípeto; 7 PSI, 6–13,7 m/s · KB 1.45.0 (09/12): el 18,6 % es sobre todas las zancadas; en curva 195/1.130 (17,3 %) y en recta 164/801 (20,5 %); pista antihoraria, recta = radio > 200 m",
       "doi": "10.1371/journal.pone.0244105"
     },
     {
@@ -5349,13 +5354,13 @@
     },
     {
       "id": "mano_incorrecta_curva_fraccion",
-      "valor": 0.186,
+      "valor": 0.173,
       "evidencia": "E",
       "fuentes": [
         "PARKES_2020_CURVAS_MANO"
       ],
       "estado": "CONTEXTO",
-      "nota": "7 PSI retirados, 6–13,7 m/s, sin pedir cambios; no extrapolar a carrera"
+      "nota": "7 PSI retirados, 6–13,7 m/s, sin pedir cambios; no extrapolar a carrera · KB 1.45.0 (09/12, texto completo releído): CORRECCIÓN, el 18,6 % (359/1.931) es sobre TODAS las zancadas; en curva es 195/1.130 = 17,3 % y en recta 164/801 = 20,5 % (cálculo propio con los recuentos del artículo); curva = radio ≤ 200 m; solo contexto de ML1, no umbral"
     },
     {
       "id": "modelo_b_tabla4_anwar_preprint",
@@ -6185,6 +6190,27 @@
         "PFAU_2024_SENSORS_TIERRA"
       ],
       "estado": "SIN_CALIBRAR"
+    },
+    {
+      "id": "mano_galope_ml1",
+      "valor": {
+        "dias_ventana": 120,
+        "zancadas_curva_min": 12,
+        "comparables_min": 3,
+        "cambio_pp": 10,
+        "solo_signo_fijo": true,
+        "sesiones_signo_min": 3,
+        "consistencia_signo_min": 0.8,
+        "sentido_fraccion_min": 0.7,
+        "sentido_grados_min": 180
+      },
+      "evidencia": "I",
+      "fuentes": [
+        "PARKES_2020_CURVAS_MANO"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "mano_galope (historia); sentido_pista y signo_mano (análisis)",
+      "nota": "KB 1.45.0, motor 2.0.0-dev54: todos de diseño [I] sin calibrar; la detección de la mano (LEAD_V1) no está validada con vídeo ≥ 120 fps"
     }
   ],
   "reglas": [
@@ -6848,6 +6874,16 @@
       ],
       "estado": "IMPLEMENTADO",
       "nota": "motor 2.0.0-dev51 (KB 1.42.0, training 1.15.0): bloque estado.persistencia (metricas con linea_base, umbral, bajo_umbral, racha, faltan, persistente) y gating en kb_drift_flags; opción «persistencia» (activo, sesiones_minimas 2–6); sin calibrar; nunca una predicción de lesiones"
+    },
+    {
+      "id": "MANO_GALOPE_ML1",
+      "umbral": "Por sesión (mano.ml1 del análisis): % de zancadas en mano de fuera en curva por sentido de la curva, asimetría (izquierda − derecha), % en recta en la mano contraria a la de dentro de la pista y % del tiempo por mano; sentido de la pista por opción, ficha (pista.sentido) o deducido (≥ 70 % de ≥ 180° girados en galope hacia una mano). Historia (estado.mano_galope): última sesión apta (signo fijado OPCION, ≥ 12 zancadas en curva) frente a la mediana de ≥ 3 comparables del mismo sentido en 120 d; se anota MAS/MENOS_MANO_DE_FUERA con |Δ| ≥ 10 pp; signo sugerido con ≥ 3 sesiones autocalibradas y ≥ 80 % de coincidencia",
+      "evidencia": "E (Parkes 2020, contexto: 17,3 % en curva y 20,5 % en recta en mano de fuera, 7 PSI en pista antihoraria) / I (detección con un solo sensor en la cincha sin exactitud publicada [NV]; todos los cortes son de diseño)",
+      "fuentes": [
+        "PARKES_2020_CURVAS_MANO"
+      ],
+      "estado": "PARCIAL",
+      "nota": "motor 2.0.0-dev54 (KB 1.45.0, training 1.18.0): EXPERIMENTAL e INFO, nunca cambia el estado ni es un riesgo de lesión; con la autocalibración en curvas el % de mano de fuera queda acotado por construcción y no se usa para la tendencia; falta validar LEAD_V1 con vídeo ≥ 120 fps, calibrar el cambio de 10 pp y mostrarlo en las apps"
     }
   ],
   "pendiente_motor": [
@@ -6871,7 +6907,7 @@
     "CF1 (estudio 20/11 16:10, KB 1.18.0): en mesetas cerca del galope de trabajo o tras un salto grande de velocidad, descartar 30 s y exigir meseta ≥ 45–60 s para la V200 (τ del VO₂ 10→21 s sobre el umbral, Langsetmo 1997 [E-r]; deriva 204→221 lpm, Evans & Rose 1988 [E-r²]); [I], sin implementar hasta leer las fuentes completas · HECHO en 2.0.0-dev40 (KB 1.33.0): mesetas rápidas o tras salto ≥ 3 m/s con 30 s de descarte y ≥ 45 s, activo por defecto (opción cf1 en CardioConfig)",
     "CF2 (estudio 20/11 16:10): τ de recuperación de la FC solo como tendencia del propio caballo (exponencial sobre 1–10 min sin el primer minuto); nunca con valores de referencia (τ de PSI [NV]; solo ponis, Rugh 1992); velocidad de recuperación como covariable · HECHO en 2.0.0-dev40: cardio.cinetica.recuperacion_tau y tendencia en estado.cinetica_fc (INFO, sin calibrar)",
     "GN1 (estudio 20/11 17:09, KB 1.19.0): calidad de la velocidad GNSS: menor confianza en tramos con radio < 200 m o aceleración longitudinal alta; no usarlos como mesetas de V200; comparar parciales de 200 m (A8) solo con igual geometría; longitud de zancada solo promediada por tramos ≥ 100–200 m (error ≈ 1–1,5 % [I]); velocidad solo-IMU únicamente como relleno de cortes cortos · PARCIAL en 2.0.0-dev47 (KB 1.38.0): calidad_velocidad por época y parcial (curva R < 200 m con |κ| ≥ 2σκ, |a| ≥ 0,5 m/s²), mesetas de la V200 marcadas (excluir es opción), geometría del último 200 m y VF2/VF3 solo con la misma geometría; falta la longitud de zancada por tramos ≥ 100–200 m, la velocidad solo-IMU como relleno y A8 por geometría en la línea base",
-    "ML1 (estudio 20/11 17:09): mano de galope EXPERIMENTAL desde la IMU de la cincha (fase de balanceo/guiñada respecto al pico vertical, curvatura RTK como a priori) hasta validar con vídeo ≥ 120 fps; % de zancadas en mano incorrecta en curva y % de tiempo por mano, recta y curva por separado; sentido de la pista como campo y criterio de comparables; nunca como riesgo de lesión",
+    "ML1 (estudio 20/11 17:09): mano de galope EXPERIMENTAL desde la IMU de la cincha (fase de balanceo/guiñada respecto al pico vertical, curvatura RTK como a priori) hasta validar con vídeo ≥ 120 fps; % de zancadas en mano incorrecta en curva y % de tiempo por mano, recta y curva por separado; sentido de la pista como campo y criterio de comparables; nunca como riesgo de lesión · PARCIAL en 2.0.0-dev54 (KB 1.45.0): mano.ml1 por sesión (curvas izquierda/derecha, recta, tiempo, sentido de la pista por opción, ficha o deducido) y estado.mano_galope en la historia (tendencia propia solo con el signo fijado, signo sugerido); falta validar con vídeo ≥ 120 fps y calibrar",
     "AU1 (estudio 20/11 18:09, KB 1.20.0): no citar fuentes con duplicado_de en reglas nuevas (usar la canónica) ni fuentes con acceso SIN_AUDITAR como base de un cambio de lógica hasta reclasificarlas; prueba futura que lo compruebe al empaquetar la KB [I]",
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
     "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); SO3 PARCIAL en 2.0.0-dev52 (estado.peso.crecimiento: desvío del potro frente a su tendencia propia de crecimiento, sin calibrar); faltan SO2 y calibrar",
@@ -7217,6 +7253,11 @@
       "version": "1.44.0",
       "fecha": "2026-12-08",
       "cambio": "GO2–GO4 IMPLEMENTADOS (motor 2.0.0-dev53, training 1.17.0): bloque estado.going; GO2 zancada a la velocidad de referencia con el going (índice 1–6) o la penetración medida como covariable (pendiente propia por mínimos cuadrados con ≥ 8 sesiones y ≥ 2 niveles, o prior de Morrice-West 2020 tabla 3 en césped), estado EXPLICADA_POR_GOING / PERSISTE_TRAS_AJUSTE; GO3 fuente del going (OFICIAL | JINETE | MEDIDO) y penetración en la ficha, aviso del 51 % y opción oficial_en_comparables para GO1; GO4 mejora de los últimos 600 m ≥ 0,20 m/s en firme frente a going bueno o más blando y carga en firme de 30 d; todo INFO sin calibrar; tabla 3 de Morrice-West 2020 leída en el manuscrito de autor (Firm 2 −0,005, Good 4 +0,047, Soft 5 +0,081, Soft 7 +0,293, Heavy 8 +0,442, Heavy 10 +0,642 zancadas/200 m frente a sintética; −1,134 por m/s); parámetro going_go2_go4; corregida la versión de la entrada del 07/12 (era 1.43.0)"
+    },
+    {
+      "version": "1.45.0",
+      "fecha": "2026-12-09",
+      "cambio": "ML1 PARCIAL (motor 2.0.0-dev54, training 1.18.0): bloque mano.ml1 en el análisis (mano de fuera por sentido de la curva, asimetría, recta en mano contraria, tiempo por mano, sentido de la pista OPCION/DEDUCIDO; opción sentido_pista) y estado.mano_galope en la historia (última sesión con signo fijado frente a la mediana de ≥ 3 comparables del mismo sentido, cambio ≥ 10 pp, signo sugerido desde las sesiones autocalibradas; ficha pista.sentido; opción mano_galope); todo INFO experimental sin calibrar. CORRECCIÓN de Parkes 2020 releído en texto completo: 18,6 % es sobre todas las zancadas; en curva 17,3 % (195/1.130) y en recta 20,5 % (164/801); parámetro mano_incorrecta_curva_fraccion 0,186 → 0,173 (solo contexto, no usado en el código)"
     }
   ]
 }

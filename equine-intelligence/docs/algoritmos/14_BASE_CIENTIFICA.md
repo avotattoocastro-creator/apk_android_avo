@@ -303,7 +303,8 @@ Detalle: `knowledge/estudios/2026-11-20_1610_aceleracion_tronco_cinetica_fc.md`.
   es ±0,15 m/s (TurfTrax, Spence 2008 [E-r]) y France Galop exige ≤ 25 cm de posición (Blache 2019 [E-r]). Las curvas y
   las aceleraciones degradan la velocidad GNSS (Parkes 2019 y Witte 2006 [E]). La longitud de zancada arrastra un error
   de ≈ 1–1,5 % [I], así que solo se compara por tramos de ≥ 100–200 m. Se propone GN1 [I].
-- **Mano de galope:** en curva, el 18,6 % de las zancadas va en mano incorrecta y el miembro interior pierde su mayor
+- **Mano de galope** (corregido en KB 1.45.0: el 18,6 % es sobre todas las zancadas; en curva 17,3 % y en recta
+  20,5 %): en curva, el 18,6 % de las zancadas va en mano incorrecta y el miembro interior pierde su mayor
   apoyo (Parkes 2020 [E]). En pistas antihorarias se fractura más la mano izquierda (RR 1,14, Peterson 2021 [E]). No hay
   ninguna exactitud publicada de detección con un solo sensor en el tronco: se propone ML1, experimental [I], y nunca
   como riesgo.
@@ -553,6 +554,14 @@ avisa del going oficial (51 %, Northrop 2024 [E]); GO4 marca la mejora de los ú
 Rosanowski 2018 [E]; corte [I]). Todo INFO; nunca cambia el estado ni predice lesiones. Se corrige la versión de la
 entrada del historial del 07/12 (1.43.0). Detalle en la ficha 12 (§ 5 quaterdecies) y en
 `knowledge/estudios/2026-12-08_motor_going_go2_go4.md`.
+
+## 3 quaterdecies. Mano de galope ML1 (KB-1 1.45.0, motor 2.0.0-dev54)
+Regla `MANO_GALOPE_ML1` (PARCIAL, [I], EXPERIMENTAL): `trabajo_pista.mano.ml1` reparte la mano de LEAD_V1 por sentido de
+la curva, recta y tiempo, con el sentido de la pista por opción, ficha o deducido; `estado.mano_galope` compara la última
+sesión con el signo fijado frente a la mediana de ≥ 3 comparables del mismo sentido (cambio ≥ 10 pp [I]) y sugiere el
+signo a fijar. Contexto [E] (no umbral): Parkes 2020, 17,3 % en curva y 20,5 % en recta en mano de fuera (corrección
+del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo de lesión. Detalle en la ficha 13,
+§ C bis, y en `knowledge/estudios/2026-12-09_motor_mano_galope_ml1.md`.
 
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se

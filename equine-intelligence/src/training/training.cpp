@@ -28,6 +28,24 @@ std::string q(const std::string& s) { return "\"" + json::escape(s) + "\""; }
 
 // Numbers that may be null in the analysis JSON.
 double nnum(const json::Value& v) { return v.type == json::Value::NUM ? v.n : kNaN; }
+// ML1 (TRAINING 1.18.0): mismo bloque «ml1» en el análisis (mano.ml1) y en el resumen (trabajo_pista.mano.ml1)
+void read_ml1(const json::Value& m, RaceSummary* R) {
+  if (m.type != json::Value::OBJ) return;
+  R->ml1_present = true;
+  R->ml1_cl_n = (int)m["curva_izquierda"]["zancadas"].num(0); R->ml1_cl_out = (int)m["curva_izquierda"]["mano_de_fuera"].num(0);
+  R->ml1_cr_n = (int)m["curva_derecha"]["zancadas"].num(0); R->ml1_cr_out = (int)m["curva_derecha"]["mano_de_fuera"].num(0);
+  R->ml1_st_left = (int)m["recta"]["zancadas_izquierda"].num(0); R->ml1_st_right = (int)m["recta"]["zancadas_derecha"].num(0);
+  R->ml1_time_left_pct = nnum(m["tiempo_izquierda_pct"]);
+  R->ml1_dir = m["sentido_pista"].str(); R->ml1_dir_source = m["sentido_fuente"].str();
+}
+std::string ml1_summary_json(const RaceSummary& R) {
+  if (!R.ml1_present) return "null";
+  std::ostringstream o;
+  o << "{\"curva_izquierda\":{\"zancadas\":" << R.ml1_cl_n << ",\"mano_de_fuera\":" << R.ml1_cl_out << "},\"curva_derecha\":{\"zancadas\":" << R.ml1_cr_n
+    << ",\"mano_de_fuera\":" << R.ml1_cr_out << "},\"recta\":{\"zancadas_izquierda\":" << R.ml1_st_left << ",\"zancadas_derecha\":" << R.ml1_st_right
+    << "},\"tiempo_izquierda_pct\":" << num(R.ml1_time_left_pct) << ",\"sentido_pista\":" << q(R.ml1_dir) << ",\"sentido_fuente\":" << q(R.ml1_dir_source) << "}";
+  return o.str();
+}
 
 int gait_index(const std::string& code) {
   if (code == "WALK" || code == "PASO") return 0;
@@ -281,6 +299,8 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     R.lead_left = (int)rc["mano"]["zancadas_izquierda"].num(0); R.lead_right = (int)rc["mano"]["zancadas_derecha"].num(0);
     R.lead_changes = (int)rc["mano"]["cambios"].num(0);
     R.wrong_lead_curve_pct = nnum(rc["mano"]["mano_de_fuera_en_curva_pct"]);
+    R.lead_sign = rc["mano"]["signo"].num(0); R.lead_agreement = nnum(rc["mano"]["acuerdo_curvas"]);
+    read_ml1(rc["mano"]["ml1"], &R);   // ML1 (TRAINING 1.18.0)
     R.vert_disp_m = nnum(rc["zancadas"]["desplazamiento_vertical_mediano_m"]);
     const json::Value& tr = rc["trabajos"];
     R.vmax = nnum(tr["v_max"]); R.best_200_s = nnum(tr["mejor_200m_s"]);
@@ -398,7 +418,7 @@ std::string training_summary_to_json(const SessionSummary& s) {
     << ",\"valoracion\":{\"rpe\":" << num(s.rpe) << ",\"estado\":" << q(s.state) << ",\"nota\":" << q(s.note) << "}"
     << ",\"pista\":{\"superficie\":" << q(s.surface) << ",\"estado\":" << q(s.track_state) << ",\"franja\":" << q(s.beach_band)
     << ",\"franja_origen\":" << q(s.beach_band.empty() ? "" : s.beach_band_auto ? "AUTO" : "MANUAL")
-    << ",\"going\":" << q(s.going) << ",\"going_fuente\":" << q(s.going_source) << ",\"penetracion\":" << num(s.penetration) << ",\"marea\":{\"hora\":" << q(s.tide_time) << ",\"tipo\":" << q(s.tide_type)
+    << ",\"sentido\":" << q(s.track_direction) << ",\"going\":" << q(s.going) << ",\"going_fuente\":" << q(s.going_source) << ",\"penetracion\":" << num(s.penetration) << ",\"marea\":{\"hora\":" << q(s.tide_time) << ",\"tipo\":" << q(s.tide_type)
     << ",\"nivel\":" << q(s.tide_level) << ",\"tendencia\":" << q(s.tide_trend) << ",\"altura_m\":" << num(s.tide_height_m) << "}"
     << ",\"franja_trabajo_pct\":" << num(s.beach_band_pct) << ",\"humedad_suelo_pct\":" << num(s.soil_moisture_pct)
     << ",\"lluvia_48h_mm\":" << num(s.rain_48h_mm) << ",\"nota_suelo\":" << q(s.ground_note)
@@ -415,7 +435,8 @@ std::string training_summary_to_json(const SessionSummary& s) {
     o << ",\"trabajo_pista\":{\"raza\":" << q(R.breed) << ",\"carga_vedba_g_min\":" << num(R.vedba_load_gmin) << ",\"vedba_galope_g\":" << num(R.vedba_gallop_g)
       << ",\"galope_girando_izquierda_s\":" << num(R.gallop_left_s) << ",\"galope_girando_derecha_s\":" << num(R.gallop_right_s)
       << ",\"mano\":{\"calibracion\":" << q(R.lead_calibration) << ",\"izquierda\":" << R.lead_left << ",\"derecha\":" << R.lead_right << ",\"cambios\":" << R.lead_changes
-      << ",\"mano_de_fuera_en_curva_pct\":" << num(R.wrong_lead_curve_pct) << "},\"trabajos\":" << R.efforts << ",\"trabajos_rapidos\":" << R.fast_efforts
+      << ",\"mano_de_fuera_en_curva_pct\":" << num(R.wrong_lead_curve_pct) << ",\"signo\":" << num(R.lead_sign) << ",\"acuerdo_curvas\":" << num(R.lead_agreement)
+      << ",\"ml1\":" << ml1_summary_json(R) << "},\"trabajos\":" << R.efforts << ",\"trabajos_rapidos\":" << R.fast_efforts
       << ",\"v_max\":" << num(R.vmax) << ",\"mejor_200m_s\":" << num(R.best_200_s) << ",\"distancia_rapida_m\":" << num(R.dist_fast_m)
       << ",\"distancia_galope_trabajo_m\":" << num(R.dist_work_m) << ",\"indice_caida_pct\":" << num(R.fatigue_pct)
       << ",\"v_ultimos_600m\":" << num(R.v_last_600);
@@ -502,6 +523,8 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     R.lead_calibration = rc["mano"]["calibracion"].str(); R.lead_left = (int)rc["mano"]["izquierda"].num(0);
     R.lead_right = (int)rc["mano"]["derecha"].num(0); R.lead_changes = (int)rc["mano"]["cambios"].num(0);
     R.wrong_lead_curve_pct = nnum(rc["mano"]["mano_de_fuera_en_curva_pct"]);
+    R.lead_sign = rc["mano"]["signo"].num(0); R.lead_agreement = nnum(rc["mano"]["acuerdo_curvas"]);
+    read_ml1(rc["mano"]["ml1"], &R);   // ML1 (TRAINING 1.18.0)
     R.efforts = (int)rc["trabajos"].num(0); R.fast_efforts = (int)rc["trabajos_rapidos"].num(0);
     R.vmax = nnum(rc["v_max"]); R.best_200_s = nnum(rc["mejor_200m_s"]); R.dist_fast_m = rc["distancia_rapida_m"].num(0);
     R.dist_work_m = rc["distancia_galope_trabajo_m"].num(0); R.fatigue_pct = nnum(rc["indice_caida_pct"]);
@@ -591,6 +614,7 @@ void training_read_field_sheet(const json::Value& x, SessionSummary* s) {
   number(p["humedad_suelo_pct"], 0, 60, "humedad del suelo", &s->soil_moisture_pct);
   number(p["lluvia_48h_mm"], 0, 500, "lluvia de 48 h", &s->rain_48h_mm);
   code(p["nota_suelo"], {"DURO", "NORMAL", "BLANDO", "PROFUNDO"}, "nota del suelo", &s->ground_note);
+  code(p["sentido"], {"ANTIHORARIO", "HORARIO"}, "sentido de la pista", &s->track_direction);   // ML1 (TRAINING 1.18.0)
   code(p["going"], {"FIRME", "BUENO_FIRME", "BUENO", "BUENO_BLANDO", "BLANDO", "PESADO"}, "going", &s->going);
   code(p["going_fuente"], {"OFICIAL", "JINETE", "MEDIDO"}, "fuente del going", &s->going_source);   // GO3 (TRAINING 1.17.0)
   number(p["penetracion"], 0, 30, "penetración del suelo", &s->penetration);                         // GO2/GO3: nunca la cizalla
@@ -1106,6 +1130,33 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
     } else { if (err) *err = "«persistencia» debe ser true/false o un objeto"; return false; }
+  }
+  // ML1 (TRAINING 1.18.0): «mano_galope»: true/false o un objeto.
+  if (v.has("mano_galope")) {
+    const json::Value& k = v["mano_galope"];
+    auto& L = c->lead;
+    if (k.type == json::Value::BOOL) L.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      L.enabled = k["activo"].boolean(true);
+      L.only_fixed_sign = k["solo_signo_fijo"].boolean(true);
+      struct I { const char* k; int* p; int lo, hi; };
+      const I ki[] = {{"dias_ventana", &L.window_days, 14, 730}, {"zancadas_curva_min", &L.min_curve_strides, 4, 500},
+                      {"comparables_min", &L.min_comparables, 2, 20}, {"sesiones_signo_min", &L.sign_min_sessions, 2, 20}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: mano_galope.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"cambio_pp", &L.delta_pp, 1, 50}, {"consistencia_signo_min", &L.sign_min_consistency, 0.5, 1}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: mano_galope.") + d.k; return false; }
+        *d.p = x.n;
+      }
+    } else { if (err) *err = "«mano_galope» debe ser true/false o un objeto"; return false; }
   }
   // GO2–GO4 (TRAINING 1.17.0): «going»: true/false o un objeto.
   if (v.has("going")) {
@@ -1774,6 +1825,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
     r.persist = training_persistence(ok, r.reference_day, r.days_since_last, a9, r.weight, c);   // NV1 y SO1 (TRAINING 1.15.0)
   }
   r.going = training_going(ok, r.reference_day, r.days_since_last, c);   // GO2–GO4 (TRAINING 1.17.0)
+  r.lead = training_lead_trend(ok, r.reference_day, c);                  // ML1 (TRAINING 1.18.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1918,6 +1970,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"indice_tendinoso\":" << training_tendon_index_json(r.tendon, c);
   o << ",\"persistencia\":" << training_persistence_json(r.persist, c);
   o << ",\"going\":" << training_going_json(r.going, c);
+  o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";

@@ -54,6 +54,47 @@ Bloque `trabajo_pista` del JSON `avo-equine-analysis`. Opciones de `avo_eq_analy
 - Se suaviza por mayoría de 5 zancadas, y una mano tiene que durar al menos 3 zancadas. Se dan los cambios de mano (eventos `CAMBIO_DE_MANO`) y el porcentaje de mano de fuera en curva.
 - **Límite:** con la autocalibración, un caballo que galopa siempre por fuera en las curvas sale «por dentro». La prueba `lead_sign_option` lo documenta.
 
+## C bis. Mano por sentido de la curva y tendencia propia (ML1, motor 2.0.0-dev54, KB-1 1.45.0, EXPERIMENTAL)
+**Por sesión** (`trabajo_pista.mano.ml1`, código `src/racing/lead_ml1.cpp`), con las zancadas ya clasificadas por LEAD_V1:
+- **Curvas por sentido:** una zancada en curva con giro > 0 es de curva a izquierda (mano de dentro IZQUIERDA); con giro
+  < 0, de curva a derecha. % mano de fuera = zancadas en la mano contraria / zancadas con mano conocida, por sentido y
+  total. **Asimetría** = % fuera en curvas izquierdas − % fuera en curvas derechas (pp).
+- **Recta:** zancadas por mano y **% en la mano contraria** a la de dentro de la pista (derecha en antihoraria).
+- **Tiempo por mano:** suma de la duración de las zancadas de cada mano.
+- **Sentido de la pista:** opción `sentido_pista` (OPCION); si no, DEDUCIDO cuando ≥ 70 % [I] de los grados girados en
+  galope (≥ 180° [I]) van a una mano (izquierda → ANTIHORARIO). En la historia manda la ficha (`pista.sentido`).
+- **Apto para la tendencia** solo con el signo fijado (OPCION): con la autocalibración CURVAS el signo se elige para que
+  coincida con la mano de dentro en ≥ 65 %, así que el % de mano de fuera queda acotado (≤ 35 %) por construcción.
+
+**En la historia** (`estado.mano_galope`, `src/training/lead.cpp`): la última sesión apta (signo fijado, ≥ 12 zancadas
+en curva con mano conocida [I]) frente a la **mediana** de sus comparables anteriores en 120 d [I] (mismo sentido de
+pista, también aptas; ≥ 3 [I]). Cambio = último − mediana; con |cambio| ≥ 10 pp [I, sin calibrar] se anota
+MAS_MANO_DE_FUERA o MENOS_MANO_DE_FUERA; si no, SIN_CAMBIO. También la asimetría frente a su mediana. Con sesiones
+autocalibradas se da el **signo sugerido** (≥ 3 sesiones [I] con ≥ 80 % [I] del mismo signo) para fijarlo tras
+confirmarlo con vídeo. Siempre INFO: nunca cambia el estado ni es un riesgo de lesión.
+
+| Parámetro (opción `mano_galope`) | Defecto | Etiqueta |
+|---|---|---|
+| `dias_ventana` | 120 | [I] |
+| `zancadas_curva_min` | 12 | [I] (= LEAD_V1) |
+| `comparables_min` | 3 | [I] |
+| `cambio_pp` | 10 | [I] sin calibrar |
+| `solo_signo_fijo` | true | [I] |
+| `sesiones_signo_min` / `consistencia_signo_min` | 3 / 0,80 | [I] |
+| `sentido_fraccion_min` / `sentido_grados_min` (análisis) | 0,70 / 180° | [I] |
+
+Contexto (no umbral): Parkes 2020 [E], 7 PSI en pista antihoraria a 6,0–13,7 m/s: mano de fuera en 195 de 1.130
+zancadas en curva (**17,3 %**) y 164 de 801 en recta (**20,5 %**); 18,6 % sobre el total.
+
+**Ejemplo numérico** (prueba `lead_ml1.history_trend_by_hand`): comparables antihorarias con signo fijado al 20 %,
+25 % y 30 % (mediana 25 %); una sesión horaria (90 %) y otra autocalibrada (5 %) no cuentan. Última: 40 % → cambio
++15 pp ≥ 10 → MAS_MANO_DE_FUERA. Por sesión (`lead_ml1.session_split_by_hand`): curvas izquierdas 2 de 10 fuera (20 %),
+derechas 2 de 5 (40 %) → total 26,7 %, asimetría −20 pp; recta 4 izquierda / 2 derecha → contraria 33,3 % en
+antihoraria; tiempo 7 s / 3,5 s → 66,7 % a la izquierda.
+
+**Falta:** validar LEAD_V1 con vídeo ≥ 120 fps, calibrar el corte de 10 pp y mostrarlo en las apps
+(`docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, § 6 sexdecies).
+
 ## D. Trabajos del entrenamiento (`EFFORT_V1`, solo GNSS)
 - Un trabajo es un tramo con velocidad ≥ v_trabajo, que admite bajadas de hasta 3 s y dura al menos 10 s. Es `TRABAJO_RAPIDO` si la máxima llega a v_rápido; si no, es `GALOPE_TRABAJO`.
 - De cada trabajo se calcula:
