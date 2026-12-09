@@ -495,6 +495,7 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       }
       if (curve_known) r.wrong_lead_curve_pct = 100.0 * wrong / curve_known;
     }
+    r.ml1 = racing_lead_ml1(r.strides, r.turns_gait[2], r.lead_calibration, c);   // ML1 (KB 1.45.0)
 
     // ================================================================ E. girth events (experimental)
     {
@@ -820,7 +821,7 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
   o << "]}";
   o << ",\"mano\":{\"algoritmo\":\"LEAD_V1\",\"experimental\":true,\"calibracion\":" << q(r.lead_calibration) << ",\"signo\":" << num(r.lead_sign_used) << ",\"acuerdo_curvas\":" << num(r.lead_agreement)
     << ",\"zancadas_izquierda\":" << r.lead_left << ",\"zancadas_derecha\":" << r.lead_right << ",\"cambios\":" << r.lead_changes
-    << ",\"mano_de_fuera_en_curva_pct\":" << num(r.wrong_lead_curve_pct) << "}";
+    << ",\"mano_de_fuera_en_curva_pct\":" << num(r.wrong_lead_curve_pct) << ",\"ml1\":" << racing_lead_ml1_json(r.ml1, c) << "}";
   auto effort_json = [&](const std::vector<Effort>& list) {
   for (size_t i = 0; i < list.size(); i++) {
     const Effort& e = list[i];

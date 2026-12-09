@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.17.0";  // 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.18.0";  // 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -290,6 +290,21 @@ struct TrainingConfig {
     int go4_days = 30;                 // GO4: ventana de la carga en firme [I]
     int go4_min_comparables = 3;       // GO4: trabajos no firmes mínimos para comparar [I]
   } going;
+  // ML1 (TRAINING 1.18.0, KB 1.45.0): mano de galope EXPERIMENTAL en la historia. % de zancadas en mano de fuera en curva
+  // (por sentido de la curva) de la última sesión frente a la mediana de sus comparables (mismo sentido de pista, signo
+  // de la mano fijado), y signo sugerido a partir de las sesiones autocalibradas. Sin validar con vídeo ≥ 120 fps: INFO,
+  // nunca cambia el estado ni es un riesgo de lesión. Contexto (no umbral): Parkes 2020 [E], 17,3 % en curva y 20,5 % en
+  // recta en mano de fuera (7 PSI, pista antihoraria).
+  struct Lead {
+    bool enabled = true;
+    int window_days = 120;             // ventana de las sesiones comparables [I]
+    int min_curve_strides = 12;        // zancadas en curva con mano conocida para que una sesión cuente [I] (= LEAD_V1)
+    int min_comparables = 3;           // comparables anteriores para la línea base [I]
+    double delta_pp = 10.0;            // cambio de % de mano de fuera en curva que se anota [I] sin calibrar
+    bool only_fixed_sign = true;       // solo sesiones con el signo fijado (OPCION) [I]: con CURVAS el % está acotado
+    int sign_min_sessions = 3;         // sesiones CURVAS para sugerir un signo [I]
+    double sign_min_consistency = 0.80;   // fracción mínima de sesiones con el mismo signo para sugerirlo [I]
+  } lead;
 };
 
 // Métricas de un aire dentro de una sesión. NaN = no disponible.
@@ -308,6 +323,12 @@ struct RaceSummary {
   int lead_left = 0, lead_right = 0, lead_changes = 0;
   double wrong_lead_curve_pct = NAN;
   std::string lead_calibration;
+  double lead_sign = 0, lead_agreement = NAN;   // signo aplicado y acuerdo en curvas (LEAD_V1)
+  // ML1 (TRAINING 1.18.0, KB 1.45.0): bloque «mano.ml1» del análisis; ml1_present = false en análisis anteriores
+  bool ml1_present = false;
+  int ml1_cl_n = 0, ml1_cl_out = 0, ml1_cr_n = 0, ml1_cr_out = 0, ml1_st_left = 0, ml1_st_right = 0;
+  double ml1_time_left_pct = NAN;
+  std::string ml1_dir, ml1_dir_source;           // ANTIHORARIO | HORARIO ; OPCION | DEDUCIDO
   int efforts = 0, fast_efforts = 0;
   double vmax = NAN, best_200_s = NAN, dist_fast_m = 0, dist_work_m = 0;
   double fatigue_pct = NAN;                     // del trabajo con mayor velocidad
@@ -379,6 +400,7 @@ struct SessionSummary {
   // Ficha de campo (TRAINING 1.1.0, todo opcional; la app la pasa en «extra»). Vacío / NaN = sin anotar.
   std::string session_type;   // TRABAJO | TRABAJO_REFERENCIA_1000 | CARRERA | TRIAL | DESCANSO_ACTIVO
   std::string beach_band;     // franja de playa: ORILLA_FIRME | HUMEDA_PROFUNDA | SECA_PROFUNDA | TRANSICION
+  std::string track_direction;   // ML1 (TRAINING 1.18.0): sentido de la pista de la ficha (pista.sentido): ANTIHORARIO | HORARIO
   std::string going;          // FIRME | BUENO_FIRME | BUENO | BUENO_BLANDO | BLANDO | PESADO
   std::string going_source;   // GO3 (TRAINING 1.17.0): OFICIAL | JINETE | MEDIDO ("" = sin anotar)
   double penetration = NAN;   // GO2/GO3: penetración del penetrómetro o del GoingStick (nunca la cizalla); NaN = sin medir
@@ -811,6 +833,30 @@ PersistenceStatus training_persistence(const std::vector<SessionSummary>& ok, lo
                                        const BodyWeightStatus& w, const TrainingConfig& c);
 std::string training_persistence_json(const PersistenceStatus& p, const TrainingConfig& c);
 
+// ML1 (TRAINING 1.18.0, KB 1.45.0): mano de galope experimental en la historia. Informativo y sin validar.
+struct LeadSessionStat {
+  std::string id, date, direction, direction_source, calibration;
+  int curve_n = 0, curve_left_n = 0, curve_right_n = 0;
+  double outside_pct = NAN, outside_left_pct = NAN, outside_right_pct = NAN, asym_pp = NAN;
+  double straight_counter_pct = NAN, time_left_pct = NAN;
+  bool trend_ok = false;
+};
+struct LeadTrendStatus {
+  bool enabled = true;
+  bool has_last = false;
+  LeadSessionStat last;
+  std::string state = "SIN_DATOS";    // SIN_DATOS | NO_APTA | SIN_LINEA_BASE | SIN_CAMBIO | MAS_MANO_DE_FUERA | MENOS_MANO_DE_FUERA
+  int comparables = 0;
+  double baseline_outside_pct = NAN, baseline_asym_pp = NAN, change_pp = NAN, change_asym_pp = NAN;
+  int sign_sessions = 0; double suggested_sign = 0, sign_consistency = NAN;
+  std::string text;
+  std::vector<std::string> notes;
+};
+// Sentido de la pista de una sesión: la ficha (pista.sentido) manda sobre el del análisis. "" = desconocido.
+std::string training_lead_direction(const SessionSummary& s, std::string* source);
+LeadTrendStatus training_lead_trend(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_lead_trend_json(const LeadTrendStatus& l, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -900,6 +946,7 @@ struct TrainingResult {
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
   PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
   TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
+  LeadTrendStatus lead;                             // ML1: mano de galope experimental (TRAINING 1.18.0)
   PersistenceStatus persist;                        // NV1 y SO1 con comportamiento (TRAINING 1.15.0)
   GoingStatus going;                                // GO2–GO4: going y estado del terreno (TRAINING 1.17.0)
   std::string level = "NORMAL";

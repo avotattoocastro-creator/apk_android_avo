@@ -119,6 +119,9 @@ struct HorseHistoryView: View {
         if r.going.available {
             GoingCard(going: r.going)
         }
+        if r.manoGalope.available {
+            LeadCard(lead: r.manoGalope)
+        }
         if r.sesiones.isEmpty {
             AvoCard { AvoNoData(text: "Sin sesiones con fecha y resumen para este caballo") }
         } else {

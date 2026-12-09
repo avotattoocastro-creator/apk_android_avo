@@ -213,6 +213,27 @@ EXPLICADA_POR_GOING | PERSISTE_TRAS_AJUSTE | SIN_CAIDA | SIN_MODELO | SIN_DATOS,
 `metros_rapidos_firme`, `fraccion_firme`}, `texto`, `evidencia`}; `notas` y `nota`. Los campos sin dato salen `null`.
 Ficha 12, § 5 quaterdecies.
 
+**Motor 2.0.0-dev54 (análisis) y Training 1.18.0 (historia), ML1:** `trabajo_pista.mano` añade `ml1` {`regla` ML1,
+`experimental: true`, `validado: false`, `curva_izquierda` y `curva_derecha` {`zancadas`, `mano_de_fuera`,
+`mano_de_fuera_pct`}, `curva_mano_de_fuera_pct`, `asimetria_curvas_pp` (izquierda − derecha), `recta`
+{`zancadas_izquierda`, `zancadas_derecha`, `izquierda_pct`, `mano_contraria_pct`}, `tiempo_izquierda_s`,
+`tiempo_derecha_s`, `tiempo_izquierda_pct`, `sentido_pista` ANTIHORARIO | HORARIO | `null`, `sentido_fuente` OPCION |
+DEDUCIDO | `null`, `giro_galope_izquierda_fraccion`, `apto_tendencia` (solo con el signo fijado), `parametros`,
+`etiquetas`, `texto`}. Opción nueva del análisis `sentido_pista` ("ANTIHORARIO" | "HORARIO" | ""). El resumen de sesión
+añade en `trabajo_pista.mano` `signo`, `acuerdo_curvas` y `ml1` (recuentos, `tiempo_izquierda_pct`, `sentido_pista`,
+`sentido_fuente`; `null` en análisis anteriores) y en `pista` `sentido` (ficha `pista.sentido`, que manda). Opción nueva
+de la historia `mano_galope` (true/false u objeto: `activo`, `dias_ventana`, `zancadas_curva_min`, `comparables_min`,
+`cambio_pp`, `solo_signo_fijo`, `sesiones_signo_min`, `consistencia_signo_min`). La historia añade
+`estado.mano_galope`: `regla` ML1, `activo`, `experimental`, `validado: false`, `nivel` INFO, `estado` SIN_DATOS |
+NO_APTA | SIN_LINEA_BASE | SIN_CAMBIO | MAS_MANO_DE_FUERA | MENOS_MANO_DE_FUERA | DESACTIVADO, `ultima` {`sesion`,
+`fecha`, `sentido_pista`, `sentido_fuente` FICHA | OPCION | DEDUCIDO, `calibracion`, `zancadas_curva`,
+`zancadas_curva_izquierda`, `zancadas_curva_derecha`, `mano_de_fuera_curva_pct`, `mano_de_fuera_curva_izquierda_pct`,
+`mano_de_fuera_curva_derecha_pct`, `asimetria_curvas_pp`, `recta_mano_contraria_pct`, `tiempo_izquierda_pct`,
+`apta_tendencia`} o `null`, `comparables`, `linea_base_mano_de_fuera_curva_pct`, `cambio_pp`, `linea_base_asimetria_pp`,
+`cambio_asimetria_pp`, `signo_sugerido` (+1 | −1 | `null`), `sesiones_autocalibradas`, `consistencia_signo`,
+`criterio_comparables`, `referencia` (Parkes 2020, solo contexto), `parametros`, `etiquetas`, `texto`, `notas`,
+`evidencia` y `nota`. Nunca cambia el estado. Ficha 13, § C bis.
+
 **Training 1.16.0 (motor 2.0.0-dev52):** `estado.peso.reglas` incluye SO3. `estado.peso.parametros` añade
 `crecimiento` (bool), `crecimiento_edad_max_anos`, `crecimiento_dias_ajuste`, `crecimiento_dias_hueco`,
 `crecimiento_min_pesajes`, `crecimiento_min_dias` y `crecimiento_max_extrapolacion_dias` (con sus `etiquetas`, más

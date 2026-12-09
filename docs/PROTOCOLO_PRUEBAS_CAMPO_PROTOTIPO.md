@@ -301,6 +301,19 @@ calibrarlo con la espalda RTK y la cincha del PROTOTIPO:
 - Anotar a la vez la nota del jinete y cualquier cojera o cansancio, para ver cuántas caídas de zancada «explicadas
   por el going» eran de verdad fatiga y cuántas mejoras en firme se mantienen en going bueno.
 
+## 6 sexdecies. Mano de galope en curva (ML1, motor 2.0.0-dev54)
+La mano sale de la cincha (LEAD_V1) y **no está validada**: ninguna fuente publica la exactitud de la detección con un
+solo sensor en el tronco. La tendencia propia (`estado.mano_galope`) y el corte de 10 pp están **sin calibrar**. Para
+validarla con el PROTOTIPO (XIAO ESP32-C6 + BNO085 en la cincha y espalda RTK):
+- Grabar **vídeo a ≥ 120 fps** de lado en al menos 3 sesiones de galope con curvas en los dos sentidos y anotar a mano
+  la mano de cada zancada (≥ 300 zancadas en curva y ≥ 300 en recta por caballo); comparar zancada a zancada con
+  `zancadas.lista[].mano` y calcular exactitud, sensibilidad por mano y acierto en los cambios.
+- Con una sesión etiquetada, **fijar el signo** (`signo_mano`, o el `signo_sugerido` de la historia confirmado con el
+  vídeo) y usarlo en todas las sesiones de ese caballo y esa cincha: sin signo fijado no hay tendencia.
+- Anotar en la ficha el **sentido de la pista** (`pista.sentido`: ANTIHORARIO u HORARIO); si no, se deduce de los giros.
+- Repetir el mismo trabajo en la misma pista y sentido (≥ 6 sesiones) para medir la variación habitual del % de mano
+  de fuera en curva y fijar el corte del cambio (hoy 10 pp [I]).
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

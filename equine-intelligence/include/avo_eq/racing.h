@@ -76,6 +76,10 @@ struct RacingConfig {
   double lead_min_corr = 0.15;       // |rasgo| mínimo para decidir la mano de una zancada
   double lead_min_agreement = 0.65;  // autocalibración: acuerdo mínimo con la mano de dentro en curvas
   int lead_min_curve_strides = 12;
+  // ML1 (KB 1.45.0): mano de galope por sentido de la curva, recta y tiempo, y sentido de la pista. EXPERIMENTAL [I].
+  std::string track_direction;       // opción «sentido_pista»: ANTIHORARIO | HORARIO | "" (deducir de los giros en galope)
+  double ml1_dir_min_share = 0.70;   // fracción mínima de los grados girados en galope hacia una mano para deducir el sentido [I]
+  double ml1_dir_min_deg = 180.0;    // grados mínimos girados en galope (media vuelta) para deducirlo [I]
   double event_k = 6.0;              // eventos: pico por encima de mediana + k·MAD de los picos de zancada
   double event_min_g = 1.5;          // y por encima de este valor absoluto (g)
   double walk_speed = 2.2;           // m/s: recuperación = hasta volver al paso (por debajo de esto)…
@@ -104,6 +108,26 @@ struct Stride {
 };
 
 struct TurnStats { double left_s = 0, right_s = 0, left_deg = 0, right_deg = 0; };
+
+// ML1 (KB 1.45.0, motor 2.0.0-dev54): reparto de la mano de galope (LEAD_V1) por sentido de la curva, en recta y en
+// tiempo, y sentido de la pista. EXPERIMENTAL [I]: sin validar con vídeo ≥ 120 fps; nunca un riesgo de lesión. Con la
+// autocalibración en curvas (CURVAS) el % de mano de fuera queda acotado por construcción (≤ 1 − acuerdo mínimo), así que
+// solo es apto para la tendencia con el signo fijado (OPCION).
+struct LeadMl1 {
+  int curve_left_known = 0, curve_left_outside = 0;    // curvas a izquierda (giro +): mano de fuera = DERECHA
+  int curve_right_known = 0, curve_right_outside = 0;  // curvas a derecha (giro −): mano de fuera = IZQUIERDA
+  int straight_left = 0, straight_right = 0;           // zancadas en recta con mano conocida
+  double time_left_s = 0, time_right_s = 0;            // suma de la duración de las zancadas por mano
+  double curve_left_outside_pct = NAN, curve_right_outside_pct = NAN, curve_outside_pct = NAN;
+  double outside_asym_pp = NAN;                        // % fuera en curvas izquierdas − % fuera en curvas derechas
+  double straight_left_pct = NAN, time_left_pct = NAN;
+  double straight_counter_pct = NAN;                   // % de zancadas en recta en la mano contraria a la de dentro de la pista
+  std::string track_direction;                         // ANTIHORARIO | HORARIO | "" (desconocido)
+  std::string track_direction_source;                  // OPCION | DEDUCIDO | ""
+  double turn_share_left = NAN;                        // fracción de los grados girados en galope a la izquierda
+  bool trend_ok = false;                               // signo fijado (OPCION): apto para la tendencia
+  std::string calibration;                             // calibración de LEAD_V1 usada (CURVAS | OPCION | SIN_CALIBRAR)
+};
 
 struct Sectional { double from_m = 0, to_m = 0, time_s = NAN, speed = NAN; };
 struct BestSplit { double distance_m = 0, time_s = NAN, t0 = NAN; };
@@ -168,6 +192,7 @@ struct RacingResult {
   double lead_agreement = NAN;       // acuerdo con la mano de dentro en curvas (autocalibración)
   int lead_left = 0, lead_right = 0, lead_changes = 0;
   double wrong_lead_curve_pct = NAN; // zancadas en curva con la mano de fuera
+  LeadMl1 ml1;                       // ML1 (KB 1.45.0): por sentido de la curva, recta, tiempo y sentido de la pista
   // D. trabajos
   std::vector<Effort> efforts;
   double best_200_s = NAN, vmax = NAN, dist_fast_m = 0, dist_work_m = 0;
@@ -201,5 +226,9 @@ struct RacingResult {
 RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& imu, const ClockMap girth_to_gnss[3],
                             const GaitResult& gait, uint8_t imu_units, const RacingConfig& c, double itow0_ms = NAN);
 std::string racing_json(const RacingResult& r, const RacingConfig& c);
+// ML1 (KB 1.45.0): reparto de la mano a partir de las zancadas ya clasificadas por LEAD_V1 y de los giros en galope.
+LeadMl1 racing_lead_ml1(const std::vector<Stride>& strides, const TurnStats& gallop_turns, const std::string& calibration,
+                        const RacingConfig& c);
+std::string racing_lead_ml1_json(const LeadMl1& m, const RacingConfig& c);
 
 }  // namespace avoeq
