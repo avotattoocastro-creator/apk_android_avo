@@ -189,6 +189,25 @@ void fill_effort(Effort* E, const Track& T, const RacingResult& r, const RacingC
     if (s.speed >= c.breed.work_speed) { sv.push_back(s.speed); sf.push_back(s.freq_hz); sl.push_back(s.length_m); }
   }
   e.sf_at_vmax = median_of(sfx); e.sl_at_vmax = median_of(slx);
+  // STRIDE_V2: longitud media por tramos de zancadas seguidas = distancia RTK del tramo / nº de zancadas. Solo pesan
+  // los extremos del tramo (error de reloj de la IMU de ~10 ms en cada punta), así que el error se reparte entre todas.
+  {
+    double dist_sum = 0; int n_sum = 0, run_n = 0; double run_d0 = kNaN, run_d1 = kNaN, prev_t1 = -1e9;
+    auto close_run = [&]() {
+      if (run_n >= c.stride_run_min && !std::isnan(run_d0) && !std::isnan(run_d1) && run_d1 > run_d0) { dist_sum += run_d1 - run_d0; n_sum += run_n; }
+      run_n = 0; run_d0 = kNaN; run_d1 = kNaN;
+    };
+    for (const auto& s : r.strides) {
+      double tm = 0.5 * (s.t0 + s.t1);
+      if (tm < e.t0 || tm > e.t1) continue;
+      bool ok = !std::isnan(s.d0) && !std::isnan(s.d1) && !std::isnan(s.length_m);
+      if (!ok || s.t0 - prev_t1 > 0.05) close_run();
+      if (ok) { if (run_n == 0) run_d0 = s.d0; run_d1 = s.d1; run_n++; prev_t1 = s.t1; }
+    }
+    close_run();
+    e.sl_mean_runs = n_sum > 0 ? dist_sum / n_sum : kNaN;
+    e.sl_runs_strides = n_sum;
+  }
   e.sf_max = pct(sft, 0.95); e.sl_max = pct(slt, 0.95);
   if (sv.size() >= 8) {
     double vmin = *std::min_element(sv.begin(), sv.end()), vmx = *std::max_element(sv.begin(), sv.end());
@@ -421,11 +440,17 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
                 s.vert_disp_m = hi - lo;
               }
               s.lat_feature = corr(lat_bp.data() + a0, av_bp.data() + a0, m);
+              // STRIDE_V2 (10/12/2026): la longitud es la DISTANCIA RTK recorrida entre las dos marcas de la IMU
+              // (distancia acumulada interpolada en t0 y t1), no velocidad × duración. El RTK (8 Hz) no tiene un punto
+              // en cada zancada, pero la distancia interpolada entre puntos de cm no arrastra el error de la velocidad.
+              double d0 = interp(g.t, g.dist, s.t0), d1 = interp(g.t, g.dist, s.t1);
               double v0 = interp(g.t, g.speed, s.t0), v1 = interp(g.t, g.speed, s.t1);
-              if (!std::isnan(v0) && !std::isnan(v1)) {
-                s.speed = 0.5 * (v0 + v1); s.length_m = s.speed * dur;
-                if (s.length_m < c.breed.sl_min || s.length_m > c.breed.sl_max) s.length_m = kNaN;
+              if (!std::isnan(d0) && !std::isnan(d1) && d1 > d0) {
+                s.length_m = d1 - d0; s.speed = s.length_m / dur; s.d0 = d0; s.d1 = d1;
+              } else if (!std::isnan(v0) && !std::isnan(v1)) {
+                s.speed = 0.5 * (v0 + v1); s.length_m = s.speed * dur;   // sin distancia: como STRIDE_V1
               }
+              if (!std::isnan(s.length_m) && (s.length_m < c.breed.sl_min || s.length_m > c.breed.sl_max)) s.length_m = kNaN;
               s.in_curve = std::fabs(s.yaw_deg_s) >= c.turn_min_deg_s;
               r.strides.push_back(s);
             }
@@ -809,7 +834,7 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
   // strides summary + list
   std::vector<double> f, l, vd, vp;
   for (const auto& s : r.strides) { f.push_back(s.freq_hz); l.push_back(s.length_m); vd.push_back(s.vert_disp_m); vp.push_back(s.vert_peak_g); }
-  o << ",\"zancadas\":{\"algoritmo\":\"STRIDE_V1\",\"n\":" << r.strides.size() << ",\"frecuencia_mediana_hz\":" << num(median_of(f))
+  o << ",\"zancadas\":{\"algoritmo\":\"STRIDE_V2\",\"n\":" << r.strides.size() << ",\"frecuencia_mediana_hz\":" << num(median_of(f))
     << ",\"longitud_mediana_m\":" << num(median_of(l)) << ",\"desplazamiento_vertical_mediano_m\":" << num(median_of(vd))
     << ",\"pico_vertical_mediano_g\":" << num(median_of(vp)) << ",\"lista\":[";
   for (size_t i = 0; i < r.strides.size(); i++) {
@@ -837,7 +862,7 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
       o << (k ? "," : "") << "{\"desde_m\":" << num(e.sectionals[k].from_m) << ",\"hasta_m\":" << num(e.sectionals[k].to_m) << ",\"tiempo_s\":" << num(e.sectionals[k].time_s) << ",\"v\":" << num(e.sectionals[k].speed) << "}";
     o << "],\"mejores\":[";
     for (size_t k = 0; k < e.best.size(); k++) o << (k ? "," : "") << "{\"distancia_m\":" << num(e.best[k].distance_m) << ",\"tiempo_s\":" << num(e.best[k].time_s) << ",\"t0\":" << num(e.best[k].t0) << "}";
-    o << "],\"zancadas\":" << e.strides << ",\"f_en_v_max_hz\":" << num(e.sf_at_vmax) << ",\"l_en_v_max_m\":" << num(e.sl_at_vmax) << ",\"f_max_hz\":" << num(e.sf_max)
+    o << "],\"zancadas\":" << e.strides << ",\"f_en_v_max_hz\":" << num(e.sf_at_vmax) << ",\"l_en_v_max_m\":" << num(e.sl_at_vmax) << ",\"l_media_tramos_m\":" << num(e.sl_mean_runs) << ",\"zancadas_tramos\":" << e.sl_runs_strides << ",\"f_max_hz\":" << num(e.sf_max)
       << ",\"l_max_m\":" << num(e.sl_max) << ",\"ajuste_f\":{\"a\":" << num(e.sf_icpt) << ",\"b\":" << num(e.sf_slope) << ",\"r\":" << num(e.fit_r_sf) << "},\"ajuste_l\":{\"a\":"
       << num(e.sl_icpt) << ",\"b\":" << num(e.sl_slope) << "},\"referencia\":[";
     for (int k = 0; k < 2; k++) o << (k ? "," : "") << "{\"v\":" << num(c.breed.ref_speed[k]) << ",\"f_hz\":" << num(e.sf_ref[k]) << ",\"l_m\":" << num(e.sl_ref[k]) << "}";

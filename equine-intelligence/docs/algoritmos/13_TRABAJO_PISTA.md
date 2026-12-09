@@ -44,7 +44,19 @@ Bloque `trabajo_pista` del JSON `avo-equine-analysis`. Opciones de `avo_eq_analy
    - **desplazamiento vertical del tronco**: doble integración dentro de la zancada, quitando la media y la tendencia; se da pico a pico;
    - VeDBA y giro medio;
    - **rasgo lateral**: correlación lateral/vertical, entre 0,5 y 8 Hz;
-   - velocidad GNSS y **longitud** = velocidad × duración (anulada si sale del rango plausible).
+   - **longitud (STRIDE_V2, motor 2.0.0-dev55):** distancia RTK acumulada interpolada en el final de la zancada menos la
+     del principio (`d1 − d0`); la velocidad de la zancada es esa longitud entre la duración. Sin distancia, como STRIDE_V1
+     (velocidad media de los extremos × duración). Se anula si sale del rango plausible.
+4. **Longitud media por tramos (STRIDE_V2):** en cada trabajo, los tramos de ≥ 8 zancadas seguidas [I] (sin huecos de más
+   de 50 ms) dan distancia RTK del tramo / nº de zancadas (`l_media_tramos_m`, `zancadas_tramos`). Solo cuentan las dos
+   puntas de cada tramo, así que el error de reloj de la IMU (~10 ms a 100 Hz) se reparte entre todas las zancadas: a 16 m/s
+   y 10 zancadas (~70 m), ±16 cm en total, unos ±1,6 cm por zancada, más el error de posición RTK (cm).
+
+**Por qué la distancia y no la velocidad.** La espalda da posiciones RTK a 8 Hz (por defecto) y un PSI a 16–17 m/s da unas
+2,3–2,5 zancadas por segundo: hay 3–4 puntos por zancada, nunca uno justo en cada marca de la IMU. La posición entre dos
+puntos se interpola; como la velocidad dentro de una zancada oscila poco y el error de interpolación se compensa de una
+zancada a la siguiente, la media por tramos es la cifra fiable. La longitud de **cada** zancada suelta es menos precisa.
+**Falta:** validar con vídeo a 240 fps y conos cada 10 m (o huellas medidas con cinta) y comprobar el reloj común IMU–GNSS.
 
 ## C. Mano de galope (`LEAD_V1`, EXPERIMENTAL)
 - Galopar a una mano o a la otra es una imagen especular. La vertical no cambia y la lateral cambia de signo, así que el rasgo lateral cambia de signo con la mano.

@@ -173,6 +173,29 @@ EQ_TEST(pista, race_session_psi) {
   CHECK(r.saturated_samples == 0);
 }
 
+EQ_TEST(pista, stride_v2_rtk_distance) {
+  // STRIDE_V2: la longitud de cada zancada es la distancia RTK interpolada entre las dos marcas de la IMU. El GNSS
+  // simulado va a menos puntos por segundo que zancadas; aun así, a 17 m/s la zancada sale cerca de v / f.
+  Session s = race_session(140, 1);
+  Analysis a = analyse(s, psi());
+  const RacingResult& r = a.racing;
+  const Stride* s50 = stride_at(r, 50);
+  CHECK(s50 && !std::isnan(s50->d0) && !std::isnan(s50->d1));
+  if (s50) {
+    CHECK_NEAR(s50->length_m, s50->d1 - s50->d0, 1e-9);
+    CHECK_NEAR(s50->speed, s50->length_m / s50->duration_s, 1e-9);
+    REPORT("STRIDE_V2 a 17 m/s: %.3f m (v/f = %.3f m)\n", s50->length_m, 17 / stride_f(17));
+    CHECK_NEAR(s50->length_m, 17 / stride_f(17), 0.25);
+  }
+  CHECK(!r.efforts.empty());
+  if (!r.efforts.empty()) {
+    const Effort& e = r.efforts[0];
+    REPORT("longitud media por tramos %.3f m en %d zancadas\n", e.sl_mean_runs, e.sl_runs_strides);
+    CHECK(e.sl_runs_strides >= 8);
+    CHECK(e.sl_mean_runs > 4 && e.sl_mean_runs < 9);
+  }
+}
+
 EQ_TEST(pista, impact_event_and_gravity_scale) {
   Session s = race_session(140, 0, 50.0);
   Analysis a = analyse(s, psi());
