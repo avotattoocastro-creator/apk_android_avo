@@ -24,6 +24,20 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-10 — Motor 2.0.0-dev55 (trabajo en pista 1.2.0) — STRIDE_V2: zancada por distancia RTK entre marcas de la IMU
+**Autor:** Claude (pregunta del usuario: «¿cómo calculamos la zancada con exactitud? El RTK no muestrea tan rápido como
+una zancada») · **Rama:** `claude/motor-zancada-distancia-rtk`
+**Qué cambia:**
+- Cada zancada: longitud = distancia RTK acumulada interpolada en sus dos marcas de la IMU (antes, velocidad media de los
+  extremos × duración); su velocidad = longitud / duración. Sin distancia, se mantiene el método anterior.
+- Cada trabajo: `l_media_tramos_m` y `zancadas_tramos` (distancia de tramos de ≥ 8 zancadas seguidas / nº de zancadas).
+- Opción `stride_run_min` (8) [I]. Prueba `pista.stride_v2_rtk_distance` (a 17 m/s: 6,93 m frente a 7,00 m de v/f).
+- Referencias de `core` regeneradas (solo cambian versiones).
+**No se ha tocado:** firmware (la espalda sigue a 8 Hz; la cincha a 100 Hz), contratos, workflows, apps.
+**Validación:** pruebas del motor con ASan en local y CI; NO VERIFICADO con caballos ni con vídeo.
+
+---
+
 ## 2026-12-09 — Motor 2.0.0-dev54 (KB-1 1.45.0, TRAINING 1.18.0) · iPad — ML1: mano de galope por sentido de la curva y tendencia propia
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-09` (desde `develop`, sin PR de motor abiertos) · **Commits:** `2ef8222`, `ba27a14` (PR #158) · **CI:** `build-equine-engine.yml` run 111 ✅ (`ba27a14`) · iPad `build-avo-ipad.yml` run 294 ✅ (`ba27a14`, sin TestFlight: compilación, pruebas unitarias y capturas)
 **Qué cambia:** `src/racing/lead_ml1.cpp` nuevo → `trabajo_pista.mano.ml1` en el análisis: zancadas en mano de fuera por sentido de la curva (izquierda/derecha) y total, asimetría en pp, recta en la mano contraria a la de dentro de la pista, tiempo por mano y sentido de la pista (opción `sentido_pista` o deducido con ≥ 70 % de ≥ 180° girados en galope); `apto_tendencia` solo con el signo de la mano fijado. `src/training/lead.cpp` nuevo → `estado.mano_galope` en la historia: última sesión apta (signo fijado, ≥ 12 zancadas en curva) frente a la mediana de ≥ 3 comparables del mismo sentido en 120 d; MAS/MENOS_MANO_DE_FUERA con |cambio| ≥ 10 pp; signo sugerido con ≥ 3 sesiones autocalibradas y ≥ 80 % de coincidencia. Ficha de campo `pista.sentido`; opción `mano_galope`. Todo [I], INFO y EXPERIMENTAL: nunca cambia el estado ni es un riesgo de lesión. **Corrección KB:** Parkes 2020 releído en texto completo: el 18,6 % es sobre todas las zancadas; en curva 17,3 % (195/1.130) y en recta 20,5 % (164/801); parámetro de contexto 0,186 → 0,173 (no lo usa el código).

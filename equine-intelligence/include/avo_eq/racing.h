@@ -27,7 +27,8 @@
 
 namespace avoeq {
 
-static const char* const RACING_VERSION = "1.1.0";   // 1.1.0: GN1, geometría y confianza del último 200 m de cada trabajo (KB 1.38.0)
+static const char* const RACING_VERSION = "1.2.0";   // 1.2.0: STRIDE_V2, zancada por distancia RTK entre marcas de la IMU
+// antes:   // 1.1.0: GN1, geometría y confianza del último 200 m de cada trabajo (KB 1.38.0)
 
 struct BreedProfile {
   std::string name = "GENERICO";     // GENERICO | PSI | ARABE
@@ -72,6 +73,7 @@ struct RacingConfig {
   double effort_extend_floor = 1.5;  // m/s: por debajo, el caballo ya está al paso
   double gravity_lp_hz = 0.25;       // paso bajo para estimar la vertical
   double turn_min_deg_s = 4.0;       // |giro| por encima: el caballo está girando
+  int stride_run_min = 8;            // STRIDE_V2: zancadas seguidas mínimas para la longitud media por tramos [I]
   double lead_sign = 0;              // 0 = autocalibrar en curvas; +1/-1 = signo fijado con una sesión etiquetada
   double lead_min_corr = 0.15;       // |rasgo| mínimo para decidir la mano de una zancada
   double lead_min_agreement = 0.65;  // autocalibración: acuerdo mínimo con la mano de dentro en curvas
@@ -97,7 +99,8 @@ struct RacingConfig {
 struct Stride {
   double t0 = 0, t1 = 0;             // s GNSS
   double duration_s = 0, freq_hz = 0;
-  double speed = NAN, length_m = NAN;// GNSS (NaN sin GNSS)
+  double speed = NAN, length_m = NAN;// GNSS (NaN sin GNSS); STRIDE_V2: longitud = d1 − d0
+  double d0 = NAN, d1 = NAN;         // distancia RTK acumulada interpolada en t0 y t1 (m)
   double vert_peak_g = NAN;          // pico de aceleración vertical dinámica
   double vert_disp_m = NAN;          // desplazamiento vertical pico a pico del tronco (doble integración por zancada)
   double vedba_g = NAN;              // media de |a dinámica|
@@ -146,6 +149,7 @@ struct Effort {
   // zancada (si hay cincha)
   int strides = 0;
   double sf_at_vmax = NAN, sl_at_vmax = NAN, sf_max = NAN, sl_max = NAN;
+  double sl_mean_runs = NAN; int sl_runs_strides = 0;   // STRIDE_V2: distancia de los tramos seguidos / nº de zancadas
   double sf_slope = NAN, sf_icpt = NAN, sl_slope = NAN, sl_icpt = NAN, fit_r_sf = NAN;   // f = a + b·v ; l = c + d·v
   double sf_ref[2] = {NAN, NAN}, sl_ref[2] = {NAN, NAN};          // a las velocidades de referencia (si están en rango)
   int lead_left = 0, lead_right = 0, lead_changes = 0;
