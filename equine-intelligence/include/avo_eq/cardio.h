@@ -37,9 +37,13 @@
 
 namespace avoeq {
 
-static const char* const CARDIO_VERSION = "1.3.0";   // 1.3.0: GN1, mesetas de la V200 en tramos de velocidad GNSS de baja confianza (KB 1.38.0); 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
+static const char* const CARDIO_VERSION = "1.4.0";   // 1.4.0: CC1, coste cardíaco por banda de velocidad submáxima y V150 (KB 1.46.0); 1.3.0: GN1, mesetas de la V200 en tramos de velocidad GNSS de baja confianza (KB 1.38.0); 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
 static const char* const CARDIO_DETECTOR_ID = "AVO_ECG_S_ANCHOR_V1";
 static const char* const V200_METHOD_CROSSING = "CRUCE_200_10S";
+static const char* const V150_METHOD_CROSSING = "CRUCE_150_10S";
+static const char* const CARDIAC_COST_ALGORITHM = "AVO_CARDIAC_COST_V1";
+static const int CC_BANDS = 3;   // TROTE | CANTER | GALOPE_MEDIO
+const char* cardiac_cost_band_name(int k);
 static const char* const V200_METHOD_REGRESSION = "REGRESION_FC_VELOCIDAD";
 
 struct CardioConfig {
@@ -93,6 +97,18 @@ struct CardioConfig {
   // RC1: THR100 = tiempo desde el fin del esfuerzo hasta FC (mediana de 5 latidos) < 100 lpm; el corte de 200 s de la
   // JRA es solo una referencia institucional, nunca una alerta.
   double thr100_bpm = 100.0, thr100_jra_ref_s = 200.0;
+  // CC1 (cardio 1.4.0, KB 1.46.0): coste cardíaco = latidos por metro = FC media / velocidad media (Poinsard 2026 [E],
+  // trotones [I-raza]) por banda de velocidad submáxima. Solo tramos seguidos dentro de la banda, descartando los 30 s
+  // iniciales (τ del VO2, Langsetmo 1997 [E-r]; mismo corte que CF1), y solo antes del primer tramo más rápido que la
+  // banda y del fin del esfuerzo: en Poinsard 2026 el 1.er bloque es repetible (ICC 0,67) y el 2.º no (0,23).
+  bool cc_enabled = true;
+  double cc_band_edges[CC_BANDS + 1] = {3.0, 6.0, 10.0, 13.3};   // m/s [I]; 10 y 13,3 = bordes de CG2
+  double cc_discard_s = 30.0;            // [I]
+  double cc_min_useful_s = 60.0;         // segundos útiles mínimos por banda [I]
+  double cc_faster_hold_s = 10.0;        // tramo más rápido que la banda que cierra la ventana [I]
+  // V150: primer cruce de 150 lpm mantenido 10 s (Poinsard 2026 [E], ICC 0,59); por debajo de 3 m/s no se da (la FC alta
+  // al paso o parado es excitación, no esfuerzo) [I].
+  double v150_bpm = 150.0, v150_min_speed_m_s = 3.0;
 };
 
 struct EcgBeat {
@@ -140,7 +156,7 @@ struct CardioResult {
   double hr_peak = NAN, hr_epoch_max = NAN, hr_mean = NAN;
   double effort_end_t = NAN, below_120_after_s = NAN;
   CardioPhaseStats phases[PH_COUNT];
-  V200Result v200, v200_regression, vhrmax;
+  V200Result v200, v200_regression, vhrmax, v150;
   struct Recovery { double minute = 0, hr = NAN, drop = NAN; };
   std::vector<Recovery> recovery;
   std::string cooldown_class;  // PARADO | PASO | TROTE (WU4, 10 primeros minutos) o vacío
@@ -160,6 +176,11 @@ struct CardioResult {
   struct FixedSegment { double t0 = NAN, duration_s = NAN, hr = NAN, speed = NAN, cv = NAN; } fixed_warmup;   // FW1
   struct TauFit { double tau_s = NAN, asymptote = NAN, amplitude = NAN, r2 = NAN, coverage = NAN; int points = 0; std::string reason; } tau;   // CF2
   double thr100_s = NAN;    // RC1
+  struct CardiacCost {      // CC1: una por banda
+    double beats_per_m = NAN, hr = NAN, speed = NAN, cv = NAN, distance_m = NAN, useful_s = 0;
+    int runs = 0;
+    std::string reason;     // por qué falta
+  } cc[CC_BANDS];
   int cf1_plateaus = 0;     // mesetas a las que se aplicó CF1
   // GN1 (KB 1.38.0): mesetas de la regresión en tramos de velocidad GNSS de baja confianza (−1/0 sin máscara GN1)
   int gn1_plateaus = 0, gn1_plateaus_low = 0, gn1_plateaus_excluded = 0;

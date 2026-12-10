@@ -197,6 +197,31 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
     if (!sp.empty() && sp != "ANTIHORARIO" && sp != "HORARIO") { *err = "sentido_pista debe ser ANTIHORARIO, HORARIO o vacío"; return false; }
     o->cfg.racing.track_direction = sp;
   }
+  // CC1 (KB 1.46.0): "coste_cardiaco": false | {"activo", "descarte_s", "min_utiles_s", "tramo_mas_rapido_s", "bordes_m_s": [4]}.
+  if (v.has("coste_cardiaco")) {
+    const auto& k = v["coste_cardiaco"];
+    auto& p = o->cfg.cardio;
+    if (k.type == avoeq::json::Value::BOOL) p.cc_enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      p.cc_enabled = k["activo"].boolean(true);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"descarte_s", &p.cc_discard_s, 0, 300}, {"min_utiles_s", &p.cc_min_useful_s, 10, 1800}, {"tramo_mas_rapido_s", &p.cc_faster_hold_s, 5, 120}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: coste_cardiaco.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (k.has("bordes_m_s")) {
+        const auto& e = k["bordes_m_s"];
+        bool ok = e.type == avoeq::json::Value::ARR && e.a.size() == (size_t)avoeq::CC_BANDS + 1;
+        for (size_t i = 0; ok && i < e.a.size(); i++)
+          ok = e.a[i].type == avoeq::json::Value::NUM && e.a[i].n >= 1 && e.a[i].n <= 20 && (i == 0 || e.a[i].n > e.a[i - 1].n);
+        if (!ok) { *err = "coste_cardiaco.bordes_m_s debe ser una lista creciente de 4 velocidades (1–20 m/s)"; return false; }
+        for (size_t i = 0; i < e.a.size(); i++) p.cc_band_edges[i] = e.a[i].n;
+      }
+    } else { *err = "«coste_cardiaco» debe ser true/false o un objeto"; return false; }
+  }
   // GN1 (KB 1.38.0): "calidad_velocidad": false | {"activa", "radio_max_m", "k_sigma_curvatura", "aceleracion_max_m_s2",
   // "v_min_m_s", "fraccion_rapida", "fraccion_recta_max", "fraccion_curva_min", "fraccion_meseta_baja_confianza",
   // "excluir_mesetas_v200"}. Umbrales de diseño [I] sin calibrar.

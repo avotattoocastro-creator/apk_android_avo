@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.18.0";  // 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.19.0";  // 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -305,6 +305,18 @@ struct TrainingConfig {
     int sign_min_sessions = 3;         // sesiones CURVAS para sugerir un signo [I]
     double sign_min_consistency = 0.80;   // fracción mínima de sesiones con el mismo signo para sugerirlo [I]
   } lead;
+  // CC1 (TRAINING 1.19.0, KB 1.46.0): coste cardíaco (latidos por metro) por banda submáxima frente a la línea base
+  // propia, ajustado a la velocidad de la última sesión. INFO sin calibrar: nunca cambia el estado.
+  struct CardiacCostCfg {
+    bool enabled = true;
+    int window_days = 90;              // sesiones comparables [I]
+    int min_baseline = 3;              // comparables mínimas [I]
+    int max_baseline = 10;             // las 10 comparables más recientes [I]
+    int recent = 3;                    // sesiones recientes para un cambio sostenido [I]
+    double speed_match_pct = 10.0;     // |Δv| ≤ 10 % de la velocidad de la última sesión [I]
+    double hr_slope = 6.0;             // lpm por m/s para llevar la FC a la misma velocidad (Lee 2019, medias de 11 PSI [E]; uso [I])
+    double te_default_pct = 4.4;       // TE por defecto: CMD95 0,04 sobre 0,325 latidos/m (Poinsard 2026 [E, I-raza])
+  } cc;
 };
 
 // Métricas de un aire dentro de una sesión. NaN = no disponible.
@@ -380,6 +392,9 @@ struct CardioSummary {
   double fw_hr = NAN, fw_speed = NAN;           // FW1
   double tau_s = NAN, tau_r2 = NAN;             // CF2
   double thr100_s = NAN;                        // RC1
+  // CC1 (cardio 1.4.0, KB 1.46.0): FC y velocidad medias por banda submáxima; V150. NaN en análisis anteriores
+  double cc_hr[3] = {NAN, NAN, NAN}, cc_speed[3] = {NAN, NAN, NAN};   // TROTE | CANTER | GALOPE_MEDIO
+  double v150 = NAN;
   std::string cooldown_class;                   // WU4: PARADO | PASO | TROTE
 };
 
@@ -857,6 +872,30 @@ std::string training_lead_direction(const SessionSummary& s, std::string* source
 LeadTrendStatus training_lead_trend(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
 std::string training_lead_trend_json(const LeadTrendStatus& l, const TrainingConfig& c);
 
+// CC1 (TRAINING 1.19.0, KB 1.46.0): coste cardíaco a velocidad submáxima. Informativo y sin calibrar.
+struct CcPoint { long day = 0; std::string id; double raw = NAN, adjusted = NAN, hr = NAN, speed = NAN; };   // latidos/m
+struct CcBand {
+  std::string band;                    // TROTE | CANTER | GALOPE_MEDIO
+  std::string state = "SIN_DATOS";     // SIN_DATOS | SIN_LINEA_BASE | DENTRO_DEL_RUIDO | SUBE | BAJA | SUBE_SOSTENIDO | MEJORA_SOSTENIDA
+  bool has_last = false;
+  std::string last_id, surface, beach_band; long last_day = -1;
+  double last = NAN, hr = NAN, speed = NAN;         // latidos/m, lpm, m/s
+  int comparables = 0, baseline_n = 0;
+  double baseline = NAN, change_pct = NAN, change_bpm = NAN;
+  bool te_own = false; double te_pct = NAN, mdc_pct = NAN;
+  int sustained_n = 0;
+  double sustained_baseline = NAN, sustained_pct = NAN, sustained_bpm = NAN, sustained_limit_pct = NAN;
+  std::vector<CcPoint> series;
+};
+struct CardiacCostStatus {
+  bool enabled = true, available = false;
+  std::string state = "SIN_DATOS", main_band, text;
+  std::vector<CcBand> bands;
+  std::vector<std::string> notes;
+};
+CardiacCostStatus training_cardiac_cost(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_cardiac_cost_json(const CardiacCostStatus& t, const TrainingConfig& c);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -946,6 +985,7 @@ struct TrainingResult {
   CgStatus cg;                                      // CG1–CG3 a la fecha de referencia (solo descriptiva)
   PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
   TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
+  CardiacCostStatus cc;                             // CC1: coste cardíaco (TRAINING 1.19.0)
   LeadTrendStatus lead;                             // ML1: mano de galope experimental (TRAINING 1.18.0)
   PersistenceStatus persist;                        // NV1 y SO1 con comportamiento (TRAINING 1.15.0)
   GoingStatus going;                                // GO2–GO4: going y estado del terreno (TRAINING 1.17.0)

@@ -486,31 +486,67 @@ void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const
     for (size_t i = 1; i < gt.size() && gt[i] <= t; i++) if (std::isfinite(gv[i]) && std::isfinite(gv[i - 1])) d += 0.5 * (gv[i] + gv[i - 1]) * (gt[i] - gt[i - 1]);
     return d >= c.warmup_min_m;
   };
-  {
-    V200Result& v = r->v200; v.method = V200_METHOD_CROSSING;
+  auto crossing = [&](double bpm, V200Result& v, int* gn1_flag) {   // primer cruce de bpm mantenido v200_hold_s
     double found = kNaN;
     for (size_t i = 0; i < hs.size() && std::isnan(found); i++) {
-      if (!(hs[i] >= c.v200_bpm)) continue;
+      if (!(hs[i] >= bpm)) continue;
       bool ok = true; double last = ht[i];
       size_t j = i + 1;
       for (; j < hs.size() && ht[j] <= ht[i] + c.v200_hold_s; j++) {
-        if (!(hs[j] >= c.v200_bpm) || ht[j] - ht[j - 1] > 1.0) { ok = false; break; }
+        if (!(hs[j] >= bpm) || ht[j] - ht[j - 1] > 1.0) { ok = false; break; }
         last = ht[j];
       }
       if (ok && last >= ht[i] + c.v200_hold_s - 0.5) found = ht[i];
     }
-    if (std::isnan(found)) v.reason = "la FC no llega a 200 lpm mantenida 10 s";
-    else {
-      v.t_cross = found;
-      v.warmup_ok = warmup_before(found);
-      if (!have_speed) v.reason = "sin velocidad GNSS alineada";
-      else {
-        double cov, sp = window_mean(gt, gv, found, found + c.v200_hold_s, &cov);
-        if (std::isfinite(sp) && cov >= 0.5) v.value = sp; else v.reason = "velocidad GNSS no utilizable en el cruce";
-        double lf = gn1_low(found, found + c.v200_hold_s);
-        if (std::isfinite(lf)) r->gn1_cross_low = lf >= gn1_low_fraction ? 1 : 0;
-      }
+    if (std::isnan(found)) { char m[80]; snprintf(m, sizeof(m), "la FC no llega a %.0f lpm mantenida 10 s", bpm); v.reason = m; return; }
+    v.t_cross = found;
+    v.warmup_ok = warmup_before(found);
+    if (!have_speed) { v.reason = "sin velocidad GNSS alineada"; return; }
+    double cov, sp = window_mean(gt, gv, found, found + c.v200_hold_s, &cov);
+    if (std::isfinite(sp) && cov >= 0.5) v.value = sp; else v.reason = "velocidad GNSS no utilizable en el cruce";
+    double lf = gn1_low(found, found + c.v200_hold_s);
+    if (gn1_flag && std::isfinite(lf)) *gn1_flag = lf >= gn1_low_fraction ? 1 : 0;
+  };
+  r->v200.method = V200_METHOD_CROSSING;
+  crossing(c.v200_bpm, r->v200, &r->gn1_cross_low);
+  if (c.cc_enabled) {
+    r->v150.method = V150_METHOD_CROSSING;
+    crossing(c.v150_bpm, r->v150, nullptr);
+    if (std::isfinite(r->v150.value) && r->v150.value < c.v150_min_speed_m_s) {
+      r->v150.value = kNaN; r->v150.reason = "cruce de 150 lpm al paso o parado (excitación o artefacto): no es un esfuerzo";
     }
+  } else r->v150.reason = "desactivada por opción";
+  // CC1 coste cardíaco (latidos/m) por banda submáxima
+  for (int k = 0; k < CC_BANDS; k++) {
+    CardioResult::CardiacCost& C = r->cc[k];
+    if (!c.cc_enabled) { C.reason = "desactivado por opción"; continue; }
+    if (!have_speed) { C.reason = "sin velocidad GNSS alineada"; continue; }
+    const double lo = c.cc_band_edges[k], hi = c.cc_band_edges[k + 1];
+    const int hold = std::max(1, (int)std::lround(c.cc_faster_hold_s / c.epoch_s)), skip = (int)std::ceil(c.cc_discard_s / c.epoch_s - 1e-9);
+    double limit = std::isfinite(t_end_effort) ? t_end_effort : t_end;
+    int fast = 0;
+    for (const auto& e : r->epochs) {
+      fast = std::isfinite(e.speed) && e.speed >= hi ? fast + 1 : 0;
+      if (fast >= hold) { limit = std::min(limit, e.t0 - (hold - 1) * c.epoch_s); break; }
+    }
+    double sh = 0, sv = 0, sv2 = 0; int n = 0, run = 0, seen = 0; bool counted = false;
+    for (const auto& e : r->epochs) {
+      if (e.t0 < t_begin - 1e-9 || e.t0 + c.epoch_s > limit + 1e-9) { run = 0; continue; }
+      if (!(std::isfinite(e.speed) && e.speed >= lo && e.speed < hi)) { run = 0; continue; }
+      if (run == 0) counted = false;
+      run++; seen++;
+      if (run <= skip || !epoch_ok(e)) continue;   // una época con artefacto no corta el tramo, pero no suma
+      if (!counted) { C.runs++; counted = true; }
+      sh += e.hr; sv += e.speed; sv2 += e.speed * e.speed; n++;
+    }
+    C.useful_s = n * c.epoch_s;
+    if (C.useful_s < c.cc_min_useful_s - 1e-9) {
+      C.reason = seen == 0 ? "sin épocas en la banda antes del primer tramo más rápido" : "menos segundos útiles que el mínimo en la banda";
+      continue;
+    }
+    C.hr = sh / n; C.speed = sv / n; C.distance_m = sv * c.epoch_s;
+    C.cv = std::sqrt(std::max(0.0, sv2 / n - C.speed * C.speed)) / C.speed;
+    C.beats_per_m = C.hr / (60.0 * C.speed);
   }
   // regresión FC–velocidad sobre mesetas
   {
@@ -708,6 +744,8 @@ CardioResult analyse_cardio(const Session& s, const ClockMap& chest_to_gnss, con
   return r;
 }
 
+const char* cardiac_cost_band_name(int k) { return k == 0 ? "TROTE" : k == 1 ? "CANTER" : "GALOPE_MEDIO"; }
+
 // ------------------------------------------------------------------ JSON
 std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool series) {
   std::ostringstream o;
@@ -717,6 +755,8 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
     std::ostringstream q;
     q << "{\"valor_m_s\":" << num(v.value) << ",\"metodo\":\"" << esc(v.method) << "\",\"validada\":false";
     if (v.method == V200_METHOD_CROSSING) q << ",\"fuente\":\"POINSARD_2026\",\"t_cruce_s\":" << num(v.t_cross) << ",\"fc_lpm\":" << num(c.v200_bpm) << ",\"mantenida_s\":" << num(c.v200_hold_s);
+    if (v.method == V150_METHOD_CROSSING) q << ",\"fuente\":\"POINSARD_2026\",\"t_cruce_s\":" << num(v.t_cross) << ",\"fc_lpm\":" << num(c.v150_bpm) << ",\"mantenida_s\":" << num(c.v200_hold_s)
+                                            << ",\"v_min_m_s\":" << num(c.v150_min_speed_m_s) << ",\"etiquetas\":{\"metodo\":\"E/I-raza\",\"v_min\":\"I\"}";
     if (v.method == V200_METHOD_REGRESSION) q << ",\"fuente\":\"VERMEULEN_EVANS_2006\",\"pendiente_lpm_por_m_s\":" << num(v.slope) << ",\"intercepto_lpm\":" << num(v.intercept)
                                               << ",\"r2\":" << num(v.r2) << ",\"mesetas\":" << v.points;
     q << ",\"calentamiento_suficiente\":" << (v.warmup_ok ? "true" : "false") << ",\"motivo\":" << (v.reason.empty() ? "null" : "\"" + esc(v.reason) + "\"") << "}";
@@ -736,7 +776,7 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
       << ",\"artefacto_pct\":" << num(std::isfinite(ps.artifact) ? 100.0 * ps.artifact : NAN) << ",\"interpretable\":" << (ps.interpretable ? "true" : "false")
       << ",\"latidos\":" << ps.beats << ",\"ectopicos_candidatos\":" << ps.candidates << ",\"ectopicos_candidatos_fc_mayor_100\":" << ps.candidates_hr100 << "}";
   }
-  o << "},\"v200\":" << v200(r.v200) << ",\"v200_regresion\":" << v200(r.v200_regression)
+  o << "},\"v200\":" << v200(r.v200) << ",\"v150\":" << v200(r.v150) << ",\"v200_regresion\":" << v200(r.v200_regression)
     << ",\"vhrmax\":{\"valor_m_s\":" << num(r.vhrmax.value) << ",\"metodo\":" << (r.vhrmax.method.empty() ? "null" : "\"" + r.vhrmax.method + "\"")
     << ",\"fc_pico_lpm\":" << num(r.hr_peak) << ",\"validada\":false,\"motivo\":" << (r.vhrmax.reason.empty() ? "null" : "\"" + esc(r.vhrmax.reason) + "\"") << "}"
     << ",\"recuperacion\":[";
@@ -792,6 +832,24 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
       << ",\"gn1\":{\"regla\":\"GN1\",\"mesetas\":" << r.gn1_plateaus << ",\"mesetas_baja_confianza\":" << r.gn1_plateaus_low
       << ",\"mesetas_excluidas\":" << r.gn1_plateaus_excluded << ",\"cruce_baja_confianza\":" << (r.gn1_cross_low < 0 ? "null" : r.gn1_cross_low ? "true" : "false")
       << ",\"etiqueta\":\"I\",\"nota\":\"mesetas o cruce en curva de radio < 200 m o con aceleración alta: velocidad GNSS de confianza reducida; sin calibrar\"}}";
+  }
+  {  // CC1 coste cardíaco (cardio 1.4.0, KB 1.46.0): descriptivo, sin calibrar
+    auto sq = [](const std::string& x) { return x.empty() ? std::string("null") : "\"" + esc(x) + "\""; };
+    o << ",\"coste_cardiaco\":{\"regla\":\"CC1\",\"algoritmo\":\"" << CARDIAC_COST_ALGORITHM << "\",\"activo\":" << (c.cc_enabled ? "true" : "false")
+      << ",\"nivel\":\"INFO\",\"validado\":false,\"bandas\":[";
+    bool usable = r.quality != "NO_UTILIZABLE";
+    for (int k = 0; k < CC_BANDS; k++) {
+      const auto& C = r.cc[k];
+      bool has = usable && std::isfinite(C.beats_per_m);
+      auto f = [&](double x) { return has ? num(x) : std::string("null"); };
+      o << (k ? "," : "") << "{\"banda\":\"" << cardiac_cost_band_name(k) << "\",\"v_desde_m_s\":" << num(c.cc_band_edges[k]) << ",\"v_hasta_m_s\":" << num(c.cc_band_edges[k + 1])
+        << ",\"latidos_por_m\":" << f(C.beats_per_m) << ",\"latidos_por_km\":" << f(1000.0 * C.beats_per_m) << ",\"fc_media_lpm\":" << f(C.hr)
+        << ",\"velocidad_media_m_s\":" << f(C.speed) << ",\"cv_velocidad_pct\":" << f(100.0 * C.cv) << ",\"distancia_m\":" << f(C.distance_m)
+        << ",\"s_utiles\":" << num(C.useful_s) << ",\"tramos\":" << C.runs << ",\"motivo\":" << (has ? "null" : !usable && C.reason.empty() ? "\"ECG no utilizable\"" : sq(C.reason)) << "}";
+    }
+    o << "],\"parametros\":{\"descarte_s\":" << num(c.cc_discard_s) << ",\"min_utiles_s\":" << num(c.cc_min_useful_s) << ",\"tramo_mas_rapido_s\":" << num(c.cc_faster_hold_s)
+      << "},\"etiquetas\":{\"formula\":\"E/I-raza\",\"solo_antes_de_lo_rapido\":\"E/I-raza\",\"bandas\":\"I\",\"descarte\":\"E-r/I\",\"min_utiles\":\"I\"}"
+      << ",\"fuente\":\"POINSARD_2026\",\"nota\":\"latidos por metro a velocidad submáxima; baja al subir la velocidad, así que solo se compara dentro de la misma banda y del propio caballo; sin calibrar\"}";
   }
   o << ",\"avisos\":[";
   for (size_t i = 0; i < r.warnings.size(); i++) o << (i ? "," : "") << "\"" << esc(r.warnings[i]) << "\"";

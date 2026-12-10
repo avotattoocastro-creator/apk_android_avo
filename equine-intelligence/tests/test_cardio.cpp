@@ -296,6 +296,12 @@ EQ_TEST(cardio, full_session_v200_vhrmax_phases_recovery_ectopy) {
   CHECK_NEAR(r.v200_regression.slope, 9.0, 0.3);
   CHECK(r.vhrmax.method == V200_METHOD_REGRESSION);
   CHECK_NEAR(r.vhrmax.value, 17.0, 0.3);
+  // CC1 (cardio 1.4.0) desde el ECG crudo: trote a 4 m/s con FC = 60 + 9·4 = 96 lpm → 96/(60·4) = 0,40 latidos/m; la meseta
+  // de 8 m/s solo dura 60 s (30 útiles): sin dato. V150: la FC pasa de 132 a 168 lpm al entrar en la meseta de 12 m/s
+  CHECK_NEAR(r.cc[0].beats_per_m, 0.40, 0.01);
+  CHECK(r.cc[0].useful_s >= 240);
+  CHECK(std::isnan(r.cc[1].beats_per_m));
+  CHECK_NEAR(r.v150.value, 12.0, 0.2);
   // recuperación: baja con el tiempo
   CHECK(r.recovery.size() == 6);
   if (r.recovery.size() == 6) {

@@ -9,6 +9,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include "avo_eq/cardio.h"
 
 namespace avoeq {
 
@@ -384,6 +385,10 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
       C.tau_s = nnum(kn["recuperacion_tau"]["tau_s"]); C.tau_r2 = nnum(kn["recuperacion_tau"]["r2"]);
       C.thr100_s = nnum(kn["thr100"]["s"]);
     }
+    C.v150 = nnum(ca["v150"]["valor_m_s"]);   // CC1 (cardio 1.4.0)
+    for (const auto& b : ca["coste_cardiaco"]["bandas"].a)
+      for (int k = 0; k < CC_BANDS; k++)
+        if (b["banda"].str() == cardiac_cost_band_name(k)) { C.cc_hr[k] = nnum(b["fc_media_lpm"]); C.cc_speed[k] = nnum(b["velocidad_media_m_s"]); }
     const json::Value& ci = ca["carga_interna"];   // CG1 (cardio 1.1.0)
     if (ci.type == json::Value::OBJ) {
       C.trimp = nnum(ci["trimp"]); C.trimp_coverage_pct = nnum(ci["cobertura_pct"]);
@@ -392,7 +397,7 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
         if (std::isfinite(lo) && std::isfinite(sec) && sec > 0) C.hr_hist.push_back({lo, sec});
       }
     }
-    if (C.quality == "NO_UTILIZABLE") { C.v200 = NAN; C.v200_regression = NAN; C.vhrmax = NAN; s.warnings.push_back("ECG no utilizable: sin V200 ni ectopia"); }
+    if (C.quality == "NO_UTILIZABLE") { C.v200 = NAN; C.v200_regression = NAN; C.vhrmax = NAN; C.v150 = NAN; s.warnings.push_back("ECG no utilizable: sin V200 ni ectopia"); }
   }
   if (s.gnss_quality == "NO_UTILIZABLE") s.warnings.push_back("GNSS no utilizable: distancias y velocidades no fiables");
   if (!s.has_imu) s.warnings.push_back("sesión sin cincha: sin cadencia ni regularidad");
@@ -475,7 +480,10 @@ std::string training_summary_to_json(const SessionSummary& s) {
     o << "],\"vuelta_calma\":" << q(C.cooldown_class) << ",\"cinetica\":{\"calentamiento_s\":" << num(C.warmup_s) << ",\"calentamiento_m\":" << num(C.warmup_m)
       << ",\"calentamiento_fc_lpm\":" << num(C.warmup_hr) << ",\"s_fc_alta_sin_velocidad\":" << num(C.high_hr_still_s)
       << ",\"tramo_fijo_fc_lpm\":" << num(C.fw_hr) << ",\"tramo_fijo_v_m_s\":" << num(C.fw_speed)
-      << ",\"tau_s\":" << num(C.tau_s) << ",\"tau_r2\":" << num(C.tau_r2) << ",\"thr100_s\":" << num(C.thr100_s) << "}}";
+      << ",\"tau_s\":" << num(C.tau_s) << ",\"tau_r2\":" << num(C.tau_r2) << ",\"thr100_s\":" << num(C.thr100_s) << "},\"v150_m_s\":" << num(C.v150)
+      << ",\"coste_cardiaco\":[";   // CC1: [FC media, velocidad media] por banda (TROTE, CANTER, GALOPE_MEDIO)
+    for (int k = 0; k < CC_BANDS; k++) o << (k ? "," : "") << "[" << num(C.cc_hr[k]) << "," << num(C.cc_speed[k]) << "]";
+    o << "]}";
   }
   o << ",\"avisos\":[";
   for (size_t i = 0; i < s.warnings.size(); i++) o << (i ? "," : "") << q(s.warnings[i]);
@@ -571,6 +579,10 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     C.warmup_s = nnum(kn["calentamiento_s"]); C.warmup_m = nnum(kn["calentamiento_m"]); C.warmup_hr = nnum(kn["calentamiento_fc_lpm"]);
     C.high_hr_still_s = nnum(kn["s_fc_alta_sin_velocidad"]); C.fw_hr = nnum(kn["tramo_fijo_fc_lpm"]); C.fw_speed = nnum(kn["tramo_fijo_v_m_s"]);
     C.tau_s = nnum(kn["tau_s"]); C.tau_r2 = nnum(kn["tau_r2"]); C.thr100_s = nnum(kn["thr100_s"]);
+    C.v150 = nnum(ca["v150_m_s"]);
+    for (size_t k = 0; k < (size_t)CC_BANDS && k < ca["coste_cardiaco"].a.size(); k++) {
+      C.cc_hr[k] = nnum(ca["coste_cardiaco"][k][0]); C.cc_speed[k] = nnum(ca["coste_cardiaco"][k][1]);
+    }
     for (const auto& b : ca["histograma_fc"].a) {
       double lo = nnum(b[0]), sec = nnum(b[1]);
       if (std::isfinite(lo) && std::isfinite(sec) && sec > 0) C.hr_hist.push_back({lo, sec});
@@ -1130,6 +1142,32 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
     } else { if (err) *err = "«persistencia» debe ser true/false o un objeto"; return false; }
+  }
+  // CC1 (TRAINING 1.19.0): «coste_cardiaco»: true/false o un objeto.
+  if (v.has("coste_cardiaco")) {
+    const json::Value& k = v["coste_cardiaco"];
+    auto& P = c->cc;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"dif_velocidad_pct", &P.speed_match_pct, 0.5, 30}, {"pendiente_lpm_por_m_s", &P.hr_slope, 0, 20},
+                      {"te_defecto_pct", &P.te_default_pct, 0.5, 20}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: coste_cardiaco.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 14, 730}, {"min_comparables", &P.min_baseline, 2, 30},
+                      {"max_comparables", &P.max_baseline, 2, 60}, {"sesiones_recientes", &P.recent, 2, 10}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: coste_cardiaco.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.min_baseline > P.max_baseline) { if (err) *err = "coste_cardiaco: min_comparables no puede superar a max_comparables"; return false; }
+    } else { if (err) *err = "«coste_cardiaco» debe ser true/false o un objeto"; return false; }
   }
   // ML1 (TRAINING 1.18.0): «mano_galope»: true/false o un objeto.
   if (v.has("mano_galope")) {
@@ -1826,6 +1864,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   }
   r.going = training_going(ok, r.reference_day, r.days_since_last, c);   // GO2–GO4 (TRAINING 1.17.0)
   r.lead = training_lead_trend(ok, r.reference_day, c);                  // ML1 (TRAINING 1.18.0)
+  r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -1971,6 +2010,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"persistencia\":" << training_persistence_json(r.persist, c);
   o << ",\"going\":" << training_going_json(r.going, c);
   o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
+  o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";
