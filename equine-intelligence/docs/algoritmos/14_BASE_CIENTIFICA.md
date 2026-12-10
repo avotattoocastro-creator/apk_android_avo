@@ -563,6 +563,14 @@ signo a fijar. Contexto [E] (no umbral): Parkes 2020, 17,3 % en curva y 20,5 % e
 del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo de lesión. Detalle en la ficha 13,
 § C bis, y en `knowledge/estudios/2026-12-09_motor_mano_galope_ml1.md`.
 
+## 3 quindecies. Coste cardíaco CC1 (KB-1 1.46.0, motor 2.0.0-dev56)
+- Regla `COSTE_CARDIACO_CC1` (PARCIAL) y parámetro `coste_cardiaco_cc1`. Latidos por metro en trabajo submáximo como
+  tendencia del propio caballo, y V150. Completa lo que faltaba de RB1.
+- Evidencia: Poinsard 2026 [E, trotones I-raza] (ICC 0,67 en el primer bloque y 0,23 en el segundo; CMD95 0,04
+  latidos/m); pendiente FC–velocidad de las medias de Lee 2019 en PSI [E medias, I uso]. En PSI y árabes de llano no se
+  ha encontrado ni repetibilidad ni efecto del entrenamiento publicados [NV]. Cortes [I].
+- INFO, nunca cambia el estado. Ficha 15, §7 quinquies; estudio `2026-12-10_motor_coste_cardiaco_cc1.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

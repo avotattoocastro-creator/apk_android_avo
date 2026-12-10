@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.45.0",
-  "fecha": "2026-12-09",
+  "version": "1.46.0",
+  "fecha": "2026-12-10",
   "razas": [
     "PSI",
     "ARABE"
@@ -237,6 +237,11 @@
       "fecha": "2026-12-09",
       "titulo": "Motor nocturno 09/12: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado",
       "archivo": "estudios/2026-12-09_motor_mano_galope_ml1.md"
+    },
+    {
+      "fecha": "2026-12-10",
+      "titulo": "Motor nocturno 10/12: CC1, coste cardíaco (latidos por metro) a velocidad submáxima como tendencia propia, y V150",
+      "archivo": "estudios/2026-12-10_motor_coste_cardiaco_cc1.md"
     }
   ],
   "fuentes": [
@@ -672,7 +677,7 @@
       "pais": "Francia (Domaine de Grosbois)",
       "idioma": "en",
       "raza_fuente": "trotón francés",
-      "nota": "60 caballos, 483 sesiones; ICC V200 0,50 (0,28–0,66), V150 0,59; recuperación FC 60 s ICC 0,60, MDC95 26 lpm; coste cardíaco ICC 0,67, MDC95 0,04 latidos/m; 22:09: título centrado en el coste cardíaco; subconjunto de repetibilidad 18 caballos, 36 bloques, 126 sesiones (≥ 3 sesiones con ≤ 7 d entre ellas), ICC ajustado por temperatura; V180, velocidad de recuperación y CC del 2.º bloque «pobres»; MDPI y PMC sin permiso en la sesión, releído solo en resúmenes de terceros (MadBarn, IA; Synapse), que no repiten el ICC de V200 → sigue [E-r]; financiación IFCE · KB 1.25.0 (auditoría 21/11): texto completo leído en mdpi.com (extracción por la herramienta; tabla S2 no accesible). CORRECCIÓN: V200/V150/V180 = velocidad en el PRIMER cruce del umbral de FC mantenido ≥ 10 s (el cruce válido más temprano de B1 o B2), NO regresión FC–velocidad. Polar Team Pro (FC 1 Hz, GNSS 10 Hz); 2 bloques de 2.000 m con 4 min de recuperación activa; temperatura Météo-France −1,6 a 23,1 °C (ajuste cambia el ICC < 0,01). SEM = √(varianza residual) y MDC95 = 1,96·√2·SEM (confirmado). ICC confirmados: V200 0,50 (0,28–0,66), V150 0,59 (0,39–0,73), coste cardíaco B1 0,67 (0,48–0,78); NUEVO: coste B2 0,23 (pobre), recuperación 60 s tras B2 0,66 (0,47–0,78) con MDC95 22 lpm; recuperación ajustada por la velocidad de recuperación 0,69/0,68. MDC/SEM de V200 solo en la tabla S2 [NV]. Tabla 3: V200 40,4 → 40,6 km/h (≈ 11,2 m/s) entre la primera y la última sesión del bloque (p 0,62); V200 +0,40 km/h por año de edad.",
+      "nota": "60 caballos, 483 sesiones; ICC V200 0,50 (0,28–0,66), V150 0,59; recuperación FC 60 s ICC 0,60, MDC95 26 lpm; coste cardíaco ICC 0,67, MDC95 0,04 latidos/m; 22:09: título centrado en el coste cardíaco; subconjunto de repetibilidad 18 caballos, 36 bloques, 126 sesiones (≥ 3 sesiones con ≤ 7 d entre ellas), ICC ajustado por temperatura; V180, velocidad de recuperación y CC del 2.º bloque «pobres»; MDPI y PMC sin permiso en la sesión, releído solo en resúmenes de terceros (MadBarn, IA; Synapse), que no repiten el ICC de V200 → sigue [E-r]; financiación IFCE · KB 1.25.0 (auditoría 21/11): texto completo leído en mdpi.com (extracción por la herramienta; tabla S2 no accesible). CORRECCIÓN: V200/V150/V180 = velocidad en el PRIMER cruce del umbral de FC mantenido ≥ 10 s (el cruce válido más temprano de B1 o B2), NO regresión FC–velocidad. Polar Team Pro (FC 1 Hz, GNSS 10 Hz); 2 bloques de 2.000 m con 4 min de recuperación activa; temperatura Météo-France −1,6 a 23,1 °C (ajuste cambia el ICC < 0,01). SEM = √(varianza residual) y MDC95 = 1,96·√2·SEM (confirmado). ICC confirmados: V200 0,50 (0,28–0,66), V150 0,59 (0,39–0,73), coste cardíaco B1 0,67 (0,48–0,78); NUEVO: coste B2 0,23 (pobre), recuperación 60 s tras B2 0,66 (0,47–0,78) con MDC95 22 lpm; recuperación ajustada por la velocidad de recuperación 0,69/0,68. MDC/SEM de V200 solo en la tabla S2 [NV]. Tabla 3: V200 40,4 → 40,6 km/h (≈ 11,2 m/s) entre la primera y la última sesión del bloque (p 0,62); V200 +0,40 km/h por año de edad. · KB 1.46.0 (10/12, PMC13255733 en texto completo): coste cardíaco = FC media (lpm) / velocidad media (m/min) de cada bloque de 2.000 m; subconjunto B1 0,329 → 0,320 latidos/m a 35,7 km/h y B2 0,321 → 0,317 a 39–40 km/h (primera → última sesión del bloque); CMD95 0,04 latidos/m («≈ 21 lpm a 35 km/h» en el texto; 0,04 · 583 m/min = 23 lpm en nuestra cuenta); baja 0,005 latidos/m por año de edad (EE 0,001); sin coeficiente de temperatura ni efecto del sexo publicado; los autores lo proponen como seguimiento, no como umbral diagnóstico",
       "verificado_fecha": "2026-11-21",
       "doi": "10.3390/ani16111598",
       "pmid": "42278033",
@@ -1351,7 +1356,7 @@
       "pais": "Corea del Sur (Seoul Racecourse, KRA)",
       "idioma": "ko/en",
       "raza_fuente": "PSI",
-      "nota": "V200 49,3 ± 4,3 km/h; VHRmax 57,4 ± 7,1 km/h; n 11 (cifras de la tesis del autor) · KB 1.25.0 (auditoría 21/11): tesis doctoral de Lee YW (Univ. Nacional de Jeju, mslib.jejunu.ac.kr) leída: FCmax en galope 214 ± 11 lpm; V140 13,8 ± 4,3, V180 37,5 ± 3,8, V200 49,3 ± 4,3 (13,7 m/s), VHRmax 57,4 ± 7,1 km/h por regresión FC–velocidad; día de galope 1.000 m trote + 900 m canter + 950 m galope; V140–rating r 0,68; VHRmax–ganancias r 0,79; sin CV ni ICC",
+      "nota": "V200 49,3 ± 4,3 km/h; VHRmax 57,4 ± 7,1 km/h; n 11 (cifras de la tesis del autor) · KB 1.25.0 (auditoría 21/11): tesis doctoral de Lee YW (Univ. Nacional de Jeju, mslib.jejunu.ac.kr) leída: FCmax en galope 214 ± 11 lpm; V140 13,8 ± 4,3, V180 37,5 ± 3,8, V200 49,3 ± 4,3 (13,7 m/s), VHRmax 57,4 ± 7,1 km/h por regresión FC–velocidad; día de galope 1.000 m trote + 900 m canter + 950 m galope; V140–rating r 0,68; VHRmax–ganancias r 0,79; sin CV ni ICC · KB 1.46.0: de las medias V140 (13,8 km/h) y V200 (49,3 km/h) sale una pendiente de 60 lpm / 9,86 m/s = 6,08 lpm por m/s [cálculo propio sobre medias, I], usada por CC1 para llevar la FC a la misma velocidad",
       "verificado_fecha": "2026-11-21"
     },
     {
@@ -6211,6 +6216,46 @@
       "estado": "IMPLEMENTADO",
       "opcion": "mano_galope (historia); sentido_pista y signo_mano (análisis)",
       "nota": "KB 1.45.0, motor 2.0.0-dev54: todos de diseño [I] sin calibrar; la detección de la mano (LEAD_V1) no está validada con vídeo ≥ 120 fps"
+    },
+    {
+      "id": "coste_cardiaco_cc1",
+      "valor": {
+        "bandas_m_s": [
+          3,
+          6,
+          10,
+          13.3
+        ],
+        "descarte_s": 30,
+        "min_utiles_s": 60,
+        "tolerancia_tramo_pct": 15,
+        "factor_mas_rapido": 1.25,
+        "tramo_mas_rapido_s": 10,
+        "v150": {
+          "fc_lpm": 150,
+          "mantenida_s": 10,
+          "v_min_m_s": 3
+        },
+        "historia": {
+          "dias_ventana": 90,
+          "min_comparables": 3,
+          "max_comparables": 10,
+          "sesiones_recientes": 3,
+          "dif_velocidad_pct": 10,
+          "pendiente_lpm_por_m_s": 6,
+          "te_defecto_pct": 4.4
+        }
+      },
+      "evidencia": "E/I-raza (fórmula, TE por defecto y primer bloque, Poinsard 2026, trotones) / E medias, I uso (pendiente, Lee 2019, PSI) / E-r (descarte, Langsetmo 1997) / I (bandas, cortes y ventanas)",
+      "fuentes": [
+        "POINSARD_2026",
+        "LEE_2019_KOREA",
+        "LANGSETMO_1997",
+        "HOPKINS_2000"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "coste_cardiaco (análisis e historia)",
+      "nota": "KB 1.46.0, motor 2.0.0-dev56; INFO sin calibrar; TE por defecto = 0,04 / 0,325 / (1,96·√2) = 4,4 %"
     }
   ],
   "reglas": [
@@ -6596,8 +6641,8 @@
       ],
       "estado": "PARCIAL",
       "nota": "complementa VT1–VT3; sin implementar",
-      "implementacion": "motor 2.0.0-dev46 (KB 1.37.0, training 1.10.0): estado.error_tipico con TE propio por métrica (V200, VHRmax, recuperación de la FC a 1 min, zancada a la v de referencia, v últimos 600 m y último 200 m) en bloques de ≥ 3 sesiones comparables con ≤ 7 d entre ellas, ≤ 21 d de principio a fin, temperatura anotada (métricas de FC) y |ΔT| ≤ 5 °C; TE = DE intra-bloque agrupada en log (Hopkins 2000 [E]), CMD95 = 1,96·√2·TE (Poinsard 2026 [E]); TE mínimo 1 % [I]; A9 usa el TE propio de los bloques de su línea base",
-      "falta": "coste cardíaco y V150 (el ECG aún no los calcula); calibrar los cortes (21 d, TE mínimo 1 %) con bloques reales del PROTOTIPO; nunca sube el estado"
+      "implementacion": "motor 2.0.0-dev46 (KB 1.37.0, training 1.10.0): estado.error_tipico con TE propio por métrica (V200, VHRmax, recuperación de la FC a 1 min, zancada a la v de referencia, v últimos 600 m y último 200 m) en bloques de ≥ 3 sesiones comparables con ≤ 7 d entre ellas, ≤ 21 d de principio a fin, temperatura anotada (métricas de FC) y |ΔT| ≤ 5 °C; TE = DE intra-bloque agrupada en log (Hopkins 2000 [E]), CMD95 = 1,96·√2·TE (Poinsard 2026 [E]); TE mínimo 1 % [I]; A9 usa el TE propio de los bloques de su línea base · motor 2.0.0-dev56 (KB 1.46.0): V150 en estado.error_tipico y TE propio del coste cardíaco por banda en estado.coste_cardiaco (CC1)",
+      "falta": "calibrar los cortes (21 d, TE mínimo 1 %) con bloques reales del PROTOTIPO; nunca sube el estado"
     },
     {
       "id": "V200_METODO_MV1",
@@ -6884,6 +6929,21 @@
       ],
       "estado": "PARCIAL",
       "nota": "motor 2.0.0-dev54 (KB 1.45.0, training 1.18.0): EXPERIMENTAL e INFO, nunca cambia el estado ni es un riesgo de lesión; con la autocalibración en curvas el % de mano de fuera queda acotado por construcción y no se usa para la tendencia; falta validar LEAD_V1 con vídeo ≥ 120 fps, calibrar el cambio de 10 pp y mostrarlo en las apps"
+    },
+    {
+      "id": "COSTE_CARDIACO_CC1",
+      "umbral": "Coste cardíaco = FC media / velocidad media (latidos/m) en tramos estables (±15 % de la media del tramo) de trote (3–6 m/s), canter (6–10) y galope medio (10–13,3) según su velocidad media, sin los 30 s iniciales, con ≥ 60 s útiles y sin ≥ 10 s previos a más de 1,25 veces su velocidad; V150 = primer cruce de 150 lpm mantenido 10 s a ≥ 3 m/s. Historia: cada comparable (misma superficie, franja y condiciones, |Δv| ≤ 10 %, 90 d) llevada a la velocidad de la última con 6 lpm por m/s; SUBE/BAJA con |cambio| ≥ 1,96·√2·TE; MEJORA_SOSTENIDA/SUBE_SOSTENIDO con las 3 últimas en la misma dirección y |cambio| ≥ 1,96·TE·√(1/3 + (π/2)/n)",
+      "evidencia": "E/I-raza (Poinsard 2026: ICC 0,67 en el primer bloque y 0,23 en el segundo, CMD95 0,04 latidos/m) / E medias, I uso (Lee 2019) / I (cortes)",
+      "fuentes": [
+        "POINSARD_2026",
+        "LEE_2019_KOREA",
+        "LANGSETMO_1997",
+        "HOPKINS_2000"
+      ],
+      "estado": "PARCIAL",
+      "implementacion": "motor 2.0.0-dev56 (cardio 1.4.0, training 1.19.0): bloques cardio.coste_cardiaco y cardio.v150 del análisis; estado.coste_cardiaco en la historia (src/training/cardiac_cost.cpp); V150 en estado.error_tipico; tarjeta «Pulso a la misma velocidad» en el iPad",
+      "falta": "calibrar con el PROTOTIPO (≥ 3 sesiones iguales en ≤ 7 d, por banda): TE propio en PSI y árabe, pendiente FC–velocidad propia, bandas y descarte; sin cifras publicadas en árabes de llano [NV]; mostrarlo en Android y Windows",
+      "nota": "INFO, nunca cambia el estado ni es un diagnóstico; calor, excitación, peso, terreno y electrodos también lo mueven"
     }
   ],
   "pendiente_motor": [
@@ -6913,7 +6973,7 @@
     "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); SO3 PARCIAL en 2.0.0-dev52 (estado.peso.crecimiento: desvío del potro frente a su tendencia propia de crecimiento, sin calibrar); faltan SO2 y calibrar",
     "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
     "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes · GO2–GO4 HECHOS en 2.0.0-dev53 (KB 1.44.0): estado.going (zancada con el going como covariable, fuente del going y penetración, mejora en firme), sin calibrar",
-    "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso)",
+    "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso) · coste cardíaco y V150 HECHOS en 2.0.0-dev56 (KB 1.46.0, regla CC1), sin calibrar",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método)",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
     "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes"
@@ -7026,7 +7086,8 @@
     "Error típico del peso corporal en báscula en PSI/árabe (CV día a día; candidato PMC5563038, bloqueado por captcha el 29/11) para calibrar PE2; texto completo de Hamlin 2002 (kg de la bajada de peso)",
     "Hall 2026 (JAVMA, PMID 41689963) en el editor o PubMed desde un navegador: confirmar VPP 0,74 / OR 133 con 3 salidas y 53 frente a 54 caballos; Espil 2026 texto completo (OR); escala de conducta del sobreentreno (McGowan & Whitworth 2008)",
     "SO3: ganancia de peso de PSI y árabes de 2 años EN ENTRENAMIENTO (kg/semana, por estación) en fuente primaria; Takahashi 2017 (BMC Vet Res 13:257) en texto completo para la amplitud estacional; error típico de la báscula de la cuadra",
-    "GO2–GO4: efecto del going en la zancada en arena y tierra (no césped) a igual velocidad en PSI o árabes; escala y error típico de los penetrómetros de cuadra; cifra de Good 3 (BUENO_FIRME) en Morrice-West; going efectivo deducido del rendimiento propio"
+    "GO2–GO4: efecto del going en la zancada en arena y tierra (no césped) a igual velocidad en PSI o árabes; escala y error típico de los penetrómetros de cuadra; cifra de Good 3 (BUENO_FIRME) en Morrice-West; going efectivo deducido del rendimiento propio",
+    "CC1: coste cardíaco (latidos/m) o FC a velocidad fija antes y después del entrenamiento en PSI y árabes de llano, y su error típico; tabla del apéndice de Poinsard 2026 con el SEM; efecto de la temperatura en la FC submáxima en pista (no solo en cinta); Vermeulen & Evans 2006 en texto completo para la pendiente FC–velocidad individual (Wiley no accesible el 10/12)"
   ],
   "historial": [
     {
@@ -7258,6 +7319,11 @@
       "version": "1.45.0",
       "fecha": "2026-12-09",
       "cambio": "ML1 PARCIAL (motor 2.0.0-dev54, training 1.18.0): bloque mano.ml1 en el análisis (mano de fuera por sentido de la curva, asimetría, recta en mano contraria, tiempo por mano, sentido de la pista OPCION/DEDUCIDO; opción sentido_pista) y estado.mano_galope en la historia (última sesión con signo fijado frente a la mediana de ≥ 3 comparables del mismo sentido, cambio ≥ 10 pp, signo sugerido desde las sesiones autocalibradas; ficha pista.sentido; opción mano_galope); todo INFO experimental sin calibrar. CORRECCIÓN de Parkes 2020 releído en texto completo: 18,6 % es sobre todas las zancadas; en curva 17,3 % (195/1.130) y en recta 20,5 % (164/801); parámetro mano_incorrecta_curva_fraccion 0,186 → 0,173 (solo contexto, no usado en el código)"
+    },
+    {
+      "version": "1.46.0",
+      "fecha": "2026-12-10",
+      "cambio": "CC1 PARCIAL (motor 2.0.0-dev56, cardio 1.4.0, training 1.19.0): coste cardíaco por banda submáxima (cardio.coste_cardiaco), V150 (cardio.v150) y tendencia propia a la misma velocidad (estado.coste_cardiaco; opción coste_cardiaco); V150 en el error típico RB1; parámetro coste_cardiaco_cc1; Poinsard 2026 releído en PMC en texto completo (fórmula, medias por bloque, edad); todo INFO sin calibrar"
     }
   ]
 }

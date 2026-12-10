@@ -467,6 +467,11 @@ MEJORA_EN_FIRME, 2 de 6 trabajos rápidos de 30 d en firme (1300 m).
 
 Evidencia: `knowledge/estudios/2026-12-08_motor_going_go2_go4.md` y el estudio del 20/11 21:08.
 
+## 5 quindecies. Coste cardíaco CC1 (TRAINING 1.19.0, motor 2.0.0-dev56)
+`estado.coste_cardiaco` (`src/training/cardiac_cost.cpp`): latidos por km al trote, a canter y a galope medio de la última
+sesión con ECG y de las 3 últimas frente a la línea base propia, a la misma velocidad. INFO **sin calibrar**: nunca cambia
+el estado. Opción `coste_cardiaco`. Fórmulas, parámetros, etiquetas y ejemplo: ficha 15, §7 quinquies.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

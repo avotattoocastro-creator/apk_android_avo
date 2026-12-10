@@ -136,6 +136,9 @@ std::string params_hash(const EngineConfig& c) {
     snprintf(x, sizeof(x), "|PD1|%d|%d|%g|%g|%g|%g|%g|%g|%g|%g|%g|%g", p.enabled ? 1 : 0, p.fixed_only ? 1 : 0, p.vacc_max_m, p.flat_pct, p.rolling_pct,
              p.window_m, p.min_distance_m, p.min_coverage, p.gain_hysteresis_m, p.smooth_m, p.hr_bpm_per_pct, p.moving_min_m_s); all += x; }
   { char x[96]; snprintf(x, sizeof(x), "|CG1|%g|%g|%d%d", c.cardio.trimp.hr_rest, c.cardio.trimp.hr_max, c.cardio.trimp.hr_rest_own ? 1 : 0, c.cardio.trimp.hr_max_own ? 1 : 0); all += x; }
+  { const auto& k = c.cardio; char x[200]; snprintf(x, sizeof(x), "|CC1%d|%g|%g|%g|%g|%g|%g|%g|%g|%g|%g|%g", k.cc_enabled ? 1 : 0, k.cc_band_edges[0], k.cc_band_edges[1],
+                          k.cc_band_edges[2], k.cc_band_edges[3], k.cc_discard_s, k.cc_min_useful_s, k.cc_run_tol, k.cc_faster_factor, k.cc_faster_hold_s,
+                          k.v150_bpm, k.v150_min_speed_m_s); all += x; }
   if (c.beach.any()) {   // AVO BEACH: líneas, alturas y curva de marea (resumida por FNV más abajo)
     char x[256];
     snprintf(x, sizeof(x), "|PL|%d,%.7f,%.7f,%.7f,%.7f|%d,%.7f,%.7f,%.7f,%.7f|%g|%g|%g|%zu", c.beach.dry.set ? 1 : 0, c.beach.dry.a_lat, c.beach.dry.a_lon,

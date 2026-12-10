@@ -125,6 +125,22 @@ TAU_RECUPERACION | THR100 | FC_TRAMO_FIJO, `regla`, `unidad`, `valor`, `mediana`
 `evidencia`), `notas` y `nota`. Opción `cinetica_fc` (true/false u objeto; ficha 15, §7 ter). A9 compara solo
 calentamientos con distancia ±20 % (WU3).
 
+**Cardio 1.4.0 / Training 1.19.0 (motor 2.0.0-dev56, CC1):** el bloque `cardio` añade `v150` (como `v200`, método
+`CRUCE_150_10S`, más `v_min_m_s` y `etiquetas`) y `coste_cardiaco`: `regla` CC1, `algoritmo`, `activo`, `nivel` INFO,
+`validado: false`, `bandas[]` (`banda` TROTE | CANTER | GALOPE_MEDIO, `v_desde_m_s`, `v_hasta_m_s`, `latidos_por_m`,
+`latidos_por_km`, `fc_media_lpm`, `velocidad_media_m_s`, `cv_velocidad_pct`, `distancia_m`, `s_utiles`, `tramos`,
+`motivo`; `null` sin dato), `parametros`, `etiquetas`, `fuente` y `nota`. El resumen añade `cardio.v150_m_s` y
+`cardio.coste_cardiaco` (3 pares [FC media, velocidad media], en el orden de las bandas). La historia añade la métrica
+`V150` en `estado.error_tipico` y el bloque `estado.coste_cardiaco`: `regla`, `algoritmo`, `activo`, `disponible`, `nivel`
+INFO, `validado: false`, `cambia_estado: false`, `estado` (el de la banda principal: SIN_DATOS | SIN_LINEA_BASE |
+DENTRO_DEL_RUIDO | SUBE | BAJA | SUBE_SOSTENIDO | MEJORA_SOSTENIDA | DESACTIVADO), `banda_principal`, `texto`,
+`parametros` (con `etiquetas`), `bandas[]` (`banda`, `estado`, `ultima` {`fecha`, `sesion`, `superficie`, `franja`,
+`latidos_por_km`, `fc_media_lpm`, `velocidad_media_m_s`} o `null`, `comparables`, `linea_base_latidos_por_km`,
+`linea_base_n`, `cambio_pct`, `cambio_lpm`, `te_pct`, `te_origen` PROPIO | POR_DEFECTO_TROTONES,
+`cambio_minimo_detectable_pct`, `sostenido` {`sesiones`, `linea_base_latidos_por_km`, `linea_base_n`, `cambio_pct`,
+`cambio_lpm`, `limite_pct`} o `null`, `serie[]` con `latidos_por_km` y `ajustado_latidos_por_km`), `notas`, `evidencia` y
+`nota`. Opción `coste_cardiaco` (true/false u objeto) en el análisis y en la historia; ficha 15, §7 quinquies.
+
 **Training 1.9.0 (motor 2.0.0-dev45):** el resumen añade `trabajo_pista.velocidad_final` (trabajo rápido de mayor
 `v_max`: `distancia_m`, `v_media`, `v_ultimos_200m`, `v_ultimos_400m`, `v_ultimos_600m`; ausente en resúmenes
 anteriores). Opción nueva `velocidad_final` (true/false u objeto). La historia añade `estado.velocidad_final`

@@ -96,6 +96,14 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":{\"vacc_max_m\":9}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":{\"llano_pct\":3,\"ondulado_pct\":2}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":\"si\"}", nullptr, &out) == 5); avo_eq_free(out);
+  // CC1 (KB 1.46.0): opción coste_cardiaco (objeto o booleano; bordes no crecientes o fuera de rango = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"coste_cardiaco\":{\"descarte_s\":45,\"bordes_m_s\":[3,5.5,9,13]}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v)); std::string hash_cc = v["procedencia"]["hash_parametros"].str(); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"coste_cardiaco\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && !hash_cc.empty() && v["procedencia"]["hash_parametros"].str() != hash_cc); avo_eq_free(out);   // la huella de parámetros cambia con la opción
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"coste_cardiaco\":{\"bordes_m_s\":[3,9,6,13]}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"coste_cardiaco\":{\"min_utiles_s\":1}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"coste_cardiaco\":3}", nullptr, &out) == 5); avo_eq_free(out);
   const char* missing[] = {"no_existe.avo"};
   CHECK(avo_eq_analyse_ex(missing, 1, nullptr, nullptr, &out) == 1); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(nullptr, 0, nullptr, nullptr, &out) == 2); avo_eq_free(out);

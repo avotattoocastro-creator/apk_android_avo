@@ -314,6 +314,16 @@ validarla con el PROTOTIPO (XIAO ESP32-C6 + BNO085 en la cincha y espalda RTK):
 - Repetir el mismo trabajo en la misma pista y sentido (≥ 6 sesiones) para medir la variación habitual del % de mano
   de fuera en curva y fijar el corte del cambio (hoy 10 pp [I]).
 
+## 6 septdecies. Coste cardíaco a velocidad submáxima (CC1, motor 2.0.0-dev56)
+El ruido por defecto (4,4 %) es de **trotones** y la pendiente de 6 lpm por m/s sale de medias de 11 PSI: las dos están
+**sin calibrar** en estos caballos. Con el PROTOTIPO (cincha con ECG 0.5.0 y espalda RTK):
+- **Error típico:** por caballo, ≥ 3 sesiones iguales en ≤ 7 días, misma superficie y hora parecida, con la temperatura
+  anotada: 5 min de trote y 5 min de canter a velocidad estable **antes** de cualquier trabajo rápido.
+- **Pendiente propia:** un día con 2–3 min estables a dos velocidades de trote y dos o tres de canter, de menos a más.
+- **Descarte inicial:** en esos tramos, mirar en `epocas` cuánto tarda la FC en estabilizarse (hoy se quitan 30 s).
+- Anotar peso del jinete, excitación y recolocación de los electrodos, para separar un cambio de forma de otra causa.
+- Objetivo: ≥ 6 sesiones comparables por caballo y banda antes de mirar los avisos de cambio sostenido.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

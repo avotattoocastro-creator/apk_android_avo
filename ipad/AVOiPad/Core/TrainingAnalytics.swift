@@ -837,6 +837,8 @@ struct TrainingAnalysisResult: Equatable {
     var going: TrainingGoing
     /// «estado.mano_galope» (ML1; motor 2.0.0-dev54): mano de fuera en las curvas frente a lo habitual, experimental.
     var manoGalope: TrainingLead
+    /// «estado.coste_cardiaco» (CC1; motor 2.0.0-dev56): latidos por km a velocidad submáxima frente a lo habitual, sin calibrar.
+    var costeCardiaco: TrainingCardiacCost
     var nota: String
     var cargaDiaria: [TrainingDailyLoad]
     var lineasBase: [TrainingBaseline]
@@ -884,6 +886,7 @@ struct TrainingAnalysisResult: Equatable {
         persistencia = TrainingPersistence(TJ.obj(e, "persistencia"))
         going = TrainingGoing(TJ.obj(e, "going"))
         manoGalope = TrainingLead(TJ.obj(e, "mano_galope"))
+        costeCardiaco = TrainingCardiacCost(TJ.obj(e, "coste_cardiaco"))
         nota = TJ.str(e, "nota")
         cargaDiaria = TJ.objs(o, "carga_diaria").map { TrainingDailyLoad(fecha: TJ.str($0, "fecha"), carga: TJ.num($0, "carga") ?? 0) }
         lineasBase = TJ.objs(o, "lineas_base").map { TrainingBaseline($0) }

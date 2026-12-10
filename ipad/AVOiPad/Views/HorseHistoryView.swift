@@ -95,6 +95,9 @@ struct HorseHistoryView: View {
         if r.cineticaFc.present && r.cineticaFc.available {
             HrKineticsCard(kin: r.cineticaFc)
         }
+        if r.costeCardiaco.available {
+            CardiacCostCard(cost: r.costeCardiaco)
+        }
         if r.condiciones.present && r.condiciones.available {
             ConditionsCard(cond: r.condiciones)
         }

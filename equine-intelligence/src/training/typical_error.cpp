@@ -106,6 +106,7 @@ TypicalErrorStatus training_typical_error(const std::vector<SessionSummary>& ok,
      [](const SessionSummary& z) { return z.cardio.v200_method; }, true, "", NAN},
     {"VHRMAX", "m/s", true, 2, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.vhrmax : NAN; },
      [](const SessionSummary& z) { return z.cardio.vhrmax_method; }, true, "", NAN},
+    {"V150", "m/s", true, 2, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.v150 : NAN; }, none, false, "", NAN},   // CC1
     {"RECUPERACION_FC_1MIN", "lpm", true, 1, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.recovery_hr[0] : NAN; }, none, false, "", NAN},
     {"ZANCADA_V_REF_1", "m", false, 3, [](const SessionSummary& z) { return z.race.present ? z.race.sl_ref[0] : NAN; }, none, false, "A7", c.kb.stride_drop_m},
     {"V_ULTIMOS_600M", "m/s", false, 2, [](const SessionSummary& z) { return z.race.present ? z.race.v_last_600 : NAN; }, none, false, "A8", c.kb.final_speed_drop},
