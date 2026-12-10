@@ -13,8 +13,9 @@ repetible (ICC 0,50) que el coste cardíaco (0,67) y que la V150 (0,59).
 ## Qué se implementó
 1. **Por sesión** (`src/cardio/cardio.cpp`, bloques `cardio.coste_cardiaco` y `cardio.v150`):
    - latidos por metro en tres bandas: TROTE 3–6, CANTER 6–10 y GALOPE_MEDIO 10–13,3 m/s;
-   - solo tramos seguidos dentro de la banda, sin los 30 s iniciales, con ≥ 60 s útiles en total;
-   - solo antes del primer tramo (≥ 10 s) más rápido que la banda y del fin del esfuerzo: después la FC arrastra el
+   - solo tramos estables (épocas seguidas a ±15 % de la media del tramo), sin los 30 s iniciales, con ≥ 60 s útiles por
+     banda; la banda es la de la velocidad media del tramo, para no partir un canter que oscila junto a un borde;
+   - solo antes del fin del esfuerzo y si no hubo antes ≥ 10 s a más de 1,25 veces su velocidad: después la FC arrastra el
      esfuerzo anterior (en Poinsard el 2.º bloque tuvo ICC 0,23);
    - V150: primer cruce de 150 lpm mantenido 10 s; si es a < 3 m/s sale `null` con el motivo (excitación, no esfuerzo).
 2. **En la historia** (`src/training/cardiac_cost.cpp`, `estado.coste_cardiaco`): la última sesión y las 3 últimas frente
@@ -26,6 +27,7 @@ Siempre **INFO**, sin calibrar: nunca cambia el estado del caballo ni es un diag
 
 ## Fórmulas
 - `CC = FC_media / (60 · v_media)` (latidos/m; lpm y m/s), igual que Poinsard (lpm entre m/min).
+- Comparables: el valor de velocidad más parecida de cada sesión, aunque caiga en la banda vecina.
 - Ajuste a la velocidad de la última sesión: `FC' = FC + 6·(v_ult − v)`, `CC' = FC' / (60·v_ult)`, con |v − v_ult| ≤ 10 %.
 - Una sesión: SUBE o BAJA si |cambio| ≥ `1,96·√2·TE`, frente a la mediana de ≥ 3 (≤ 10) comparables anteriores.
 - Sostenido: media de las 3 últimas frente a la mediana de las n anteriores, las 3 al mismo lado y
@@ -52,7 +54,7 @@ Historia a canter, 8 m/s: base 150, 152 (155 lpm a 8,5 m/s) y 148 → mediana 31
 | Pendiente FC–velocidad | V140 13,8 y V200 49,3 km/h → 6,08 lpm por m/s | Lee 2019, 11 PSI en Seúl, doi [10.17555/jvc.2019.02.36.1.62](https://doi.org/10.17555/jvc.2019.02.36.1.62) (leído el 20–21/11); cálculo propio sobre medias | medias [E], uso [I] |
 | Descarte inicial | τ del VO₂ de 10 a 21 s | Langsetmo 1997 (resumen), como CF1 | [E-r] / [I] |
 | Coste o FC a velocidad fija en PSI o árabe de llano, antes y después de entrenar | no encontrado | búsqueda del 10/12 | [NV] |
-| Bandas, 60 s, 10 s, 10 %, 3 sesiones, 90 d, 3 m/s | diseño | — | [I] |
+| Bandas, 60 s útiles, ±15 %, 1,25 ×, 10 s, Δv 10 %, 3 sesiones, 90 d, 3 m/s | diseño | — | [I] |
 
 Leídas y descartadas: PMC11046817 (10 potros PSI, 12 semanas) solo da FC máxima y velocidad máxima; PMC11629100 (PSI,
 6 semanas) no da FC a velocidad fija; Berkman 2015 (PSI) solo compara grupos de distancia; Lindner 2020 (árabes y

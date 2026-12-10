@@ -97,6 +97,21 @@ EQ_TEST(cardiac_cost, session_limits_and_missing_data) {
   CHECK(h.cc[1].runs == 1);
   CHECK_NEAR(h.cc[1].useful_s, 210, 10.1);
   CHECK_NEAR(h.cc[1].beats_per_m, 160.0 / 480.0, 0.003);
+  // canter que oscila cada 5 s entre 9,4 y 10,2 m/s (cruza el borde de 10): un solo tramo a 9,8 m/s de media, banda CANTER
+  std::vector<Step> osc = {{120, 1.5, 80}};
+  for (int i = 0; i < 48; i++) osc.push_back({125.0 + 5 * i, i % 2 ? 10.2 : 9.4, 165});
+  osc.push_back({600, 1.5, 90});
+  CardioResult w = run(osc, c);
+  CHECK(w.cc[1].runs == 1 && std::isnan(w.cc[2].beats_per_m));
+  CHECK_NEAR(w.cc[1].speed, 9.8, 0.05);
+  CHECK_NEAR(w.cc[1].useful_s, 210, 5.1);
+  CHECK_NEAR(w.cc[1].beats_per_m, 165.0 / (60 * 9.8), 0.003);
+  // trote tras un canter: 8 > 1,25·4 → no cuenta y lo dice; trote tras otro trote algo más rápido (4,6 ≤ 1,25·4) sí
+  CardioResult q = run({{120, 1.5, 80}, {300, 8, 150}, {480, 4.6, 120}, {700, 8, 150}, {760, 16, 200}, {900, 1.5, 90}}, c);
+  CHECK(std::isnan(q.cc[0].beats_per_m) && q.cc[0].reason.find("más rápido") != std::string::npos);
+  CardioResult q2 = run({{120, 1.5, 80}, {300, 4.8, 116}, {480, 4, 110}, {700, 8, 150}, {900, 1.5, 90}}, c);
+  CHECK(q2.cc[0].runs == 2);
+  CHECK_NEAR(q2.cc[0].useful_s, 300, 10.1);
   // desactivado
   CardioConfig off; off.cc_enabled = false;
   CardioResult o = run(WORK, off);
@@ -167,6 +182,19 @@ EQ_TEST(cardiac_cost, history_rise_never_changes_level) {
   std::vector<SessionSummary> none = {sess(0, 0, 8, 150)}; none[0].cardio = CardioSummary();
   TrainingResult rn = analyse_training(none, "", c);
   CHECK(rn.cc.state == "SIN_DATOS" && !rn.cc.available && !rn.cc.text.empty());
+}
+
+// Última a 10,1 m/s (GALOPE_MEDIO) y las anteriores a 9,9 m/s (CANTER): son comparables aunque cambie la banda.
+EQ_TEST(cardiac_cost, history_compares_across_band_edge) {
+  std::vector<SessionSummary> h;
+  for (int i = 0; i < 4; i++) h.push_back(sess(i, 4 * i, 9.9, 170));
+  SessionSummary l = sess(4, 16, NAN, NAN); l.cardio.cc_speed[2] = 10.1; l.cardio.cc_hr[2] = 171.2;   // 170 + 6·0,2
+  h.push_back(l);
+  TrainingConfig c;
+  const CardiacCostStatus t = analyse_training(h, "", c).cc;
+  CHECK(t.bands[2].comparables == 4);
+  CHECK_NEAR(t.bands[2].change_pct, 0.0, 1e-9);
+  CHECK(t.bands[2].state == "DENTRO_DEL_RUIDO");
 }
 
 // Con temperatura anotada, el TE sale de las sesiones anteriores a las 3 recientes (150, 152, 148 lpm en un bloque de 8 d).

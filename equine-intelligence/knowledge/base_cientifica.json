@@ -6228,6 +6228,8 @@
         ],
         "descarte_s": 30,
         "min_utiles_s": 60,
+        "tolerancia_tramo_pct": 15,
+        "factor_mas_rapido": 1.25,
         "tramo_mas_rapido_s": 10,
         "v150": {
           "fc_lpm": 150,
@@ -6930,7 +6932,7 @@
     },
     {
       "id": "COSTE_CARDIACO_CC1",
-      "umbral": "Coste cardíaco = FC media / velocidad media (latidos/m) en tramos estables de trote (3–6 m/s), canter (6–10) y galope medio (10–13,3), sin los 30 s iniciales, con ≥ 60 s útiles y solo antes del primer tramo más rápido que la banda; V150 = primer cruce de 150 lpm mantenido 10 s a ≥ 3 m/s. Historia: cada comparable (misma superficie, franja y condiciones, |Δv| ≤ 10 %, 90 d) llevada a la velocidad de la última con 6 lpm por m/s; SUBE/BAJA con |cambio| ≥ 1,96·√2·TE; MEJORA_SOSTENIDA/SUBE_SOSTENIDO con las 3 últimas en la misma dirección y |cambio| ≥ 1,96·TE·√(1/3 + (π/2)/n)",
+      "umbral": "Coste cardíaco = FC media / velocidad media (latidos/m) en tramos estables (±15 % de la media del tramo) de trote (3–6 m/s), canter (6–10) y galope medio (10–13,3) según su velocidad media, sin los 30 s iniciales, con ≥ 60 s útiles y sin ≥ 10 s previos a más de 1,25 veces su velocidad; V150 = primer cruce de 150 lpm mantenido 10 s a ≥ 3 m/s. Historia: cada comparable (misma superficie, franja y condiciones, |Δv| ≤ 10 %, 90 d) llevada a la velocidad de la última con 6 lpm por m/s; SUBE/BAJA con |cambio| ≥ 1,96·√2·TE; MEJORA_SOSTENIDA/SUBE_SOSTENIDO con las 3 últimas en la misma dirección y |cambio| ≥ 1,96·TE·√(1/3 + (π/2)/n)",
       "evidencia": "E/I-raza (Poinsard 2026: ICC 0,67 en el primer bloque y 0,23 en el segundo, CMD95 0,04 latidos/m) / E medias, I uso (Lee 2019) / I (cortes)",
       "fuentes": [
         "POINSARD_2026",

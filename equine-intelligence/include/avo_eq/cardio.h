@@ -98,14 +98,16 @@ struct CardioConfig {
   // JRA es solo una referencia institucional, nunca una alerta.
   double thr100_bpm = 100.0, thr100_jra_ref_s = 200.0;
   // CC1 (cardio 1.4.0, KB 1.46.0): coste cardíaco = latidos por metro = FC media / velocidad media (Poinsard 2026 [E],
-  // trotones [I-raza]) por banda de velocidad submáxima. Solo tramos seguidos dentro de la banda, descartando los 30 s
-  // iniciales (τ del VO2, Langsetmo 1997 [E-r]; mismo corte que CF1), y solo antes del primer tramo más rápido que la
-  // banda y del fin del esfuerzo: en Poinsard 2026 el 1.er bloque es repetible (ICC 0,67) y el 2.º no (0,23).
+  // trotones [I-raza]) por banda de velocidad submáxima. Tramos estables (épocas seguidas a ±15 % de la media del tramo)
+  // sin los 30 s iniciales (τ del VO2, Langsetmo 1997 [E-r]; mismo corte que CF1); la banda es la de la velocidad media del
+  // tramo, para que un canter que oscila junto a un borde no se parta. Solo antes del fin del esfuerzo y si no hubo antes
+  // ≥ 10 s a más de 1,25 veces su velocidad: en Poinsard 2026 el 1.er bloque es repetible (ICC 0,67) y el 2.º no (0,23).
   bool cc_enabled = true;
   double cc_band_edges[CC_BANDS + 1] = {3.0, 6.0, 10.0, 13.3};   // m/s [I]; 10 y 13,3 = bordes de CG2
   double cc_discard_s = 30.0;            // [I]
   double cc_min_useful_s = 60.0;         // segundos útiles mínimos por banda [I]
-  double cc_faster_hold_s = 10.0;        // tramo más rápido que la banda que cierra la ventana [I]
+  double cc_run_tol = 0.15;              // tolerancia de velocidad dentro de un tramo estable [I]
+  double cc_faster_factor = 1.25, cc_faster_hold_s = 10.0;   // esfuerzo previo más rápido que invalida el tramo [I]
   // V150: primer cruce de 150 lpm mantenido 10 s (Poinsard 2026 [E], ICC 0,59); por debajo de 3 m/s no se da (la FC alta
   // al paso o parado es excitación, no esfuerzo) [I].
   double v150_bpm = 150.0, v150_min_speed_m_s = 3.0;

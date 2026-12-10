@@ -6,7 +6,7 @@
 //    velocidad de la última sesión con FC' = FC + b·(v_ult − v) y CC' = FC' / (60·v_ult). b = 6 lpm por m/s, de las
 //    medias V140 y V200 de 11 PSI (Lee 2019: 13,8 y 49,3 km/h → 60 lpm / 9,86 m/s = 6,08) [E medias / I uso]. Solo
 //    comparables a ≤ 10 % de velocidad [I].
-//  - Comparables: misma superficie y franja, condiciones TC2/TC3/GO1/PD1 (conditions.cpp) y ECG utilizable, en 90 d.
+//  - Comparables: el valor de velocidad más parecida de cada sesión (aunque caiga en la banda vecina), misma superficie y franja, condiciones TC2/TC3/GO1/PD1 (conditions.cpp) y ECG utilizable, en 90 d.
 //  - Ruido: CMD95 de una sesión = 1,96·√2·TE. TE propio por bloques RB1 de las comparables anteriores a las recientes;
 //    si no hay, 4,4 % (0,04 latidos/m de CMD95 sobre 0,325 latidos/m de media = 12,3 %; Poinsard 2026 [E, I-raza]).
 //  - Sostenido: media de las 3 últimas frente a la mediana de ≥ 3 anteriores, las 3 en la misma dirección y con
@@ -53,6 +53,15 @@ bool band_ok(const SessionSummary& z, int k) {
   return C.present && C.quality != "NO_UTILIZABLE" && std::isfinite(C.cc_hr[k]) && std::isfinite(C.cc_speed[k]) && C.cc_speed[k] > 0;
 }
 
+// Valor de la sesión z más parecido en velocidad a v, en cualquier banda: un canter a 9,9 y otro a 10,1 m/s caen en bandas
+// distintas y son comparables. −1 sin dato.
+int closest(const SessionSummary& z, double v) {
+  int best = -1;
+  for (int k = 0; k < CC_BANDS; k++)
+    if (band_ok(z, k) && (best < 0 || std::fabs(z.cardio.cc_speed[k] - v) < std::fabs(z.cardio.cc_speed[best] - v))) best = k;
+  return best;
+}
+
 const char* band_text(const std::string& b) { return b == "TROTE" ? "al trote" : b == "CANTER" ? "a canter" : "a galope medio"; }
 
 CcBand eval_band(const std::vector<SessionSummary>& ok, long at, int k, const TrainingConfig& c) {
@@ -65,15 +74,19 @@ CcBand eval_band(const std::vector<SessionSummary>& ok, long at, int k, const Tr
   r.has_last = true; r.last_id = s.id; r.last_day = s.day; r.surface = s.surface; r.beach_band = s.beach_band;
   r.hr = s.cardio.cc_hr[k]; r.speed = s.cardio.cc_speed[k];
   r.last = r.hr / (60.0 * r.speed);
-  auto adj = [&](const SessionSummary& z) { return (z.cardio.cc_hr[k] + P.hr_slope * (r.speed - z.cardio.cc_speed[k])) / (60.0 * r.speed); };
+  auto adj = [&](const SessionSummary& z) {
+    int j = closest(z, r.speed);
+    return (z.cardio.cc_hr[j] + P.hr_slope * (r.speed - z.cardio.cc_speed[j])) / (60.0 * r.speed);
+  };
   std::vector<size_t> idx = training_comparables(ok, (size_t)li, CondUse::FC, [&](const SessionSummary& z) {
-    return band_ok(z, k) && z.surface == s.surface && z.beach_band == s.beach_band && s.day - z.day <= P.window_days &&
-           std::fabs(z.cardio.cc_speed[k] - r.speed) <= P.speed_match_pct / 100.0 * r.speed + 1e-12; }, c, 0, nullptr);
+    int j = closest(z, r.speed);
+    return j >= 0 && z.surface == s.surface && z.beach_band == s.beach_band && s.day - z.day <= P.window_days &&
+           std::fabs(z.cardio.cc_speed[j] - r.speed) <= P.speed_match_pct / 100.0 * r.speed + 1e-12; }, c, 0, nullptr);
   // idx acaba en la propia última sesión
   std::vector<double> x;
   for (size_t j : idx) {
     x.push_back(adj(ok[j]));
-    CcPoint p; p.day = ok[j].day; p.id = ok[j].id; p.speed = ok[j].cardio.cc_speed[k]; p.hr = ok[j].cardio.cc_hr[k];
+    CcPoint p; p.day = ok[j].day; p.id = ok[j].id; const int bj = closest(ok[j], r.speed); p.speed = ok[j].cardio.cc_speed[bj]; p.hr = ok[j].cardio.cc_hr[bj];
     p.raw = p.hr / (60.0 * p.speed); p.adjusted = x.back();
     r.series.push_back(p);
   }

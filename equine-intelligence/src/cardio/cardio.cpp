@@ -516,37 +516,57 @@ void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const
       r->v150.value = kNaN; r->v150.reason = "cruce de 150 lpm al paso o parado (excitación o artefacto): no es un esfuerzo";
     }
   } else r->v150.reason = "desactivada por opción";
-  // CC1 coste cardíaco (latidos/m) por banda submáxima
-  for (int k = 0; k < CC_BANDS; k++) {
-    CardioResult::CardiacCost& C = r->cc[k];
-    if (!c.cc_enabled) { C.reason = "desactivado por opción"; continue; }
-    if (!have_speed) { C.reason = "sin velocidad GNSS alineada"; continue; }
-    const double lo = c.cc_band_edges[k], hi = c.cc_band_edges[k + 1];
-    const int hold = std::max(1, (int)std::lround(c.cc_faster_hold_s / c.epoch_s)), skip = (int)std::ceil(c.cc_discard_s / c.epoch_s - 1e-9);
-    double limit = std::isfinite(t_end_effort) ? t_end_effort : t_end;
-    int fast = 0;
-    for (const auto& e : r->epochs) {
-      fast = std::isfinite(e.speed) && e.speed >= hi ? fast + 1 : 0;
-      if (fast >= hold) { limit = std::min(limit, e.t0 - (hold - 1) * c.epoch_s); break; }
+  // CC1 coste cardíaco (latidos/m) por banda submáxima: tramos estables asignados a la banda de su velocidad media
+  if (!c.cc_enabled || !have_speed) {
+    for (auto& C : r->cc) C.reason = !c.cc_enabled ? "desactivado por opción" : "sin velocidad GNSS alineada";
+  } else {
+    const size_t hold = (size_t)std::max(1, (int)std::lround(c.cc_faster_hold_s / c.epoch_s));
+    const int skip = (int)std::ceil(c.cc_discard_s / c.epoch_s - 1e-9);
+    const double limit = std::isfinite(t_end_effort) ? t_end_effort : t_end;
+    const auto& E = r->epochs;
+    double sh[CC_BANDS] = {0}, sv[CC_BANDS] = {0}, sv2[CC_BANDS] = {0}; int n[CC_BANDS] = {0}; bool after_fast[CC_BANDS] = {false};
+    auto usable = [&](const HrEpoch& e) {
+      return e.t0 >= t_begin - 1e-9 && e.t0 + c.epoch_s <= limit + 1e-9 && std::isfinite(e.speed) && e.speed >= c.cc_band_edges[0];
+    };
+    double prev_fast = 0;   // mayor velocidad mantenida ≥ cc_faster_hold_s antes del tramo
+    size_t done = 0;        // épocas ya miradas para prev_fast
+    for (size_t i0 = 0; i0 < E.size();) {
+      if (!usable(E[i0])) { i0++; continue; }
+      double sum = 0; size_t i1 = i0;
+      for (; i1 < E.size() && usable(E[i1]); i1++) {
+        double m = i1 > i0 ? sum / (double)(i1 - i0) : E[i1].speed;
+        if (std::fabs(E[i1].speed - m) > c.cc_run_tol * m) break;
+        sum += E[i1].speed;
+      }
+      for (; done < i0; done++) {
+        if (done + 1 < hold) continue;
+        double lo = INFINITY;
+        for (size_t k = done + 1 - hold; k <= done; k++) lo = std::isfinite(E[k].speed) ? std::min(lo, E[k].speed) : -1.0;
+        prev_fast = std::max(prev_fast, lo);
+      }
+      double h = 0, v = 0, v2 = 0; int m = 0;
+      for (size_t k = i0 + skip; k < i1; k++)
+        if (epoch_ok(E[k])) { h += E[k].hr; v += E[k].speed; v2 += E[k].speed * E[k].speed; m++; }   // una época con artefacto no suma ni corta
+      i0 = i1;
+      if (m == 0) continue;
+      int b = -1;
+      for (int k = 0; k < CC_BANDS; k++) if (v / m >= c.cc_band_edges[k] && v / m < c.cc_band_edges[k + 1]) b = k;
+      if (b < 0) continue;
+      if (prev_fast > c.cc_faster_factor * v / m) { after_fast[b] = true; continue; }
+      sh[b] += h; sv[b] += v; sv2[b] += v2; n[b] += m; r->cc[b].runs++;
     }
-    double sh = 0, sv = 0, sv2 = 0; int n = 0, run = 0, seen = 0; bool counted = false;
-    for (const auto& e : r->epochs) {
-      if (e.t0 < t_begin - 1e-9 || e.t0 + c.epoch_s > limit + 1e-9) { run = 0; continue; }
-      if (!(std::isfinite(e.speed) && e.speed >= lo && e.speed < hi)) { run = 0; continue; }
-      if (run == 0) counted = false;
-      run++; seen++;
-      if (run <= skip || !epoch_ok(e)) continue;   // una época con artefacto no corta el tramo, pero no suma
-      if (!counted) { C.runs++; counted = true; }
-      sh += e.hr; sv += e.speed; sv2 += e.speed * e.speed; n++;
+    for (int k = 0; k < CC_BANDS; k++) {
+      CardioResult::CardiacCost& C = r->cc[k];
+      C.useful_s = n[k] * c.epoch_s;
+      if (C.useful_s < c.cc_min_useful_s - 1e-9) {
+        C.reason = n[k] > 0 ? "menos segundos útiles que el mínimo en la banda" :
+                   after_fast[k] ? "solo hay tramos posteriores a otro más rápido (la FC arrastra ese esfuerzo)" : "sin tramos estables en la banda antes del fin del esfuerzo";
+        continue;
+      }
+      C.hr = sh[k] / n[k]; C.speed = sv[k] / n[k]; C.distance_m = sv[k] * c.epoch_s;
+      C.cv = std::sqrt(std::max(0.0, sv2[k] / n[k] - C.speed * C.speed)) / C.speed;
+      C.beats_per_m = C.hr / (60.0 * C.speed);
     }
-    C.useful_s = n * c.epoch_s;
-    if (C.useful_s < c.cc_min_useful_s - 1e-9) {
-      C.reason = seen == 0 ? "sin épocas en la banda antes del primer tramo más rápido" : "menos segundos útiles que el mínimo en la banda";
-      continue;
-    }
-    C.hr = sh / n; C.speed = sv / n; C.distance_m = sv * c.epoch_s;
-    C.cv = std::sqrt(std::max(0.0, sv2 / n - C.speed * C.speed)) / C.speed;
-    C.beats_per_m = C.hr / (60.0 * C.speed);
   }
   // regresión FC–velocidad sobre mesetas
   {
@@ -847,8 +867,9 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
         << ",\"velocidad_media_m_s\":" << f(C.speed) << ",\"cv_velocidad_pct\":" << f(100.0 * C.cv) << ",\"distancia_m\":" << f(C.distance_m)
         << ",\"s_utiles\":" << num(C.useful_s) << ",\"tramos\":" << C.runs << ",\"motivo\":" << (has ? "null" : !usable && C.reason.empty() ? "\"ECG no utilizable\"" : sq(C.reason)) << "}";
     }
-    o << "],\"parametros\":{\"descarte_s\":" << num(c.cc_discard_s) << ",\"min_utiles_s\":" << num(c.cc_min_useful_s) << ",\"tramo_mas_rapido_s\":" << num(c.cc_faster_hold_s)
-      << "},\"etiquetas\":{\"formula\":\"E/I-raza\",\"solo_antes_de_lo_rapido\":\"E/I-raza\",\"bandas\":\"I\",\"descarte\":\"E-r/I\",\"min_utiles\":\"I\"}"
+    o << "],\"parametros\":{\"descarte_s\":" << num(c.cc_discard_s) << ",\"min_utiles_s\":" << num(c.cc_min_useful_s) << ",\"tolerancia_tramo_pct\":" << num(100.0 * c.cc_run_tol)
+      << ",\"factor_mas_rapido\":" << num(c.cc_faster_factor) << ",\"tramo_mas_rapido_s\":" << num(c.cc_faster_hold_s)
+      << "},\"etiquetas\":{\"formula\":\"E/I-raza\",\"solo_antes_de_lo_rapido\":\"E/I-raza\",\"bandas\":\"I\",\"tolerancia_tramo_pct\":\"I\",\"factor_mas_rapido\":\"I\",\"descarte\":\"E-r/I\",\"min_utiles\":\"I\"}"
       << ",\"fuente\":\"POINSARD_2026\",\"nota\":\"latidos por metro a velocidad submáxima; baja al subir la velocidad, así que solo se compara dentro de la misma banda y del propio caballo; sin calibrar\"}";
   }
   o << ",\"avisos\":[";

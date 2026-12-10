@@ -197,7 +197,8 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
     if (!sp.empty() && sp != "ANTIHORARIO" && sp != "HORARIO") { *err = "sentido_pista debe ser ANTIHORARIO, HORARIO o vacío"; return false; }
     o->cfg.racing.track_direction = sp;
   }
-  // CC1 (KB 1.46.0): "coste_cardiaco": false | {"activo", "descarte_s", "min_utiles_s", "tramo_mas_rapido_s", "bordes_m_s": [4]}.
+  // CC1 (KB 1.46.0): "coste_cardiaco": false | {"activo", "descarte_s", "min_utiles_s", "tolerancia_tramo_pct",
+  // "factor_mas_rapido", "tramo_mas_rapido_s", "bordes_m_s": [4]}.
   if (v.has("coste_cardiaco")) {
     const auto& k = v["coste_cardiaco"];
     auto& p = o->cfg.cardio;
@@ -205,13 +206,15 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
     else if (k.type == avoeq::json::Value::OBJ) {
       p.cc_enabled = k["activo"].boolean(true);
       struct D { const char* k; double* p; double lo, hi; };
-      const D kd[] = {{"descarte_s", &p.cc_discard_s, 0, 300}, {"min_utiles_s", &p.cc_min_useful_s, 10, 1800}, {"tramo_mas_rapido_s", &p.cc_faster_hold_s, 5, 120}};
+      double tol = 100.0 * p.cc_run_tol;
+      const D kd[] = {{"tolerancia_tramo_pct", &tol, 2, 50}, {"factor_mas_rapido", &p.cc_faster_factor, 1, 5}, {"descarte_s", &p.cc_discard_s, 0, 300}, {"min_utiles_s", &p.cc_min_useful_s, 10, 1800}, {"tramo_mas_rapido_s", &p.cc_faster_hold_s, 5, 120}};
       for (const auto& d : kd) {
         if (!k.has(d.k)) continue;
         const auto& x = k[d.k];
         if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: coste_cardiaco.") + d.k; return false; }
         *d.p = x.n;
       }
+      p.cc_run_tol = tol / 100.0;
       if (k.has("bordes_m_s")) {
         const auto& e = k["bordes_m_s"];
         bool ok = e.type == avoeq::json::Value::ARR && e.a.size() == (size_t)avoeq::CC_BANDS + 1;
