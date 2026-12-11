@@ -1169,6 +1169,40 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       if (P.min_baseline > P.max_baseline) { if (err) *err = "coste_cardiaco: min_comparables no puede superar a max_comparables"; return false; }
     } else { if (err) *err = "«coste_cardiaco» debe ser true/false o un objeto"; return false; }
   }
+  // TC5 y PC4 (TRAINING 1.20.0): «coeficientes_propios»: true/false o un objeto.
+  if (v.has("coeficientes_propios")) {
+    const json::Value& k = v["coeficientes_propios"];
+    auto& P = c->coef;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      if (k.has("tendencia_temporal")) {
+        if (k["tendencia_temporal"].type != json::Value::BOOL) { if (err) *err = "coeficientes_propios.tendencia_temporal debe ser true/false"; return false; }
+        P.time_trend = k["tendencia_temporal"].b;
+      }
+      if (k.has("covariable")) {
+        std::string cv = k["covariable"].str();
+        if (cv != "TEMPERATURA" && cv != "WBGT") { if (err) *err = "coeficientes_propios.covariable debe ser TEMPERATURA o WBGT"; return false; }
+        P.wbgt = cv == "WBGT";
+      }
+      const D kd[] = {{"rango_temperatura_c", &P.temp_range_c, 2, 30}, {"rango_peso_kg", &P.weight_range_kg, 1, 30},
+                      {"temperatura_ref_c", &P.ref_temp_c, -10, 45}, {"colinealidad_r", &P.collinear_r, 0.3, 1}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: coeficientes_propios.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 30, 1095}, {"min_sesiones", &P.min_sessions, 4, 60},
+                      {"min_por_extremo", &P.min_per_end, 2, 20}, {"min_sesiones_jinete", &P.rider_min_sessions, 2, 30}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: coeficientes_propios.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+    } else { if (err) *err = "«coeficientes_propios» debe ser true/false o un objeto"; return false; }
+  }
   // ML1 (TRAINING 1.18.0): «mano_galope»: true/false o un objeto.
   if (v.has("mano_galope")) {
     const json::Value& k = v["mano_galope"];
@@ -1865,6 +1899,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.going = training_going(ok, r.reference_day, r.days_since_last, c);   // GO2–GO4 (TRAINING 1.17.0)
   r.lead = training_lead_trend(ok, r.reference_day, c);                  // ML1 (TRAINING 1.18.0)
   r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
+  r.coef = training_own_coefficients(ok, r.reference_day, c);            // TC5 y PC4 (TRAINING 1.20.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -2011,6 +2046,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"going\":" << training_going_json(r.going, c);
   o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
+  o << ",\"coeficientes_propios\":" << training_own_coefficients_json(r.coef, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";

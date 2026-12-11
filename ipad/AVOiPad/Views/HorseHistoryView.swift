@@ -101,6 +101,9 @@ struct HorseHistoryView: View {
         if r.condiciones.present && r.condiciones.available {
             ConditionsCard(cond: r.condiciones)
         }
+        if r.coeficientesPropios.available {
+            OwnCoefficientsCard(coef: r.coeficientesPropios)
+        }
         if r.peso.present && r.peso.available {
             BodyWeightCard(weight: r.peso)
         }
