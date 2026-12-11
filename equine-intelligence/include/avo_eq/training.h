@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.19.0";  // 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.20.0";  // 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -317,6 +317,24 @@ struct TrainingConfig {
     double hr_slope = 6.0;             // lpm por m/s para llevar la FC a la misma velocidad (Lee 2019, medias de 11 PSI [E]; uso [I])
     double te_default_pct = 4.4;       // TE por defecto: CMD95 0,04 sobre 0,325 latidos/m (Poinsard 2026 [E, I-raza])
   } cc;
+  // TC5 y PC4 (TRAINING 1.20.0, KB 1.47.0): coeficientes PROPIOS del caballo. Regresión por mínimos cuadrados, con la
+  // fecha como segunda covariable (la forma cambia con el tiempo), de la V200 (en escala logarítmica) y de la FC del
+  // canter a igual velocidad frente a la temperatura (TC5), y de la v de los últimos 600 m y de la zancada a la velocidad
+  // de referencia frente al peso del jinete con equipo (PC4), más la diferencia entre jinetes. Solo se estiman con un
+  // rango suficiente y sesiones en los dos extremos. SIN CALIBRAR [I]: se informan y NUNCA se aplican a A7, A8 ni A9.
+  struct OwnCoef {
+    bool enabled = true;
+    int window_days = 365;             // sesiones usadas (un año: abarca estaciones) [I]
+    int min_sessions = 6;              // sesiones mínimas por métrica (≥ 3 frescas y ≥ 3 con calor, estudio 28/11) [I]
+    int min_per_end = 3;               // sesiones mínimas en cada tercio extremo del rango [I]
+    double temp_range_c = 8;           // TC5: rango mínimo de temperatura (o WBGT) entre sesiones [I]
+    double weight_range_kg = 4;        // PC4: rango mínimo del peso del jinete con equipo (> 3 kg de PC2) [I]
+    bool time_trend = true;            // la fecha entra como covariable (separa estación y forma) [I]
+    double ref_temp_c = 15;            // TC5: temperatura de referencia del valor «llevado a» (solo informativo) [I]
+    bool wbgt = false;                 // TC5: covariable WBGT (medido o estimado) en lugar de la temperatura [I]
+    int rider_min_sessions = 3;        // PC4: sesiones mínimas de cada jinete para compararlos (estudio 28/11) [I]
+    double collinear_r = 0.8;          // |r| entre la covariable y la fecha por encima del cual se avisa de confusión [I]
+  } coef;
 };
 
 // Métricas de un aire dentro de una sesión. NaN = no disponible.
@@ -896,6 +914,40 @@ struct CardiacCostStatus {
 CardiacCostStatus training_cardiac_cost(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
 std::string training_cardiac_cost_json(const CardiacCostStatus& t, const TrainingConfig& c);
 
+// TC5 y PC4 (TRAINING 1.20.0): coeficiente propio de una métrica frente a una covariable (temperatura, WBGT o peso del
+// jinete). NaN = sin dato.
+struct OwnFit {
+  std::string rule, metric, covariate, unit, expected;   // TC5 | PC4 ; V200 | FC_CANTER | V_ULTIMOS_600 | ZANCADA_V_REF_1 ; ...
+  std::string group, state = "SIN_DATOS", reason, text;  // SIN_DATOS | RANGO_INSUFICIENTE | ESTIMADO
+  int n = 0, n_low = 0, n_high = 0, df = 0;
+  double x_min = NAN, x_max = NAN, ref = NAN;            // ref: velocidad de referencia de FC_CANTER (m/s)
+  double slope = NAN, se = NAN, lo = NAN, hi = NAN, r2 = NAN, slope_time = NAN, r_x_time = NAN;
+  double slope_pct = NAN, lo_pct = NAN, hi_pct = NAN;    // V200: % por unidad de la covariable
+  bool clear = false, collinear = false;
+  int coherent = -1;                                     // -1 sin signo esperado o sin estimar; 0 contrario; 1 coherente
+  double last = NAN, last_x = NAN, last_at_ref = NAN;    // V200: última y llevada a la temperatura de referencia
+  std::string last_id;
+};
+struct RiderDiff {
+  std::string metric, rider_a, rider_b;
+  int n_a = 0, n_b = 0;
+  double mean_a = NAN, mean_b = NAN, kg_a = NAN, kg_b = NAN, diff = NAN, lo = NAN, hi = NAN, df = NAN;
+  bool clear = false;
+};
+struct OwnCoefStatus {
+  bool enabled = true, available = false;
+  std::string state = "SIN_DATOS";
+  std::vector<OwnFit> fits;
+  std::vector<RiderDiff> riders;
+  std::vector<std::string> notes;
+};
+OwnCoefStatus training_own_coefficients(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_own_coefficients_json(const OwnCoefStatus& t, const TrainingConfig& c);
+// Ajuste por mínimos cuadrados de y frente a x (y la fecha t si use_t). Devuelve false si no hay grados de libertad.
+bool training_ols(const std::vector<double>& x, const std::vector<double>& y, const std::vector<double>& t, bool use_t,
+                  double* slope, double* se, int* df, double* r2, double* slope_t, double* r_xt);
+double training_t975(double df);
+
 struct SessionResult {
   SessionSummary s;
   SessionLoad load;
@@ -986,6 +1038,7 @@ struct TrainingResult {
   PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
   TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
   CardiacCostStatus cc;                             // CC1: coste cardíaco (TRAINING 1.19.0)
+  OwnCoefStatus coef;                               // TC5 y PC4: coeficientes propios (TRAINING 1.20.0)
   LeadTrendStatus lead;                             // ML1: mano de galope experimental (TRAINING 1.18.0)
   PersistenceStatus persist;                        // NV1 y SO1 con comportamiento (TRAINING 1.15.0)
   GoingStatus going;                                // GO2–GO4: going y estado del terreno (TRAINING 1.17.0)

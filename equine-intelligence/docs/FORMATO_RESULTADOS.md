@@ -125,6 +125,17 @@ TAU_RECUPERACION | THR100 | FC_TRAMO_FIJO, `regla`, `unidad`, `valor`, `mediana`
 `evidencia`), `notas` y `nota`. Opción `cinetica_fc` (true/false u objeto; ficha 15, §7 ter). A9 compara solo
 calentamientos con distancia ±20 % (WU3).
 
+**Training 1.20.0 (motor 2.0.0-dev57, TC5 y PC4):** la historia añade `estado.coeficientes_propios`: `reglas` [TC5, PC4],
+`activa`, `disponible`, `estado` (ESTIMADO | SIN_DATOS | DESACTIVADO), `nivel` INFO, `validado: false`, `aplicado: false`,
+`cambia_estado: false`, `parametros` (con `etiquetas`), `coeficientes[]` (`regla`, `metrica` V200 | FC_CANTER |
+V_ULTIMOS_600 | ZANCADA_V_REF_1, `covariable` TEMPERATURA | WBGT | PESO_JINETE, `unidad`, `grupo`, `estado` SIN_DATOS |
+RANGO_INSUFICIENTE | ESTIMADO, `motivo`, `n`, `n_extremo_bajo`, `n_extremo_alto`, `rango` [mín, máx], `velocidad_ref_m_s`
+(FC_CANTER), `pendiente`, `ee`, `ic95`, `pendiente_pct` e `ic95_pct` (V200), `gl`, `r2`, `pendiente_tiempo_por_dia`,
+`r_covariable_fecha`, `efecto_claro`, `confusion_fecha`, `signo_esperado` NEGATIVO | POSITIVO | NINGUNO, `signo_coherente`,
+`ultima` {`id`, `valor`, `covariable`, `v200_a_temperatura_ref`} o `null`, `texto`, `evidencia`; `null` sin estimar),
+`jinetes[]` (`metrica`, `jinete_a`, `n_a`, `media_a`, `peso_a_kg`, `jinete_b`, …, `diferencia` = a − b, `ic95`, `gl`,
+`efecto_claro`), `notas` y `nota`. Opción `coeficientes_propios` (true/false u objeto) en la historia; ficha 12, §5 sexdecies.
+
 **Cardio 1.4.0 / Training 1.19.0 (motor 2.0.0-dev56, CC1):** el bloque `cardio` añade `v150` (como `v200`, método
 `CRUCE_150_10S`, más `v_min_m_s` y `etiquetas`) y `coste_cardiaco`: `regla` CC1, `algoritmo`, `activo`, `nivel` INFO,
 `validado: false`, `bandas[]` (`banda` TROTE | CANTER | GALOPE_MEDIO, `v_desde_m_s`, `v_hasta_m_s`, `latidos_por_m`,

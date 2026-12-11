@@ -571,6 +571,16 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
   ha encontrado ni repetibilidad ni efecto del entrenamiento publicados [NV]. Cortes [I].
 - INFO, nunca cambia el estado. Ficha 15, §7 quinquies; estudio `2026-12-10_motor_coste_cardiaco_cc1.md`.
 
+## 3 sexdecies. Coeficientes propios TC5 y PC4 (KB-1 1.47.0, motor 2.0.0-dev57)
+- Reglas `TEMPERATURA_TC1_TC5` y `PESO_CARGADO_PC1_PC4` (siguen PARCIAL) y parámetro `coeficientes_propios_tc5_pc4`.
+  Coeficiente por caballo de ln(V200) y de la FC del canter a igual velocidad frente a la temperatura (TC5), y de la v
+  de los últimos 600 m y de la zancada frente al peso del jinete, con la diferencia entre jinetes (PC4).
+- Evidencia: solo para el signo esperado (Hargreaves 1999 [E-r]: mismos caballos en julio y septiembre, +12 lpm a
+  7 m/s; Ebisuda 2023 [E]; Lee & Park 2011, Bugislaus 2004 y Schrurs 2022 [E]). Ningún coeficiente publicado en PSI ni
+  árabes [NV]; método, mínimos y cortes [I].
+- Se informa y nunca se aplica; INFO, nunca cambia el estado. Ficha 12, §5 sexdecies; estudio
+  `2026-12-11_motor_coeficientes_propios_tc5_pc4.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.46.0",
-  "fecha": "2026-12-10",
+  "version": "1.47.0",
+  "fecha": "2026-12-11",
   "razas": [
     "PSI",
     "ARABE"
@@ -242,6 +242,11 @@
       "fecha": "2026-12-10",
       "titulo": "Motor nocturno 10/12: CC1, coste cardíaco (latidos por metro) a velocidad submáxima como tendencia propia, y V150",
       "archivo": "estudios/2026-12-10_motor_coste_cardiaco_cc1.md"
+    },
+    {
+      "fecha": "2026-12-11",
+      "titulo": "Motor nocturno 11/12: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete",
+      "archivo": "estudios/2026-12-11_motor_coeficientes_propios_tc5_pc4.md"
     }
   ],
   "fuentes": [
@@ -6256,6 +6261,35 @@
       "estado": "IMPLEMENTADO",
       "opcion": "coste_cardiaco (análisis e historia)",
       "nota": "KB 1.46.0, motor 2.0.0-dev56; INFO sin calibrar; TE por defecto = 0,04 / 0,325 / (1,96·√2) = 4,4 %"
+    },
+    {
+      "id": "coeficientes_propios_tc5_pc4",
+      "valor": {
+        "dias_ventana": 365,
+        "min_sesiones": 6,
+        "min_por_extremo": 3,
+        "rango_temperatura_c": 8,
+        "rango_peso_kg": 4,
+        "tendencia_temporal": true,
+        "temperatura_ref_c": 15,
+        "covariable": "TEMPERATURA",
+        "min_sesiones_jinete": 3,
+        "colinealidad_r": 0.8,
+        "pendiente_fc_lpm_por_m_s": 6,
+        "dif_velocidad_pct": 10
+      },
+      "evidencia": "E-r/E (signo esperado: Hargreaves 1999 +12 lpm a 7 m/s con calor, mismos caballos en julio y septiembre; Ebisuda 2023 FC de pico igual) / E (Lee & Park 2011, Bugislaus 2004, Schrurs 2022 para el peso) / I (método, mínimos y cortes)",
+      "fuentes": [
+        "HARGREAVES_1999_CALOR",
+        "EBISUDA_2023_CALOR",
+        "LEE_PARK_2011_CWBW",
+        "BUGISLAUS_2004_PESO",
+        "SCHRURS_2022_JINETE",
+        "HOPKINS_2000"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "coeficientes_propios (historia)",
+      "nota": "KB 1.47.0, motor 2.0.0-dev57; INFO sin calibrar; se informa y nunca se aplica a A7, A8 ni A9"
     }
   ],
   "reglas": [
@@ -6846,7 +6880,7 @@
     },
     {
       "id": "TEMPERATURA_TC1_TC5",
-      "umbral": "TC1 temperatura, humedad y WBGT (medido o estimado con la aproximación del Bureau of Meteorology) en la ficha de campo; TC2 A9 y cinética de la FC (CF2, RC1, FW1) solo con |ΔT| ≤ 5 °C; TC3 «no comparable por calor» con WBGT ≥ 28 °C o ≥ 30 °C con humedad ≥ 70 % (sin humedad, ≥ 30 °C): A9 no juzga la sesión y las de calor solo se comparan entre sí; TC4 primeros 10 días de un periodo de calor (cortado por 14 d sin calor) = transición de aclimatación, INFO; TC5 sin coeficiente de corrección",
+      "umbral": "TC1 temperatura, humedad y WBGT (medido o estimado con la aproximación del Bureau of Meteorology) en la ficha de campo; TC2 A9 y cinética de la FC (CF2, RC1, FW1) solo con |ΔT| ≤ 5 °C; TC3 «no comparable por calor» con WBGT ≥ 28 °C o ≥ 30 °C con humedad ≥ 70 % (sin humedad, ≥ 30 °C): A9 no juzga la sesión y las de calor solo se comparan entre sí; TC4 primeros 10 días de un periodo de calor (cortado por 14 d sin calor) = transición de aclimatación, INFO; TC5 coeficiente PROPIO informado y nunca aplicado: ln(V200) y FC del canter a igual velocidad frente a la temperatura (o al WBGT) con la fecha como covariable, solo con ≥ 6 sesiones, rango ≥ 8 °C y ≥ 3 sesiones en cada tercio extremo",
       "evidencia": "E (Ebisuda 2023: FC de pico sin cambio con calor) / E-r (Hargreaves 1999 ≈ +12 lpm a 7 m/s; Geor 1995 y 1996; Nomura 2019 WBGT 28–33 °C como norma citada; fórmula BoM por fuente secundaria) / I (cortes)",
       "fuentes": [
         "HARGREAVES_1999_CALOR",
@@ -6858,13 +6892,13 @@
         "BOM_WBGT_APROX"
       ],
       "estado": "PARCIAL",
-      "implementacion": "motor 2.0.0-dev41 (KB 1.34.0, training 1.7.0): estado.condiciones (TC1–TC4), filtro de comparables en A9 y estado.cinetica_fc, marca A9_NO_COMPARABLE_CALOR (INFO) y marcas TC3/TC4; opción JSON «condiciones»",
-      "falta": "TC5: coeficiente propio (modelo mixto por caballo con T o WBGT) con datos de campo del PROTOTIPO; validar la aproximación del WBGT frente a un medidor; cortes sin calibrar",
+      "implementacion": "motor 2.0.0-dev41 (KB 1.34.0, training 1.7.0): estado.condiciones (TC1–TC4), filtro de comparables en A9 y estado.cinetica_fc, marca A9_NO_COMPARABLE_CALOR (INFO) y marcas TC3/TC4; opción JSON «condiciones» · motor 2.0.0-dev57 (KB 1.47.0, training 1.20.0): TC5 en estado.coeficientes_propios (src/training/own_coefficients.cpp): pendiente, EE, IC 95 % (t de Student), R², pendiente temporal, |r| covariable–fecha, signo esperado (V200 negativo, FC positivo) y V200 de la última llevada a 15 °C; opción coeficientes_propios; INFO, no corrige A9",
+      "falta": "TC5: calibrar con datos de campo del PROTOTIPO (≥ 3 trabajos de referencia frescos y ≥ 3 con calor, misma pista y going) y decidir con el usuario si el coeficiente propio llega a corregir A9; modelo mixto entre caballos cuando haya varios; validar la aproximación del WBGT frente a un medidor; cortes sin calibrar",
       "nota": "estudio 20/11 13:12 y estudio motor 28/11; INFO, nunca sube el estado"
     },
     {
       "id": "PESO_CARGADO_PC1_PC4",
-      "umbral": "PC1 peso del jinete con equipo y peso corporal en la ficha; PC2 A7/A8 solo con |Δpeso| ≤ 3 kg y el mismo jinete si hay ≥ min_linea_base + 3 comparables suyas; PC3 peso cargado / peso corporal > 13 % = INFO; PC4 sin coeficiente",
+      "umbral": "PC1 peso del jinete con equipo y peso corporal en la ficha; PC2 A7/A8 solo con |Δpeso| ≤ 3 kg y el mismo jinete si hay ≥ min_linea_base + 3 comparables suyas; PC3 peso cargado / peso corporal > 13 % = INFO; PC4 coeficiente PROPIO informado y nunca aplicado: v de los últimos 600 m y zancada a la v de referencia frente al peso del jinete con equipo (fecha como covariable; ≥ 6 sesiones, rango ≥ 4 kg, ≥ 3 en cada tercio extremo) y diferencia entre los dos jinetes con más sesiones (≥ 3 cada uno, IC de Welch)",
       "evidencia": "E (Lee & Park 2011: óptimo 12–12,7 % en 1000 m; Bugislaus 2004: confusión peso–calidad; Schrurs 2022: el jinete no cambia la zancada en galope fuerte) / I (cortes)",
       "fuentes": [
         "LEE_PARK_2011_CWBW",
@@ -6873,8 +6907,8 @@
         "MORRICE_WEST_EVJ_13156_AAM"
       ],
       "estado": "PARCIAL",
-      "implementacion": "motor 2.0.0-dev41 (KB 1.34.0, training 1.7.0): filtro de comparables en A7/A8 (training_comparables), recuento en estado.condiciones.ultima.comparables y marca PC3",
-      "falta": "PC4: coeficiente propio con el mismo caballo y jinetes distintos; peso cargado oficial en carreras (handicap)",
+      "implementacion": "motor 2.0.0-dev41 (KB 1.34.0, training 1.7.0): filtro de comparables en A7/A8 (training_comparables), recuento en estado.condiciones.ultima.comparables y marca PC3 · motor 2.0.0-dev57 (KB 1.47.0, training 1.20.0): PC4 en estado.coeficientes_propios (coeficientes y jinetes); INFO, no corrige A7 ni A8",
+      "falta": "PC4: calibrar con el mismo caballo y dos jinetes (≥ 3 sesiones cada uno) en la misma pista y franja; decidir con el usuario si se aplica; peso cargado oficial en carreras (handicap)",
       "nota": "INFO; no es un umbral de riesgo"
     },
     {
@@ -6960,7 +6994,7 @@
     "A1/A2 de Verheyen: el resumen da un umbral CONJUNTO (> 44 km de canter Y > 6 km de galope en 30 d) y galope acumulado protector en añojos; con el texto completo, decidir si A2 por separado se rebaja a INFO o se sustituye por la regla combinada (KB 1.9.0)",
     "A8: añadir la velocidad del último parcial de 200 m (unidad de Wong 2023, HR 1,18 por 0,1 m/s) junto a la de 600 m, y documentar el umbral como diseño (KB 1.9.0); KB 1.14.0: mostrarlo solo junto a su dispersión propia (DE de las comparables), nunca como umbral fijo: el ruido entre carreras es ≈ 0,66 m/s [I] · HECHO en 2.0.0-dev45 (VF3): v del último 200 m del trabajo rápido junto a su mediana y DE propias, sin umbral fijo; A8 sigue con los 600 m",
     "Planificador P7 (estudio 20/11 11:10): ventana de reincorporación de 21 d (prudente 30 d) tras ≥ 60 d sin trabajo rápido, sin dos trabajos rápidos seguidos ni picos de canter; evidencia Carrier 1998 y Choi 2026 solo por resumen; implementar con el planificador (capa 2) · HECHO en 2.0.0-dev35: fase REINCORPORACION_RAPIDO (21 d, 1 rápido/semana, tope 75 % de la mediana anterior [I]); «picos de canter» sin regla propia (A1/A3)",
-    "Comparables por temperatura y peso (estudio 20/11 13:12, KB 1.15.0): campos de temperatura, humedad/WBGT, jinete y peso cargado en Session; A9 y recuperación solo con |ΔT| ≤ 5 °C y marca «no comparable por calor» (WBGT ≥ 28 °C); A7/A8 con |Δpeso| ≤ 3 kg y mismo jinete preferente; todo [I], sin coeficiente de corrección hasta calibrarlo con datos propios · HECHO en 2.0.0-dev41 (KB 1.34.0): TC1–TC4 y PC1–PC3 en estado.condiciones y en los comparables de A7, A8, A9 y la cinética de la FC; faltan TC5 y PC4 (coeficientes propios)",
+    "Comparables por temperatura y peso (estudio 20/11 13:12, KB 1.15.0): campos de temperatura, humedad/WBGT, jinete y peso cargado en Session; A9 y recuperación solo con |ΔT| ≤ 5 °C y marca «no comparable por calor» (WBGT ≥ 28 °C); A7/A8 con |Δpeso| ≤ 3 kg y mismo jinete preferente; todo [I], sin coeficiente de corrección hasta calibrarlo con datos propios · HECHO en 2.0.0-dev41 (KB 1.34.0): TC1–TC4 y PC1–PC3 en estado.condiciones y en los comparables de A7, A8, A9 y la cinética de la FC; faltan TC5 y PC4 (coeficientes propios) · TC5 y PC4 HECHOS en 2.0.0-dev57 (KB 1.47.0): estado.coeficientes_propios con el coeficiente propio por caballo (V200 y FC del canter frente a la temperatura; v últimos 600 m y zancada frente al peso del jinete; diferencia entre jinetes), informado y nunca aplicado; falta calibrar y decidir si corrige",
     "VC1–VC4 (estudio 20/11 14:10, KB 1.16.0): regla combinada Verheyen (canter > 44 km Y galope > 6 km en 30 d) como LIMITAR; A1 aislada solo AVISO; A2 aislada a INFO; base: resumen [E-r] + 3 secundarios en texto completo; OR [NV]; cambia severidades de alertas existentes, implementar con aprobación del usuario",
     "VT1–VT3 (estudio 20/11 14:10): TE por defecto de V200 del 3 % marcado «no validado» hasta TE propio (≥ 3 pruebas); aviso de posible artefacto si |ΔV200| > 5 % en ≤ 31 d; V200 de árabes (Piccione 2004) solo como contexto · VT1 y VT2 HECHOS en 2.0.0-dev27 (te_v200_pct 3, salto 5 % en 31 d); VT3 solo contexto · KB 1.37.0 (dev46): el «TE propio con ≥ 3 pruebas» existe ya (estado.error_tipico, RB1) y A9 lo usa",
     "NV1 (estudio 20/11 15:10, KB 1.17.0): subir severidad de A7/A8 solo con persistencia en ≥ 3 sesiones comparables (Hall 2026 StrideSAFE [E-r]: VPP 0,08–0,09 de una carrera frente a 0,74 con 3 salidas seguidas); [I], sin implementar · HECHO en 2.0.0-dev51 (KB 1.42.0): estado.persistencia y A7/A8 VIGILAR solo con racha de 3 comparables seguidas; falta calibrar",
@@ -7324,6 +7358,11 @@
       "version": "1.46.0",
       "fecha": "2026-12-10",
       "cambio": "CC1 PARCIAL (motor 2.0.0-dev56, cardio 1.4.0, training 1.19.0): coste cardíaco por banda submáxima (cardio.coste_cardiaco), V150 (cardio.v150) y tendencia propia a la misma velocidad (estado.coste_cardiaco; opción coste_cardiaco); V150 en el error típico RB1; parámetro coste_cardiaco_cc1; Poinsard 2026 releído en PMC en texto completo (fórmula, medias por bloque, edad); todo INFO sin calibrar"
+    },
+    {
+      "version": "1.47.0",
+      "fecha": "2026-12-11",
+      "cambio": "TC5 y PC4 (motor 2.0.0-dev57, training 1.20.0): coeficientes propios por caballo en estado.coeficientes_propios (mínimos cuadrados con la fecha como covariable, IC 95 % con t de Student, signo esperado, diferencia entre jinetes con IC de Welch); parámetro coeficientes_propios_tc5_pc4; todo INFO sin calibrar y sin aplicar"
     }
   ]
 }

@@ -174,7 +174,7 @@ Opción `cinetica_fc`. Detalle en la ficha 15, §7 ter.
 
 ## 5 sexies. Comparables por condiciones: temperatura, calor, peso y going (TRAINING 1.7.0, motor 2.0.0-dev41)
 `src/training/conditions.cpp`. Solo **filtra** las sesiones con las que se compara cada métrica; no corrige valores
-(TC5, PC4: sin coeficiente hasta calibrarlo con datos propios). Si a una de las dos sesiones le falta el dato, la
+(TC5 y PC4: el coeficiente propio se **estima e informa** desde el motor 2.0.0-dev57, §5 sexdecies, pero no se aplica). Si a una de las dos sesiones le falta el dato, la
 comparación se mantiene (análisis anteriores). Todo **sin calibrar**: marcas INFO, nunca sube el estado.
 
 | Regla | Qué hace | Defecto (opción) | Etiqueta |
@@ -471,6 +471,36 @@ Evidencia: `knowledge/estudios/2026-12-08_motor_going_go2_go4.md` y el estudio d
 `estado.coste_cardiaco` (`src/training/cardiac_cost.cpp`): latidos por km al trote, a canter y a galope medio de la última
 sesión con ECG y de las 3 últimas frente a la línea base propia, a la misma velocidad. INFO **sin calibrar**: nunca cambia
 el estado. Opción `coste_cardiaco`. Fórmulas, parámetros, etiquetas y ejemplo: ficha 15, §7 quinquies.
+
+## 5 sexdecies. Coeficientes propios TC5 y PC4 (TRAINING 1.20.0, motor 2.0.0-dev57)
+`estado.coeficientes_propios` (`src/training/own_coefficients.cpp`). TC2/TC3 y PC2 solo filtran comparables; aquí se
+**estima** cuánto mueve la temperatura y el peso del jinete las métricas de **este** caballo, con su propia historia,
+porque no hay coeficiente publicado en PSI ni árabes [NV]. Se **informa y nunca se aplica** a A7, A8 ni A9 hasta
+calibrarlo y decidirlo con el usuario. INFO, **sin calibrar**, nunca cambia el estado.
+
+**Modelo.** Por métrica, y = a + b·x + c·t por mínimos cuadrados (x = covariable, t = día; la fecha separa la estación de
+la forma). EE(b) = √(SSE/(n − 3) · [(X'X)⁻¹]₁₁); IC 95 % = b ± t₀,₉₇₅(gl)·EE. «Efecto claro» si el IC no cruza 0.
+Aviso de confusión si |r(x, t)| ≥ 0,8. Grupo: superficie y franja de la última sesión con la métrica, y su going y
+pendiente si las dos sesiones los tienen; un año de historia.
+
+| Regla | Métrica (y) | Covariable (x) | Signo esperado | Etiqueta |
+|---|---|---|---|---|
+| TC5 | ln(V200), mismo método; b → % por °C = 100·(eᵇ − 1); V200 de la última llevada a 15 °C (solo texto) | temperatura (o WBGT por opción) | negativo (Hargreaves 1999 [E-r]; Ebisuda 2023 [E]) | I |
+| TC5 | FC media del canter llevada a la velocidad de referencia (mediana del grupo): FC + 6·(v_ref − v), solo con \|v − v_ref\| ≤ 10 % | temperatura (o WBGT) | positivo (≈ +12 lpm a 7 m/s con calor, Hargreaves 1999 [E-r]) | E-r / I |
+| PC4 | v de los últimos 600 m (A8) | peso del jinete con equipo | negativo (Lee & Park 2011 [E]; confundido con la calidad, Bugislaus 2004 [E]) | E / I |
+| PC4 | zancada a la velocidad de referencia 1 (A7) | peso del jinete con equipo | ninguno (Schrurs 2022 [E]) | E / I |
+| PC4 | diferencia de medias entre los dos jinetes con más sesiones (≥ 3 cada uno; el de la última, primero); IC de Welch | jinete | — | I |
+
+Mínimos [I] (opción `coeficientes_propios`): `min_sesiones` 6, `min_por_extremo` 3 (sesiones en cada tercio extremo del
+rango), `rango_temperatura_c` 8, `rango_peso_kg` 4, `dias_ventana` 365, `tendencia_temporal` true, `temperatura_ref_c`
+15, `covariable` TEMPERATURA | WBGT, `min_sesiones_jinete` 3, `colinealidad_r` 0,8. Estados: SIN_DATOS,
+RANGO_INSUFICIENTE, ESTIMADO.
+
+**Ejemplo (prueba `own_coef.history_by_hand_and_never_changes_level`).** Seis sesiones en arena a 5, 25, 7, 23, 9 y 21 °C
+con V200 = 11·e^(−0,008·(T − 15)): b = −0,008 → −0,797 % por °C, pendiente temporal 0; la última (21 °C, 10,48 m/s)
+llevada a 15 °C = 11,00 m/s. FC del canter a 8 m/s = 150 + 0,8·(T − 15) (una a 8,4 m/s con 2,4 lpm más) → +0,8 lpm/°C.
+Jinetes ANA (54–56 kg) y BEA (58–60 kg), v600 = 16 − 0,05·(kg − 54): b = −0,05 m/s por kg; ANA − BEA = 0,20 m/s, EE
+0,0408, gl 4, IC 0,087–0,313. El estado del caballo es el mismo con el bloque activado y desactivado.
 
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |

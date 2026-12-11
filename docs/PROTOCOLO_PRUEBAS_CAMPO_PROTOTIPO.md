@@ -324,6 +324,16 @@ El ruido por defecto (4,4 %) es de **trotones** y la pendiente de 6 lpm por m/s 
 - Anotar peso del jinete, excitación y recolocación de los electrodos, para separar un cambio de forma de otra causa.
 - Objetivo: ≥ 6 sesiones comparables por caballo y banda antes de mirar los avisos de cambio sostenido.
 
+## 6 octodecies. Coeficientes propios de temperatura y peso (TC5 y PC4, motor 2.0.0-dev57)
+`estado.coeficientes_propios` solo se estima con datos propios y **no se aplica** hasta calibrarlo. Con el PROTOTIPO:
+- **TC5:** el mismo trabajo de referencia (misma pista, going y pendiente, calentamiento parecido) en ≥ 3 mañanas
+  frescas y ≥ 3 con calor, con ≥ 8 °C de diferencia; anotar en la ficha temperatura y humedad (y WBGT si hay medidor).
+  Mejor repartidas en semanas alternas que todas las frescas primero, para que la fecha no se confunda con la estación.
+- **PC4:** el mismo caballo con dos jinetes (≥ 3 sesiones cada uno, alternando) y, si se puede, lastre de 4–6 kg en la
+  montura del mismo jinete; anotar el peso del jinete con equipo pesado el mismo día.
+- Comprobar que el signo sale como se espera (V200 baja y FC sube con el calor) y que el IC 95 % no cruza 0 antes de
+  proponer al usuario usarlo para corregir A7, A8 o A9.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,
