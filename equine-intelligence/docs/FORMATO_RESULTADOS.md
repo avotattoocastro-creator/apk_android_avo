@@ -125,6 +125,23 @@ TAU_RECUPERACION | THR100 | FC_TRAMO_FIJO, `regla`, `unidad`, `valor`, `mediana`
 `evidencia`), `notas` y `nota`. Opción `cinetica_fc` (true/false u objeto; ficha 15, §7 ter). A9 compara solo
 calentamientos con distancia ±20 % (WU3).
 
+**Cardio 1.5.0 / Training 1.21.0 (motor 2.0.0-dev58, EC1):** cada fase de `cardio.fases` añade `complejos` (parejas,
+tripletes y rachas ≥ 4 que empiezan en la fase), `candidatos_por_1000_latidos` y `fiabilidad_lectura` (BAJA | MEDIA |
+MEDIA_ALTA | NO_INTERPRETABLE | SIN_FASE). `cardio.ectopia` añade `ec1`: `regla` EC1, `validado: false`, `cambia_nivel:
+false`, `orden_lectura` [RECUPERACION_0_2MIN, RECUPERACION_TARDIA, CALENTAMIENTO, MAXIMA], `fase_prioritaria` (o `null`),
+`recuperacion_interpretable`, `candidatos_recuperacion`, `latidos_recuperacion`, `complejos_recuperacion`,
+`candidatos_recuperacion_por_1000_latidos` (`null` sin recuperación interpretable), `candidatos_maxima`,
+`candidatos_calentamiento`, `solo_en_galope`, `texto`, `etiquetas` y `evidencia`. El resumen `avo-training-session` lleva
+`cardio.fases_ectopia` = [latidos, candidatos, complejos, interpretable 0/1/`null`] por fase. La historia añade
+`estado.ectopia`: `regla` EC1, `algoritmo` AVO_EC1_TENDENCIA_V1, `activo`, `disponible`, `nivel` INFO, `validado: false`,
+`cambia_estado: false`, `diagnostico: false`, `estado` (SIN_DATOS | SIN_LINEA_BASE | HABITUAL | POR_ENCIMA | REPETIDO |
+SIN_RECUPERACION | DESACTIVADO), `grupo_principal` RECUPERACION, `texto`, `parametros` (con `etiquetas`), `grupos[]`
+(`grupo` RECUPERACION | MAXIMA, `fiabilidad_lectura`, `estado`, `ultima` {`fecha`, `sesion`, `latidos`, `candidatos`,
+`complejos`, `por_1000_latidos`, `con_fase_maxima`, `estado`} o `null`, `linea_base` {`sesiones`, `latidos`, `candidatos`,
+`por_1000_latidos`} o `null`, `esperados`, `p_valor`, `razon_tasas`, `recientes` {`sesiones`, `por_encima`,
+`con_complejos`}, `serie[]`), `notas`, `evidencia` y `nota`. Opción `ectopia_tendencia` (true/false u objeto) en la
+historia; ficha 15, §6 bis.
+
 **Training 1.20.0 (motor 2.0.0-dev57, TC5 y PC4):** la historia añade `estado.coeficientes_propios`: `reglas` [TC5, PC4],
 `activa`, `disponible`, `estado` (ESTIMADO | SIN_DATOS | DESACTIVADO), `nivel` INFO, `validado: false`, `aplicado: false`,
 `cambia_estado: false`, `parametros` (con `etiquetas`), `coeficientes[]` (`regla`, `metrica` V200 | FC_CANTER |

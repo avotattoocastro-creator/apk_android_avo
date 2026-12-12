@@ -334,6 +334,16 @@ El ruido por defecto (4,4 %) es de **trotones** y la pendiente de 6 lpm por m/s 
 - Comprobar que el signo sale como se espera (V200 baja y FC sube con el calor) y que el IC 95 % no cruza 0 antes de
   proponer al usuario usarlo para corregir A7, A8 o A9.
 
+## 6 novodecies. Ectopia por fase con la recuperación primero (EC1, motor 2.0.0-dev58)
+`cardio.ectopia.ec1` y `estado.ectopia` son INFO sin calibrar: nunca cambian el estado ni el nivel de A11. Con el
+PROTOTIPO (pecho + espalda RTK + cincha 0.5.0 con ECG, cápsula REV 5.10):
+- Dejar la cincha puesta **10–15 min después del trabajo** (al paso o parado) para que haya ≥ 100 latidos
+  interpretables de recuperación; sin eso la sesión no entra en la tendencia.
+- ≥ 6 sesiones por caballo, al menos 3 con galope (fase MAXIMA) y 3 sin él: la línea base se separa por ese estrato.
+- Que un veterinario revise y anote a mano los candidatos de 3–5 sesiones (recuperación y galope por separado) para
+  medir cuántos candidatos del motor son reales en cada fase y ajustar `min_candidatos` y `p_valor`.
+- Anotar en la ficha electrodos recolocados, sudor intenso o ruido, que suben los candidatos sin ser del caballo.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

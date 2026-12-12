@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.47.0",
-  "fecha": "2026-12-11",
+  "version": "1.48.0",
+  "fecha": "2026-12-12",
   "razas": [
     "PSI",
     "ARABE"
@@ -247,6 +247,11 @@
       "fecha": "2026-12-11",
       "titulo": "Motor nocturno 11/12: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete",
       "archivo": "estudios/2026-12-11_motor_coeficientes_propios_tc5_pc4.md"
+    },
+    {
+      "fecha": "2026-12-12",
+      "titulo": "Motor nocturno 12/12: EC1, ectopia por fase con la recuperación primero y tendencia propia",
+      "archivo": "estudios/2026-12-12_motor_ectopia_ec1.md"
     }
   ],
   "fuentes": [
@@ -1182,13 +1187,14 @@
     },
     {
       "id": "TRACHSEL_2011",
-      "cita": "Trachsel DS, Bitschnau C, Waldern N, Weishaupt MA, Schwarzwald CC 2010, Equine Vet J Suppl 38:208–215, doi 10.1111/j.2042-3306.2010.00172.x",
+      "cita": "Trachsel DS, Bitschnau C, Waldern N, Weishaupt MA, Schwarzwald CC 2011 (en línea 2010), Equine Vet J Suppl 38:208–215, doi 10.1111/j.2042-3306.2010.00172.x",
       "acceso": "AGREGADOR",
-      "verificado_fecha": "2026-11-21",
+      "verificado_fecha": "2026-12-12",
       "pais": "Suiza [I] (Vetsuisse Zúrich)",
       "idioma": "en",
       "raza_fuente": "warmblood (n 10) [I-raza]",
-      "nota": "KB 1.25.0 (auditoría 21/11): año de publicación probablemente 2010 (suplemento ICEEP) [I]; concordancia en la detección de arritmias: reposo 92,6–97 %, EJERCICIO 20 % intraobservador y 0–13 % entre observadores, recuperación 0–5 min 18–82 % [E-r]"
+      "nota": "KB 1.25.0 (auditoría 21/11): año de publicación probablemente 2010 (suplemento ICEEP) [I]; concordancia en la detección de arritmias: reposo 92,6–97 %, EJERCICIO 20 % intraobservador y 0–13 % entre observadores, recuperación 0–5 min 18–82 % [E-r] · KB 1.48.0 (motor nocturno 12/12): resumen en agregador (MadBarn) releído; ZORA (UZH) deniega el acceso a bots (no se esquiva). Acuerdo correcto en momento y tipo: reposo 97 % intra y 96/92,6 % entre observadores; ejercicio 20 % y 0/13 %; recuperación 0–5 min 82 % y 23/18 %; recuperación 6–45 min 100 % y 67/55 %; mejora con la experiencia del lector",
+      "url": "https://madbarn.com/research/observer-agreement-for-detection-of-cardiac-arrhythmias-on-telemetric-ecg-recordings-obtained-at-rest-during-and-after-exercise-in-10-warmblood-horses"
     },
     {
       "id": "TER_WOORT_2022",
@@ -6290,6 +6296,43 @@
       "estado": "IMPLEMENTADO",
       "opcion": "coeficientes_propios (historia)",
       "nota": "KB 1.47.0, motor 2.0.0-dev57; INFO sin calibrar; se informa y nunca se aplica a A7, A8 ni A9"
+    },
+    {
+      "id": "ectopia_ec1",
+      "valor": {
+        "fiabilidad_fase": {
+          "CALENTAMIENTO": "MEDIA",
+          "MAXIMA": "BAJA",
+          "RECUPERACION_0_2MIN": "MEDIA",
+          "RECUPERACION_TARDIA": "MEDIA_ALTA"
+        },
+        "orden_lectura": [
+          "RECUPERACION_0_2MIN",
+          "RECUPERACION_TARDIA",
+          "CALENTAMIENTO",
+          "MAXIMA"
+        ],
+        "historia": {
+          "dias_ventana": 120,
+          "min_linea_base": 3,
+          "max_linea_base": 10,
+          "sesiones_recientes": 3,
+          "min_repetidas": 2,
+          "min_latidos": 100,
+          "min_candidatos": 3,
+          "p_valor": 0.01,
+          "candidatos_previos": 0.5
+        }
+      },
+      "evidencia": "E-r/I-raza (fiabilidad de MAXIMA y de la recuperación, Trachsel 2011) / E (recuperación primero, Ter Woort 2023) / I (corte de 2 min, CALENTAMIENTO, estratos, Poisson, mínimos y ventanas)",
+      "fuentes": [
+        "TRACHSEL_2011",
+        "TER_WOORT_2023",
+        "VAN_ERCK_2026"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "ectopia_tendencia (historia)",
+      "nota": "KB 1.48.0, motor 2.0.0-dev58; INFO sin calibrar; no cambia el nivel de A11 ni el estado"
     }
   ],
   "reglas": [
@@ -6708,16 +6751,19 @@
     },
     {
       "id": "ECG_EJERCICIO_EC1",
-      "umbral": "EC1 las arritmias detectadas en el tramo de galope se presentan como «revisar por un veterinario», nunca como diagnóstico; prioridad a la recuperación (0–15 min), donde aparecen más y la lectura es más fiable",
-      "evidencia": "E-r (Trachsel: 0–20 % de concordancia en ejercicio) / E (Ter Woort, Navas de Solis) / I",
+      "umbral": "EC1 las arritmias detectadas en el tramo de galope se presentan como «revisar por un veterinario», nunca como diagnóstico; prioridad a la recuperación (0–15 min), donde aparecen más y la lectura es más fiable. Motor: fiabilidad de lectura por fase (MAXIMA BAJA, RECUPERACION_0_2MIN MEDIA, RECUPERACION_TARDIA MEDIA_ALTA, CALENTAMIENTO MEDIA), orden de lectura con la recuperación primero y tendencia propia: candidatos por 1000 latidos en la recuperación frente a la tasa agrupada de ≤ 10 sesiones anteriores (≤ 120 d, ≥ 3, mismo estrato con/sin fase MAXIMA), «por encima» con k ≥ 3 y P(X ≥ k | Poisson) < 0,01; REPETIDO con ≥ 2 de las 3 últimas",
+      "evidencia": "E-r (Trachsel 2011: acuerdo 0–20 % en ejercicio, 18–82 % en recuperación 0–5 min, 55–100 % en 6–45 min; warmblood I-raza) / E (Ter Woort 2023, van Erck-Westergren 2026, Navas de Solis 2026) / I (estratos, Poisson y cortes)",
       "fuentes": [
         "TRACHSEL_2011",
         "TER_WOORT_2023",
+        "VAN_ERCK_2026",
         "NAVAS_DE_SOLIS_2026",
         "FRICK_2019"
       ],
-      "estado": "PROPUESTA",
-      "nota": "KB 1.25.0, sin implementar"
+      "estado": "PARCIAL",
+      "nota": "KB 1.25.0 propuesta; KB 1.48.0 PARCIAL: INFO sin calibrar, nunca cambia el estado ni el nivel de A11, nunca es un diagnóstico",
+      "implementacion": "motor 2.0.0-dev58 (cardio 1.5.0, training 1.21.0): cardio.fases.*.fiabilidad_lectura, complejos y candidatos_por_1000_latidos; cardio.ectopia.ec1 (orden de lectura, fase prioritaria, solo_en_galope); estado.ectopia en la historia (src/training/ectopy_trend.cpp)",
+      "falta": "calibrar con el PROTOTIPO (ECG de la cincha 0.5.0 con 10–15 min de recuperación grabada en ≥ 6 sesiones por caballo, anotadas por un veterinario); FA y multiformes no se detectan; A11 no cambia de nivel (decidir con el usuario si EC1 debe rebajar a INFO los hallazgos solo en galope); mostrar estado.ectopia en las apps"
     },
     {
       "id": "PENDIENTE_PD1",
@@ -7008,7 +7054,7 @@
     "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
     "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes · GO2–GO4 HECHOS en 2.0.0-dev53 (KB 1.44.0): estado.going (zancada con el going como covariable, fuente del going y penetración, mejora en firme), sin calibrar",
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso) · coste cardíaco y V150 HECHOS en 2.0.0-dev56 (KB 1.46.0, regla CC1), sin calibrar",
-    "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método)",
+    "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método) · EC1 PARCIAL en 2.0.0-dev58 (KB 1.48.0): fiabilidad de lectura por fase, orden con la recuperación primero (cardio.ectopia.ec1) y tendencia propia de candidatos por 1000 latidos en estado.ectopia (Poisson frente a la línea base propia), INFO sin calibrar; falta calibrar, FA y multiformes",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
     "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes"
   ],
@@ -7363,6 +7409,11 @@
       "version": "1.47.0",
       "fecha": "2026-12-11",
       "cambio": "TC5 y PC4 (motor 2.0.0-dev57, training 1.20.0): coeficientes propios por caballo en estado.coeficientes_propios (mínimos cuadrados con la fecha como covariable, IC 95 % con t de Student, signo esperado, diferencia entre jinetes con IC de Welch); parámetro coeficientes_propios_tc5_pc4; todo INFO sin calibrar y sin aplicar"
+    },
+    {
+      "version": "1.48.0",
+      "fecha": "2026-12-12",
+      "cambio": "EC1 PARCIAL (motor 2.0.0-dev58, cardio 1.5.0, training 1.21.0): fiabilidad de lectura por fase y orden de lectura con la recuperación primero en cardio.ectopia.ec1; estado.ectopia con la tasa de candidatos por 1000 latidos frente a la línea base propia (Poisson, estratos con/sin fase MAXIMA, REPETIDO 2 de 3); Trachsel 2011 releído (recuperación 6–45 min: 55–100 %); parámetro ectopia_ec1; INFO sin calibrar"
     }
   ]
 }

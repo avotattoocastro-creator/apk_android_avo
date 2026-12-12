@@ -386,6 +386,12 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
       C.thr100_s = nnum(kn["thr100"]["s"]);
     }
     C.v150 = nnum(ca["v150"]["valor_m_s"]);   // CC1 (cardio 1.4.0)
+    for (int p = 0; p < 4; p++) {   // EC1 (cardio 1.5.0): recuento por fase
+      const json::Value& f = ca["fases"][cardio_phase_name(p)];
+      if (f.type != json::Value::OBJ) continue;
+      C.ph_beats[p] = (int)f["latidos"].num(0); C.ph_cand[p] = (int)f["ectopicos_candidatos"].num(0);
+      C.ph_complex[p] = (int)f["complejos"].num(0); C.ph_interp[p] = f["interpretable"].boolean(false) ? 1 : 0;
+    }
     for (const auto& b : ca["coste_cardiaco"]["bandas"].a)
       for (int k = 0; k < CC_BANDS; k++)
         if (b["banda"].str() == cardiac_cost_band_name(k)) { C.cc_hr[k] = nnum(b["fc_media_lpm"]); C.cc_speed[k] = nnum(b["velocidad_media_m_s"]); }
@@ -483,6 +489,10 @@ std::string training_summary_to_json(const SessionSummary& s) {
       << ",\"tau_s\":" << num(C.tau_s) << ",\"tau_r2\":" << num(C.tau_r2) << ",\"thr100_s\":" << num(C.thr100_s) << "},\"v150_m_s\":" << num(C.v150)
       << ",\"coste_cardiaco\":[";   // CC1: [FC media, velocidad media] por banda (TROTE, CANTER, GALOPE_MEDIO)
     for (int k = 0; k < CC_BANDS; k++) o << (k ? "," : "") << "[" << num(C.cc_hr[k]) << "," << num(C.cc_speed[k]) << "]";
+    o << "],\"fases_ectopia\":[";   // EC1: [latidos, candidatos, complejos, interpretable] por fase
+    for (int p = 0; p < 4; p++)
+      o << (p ? "," : "") << "[" << C.ph_beats[p] << "," << C.ph_cand[p] << "," << C.ph_complex[p] << ","
+        << (C.ph_interp[p] < 0 ? std::string("null") : std::to_string(C.ph_interp[p])) << "]";
     o << "]}";
   }
   o << ",\"avisos\":[";
@@ -582,6 +592,11 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     C.v150 = nnum(ca["v150_m_s"]);
     for (size_t k = 0; k < (size_t)CC_BANDS && k < ca["coste_cardiaco"].a.size(); k++) {
       C.cc_hr[k] = nnum(ca["coste_cardiaco"][k][0]); C.cc_speed[k] = nnum(ca["coste_cardiaco"][k][1]);
+    }
+    for (size_t p = 0; p < 4 && p < ca["fases_ectopia"].a.size(); p++) {   // EC1
+      const json::Value& f = ca["fases_ectopia"][p];
+      C.ph_beats[p] = (int)f[0].num(0); C.ph_cand[p] = (int)f[1].num(0); C.ph_complex[p] = (int)f[2].num(0);
+      C.ph_interp[p] = f[3].type == json::Value::NUM ? (f[3].n != 0 ? 1 : 0) : -1;
     }
     for (const auto& b : ca["histograma_fc"].a) {
       double lo = nnum(b[0]), sec = nnum(b[1]);
@@ -1168,6 +1183,34 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       if (P.min_baseline > P.max_baseline) { if (err) *err = "coste_cardiaco: min_comparables no puede superar a max_comparables"; return false; }
     } else { if (err) *err = "«coste_cardiaco» debe ser true/false o un objeto"; return false; }
+  }
+  // EC1 (TRAINING 1.21.0): «ectopia_tendencia»: true/false o un objeto.
+  if (v.has("ectopia_tendencia")) {
+    const json::Value& k = v["ectopia_tendencia"];
+    auto& P = c->ect;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"p_valor", &P.p_value, 1e-6, 0.2}, {"candidatos_previos", &P.prior_candidates, 0, 5}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: ectopia_tendencia.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 14, 730}, {"min_linea_base", &P.min_baseline, 2, 30},
+                      {"max_linea_base", &P.max_baseline, 2, 60}, {"sesiones_recientes", &P.recent, 1, 10},
+                      {"min_repetidas", &P.min_repeated, 1, 10}, {"min_latidos", &P.min_beats, 10, 100000},
+                      {"min_candidatos", &P.min_candidates, 1, 1000}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: ectopia_tendencia.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.min_baseline > P.max_baseline) { if (err) *err = "ectopia_tendencia: min_linea_base no puede superar a max_linea_base"; return false; }
+      if (P.min_repeated > P.recent) { if (err) *err = "ectopia_tendencia: min_repetidas no puede superar a sesiones_recientes"; return false; }
+    } else { if (err) *err = "«ectopia_tendencia» debe ser true/false o un objeto"; return false; }
   }
   // TC5 y PC4 (TRAINING 1.20.0): «coeficientes_propios»: true/false o un objeto.
   if (v.has("coeficientes_propios")) {
@@ -1900,6 +1943,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.lead = training_lead_trend(ok, r.reference_day, c);                  // ML1 (TRAINING 1.18.0)
   r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
   r.coef = training_own_coefficients(ok, r.reference_day, c);            // TC5 y PC4 (TRAINING 1.20.0)
+  r.ect = training_ectopy_trend(ok, r.reference_day, c);                 // EC1 (TRAINING 1.21.0)
   if (c.cg.enabled) {
     std::vector<double> per;
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
@@ -2047,6 +2091,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
   o << ",\"coeficientes_propios\":" << training_own_coefficients_json(r.coef, c);
+  o << ",\"ectopia\":" << training_ectopy_trend_json(r.ect, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";
   o << ",\"carga_diaria\":[";
   for (size_t i = 0; i < r.daily_load.size(); i++) o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(r.daily_load[i].first)) << ",\"carga\":" << num(r.daily_load[i].second) << "}";

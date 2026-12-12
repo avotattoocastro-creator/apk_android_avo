@@ -85,6 +85,11 @@ const char* cardio_phase_name(int p) {
   static const char* n[PH_COUNT] = {"CALENTAMIENTO", "MAXIMA", "RECUPERACION_0_2MIN", "RECUPERACION_TARDIA"};
   return p >= 0 && p < PH_COUNT ? n[p] : "SIN_FASE";
 }
+const char* cardio_phase_reliability(int p) {
+  static const char* n[PH_COUNT] = {"MEDIA", "BAJA", "MEDIA", "MEDIA_ALTA"};
+  return p >= 0 && p < PH_COUNT ? n[p] : "NO_INTERPRETABLE";
+}
+const int EC1_READ_ORDER[PH_COUNT] = {PH_REC_EARLY, PH_REC_LATE, PH_WARMUP, PH_MAX};
 
 // ------------------------------------------------------------------ detector anclado en S
 std::vector<EcgBeat> detect_beats(const std::vector<double>& mv_in, double fs, const CardioConfig& c, int* polarity_out) {
@@ -660,6 +665,7 @@ void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const
     if (interp && hr100) hr100_interp++;
     if (!first_of_run) continue;
     if (b.run <= 1) r->isolated++; else if (b.run == 2) r->pairs++; else if (b.run == 3) r->triplets++; else r->runs++;
+    if (b.run >= 2 && b.phase >= 0) r->phases[b.phase].complex++;   // EC1
     if (interp && hr100 && b.run >= 3) complex_interp++;
   }
   char tb[400];
@@ -767,6 +773,59 @@ CardioResult analyse_cardio(const Session& s, const ClockMap& chest_to_gnss, con
 const char* cardiac_cost_band_name(int k) { return k == 0 ? "TROTE" : k == 1 ? "CANTER" : "GALOPE_MEDIO"; }
 
 // ------------------------------------------------------------------ JSON
+// EC1 (cardio 1.5.0, KB 1.48.0): orden de lectura con la recuperación primero y fiabilidad por fase. Solo presentación:
+// no cambia el nivel de A11 (VIGILAR sigue igual) y nunca es un diagnóstico.
+static std::string cardio_ec1_json(const CardioResult& r) {
+  int rec_c = 0, rec_b = 0, rec_x = 0, max_c = 0, other_c = 0, prio = -1, first_interp_rec = -1;
+  bool rec_any = false;
+  for (int p : {PH_REC_EARLY, PH_REC_LATE}) {
+    const CardioPhaseStats& ps = r.phases[p];
+    if (ps.duration_s <= 0 || !ps.interpretable) continue;
+    rec_any = true; rec_c += ps.candidates; rec_b += ps.beats; rec_x += ps.complex;
+    if (first_interp_rec < 0) first_interp_rec = p;
+  }
+  for (int k = 0; k < PH_COUNT && prio < 0; k++) {
+    const CardioPhaseStats& ps = r.phases[EC1_READ_ORDER[k]];
+    if (ps.duration_s > 0 && ps.interpretable && ps.candidates > 0) prio = EC1_READ_ORDER[k];
+  }
+  if (prio < 0) prio = first_interp_rec;
+  for (int p = 0; p < PH_COUNT; p++) {
+    if (p == PH_MAX) max_c += r.phases[p].candidates;
+    else if (p != PH_REC_EARLY && p != PH_REC_LATE) other_c += r.phases[p].candidates;
+  }
+  int all_rec = r.phases[PH_REC_EARLY].candidates + r.phases[PH_REC_LATE].candidates;
+  bool only_gallop = r.candidates > 0 && max_c == r.candidates;
+  char tb[600];
+  if (r.candidates == 0)
+    snprintf(tb, sizeof(tb), "Sin candidatos. Si aparecen, mirar primero la recuperación, donde la lectura del ECG es más fiable (EC1, sin calibrar).");
+  else if (only_gallop)
+    snprintf(tb, sizeof(tb), r.candidates == 1 ? "%d candidato, en el galope,"
+             " donde la lectura del ECG es poco fiable (0–20 %% de acuerdo entre lectores, Trachsel 2011): revisar el ECG con un veterinario y "
+             "comprobar si se repite en la recuperación de otra sesión. No es un diagnóstico (EC1, sin calibrar)." : "%d candidatos, todos en el galope, donde la lectura del ECG es poco fiable (0–20 %% de acuerdo entre lectores, Trachsel 2011): revisar "
+             "el ECG con un veterinario y comprobar si se repiten en la recuperación de otra sesión. No es un diagnóstico (EC1, sin calibrar).", r.candidates);
+  else
+    snprintf(tb, sizeof(tb), "Revisar el ECG con un veterinario empezando por %s: %d candidatos en la recuperación%s y %d en el galope (lectura poco "
+             "fiable). No es un diagnóstico (EC1, sin calibrar).", prio >= 0 ? cardio_phase_name(prio) : "la fase con candidatos", all_rec,
+             rec_any ? "" : " (no interpretable)", max_c);
+  std::ostringstream o;
+  o << "{\"regla\":\"EC1\",\"validado\":false,\"cambia_nivel\":false,\"orden_lectura\":[";
+  for (int k = 0; k < PH_COUNT; k++) o << (k ? "," : "") << "\"" << cardio_phase_name(EC1_READ_ORDER[k]) << "\"";
+  o << "],\"fase_prioritaria\":" << (prio >= 0 ? "\"" + std::string(cardio_phase_name(prio)) + "\"" : std::string("null"))
+    << ",\"recuperacion_interpretable\":" << (rec_any ? "true" : "false")
+    << ",\"candidatos_recuperacion\":" << (rec_any ? std::to_string(rec_c) : std::string("null"))
+    << ",\"latidos_recuperacion\":" << (rec_any ? std::to_string(rec_b) : std::string("null"))
+    << ",\"complejos_recuperacion\":" << (rec_any ? std::to_string(rec_x) : std::string("null"))
+    << ",\"candidatos_recuperacion_por_1000_latidos\":" << num(rec_any && rec_b > 0 ? 1000.0 * rec_c / rec_b : NAN)
+    << ",\"candidatos_maxima\":" << max_c << ",\"candidatos_calentamiento\":" << other_c
+    << ",\"solo_en_galope\":" << (only_gallop ? "true" : "false") << ",\"texto\":\"" << esc(tb) << "\""
+    << ",\"etiquetas\":{\"fiabilidad_MAXIMA\":\"E-r/I-raza\",\"fiabilidad_RECUPERACION_0_2MIN\":\"E-r/I-raza\",\"fiabilidad_RECUPERACION_TARDIA\":\"E-r/I-raza (6–45 min; corte de 2 min I)\","
+       "\"fiabilidad_CALENTAMIENTO\":\"I\",\"orden_lectura\":\"E/I\"}"
+    << ",\"evidencia\":\"Trachsel 2011 [E-r, warmblood I-raza]: acuerdo en la detección de arritmias 0–20 % en ejercicio, 18–82 % en la "
+       "recuperación de 0–5 min, 55–100 % en la de 6–45 min y 92,6–97 % en reposo; Ter Woort 2023 [E]: arritmias sobre todo en la recuperación (11 de 21); "
+       "Navas de Solis 2026 [E]: serie descriptiva sin controles\"}";
+  return o.str();
+}
+
 std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool series) {
   std::ostringstream o;
   o << "{\"presente\":" << (r.present ? "true" : "false") << ",\"version\":\"" << CARDIO_VERSION << "\",\"algoritmo\":\"" << CARDIO_DETECTOR_ID << "\"";
@@ -794,7 +853,9 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
     const CardioPhaseStats& ps = r.phases[p];
     o << (p ? "," : "") << "\"" << cardio_phase_name(p) << "\":{\"t0\":" << num(ps.t0) << ",\"t1\":" << num(ps.t1) << ",\"duracion_s\":" << num(ps.duration_s)
       << ",\"artefacto_pct\":" << num(std::isfinite(ps.artifact) ? 100.0 * ps.artifact : NAN) << ",\"interpretable\":" << (ps.interpretable ? "true" : "false")
-      << ",\"latidos\":" << ps.beats << ",\"ectopicos_candidatos\":" << ps.candidates << ",\"ectopicos_candidatos_fc_mayor_100\":" << ps.candidates_hr100 << "}";
+      << ",\"latidos\":" << ps.beats << ",\"ectopicos_candidatos\":" << ps.candidates << ",\"ectopicos_candidatos_fc_mayor_100\":" << ps.candidates_hr100
+      << ",\"complejos\":" << ps.complex << ",\"candidatos_por_1000_latidos\":" << num(ps.beats > 0 ? 1000.0 * ps.candidates / ps.beats : NAN)
+      << ",\"fiabilidad_lectura\":\"" << (ps.duration_s <= 0 ? "SIN_FASE" : ps.interpretable ? cardio_phase_reliability(p) : "NO_INTERPRETABLE") << "\"}";
   }
   o << "},\"v200\":" << v200(r.v200) << ",\"v150\":" << v200(r.v150) << ",\"v200_regresion\":" << v200(r.v200_regression)
     << ",\"vhrmax\":{\"valor_m_s\":" << num(r.vhrmax.value) << ",\"metodo\":" << (r.vhrmax.method.empty() ? "null" : "\"" + r.vhrmax.method + "\"")
@@ -804,7 +865,7 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
     o << (i ? "," : "") << "{\"min\":" << num(r.recovery[i].minute) << ",\"fc_lpm\":" << num(r.recovery[i].hr) << ",\"caida_lpm\":" << num(r.recovery[i].drop) << "}";
   o << "],\"ectopia\":{\"tipo\":\"CANDIDATO_A_REVISAR\",\"umbral_pct\":" << num(c.premature_pct) << ",\"candidatos\":" << r.candidates
     << ",\"aislados\":" << r.isolated << ",\"parejas\":" << r.pairs << ",\"tripletes\":" << r.triplets << ",\"rachas\":" << r.runs
-    << ",\"nivel\":\"" << r.ectopy_level << "\",\"texto\":\"" << esc(r.ectopy_text) << "\",\"diagnostico\":false}";
+    << ",\"nivel\":\"" << r.ectopy_level << "\",\"texto\":\"" << esc(r.ectopy_text) << "\",\"diagnostico\":false,\"ec1\":" << cardio_ec1_json(r) << "}";
   {  // CG1 carga interna (KB 1.30.0): descriptiva, nunca un riesgo de lesión
     const KbTrimpConfig& T = c.trimp;
     bool usable = r.quality != "NO_UTILIZABLE" && std::isfinite(r.trimp.trimp);
