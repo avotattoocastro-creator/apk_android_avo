@@ -581,6 +581,16 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
 - Se informa y nunca se aplica; INFO, nunca cambia el estado. Ficha 12, §5 sexdecies; estudio
   `2026-12-11_motor_coeficientes_propios_tc5_pc4.md`.
 
+## 3 septdecies. Ectopia EC1 (KB-1 1.48.0, motor 2.0.0-dev58)
+- Regla `ECG_EJERCICIO_EC1` pasa de PROPUESTA a PARCIAL; parámetro `ectopia_ec1`. Fiabilidad de lectura por fase y
+  orden de lectura con la recuperación primero en `cardio.ectopia.ec1`; tendencia propia de candidatos por 1000 latidos
+  en `estado.ectopia` (Poisson frente a la línea base del caballo, estratos con y sin fase MAXIMA).
+- Evidencia: Trachsel 2011 [E-r, warmblood I-raza] releído en agregador (acuerdo 0–20 % en ejercicio, 18–82 % en la
+  recuperación de 0–5 min, 55–100 % en la de 6–45 min); Ter Woort 2023 y van Erck-Westergren 2026 [E]. Estratos,
+  Poisson y cortes [I].
+- INFO; nunca cambia el estado ni el nivel de A11 ni es un diagnóstico. Ficha 15, §6 bis; estudio
+  `2026-12-12_motor_ectopia_ec1.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.20.0";  // 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.21.0";  // 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -317,6 +317,22 @@ struct TrainingConfig {
     double hr_slope = 6.0;             // lpm por m/s para llevar la FC a la misma velocidad (Lee 2019, medias de 11 PSI [E]; uso [I])
     double te_default_pct = 4.4;       // TE por defecto: CMD95 0,04 sobre 0,325 latidos/m (Poinsard 2026 [E, I-raza])
   } cc;
+  // EC1 (TRAINING 1.21.0, KB 1.48.0): candidatos ectópicos por 1000 latidos en la recuperación (fiabilidad de lectura
+  // media–alta) y en el galope (baja) frente a la línea base PROPIA (tasa agrupada de las sesiones anteriores del mismo
+  // estrato: con fase MAXIMA o sin ella). «Por encima» = P(X ≥ k | Poisson con la tasa propia) < p_valor y k ≥ mínimo.
+  // INFO sin calibrar [I]: nunca cambia el estado ni el nivel de A11, y nunca es un diagnóstico.
+  struct EctopyTrendCfg {
+    bool enabled = true;
+    int window_days = 120;             // sesiones de la línea base [I]
+    int min_baseline = 3;              // sesiones anteriores mínimas [I]
+    int max_baseline = 10;             // las 10 más recientes [I]
+    int recent = 3;                    // sesiones recientes que se miran para «repetido» [I] (como NV1)
+    int min_repeated = 2;              // de las recientes, cuántas por encima para REPETIDO [I]
+    int min_beats = 100;               // latidos interpretables mínimos del grupo en una sesión [I]
+    int min_candidates = 3;            // candidatos mínimos para «por encima» [I]
+    double p_value = 0.01;             // cola de Poisson [I]
+    double prior_candidates = 0.5;     // candidatos añadidos a la línea base para que una tasa 0 no lo marque todo [I]
+  } ect;
   // TC5 y PC4 (TRAINING 1.20.0, KB 1.47.0): coeficientes PROPIOS del caballo. Regresión por mínimos cuadrados, con la
   // fecha como segunda covariable (la forma cambia con el tiempo), de la V200 (en escala logarítmica) y de la FC del
   // canter a igual velocidad frente a la temperatura (TC5), y de la v de los últimos 600 m y de la zancada a la velocidad
@@ -414,6 +430,9 @@ struct CardioSummary {
   double cc_hr[3] = {NAN, NAN, NAN}, cc_speed[3] = {NAN, NAN, NAN};   // TROTE | CANTER | GALOPE_MEDIO
   double v150 = NAN;
   std::string cooldown_class;                   // WU4: PARADO | PASO | TROTE
+  // EC1 (cardio 1.5.0, KB 1.48.0): latidos, candidatos y complejos por fase (CALENTAMIENTO, MAXIMA, RECUPERACION_0_2MIN,
+  // RECUPERACION_TARDIA); interpretable −1 = sin dato (análisis anteriores), 0/1 = puerta de calidad de la fase
+  int ph_beats[4] = {0, 0, 0, 0}, ph_cand[4] = {0, 0, 0, 0}, ph_complex[4] = {0, 0, 0, 0}, ph_interp[4] = {-1, -1, -1, -1};
 };
 
 struct SessionSummary {
@@ -914,6 +933,28 @@ struct CardiacCostStatus {
 CardiacCostStatus training_cardiac_cost(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
 std::string training_cardiac_cost_json(const CardiacCostStatus& t, const TrainingConfig& c);
 
+// EC1 (TRAINING 1.21.0): tendencia propia de la ectopia por grupo de fases. NaN / −1 = sin dato.
+struct EctopyPoint { std::string id; long day = 0; int beats = 0, cand = 0, complex = 0; bool with_max = false; double rate = NAN; std::string state; };
+struct EctopyGroup {
+  std::string group, reliability, state = "SIN_DATOS";   // RECUPERACION | MAXIMA ; MEDIA_ALTA | BAJA
+  bool has_last = false;
+  EctopyPoint last;
+  int baseline_n = 0, baseline_beats = 0, baseline_cand = 0;
+  double baseline_rate = NAN, expected = NAN, p = NAN, ratio = NAN;
+  int recent_n = 0, recent_above = 0, recent_complex = 0;
+  std::vector<EctopyPoint> series;
+};
+struct EctopyTrendStatus {
+  bool enabled = true, available = false;
+  std::string state = "SIN_DATOS", text;
+  std::vector<EctopyGroup> groups;
+  std::vector<std::string> notes;
+};
+// P(X ≥ k) con X ~ Poisson(mu). Expuesto para las pruebas.
+double poisson_upper_tail(int k, double mu);
+EctopyTrendStatus training_ectopy_trend(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_ectopy_trend_json(const EctopyTrendStatus& t, const TrainingConfig& c);
+
 // TC5 y PC4 (TRAINING 1.20.0): coeficiente propio de una métrica frente a una covariable (temperatura, WBGT o peso del
 // jinete). NaN = sin dato.
 struct OwnFit {
@@ -1039,6 +1080,7 @@ struct TrainingResult {
   TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
   CardiacCostStatus cc;                             // CC1: coste cardíaco (TRAINING 1.19.0)
   OwnCoefStatus coef;                               // TC5 y PC4: coeficientes propios (TRAINING 1.20.0)
+  EctopyTrendStatus ect;                            // EC1: tendencia propia de la ectopia (TRAINING 1.21.0)
   LeadTrendStatus lead;                             // ML1: mano de galope experimental (TRAINING 1.18.0)
   PersistenceStatus persist;                        // NV1 y SO1 con comportamiento (TRAINING 1.15.0)
   GoingStatus going;                                // GO2–GO4: going y estado del terreno (TRAINING 1.17.0)

@@ -98,6 +98,9 @@ struct HorseHistoryView: View {
         if r.costeCardiaco.available {
             CardiacCostCard(cost: r.costeCardiaco)
         }
+        if r.ectopia.available {
+            EctopyCard(ect: r.ectopia)
+        }
         if r.condiciones.present && r.condiciones.available {
             ConditionsCard(cond: r.condiciones)
         }

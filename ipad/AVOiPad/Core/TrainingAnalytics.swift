@@ -841,6 +841,8 @@ struct TrainingAnalysisResult: Equatable {
     var costeCardiaco: TrainingCardiacCost
     /// «estado.coeficientes_propios» (TC5 y PC4; motor 2.0.0-dev57): efecto propio del calor y del peso del jinete, sin calibrar.
     var coeficientesPropios: TrainingOwnCoefficients
+    /// «estado.ectopia» (EC1; motor 2.0.0-dev58): latidos adelantados tras el trabajo frente a lo habitual, sin calibrar.
+    var ectopia: TrainingEctopy
     var nota: String
     var cargaDiaria: [TrainingDailyLoad]
     var lineasBase: [TrainingBaseline]
@@ -890,6 +892,7 @@ struct TrainingAnalysisResult: Equatable {
         manoGalope = TrainingLead(TJ.obj(e, "mano_galope"))
         costeCardiaco = TrainingCardiacCost(TJ.obj(e, "coste_cardiaco"))
         coeficientesPropios = TrainingOwnCoefficients(TJ.obj(e, "coeficientes_propios"))
+        ectopia = TrainingEctopy(TJ.obj(e, "ectopia"))
         nota = TJ.str(e, "nota")
         cargaDiaria = TJ.objs(o, "carga_diaria").map { TrainingDailyLoad(fecha: TJ.str($0, "fecha"), carga: TJ.num($0, "carga") ?? 0) }
         lineasBase = TJ.objs(o, "lineas_base").map { TrainingBaseline($0) }

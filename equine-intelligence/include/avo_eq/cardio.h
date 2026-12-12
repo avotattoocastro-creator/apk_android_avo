@@ -37,7 +37,7 @@
 
 namespace avoeq {
 
-static const char* const CARDIO_VERSION = "1.4.0";   // 1.4.0: CC1, coste cardíaco por banda de velocidad submáxima y V150 (KB 1.46.0); 1.3.0: GN1, mesetas de la V200 en tramos de velocidad GNSS de baja confianza (KB 1.38.0); 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
+static const char* const CARDIO_VERSION = "1.5.0";   // 1.5.0: EC1, fiabilidad de la lectura por fase, complejos por fase y orden de lectura con la recuperación primero (KB 1.48.0); 1.4.0: CC1, coste cardíaco por banda de velocidad submáxima y V150 (KB 1.46.0); 1.3.0: GN1, mesetas de la V200 en tramos de velocidad GNSS de baja confianza (KB 1.38.0); 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
 static const char* const CARDIO_DETECTOR_ID = "AVO_ECG_S_ANCHOR_V1";
 static const char* const V200_METHOD_CROSSING = "CRUCE_200_10S";
 static const char* const V150_METHOD_CROSSING = "CRUCE_150_10S";
@@ -130,11 +130,19 @@ struct HrEpoch { double t0 = 0, hr = NAN, speed = NAN, artifact = 1.0; int rr = 
 
 enum CardioPhase { PH_WARMUP = 0, PH_MAX = 1, PH_REC_EARLY = 2, PH_REC_LATE = 3, PH_COUNT = 4 };
 const char* cardio_phase_name(int p);
+// EC1 (cardio 1.5.0, KB 1.48.0): fiabilidad de la lectura de arritmias por fase. En ejercicio la concordancia entre
+// lectores es del 0–20 %, en la recuperación de 0–5 min del 18–82 % y en la de 6–45 min del 55–100 % (Trachsel 2011,
+// EVJ Suppl 38:208 [E-r], 10 warmblood [I-raza]); en reposo 92,6–97 %. MAXIMA = BAJA, RECUPERACION_0_2MIN = MEDIA,
+// RECUPERACION_TARDIA = MEDIA_ALTA [E-r; el corte de 2 min es nuestro, I]; CALENTAMIENTO = MEDIA [I]. Una fase no interpretable (puerta de calidad) es NO_INTERPRETABLE.
+const char* cardio_phase_reliability(int p);
+// Orden de lectura EC1: la recuperación primero (Ter Woort 2023 [E]: la mayoría de las arritmias en recuperación).
+extern const int EC1_READ_ORDER[PH_COUNT];
 
 struct CardioPhaseStats {
   double t0 = NAN, t1 = NAN, duration_s = 0, artifact = NAN;
   bool interpretable = false;
   int beats = 0, candidates = 0, candidates_hr100 = 0;
+  int complex = 0;             // EC1: parejas, tripletes y rachas ≥ 4 que empiezan en la fase
 };
 
 struct V200Result {
