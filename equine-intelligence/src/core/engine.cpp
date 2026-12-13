@@ -1,3 +1,4 @@
+#include "avo_eq/ingestion.h"
 #include "avo_eq/engine.h"
 #include "avo_eq/dsp.h"
 #include "avo_eq/session_sync.h"
@@ -103,7 +104,7 @@ std::vector<std::pair<std::string, std::string>> algorithm_versions() {
   return {{"motor", ENGINE_VERSION}, {"gnss", "1.1.0"}, {"aceleracion", KINEMATICS_VERSION}, {"curvas", CURVES_VERSION},
           {"cadencia", CADENCE_VERSION}, {GAIT_V1_ID, "1.0.1"}, {GAIT_V2_ID, "2.0.0"}, {"fusion", FUSION_VERSION},
           {"rendimiento", PERFORMANCE_VERSION}, {"eventos", EVENTS_VERSION}, {"simetria", SYMMETRY_VERSION}, {"trabajo_pista", RACING_VERSION},
-          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}, {"pendiente", SLOPE_VERSION}};
+          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}, {"pendiente", SLOPE_VERSION}, {"ppk_aplicado", "1.0.0"}};
 }
 
 std::string params_hash(const EngineConfig& c) {
@@ -121,6 +122,7 @@ std::string params_hash(const EngineConfig& c) {
   snprintf(rb, sizeof(rb), "|%s|%g|%g|%g|%g|%g|%g|%g|%g", c.racing.breed.name.c_str(), c.racing.breed.work_speed, c.racing.breed.fast_speed,
            c.racing.breed.ref_speed[0], c.racing.breed.ref_speed[1], c.racing.split_m, c.racing.lead_sign, c.racing.turn_min_deg_s, c.racing.event_k);
   std::string all = std::string(b) + rb;
+  if (c.ppk.any()) all += "|PPK:" + c.ppk.hash;
   auto gate = [&](const Gate& g) { char x[160]; snprintf(x, sizeof(x), "|%d,%.7f,%.7f,%.7f,%.7f,%d", g.enabled ? 1 : 0, g.a.lat, g.a.lon, g.b.lat, g.b.lon, g.direction); all += x; };
   gate(c.racing.course.start); gate(c.racing.course.finish); gate(c.racing.course.start_finish);
   for (const auto& p : c.racing.course.fence) { char x[64]; snprintf(x, sizeof(x), "|%.7f,%.7f", p.lat, p.lon); all += x; }
@@ -396,6 +398,13 @@ static std::string start_utc(const Session& s) {
   return "null";
 }
 
+bool ingest_prepared(const std::vector<std::string>& segments, const EngineConfig& c, Session* s, PpkApplyStats* ppk, std::string* err) {
+  if (!ingest_raw(segments, s, err)) return false;
+  PpkApplyStats st = ppk_apply(s, c.ppk);
+  if (ppk) *ppk = st;
+  return true;
+}
+
 std::string to_json(const Analysis& a, const Session& s, const EngineConfig& c, bool series) {
   std::ostringstream o;
   // AVO-ASSIGN-1: the assigned code wins; an assignment with only a name uses the name as the identifier
@@ -424,6 +433,7 @@ std::string to_json(const Analysis& a, const Session& s, const EngineConfig& c, 
     << ",\"tiempo_hasta_fix_s\":" << num(a.gnss.rtk.time_to_first_fix_s) << ",\"perdidas_fix\":" << a.gnss.rtk.fix_losses
     << ",\"interrupcion_max_s\":" << num(a.gnss.rtk.longest_outage_s) << ",\"interrupcion_media_s\":" << num(a.gnss.rtk.mean_outage_s)
     << ",\"edad_correccion_max_s\":" << num(a.gnss.rtk.corr_age_max_s) << ",\"hacc_mediana_fix_m\":" << num(a.gnss.rtk.hacc_median_fixed_m) << "}";
+  o << ",\"ppk\":" << ppk_apply_json(a.ppk);
   o << ",\"aires\":{\"clasificador\":\"" << a.gait.classifier << "\",\"algoritmo\":\"" << esc(a.gait.algorithm) << "\",\"version\":\"" << a.gait.version << "\",\"segmentos\":[";
   for (size_t i = 0; i < a.gait.segments.size(); i++) {
     auto& g = a.gait.segments[i];

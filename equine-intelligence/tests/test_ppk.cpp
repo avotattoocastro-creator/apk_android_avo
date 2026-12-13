@@ -398,3 +398,98 @@ EQ_TEST(ppk, gunzip_matches_originals_and_rejects_damage) {
   avo_eq_free(js);
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------------
+// PPK aplicado 1.0.0 (dev60): la corrección PPK − receptor se interpola a las épocas de 8 Hz.
+#include "avo_eq/engine.h"
+#include "avo_eq/ppk_apply.h"
+
+namespace {
+avoeq::GnssEpoch ppk_test_epoch(uint32_t itow, double lat, double lon, double h, uint8_t carr, bool diff) {
+  avoeq::GnssEpoch e;
+  e.itow_ms = itow;
+  e.fix_type = 3;
+  e.flags = (uint8_t)(0x01 | (diff ? 0x02 : 0) | (carr << 6));
+  e.lat_deg = lat; e.lon_deg = lon; e.height_m = h; e.hmsl_m = h - 50;
+  e.hacc_m = 0.6; e.num_sv = 30; e.gspeed_ms = 5;
+  return e;
+}
+}  // namespace
+
+EQ_TEST(ppk_aplicado, correction_interpolated_between_ppk_epochs) {
+  // verdad: movimiento lineal hacia el norte y el este; receptor (DGNSS) con un sesgo constante de ~1 m
+  const double lat0 = 43.4, lon0 = -3.4, h0 = 60.0;
+  const double vlat = 4e-5, vlon = 3e-5;   // grados por segundo
+  const double blat = 9e-6, blon = -7e-6, bh = 1.5;
+  const uint32_t itow0 = 604790000;        // cruza el cambio de semana a los 10 s
+  avoeq::Session s;
+  for (int k = 0; k <= 8 * 30; k++) {
+    const double t = k * 0.125;
+    uint32_t itow = (uint32_t)((itow0 + (uint64_t)(k * 125)) % 604800000ull);
+    s.gnss.push_back(ppk_test_epoch(itow, lat0 + vlat * t + blat, lon0 + vlon * t + blon, h0 + 0.1 * t + bh, 0, true));
+  }
+  avoeq::PpkResult r;
+  r.base_name = "LARE";
+  r.baseline_km = 3.2;
+  for (int sec = 0; sec <= 30; sec++) {
+    if (sec >= 14 && sec <= 18) continue;   // hueco de 5 s sin PPK
+    avoeq::PpkEpoch p;
+    p.week = 2400;
+    p.tow_s = std::fmod((itow0 + sec * 1000.0) / 1000.0, 604800.0);
+    p.lat_deg = lat0 + vlat * sec; p.lon_deg = lon0 + vlon * sec; p.h_m = h0 + 0.1 * sec;
+    p.q = (sec >= 20 && sec <= 22) ? 2 : (sec == 25 ? 5 : 1);
+    p.sdn = 0.01; p.sde = 0.012;
+    r.epochs.push_back(p);
+    if (p.q == 1) r.fix++; else if (p.q == 2) r.flt++; else r.single++;
+  }
+  avoeq::PpkApplyConfig cfg;
+  std::string err;
+  CHECK(avoeq::ppk_parse_result(avoeq::ppk_result_json(r, true), &cfg, &err));
+  CHECK(cfg.epochs.size() == r.epochs.size());
+  CHECK(cfg.base == "LARE");
+  CHECK(!cfg.hash.empty());
+  avoeq::PpkApplyStats st = avoeq::ppk_apply(&s, cfg);
+  CHECK(st.present);
+  CHECK(st.rt_dgnss == s.gnss.size());
+  CHECK(st.anchors == 25);   // 31 − 5 del hueco − 1 SINGLE
+  // época intermedia (t = 3,375 s, entre dos FIX): posición de la verdad
+  const avoeq::GnssEpoch& m = s.gnss[27];
+  CHECK_NEAR(m.lat_deg, lat0 + vlat * 3.375, 1e-9);
+  CHECK_NEAR(m.lon_deg, lon0 + vlon * 3.375, 1e-9);
+  CHECK_NEAR(m.height_m, h0 + 0.1 * 3.375, 1e-6);
+  CHECK(m.carr_soln() == 2);
+  CHECK(m.diff());
+  CHECK_NEAR(m.hacc_m, std::sqrt(0.01 * 0.01 + 0.012 * 0.012), 1e-6);
+  // dentro del hueco (t = 16 s): sin tocar, sigue siendo DGNSS con su sesgo
+  const avoeq::GnssEpoch& g = s.gnss[16 * 8];
+  CHECK(g.carr_soln() == 0);
+  CHECK_NEAR(g.lat_deg, lat0 + vlat * 16 + blat, 1e-9);
+  // entre FLOAT (t = 20,5 s): FLOAT
+  CHECK(s.gnss[164].carr_soln() == 1);
+  // alrededor de la época SINGLE (25 s): anclas a 24 y 26 s (2 s, dentro del límite) → corregida y FIX
+  CHECK(s.gnss[200].carr_soln() == 2);
+  CHECK_NEAR(s.gnss[200].lat_deg, lat0 + vlat * 25, 1e-9);
+  // última época (30 s, exacta)
+  CHECK(s.gnss.back().carr_soln() == 2);
+  CHECK(st.applied == st.applied_fix + st.applied_float);
+  CHECK(st.applied > 0 && st.applied < s.gnss.size());
+  const std::string js = avoeq::ppk_apply_json(st);
+  CHECK(js.find("\"aplicado\":true") != std::string::npos);
+  CHECK(js.find("\"base\":\"LARE\"") != std::string::npos);
+  // el PPK entra en el hash de parámetros (la caché se invalida al añadirlo)
+  avoeq::EngineConfig c0, c1;
+  c1.ppk = cfg;
+  CHECK(avoeq::params_hash(c0) != avoeq::params_hash(c1));
+}
+
+EQ_TEST(ppk_aplicado, rejects_non_ppk_and_empty) {
+  avoeq::PpkApplyConfig cfg;
+  std::string err;
+  CHECK(!avoeq::ppk_parse_result("{\"formato\":\"otro\"}", &cfg, &err));
+  CHECK(!avoeq::ppk_parse_result("{\"formato\":\"avo-ppk\",\"epocas\":[]}", &cfg, &err));
+  CHECK(!avoeq::ppk_parse_result("no es json", &cfg, &err));
+  avoeq::Session s;
+  avoeq::PpkApplyStats st = avoeq::ppk_apply(&s, avoeq::PpkApplyConfig());
+  CHECK(!st.present);
+  CHECK(avoeq::ppk_apply_json(st) == "{\"aplicado\":false}");
+}

@@ -139,6 +139,10 @@ final class TrainingSession {
     var gnssOtherCount: Int = 0
     var track: [TrackPoint] = []
     var gnssEpochs: [GnssEpoch] = []
+    /// PPK aplicado 1.0.0 (docs/PPK.md): resumen del PPK cuyas posiciones sustituyen a las del receptor (nil = tiempo real).
+    var ppk: PpkApplied?
+    /// Lo que grabó el receptor en tiempo real, guardado al aplicar el PPK (para volver a aplicarlo o quitarlo sin releer el archivo).
+    var realTime: PpkRealTimeCopy?
     /// Decoded girth IMU samples; timeS is chest time in seconds (aligned to GNSS later by the timeline).
     var imu: [ImuRawSample] = []
     var imuPeriodUs: Int = 0

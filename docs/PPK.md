@@ -134,8 +134,36 @@ navegación de la base, `_01H_MN.rnx.gz`, que el PPK ya descarga) y **NAV-SAT/NA
 segundo, también el sondeo de respaldo. RAWX sigue a 1 Hz. Si con esto el receptor sigue descartando, el siguiente paso
 es cablear la espalda al UART1 del ZED.
 
+## Aplicación al análisis (motor 2.0.0-dev60 · iPad, 13/12/2026)
+
+**Estado:** IMPLEMENTADO · pruebas del motor ✅ (local) · Swift sin compilar en local · **NO VERIFICADO** con datos reales.
+
+Hasta la dev59 el PPK se calculaba y se guardaba, pero la distancia, los parciales, el mapa y la página GPS seguían usando
+la solución en tiempo real del receptor (en la sesión del 13/12: 0 % FIX en GPS con un PPK del 11 % FIX).
+
+- **Algoritmo** (`equine-intelligence/src/ppk/ppk_apply.cpp`, el mismo en `ipad/AVOiPad/Core/PpkApply.swift`):
+  1. Anclas: cada época PPK FIX (q = 1) o FLOAT (q = 2) que coincide (± 60 ms) con una época NAV-PVT utilizable da la
+     corrección PPK − receptor (latitud, longitud, altura).
+  2. Esa corrección se interpola linealmente a las épocas de 8 Hz entre dos anclas separadas ≤ 2,05 s (tolera una
+     época PPK perdida). Fuera de ahí la época se queda con la solución en tiempo real: nunca se extrapola.
+  3. Tipo de solución: FIX si las dos anclas son FIX, si no FLOAT; hAcc = la mayor σ horizontal de las dos.
+  4. La velocidad sigue siendo la Doppler del receptor (más precisa que derivar posiciones).
+  La trayectoria fina de 8 Hz es la del receptor; su posición absoluta, la del PPK.
+- **Motor:** opción `"ppk_fichero": "<ruta del AVO_<id>.ppk.json>"` en `avo_eq_analyse_ex`. Un fichero que no existe
+  o no es un `avo-ppk` con épocas devuelve el código 5. El PPK entra en el hash de parámetros (la caché se recalcula).
+  Bloque nuevo `"ppk"` en el análisis: `aplicado`, base, línea base, épocas PPK FIX/FLOAT, anclas, épocas corregidas y
+  `tiempo_real` (FIX, FLOAT, DGNSS, autónomo y sin solución antes de aplicar). `rtk` y todo lo que depende de las
+  posiciones salen ya con el PPK. `avo_eq_compare_ex` no lo aplica todavía.
+- **iPad:** al abrir la app, al calcular el PPK y al traerlo de la nube, la sesión toma las posiciones del PPK
+  (`PpkApply`), se reconstruyen sus líneas de tiempo y el motor se vuelve a pasar con `ppk_fichero`. La página GPS
+  marca «RTK FIX (PPK)» y añade la tarjeta «Posiciones PPK» con la base, los porcentajes del PPK, las épocas corregidas
+  y la solución en tiempo real del receptor.
+- **Pruebas:** `ppk_aplicado.*` (interpolación, hueco sin PPK, FLOAT, época SINGLE ignorada, cruce de semana GPS, hash
+  de parámetros) y `store.capi_ppk_fichero_applies_and_changes_cache` (API C de punta a punta); en el iPad
+  `PpkTests.testPpkApply*` (mismos casos y que aplicarlo dos veces no acumula correcciones).
+
 ## Pendiente
 1. Android y Windows: mismo flujo que el iPad (descarga del IGN, gzip, `avo_eq_ppk`, `.ppk.json` en la nube).
-2. Usar las posiciones PPK en el análisis del motor (parciales, distancia y velocidad media por tramo) cuando existan.
+2. ~~Usar las posiciones PPK en el análisis del motor~~ hecho en el motor 2.0.0-dev60 e iPad (13/12/2026, ver «Aplicación al análisis»); falta en Android y Windows.
 3. Prueba física: espalda 3.16.0 en el banco (monitor serie «PPK: RAWX/SFRBX ACTIVO»), sesión en pista sin móvil,
    PPK con la estación ERGNSS más cercana y comparación con distancias medidas.

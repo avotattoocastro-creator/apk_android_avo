@@ -69,6 +69,8 @@ struct GpsSummary {
     var derivedMaxKmh: Double = .nan
     var runs: [GpsSolutionRun] = []
     var sensorRows: [FeatureKV] = []
+    /// PPK aplicado 1.0.0: las posiciones y el tipo de solución son las del PPK (nil = solución en tiempo real).
+    var ppk: PpkApplied? = nil
     var satSeries: [FeatureLineSeries] = []
     var hAccSeries: [FeatureLineSeries] = []
     var speedAccSeries: [FeatureLineSeries] = []
@@ -183,7 +185,9 @@ struct GpsSummary {
         // sensor information (GNSS/RTK receiver of the vest)
         var rows: [FeatureKV] = []
         let fixPct: Double = n > 0 ? tl.fractionAtLeast(.rtkFix, -Double.infinity, Double.infinity) * 100 : 0
-        rows.add("GNSS/RTK chaleco", "\(session.gnssSamples) épocas · \(DotNetFormat.custom(fixPct, "0", spanish: true)) % FIX")
+        r.ppk = session.ppk
+        rows.add("GNSS/RTK chaleco", "\(session.gnssSamples) épocas · \(DotNetFormat.custom(fixPct, "0", spanish: true)) % FIX"
+                 + (session.ppk != nil ? " (con PPK)" : ""))
         rows.add("Épocas recibidas (parte analizada)", "\(r.epochsReceived)")
         rows.add("Épocas utilizables", "\(r.epochsUsable)")
         rows.add("Épocas sin solución válida", "\(r.epochsWithoutSolution)")

@@ -49,4 +49,67 @@ final class PpkTests: XCTestCase {
         XCTAssertEqual(s?.warnings, ["a"])
         XCTAssertNil(PpkSummary.parse("{\"formato\":\"otro\"}"))
     }
+
+    // MARK: PPK aplicado 1.0.0 (mismo algoritmo que equine-intelligence/src/ppk/ppk_apply.cpp)
+
+    /// Sesión a 8 Hz en DGNSS con un sesgo constante; PPK FIX a 1 Hz en la posición verdadera, con un hueco de 5 s.
+    private func ppkSession() -> (TrainingSession, String) {
+        let s = TrainingSession()
+        let itow0: Int64 = 345_600_000
+        for k in 0...(8 * 20) {
+            let t: Double = Double(k) * 0.125
+            let itow: Int64 = itow0 + Int64(k * 125)
+            s.track.append(TrackPoint(latitude: 43.4 + 4e-5 * t + 9e-6, longitude: -3.4 + 3e-5 * t - 7e-6, speedMs: 5,
+                                      accuracyM: 0.6, carrierSolution: 0, gpsWeekMs: itow, altitudeM: 60 + 1.5,
+                                      fixType: 3, numSv: 30, diffSoln: true, mslAltitudeM: 10 + 1.5))
+            s.gnssEpochs.append(GnssEpoch(gpsWeekMs: itow, solution: .dgnss, numSv: 30, hAccM: 0.6, chestUs: UInt64(k)))
+        }
+        s.gnssOtherCount = s.track.count
+        var ep: [String] = []
+        for sec in 0...20 where !(8...12).contains(sec) {
+            let lat: Double = 43.4 + 4e-5 * Double(sec), lon: Double = -3.4 + 3e-5 * Double(sec)
+            let q: Int = (14...15).contains(sec) ? 2 : 1
+            ep.append("{\"semana\":2400,\"tow_s\":\(Double(itow0) / 1000 + Double(sec)),\"lat\":\(lat),\"lon\":\(lon),\"h\":60,\"q\":\(q),\"sdn\":0.01,\"sde\":0.01}")
+        }
+        let json: String = "{\"formato\":\"avo-ppk\",\"base\":{\"nombre\":\"LARE\",\"linea_base_km\":3.2},\"resultado\":{\"epocas\":16,\"fix\":14,\"float\":2,\"pct_fix\":87.5},\"avisos\":[],\"epocas\":[" + ep.joined(separator: ",") + "]}"
+        return (s, json)
+    }
+
+    func testPpkApplyInterpolatesCorrection() throws {
+        let (s, json) = ppkSession()
+        let r: PpkApplied = try XCTUnwrap(PpkApply.apply(json, to: s))
+        XCTAssertEqual(r.base, "LARE")
+        XCTAssertEqual(r.anchors, 16)
+        XCTAssertEqual(r.realTime[.dgnss], s.gnssEpochs.count)
+        // t = 3,375 s (entre dos FIX): posición verdadera, FIX y hAcc del PPK
+        let m: TrackPoint = s.track[27]
+        XCTAssertEqual(m.latitude, 43.4 + 4e-5 * 3.375, accuracy: 1e-9)
+        XCTAssertEqual(m.longitude, -3.4 + 3e-5 * 3.375, accuracy: 1e-9)
+        XCTAssertEqual(m.altitudeM, 60, accuracy: 1e-6)
+        XCTAssertEqual(m.carrierSolution, 2)
+        XCTAssertEqual(m.accuracyM, (0.0002).squareRoot(), accuracy: 1e-9)
+        XCTAssertEqual(s.gnssEpochs[27].solution, .rtkFix)
+        // hueco sin PPK (t = 10 s): sigue en DGNSS con su sesgo
+        XCTAssertEqual(s.track[80].carrierSolution, 0)
+        XCTAssertEqual(s.track[80].latitude, 43.4 + 4e-5 * 10 + 9e-6, accuracy: 1e-9)
+        XCTAssertEqual(s.gnssEpochs[80].solution, .dgnss)
+        // entre dos FLOAT (t = 14,5 s): FLOAT
+        XCTAssertEqual(s.track[116].carrierSolution, 1)
+        XCTAssertEqual(s.rtkFixCount + s.rtkFloatCount + s.gnssOtherCount, s.track.count)
+        XCTAssertEqual(r.corrected, r.correctedFix + r.correctedFloat)
+    }
+
+    func testPpkApplyTwiceAndRemoveRestoresRealTime() throws {
+        let (s, json) = ppkSession()
+        let before: [TrackPoint] = s.track
+        _ = PpkApply.apply(json, to: s)
+        let once: [Double] = s.track.map { $0.latitude }
+        _ = PpkApply.apply(json, to: s)               // no acumula correcciones
+        XCTAssertEqual(s.track.map { $0.latitude }, once)
+        XCTAssertNil(PpkApply.apply(nil, to: s))       // sin PPK: vuelve a lo que grabó el receptor
+        XCTAssertNil(s.ppk)
+        XCTAssertEqual(s.track.map { $0.latitude }, before.map { $0.latitude })
+        XCTAssertEqual(s.track.map { $0.carrierSolution }, before.map { $0.carrierSolution })
+        XCTAssertNil(PpkApply.apply("{\"formato\":\"avo-ppk\",\"epocas\":[]}", to: s))
+    }
 }

@@ -27,6 +27,22 @@ Métricas nuevas: `distancia_puenteada` (regla del analizador Kotlin anterior, s
 `estabilidad_espectral`, `incertidumbre_media_ventana`, `ventanas_cadencia_validas`.
 **Cambio de semántica:** `frecuencia_hz` de una ventana es 0 salvo estado VALIDA; GAIT_CLASSIFIER_V1 (1.0.1) solo recibe cadencias válidas.
 
+## Bloque `ppk` (PPK aplicado 1.0.0, motor 2.0.0-dev60)
+
+Siempre presente. Sin la opción `ppk_fichero`: `{"aplicado":false}`. Con ella (resultado `avo-ppk` con épocas de la
+sesión), las posiciones de las épocas de 8 Hz entre dos épocas PPK FIX/FLOAT (≤ 2,05 s) llevan la corrección PPK −
+receptor interpolada y su tipo de solución pasa a FIX o FLOAT; `rtk`, distancias, parciales, curvas y pendiente salen ya
+con ellas. La velocidad sigue siendo la Doppler. Detalle en `docs/PPK.md` («Aplicación al análisis»).
+
+| Clave | Contenido |
+|---|---|
+| `aplicado` | `true` si se corrigió al menos una época |
+| `version`, `base`, `linea_base_km`, `huella` | versión del algoritmo, estación base, distancia a la base, huella del fichero PPK |
+| `epocas_ppk`, `ppk_fix`, `ppk_float` | épocas del PPK y cuántas FIX y FLOAT |
+| `anclas` | épocas PPK FIX/FLOAT emparejadas con una época NAV-PVT (± 60 ms) |
+| `epocas_gnss`, `epocas_corregidas`, `corregidas_fix`, `corregidas_float` | épocas NAV-PVT de la sesión y corregidas |
+| `tiempo_real` | `{fix, float, dgnss, autonomo, sin_solucion}`: épocas por tipo de solución del receptor antes de aplicar |
+
 ## Bloque `cardio` (AVO Cardio 1.0.0, motor 2.0.0-dev29) — ficha 15
 Siempre presente. Sin ECG en el RAW: `{"presente":false,"version","algoritmo"}`. Con el ECG de la cincha 0.5.x:
 `fuente` (`CINCHA_MAX30003_FMT2`), `lotes`, `lotes_duplicados`, `muestras`, `muestras_no_validas`, `fs_hz`, `alineada_gnss`,

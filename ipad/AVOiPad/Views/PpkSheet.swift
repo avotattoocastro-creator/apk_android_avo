@@ -137,7 +137,7 @@ struct PpkSheet: View {
             do {
                 summary = try await app.runPpk(item, station: sta, manualBase: manual, recalc: summary != nil || !manual.isEmpty,
                                                progress: { busy = $0 })
-                message = "PPK listo. Guardado en el iPad y, si el entrenamiento está en tu nube, también allí."
+                message = "PPK listo y aplicado: las posiciones, el mapa, la distancia y los parciales usan ahora el PPK. Guardado en el iPad y, si el entrenamiento está en tu nube, también allí."
             } catch is CancellationError {
                 message = "Cancelado"
             } catch {

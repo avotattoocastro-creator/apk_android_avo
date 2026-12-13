@@ -7,14 +7,14 @@ import Observation
 final class SessionItem: Identifiable {
     let session: TrainingSession
     /// Whole recording, never trimmed.
-    let fullTimeline: SessionTimeline
+    private(set) var fullTimeline: SessionTimeline
     /// Analysed part: the whole recording or the start–end window chosen by the user (same time base).
     private(set) var timeline: SessionTimeline
     private(set) var imu: ImuTimeline
     private(set) var windowStart: Double? = nil
     private(set) var windowEnd: Double? = nil
     /// IMU of the whole file (also read by «Cámara» to put the girth data on the video).
-    let fullImu: ImuTimeline
+    private(set) var fullImu: ImuTimeline
 
     var segmentDefs: [SegmentDefinition] = []
     var engine: EquineAnalysis? = nil
@@ -51,6 +51,23 @@ final class SessionItem: Identifiable {
             return "Entrenamiento útil \(TimeText.clock(a)) – \(TimeText.clock(b)) de \(TimeText.clock(total))"
         }
         return "Archivo completo · \(TimeText.clock(total))"
+    }
+
+    /// Rebuilds the timelines from the (in-memory) session after its GNSS positions changed (PPK applied or removed),
+    /// keeping the useful window. The engine result is dropped: it has to be computed again with the same positions.
+    func rebuildFromSession(_ p: SpeedSmoother.Parameters) {
+        let tl: SessionTimeline = SessionTimeline.build(session, parameters: p)
+        let im: ImuTimeline = ImuTimeline.build(session, tl)
+        let ws: Double? = windowStart, we: Double? = windowEnd
+        fullTimeline = tl
+        fullImu = im
+        timeline = tl
+        imu = im
+        windowStart = nil
+        windowEnd = nil
+        engine = nil
+        engineState = "Pendiente"
+        applyWindow(ws, we, p)
     }
 
     /// Applies (or clears with nils) the useful window. Runs the analysis again on the filtered copy; the file is untouched.

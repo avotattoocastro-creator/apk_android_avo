@@ -5,6 +5,7 @@
 #include <vector>
 #include <exception>
 #include <memory>
+#include "avo_eq/ppk_apply.h"
 #include "avo_eq/beach.h"
 #include "avo_eq/cardio.h"
 #include "avo_eq/fusion.h"
@@ -59,6 +60,7 @@ struct EngineConfig {
   CardioConfig cardio;             // ECG of the girth 0.5.x: beats, HR, V200, VHRmax, recovery, ectopy candidates
   BeachConfig beach;               // AVO BEACH 1.0.0: tide curve and beach lines (franja automática)
   SlopeConfig slope;               // PD1 (KB 1.39.0): pendiente del recorrido desde la altitud RTK
+  PpkApplyConfig ppk;              // PPK aplicado 1.0.0 (dev60): posiciones PPK en lugar de las del receptor (vacío = no)
   bool performance_uses_v2 = false;   // V1 stays the reference until V2 is shown better on labelled data
   const GaitModel* gait_model = nullptr;   // optional trained model for V2 (not owned)
   const volatile int* cancel = nullptr;    // non-zero = stop as soon as possible (throws Cancelled)
@@ -92,6 +94,7 @@ struct Analysis {
   SlopeResult slope;              // PD1 (KB 1.39.0): perfil de pendiente (LLANO | SUBIDA | BAJADA | ONDULADO)
   CardioResult cardio;            // empty (present = false) without ECG in the RAW
   BeachResult beach;              // AVO BEACH 1.0.0: tide of the work and automatic beach band (present = false without options)
+  PpkApplyStats ppk;              // PPK aplicado 1.0.0: qué épocas se corrigieron con el PPK (present = false sin PPK)
   AnalysisMode mode = AnalysisMode::OFFLINE_ANALYSIS;
   std::string input_fingerprint, parameters_hash;
   bool has_imu = false, has_gnss = false;
@@ -101,6 +104,9 @@ struct Analysis {
 };
 
 Analysis analyse(const Session& s, const EngineConfig& c = EngineConfig(), const std::string& processed_at_utc = "");
+
+// Ingesta + preparación común (PPK aplicado si c.ppk trae épocas). Las apps y la caché analizan siempre así.
+bool ingest_prepared(const std::vector<std::string>& segments, const EngineConfig& c, Session* s, PpkApplyStats* ppk, std::string* err);
 
 // JSON format "avo-equine-analysis" version 2 (all keys of version 1 are kept; see docs/FORMATO_RESULTADOS.md).
 std::string to_json(const Analysis& a, const Session& s, const EngineConfig& c, bool include_series = false);
