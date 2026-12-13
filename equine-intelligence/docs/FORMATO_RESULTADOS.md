@@ -330,6 +330,18 @@ añade `estado.playa` (PL2–PL6, `nivel` INFO, `validado: false`): `reglas`, `d
 `rapidos_orilla_firme_7d`, `marcas[]` (`fecha`, `id`, `regla`, `nivel`, `texto`, `evidencia`), `notas` y `nota`. Opción
 `playa` (true/false u objeto; ficha 14, §3 septies). A9 compara solo la misma franja.
 
+**Training 1.22.0 (motor 2.0.0-dev59):** `semana_siguiente` añade `explicacion` (capa 3): `disponible`, `confianza` y
+`confianza_datos` (`ALTA` | `MEDIA` | `BAJA`), `limitada_por` (`SEMANAS_CON_DATOS`, `COBERTURA_CARGA`, `EDAD`,
+`RAZA_EXTRAPOLADA`, `SIN_CALIBRAR`), `texto`, `semanas_ventana`, `semanas_con_datos`, `sesiones_28d`,
+`sesiones_28d_con_carga`, `cobertura_carga_28d`, `dias_historia`, `edad_conocida`, `raza`, `proyeccion_30d` (lista con
+`regla` A1_CANTER_30D | A2_GALOPE_30D, `metrica`, `desde`, `hasta`, `realizado_m`, `propuesto_m`, `proyectado_m`,
+`umbral_m`, `cerca_m`, `estado` DENTRO | CERCA | SUPERA | SIN_DATOS, `etiqueta`, `motivo`), `carreras_sin_distancia`,
+`v200` (`estado` SUBE | ESTABLE | BAJA | SIN_DATOS, `ultima`, `referencia`, `n_referencia`, `cambio_pct`, `te_pct`,
+`autoriza_subir_carga` siempre false), `parametros` con `etiquetas`, `validado` (false) y `nota`. Cada día propuesto
+añade `evidencia`, `por_que` y `dias_desde_esfuerzo` (null si no hay esfuerzo previo); los días realizados no los
+llevan. Pautas nuevas `PLANIFICADOR_EX1` (proyección CERCA o SUPERA) y `PLANIFICADOR_EX3` (V200 sube). Con
+`planificador.explicacion: false` no sale nada de esto. Campos sin dato: `null`.
+
 **Training 1.4.0 (motor 2.0.0-dev37):** `semana_siguiente` añade `semana_calendario` (bool), `planifica_desde`
 (AAAA-MM-DD) y `rapidos_hechos`; cada día de `dias` añade `realizado` (bool: día pasado, lo hecho según las sesiones) y, desde 2.0.0-dev38, `rapido_hecho_m` (metros de galope rápido hechos ese día; `null` sin datos de carga). Con la
 semana natural (por defecto) `desde`/`hasta` son el lunes y el domingo. Opción `planificador.semana_calendario` (true/false).

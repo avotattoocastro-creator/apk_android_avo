@@ -15,6 +15,12 @@ struct WeekPlanDay: Identifiable, Equatable {
     var done: Bool
     /// Metros de galope rápido hechos ese día (días pasados con datos de carga; motor 2.0.0-dev38).
     var doneFastM: Double?
+    /// Capa 3 (motor 2.0.0-dev59): por qué ese día, con los números, y etiquetas de evidencia de sus reglas. Vacío en
+    /// los días realizados y en motores anteriores.
+    var why: String
+    var evidence: String
+    /// Días desde el último rápido o carrera anterior (nil: ninguno o motor anterior).
+    var daysSinceHard: Int?
     var id: String { date }
 
     init(_ o: [String: Any]?) {
@@ -26,6 +32,9 @@ struct WeekPlanDay: Identifiable, Equatable {
         rules = J.arr(o, "reglas").compactMap { $0 as? String }
         done = J.bool(o, "realizado")
         doneFastM = KbText.finite(J.num(o, "rapido_hecho_m"))
+        why = J.str(o, "por_que")
+        evidence = J.str(o, "evidencia")
+        daysSinceHard = J.num(o, "dias_desde_esfuerzo").map { J.int($0) }
     }
 
     init(date: String, type: String, reason: String, fastMaxM: Double?, rules: [String]) {
@@ -36,6 +45,9 @@ struct WeekPlanDay: Identifiable, Equatable {
         self.rules = rules
         self.done = false
         self.doneFastM = nil
+        self.why = ""
+        self.evidence = ""
+        self.daysSinceHard = nil
     }
 
     var typeText: String { WeekPlan.typeTitle(type) }
@@ -75,6 +87,8 @@ struct WeekPlan: Equatable {
     var notes: [WeekPlanNote]
     var validated: Bool
     var note: String
+    /// Capa 3 (motor 2.0.0-dev59): confianza, proyección de A1/A2 con la semana propuesta y guarda de la V200.
+    var explanation: WeekPlanExplanation
 
     init(_ o: [String: Any]?) {
         typealias J = EngineJSON
@@ -101,6 +115,7 @@ struct WeekPlan: Equatable {
         notes = J.objs(o, "pautas").map { WeekPlanNote(rule: J.str($0, "regla"), text: J.str($0, "texto"), evidence: J.str($0, "evidencia")) }
         validated = J.bool(o, "validado")
         note = J.str(o, "nota")
+        explanation = WeekPlanExplanation(J.obj(o, "explicacion"))
     }
 
     var phaseText: String {
@@ -148,5 +163,113 @@ struct WeekPlan: Equatable {
     static func ruleTitle(_ r: String) -> String {
         if let i = r.lastIndex(of: "_") { return String(r[r.index(after: i)...]) }
         return r
+    }
+}
+
+/// Capa 3 del planificador (motor 2.0.0-dev59, TRAINING 1.22.0): proyección de la ventana de 30 d de A1 (canter) o A2
+/// (galope rápido) con lo hecho más lo propuesto esta semana (EX1). Informativa y sin calibrar.
+struct WeekPlanProjection: Identifiable, Equatable {
+    var rule: String
+    /// CANTER | GALOPE
+    var metric: String
+    var from: String
+    var to: String
+    var doneM: Double?
+    var plannedM: Double?
+    var projectedM: Double?
+    var limitM: Double?
+    var watchM: Double?
+    /// DENTRO | CERCA | SUPERA | SIN_DATOS
+    var state: String
+    var reason: String
+    var id: String { rule }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        rule = J.str(o, "regla")
+        metric = J.str(o, "metrica")
+        from = J.str(o, "desde")
+        to = J.str(o, "hasta")
+        doneM = KbText.finite(J.num(o, "realizado_m"))
+        plannedM = KbText.finite(J.num(o, "propuesto_m"))
+        projectedM = KbText.finite(J.num(o, "proyectado_m"))
+        limitM = KbText.finite(J.num(o, "umbral_m"))
+        watchM = KbText.finite(J.num(o, "cerca_m"))
+        state = J.str(o, "estado")
+        reason = J.str(o, "motivo")
+    }
+
+    var title: String { metric == "CANTER" ? "Canter en 30 días con el plan" : "Galope rápido en 30 días con el plan" }
+
+    /// «5,6 de 6 km» o «sin datos».
+    var valueText: String {
+        guard let p = projectedM, let l = limitM else { return KbText.noData }
+        return "\(AvoFormat.f(p / 1000, 1)) de \(AvoFormat.f(l / 1000, 0)) km"
+    }
+
+    var stateText: String {
+        switch state {
+        case "DENTRO": return "Dentro de la pauta"
+        case "CERCA": return "Cerca del límite"
+        case "SUPERA": return "Por encima del límite"
+        default: return "Sin datos para proyectar"
+        }
+    }
+
+    var flagged: Bool { state == "CERCA" || state == "SUPERA" }
+}
+
+/// Capa 3: confianza de la propuesta (EX2) según las semanas con datos de carga y la cobertura GNSS de 28 d, con tope
+/// mientras las pautas no estén calibradas; y la V200 (EX3), que nunca autoriza por sí sola subir la carga.
+struct WeekPlanExplanation: Equatable {
+    var present: Bool
+    var available: Bool
+    /// ALTA | MEDIA | BAJA
+    var confidence: String
+    var dataConfidence: String
+    var limitedBy: [String]
+    var text: String
+    var weeksWindow: Int
+    var weeksWithData: Int
+    var coverage: Double?
+    var projections: [WeekPlanProjection]
+    /// SUBE | ESTABLE | BAJA | SIN_DATOS
+    var v200State: String
+    var v200ChangePct: Double?
+    var authorizesLoad: Bool
+    var validated: Bool
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        present = o != nil
+        available = J.bool(o, "disponible")
+        confidence = J.str(o, "confianza")
+        dataConfidence = J.str(o, "confianza_datos")
+        limitedBy = J.arr(o, "limitada_por").compactMap { $0 as? String }
+        text = J.str(o, "texto")
+        weeksWindow = J.int(J.num(o, "semanas_ventana") ?? 0)
+        weeksWithData = J.int(J.num(o, "semanas_con_datos") ?? 0)
+        coverage = KbText.finite(J.num(o, "cobertura_carga_28d"))
+        projections = J.objs(o, "proyeccion_30d").map { WeekPlanProjection($0) }
+        let v: [String: Any]? = J.obj(o, "v200")
+        v200State = J.str(v, "estado")
+        v200ChangePct = KbText.finite(J.num(v, "cambio_pct"))
+        authorizesLoad = J.bool(v, "autoriza_subir_carga")
+        validated = J.bool(o, "validado")
+    }
+
+    var confidenceText: String {
+        switch confidence {
+        case "ALTA": return "Alta"
+        case "MEDIA": return "Media"
+        case "BAJA": return "Baja"
+        default: return KbText.noData
+        }
+    }
+
+    /// «6 de 8 semanas con datos · sin calibrar»
+    var confidenceCaption: String {
+        let base: String = "\(weeksWithData) de \(weeksWindow) semanas con datos"
+        return limitedBy.contains("SIN_CALIBRAR") ? base + " · sin calibrar" : base
     }
 }

@@ -158,6 +158,36 @@ Opciones en la raíz: `fecha_nacimiento` (AAAA-MM-DD) y `edad_anos`; `planificad
 LENTO, LENTO, LENTO, LENTO, CARRERA, LIBRE` y pauta P2 (no cabe ningún rápido). Vuelta tras 82 d sin rápido con 10 d de
 lento → semana sin rápidos y tope de 450 m (75 % de 600).
 
+## 5 ter bis. Planificador, capa 3: explicación y confianza (TRAINING 1.22.0, motor 2.0.0-dev59)
+
+`src/training/plan_explain.cpp`, llamado al final de la capa 2. **No cambia la propuesta ni el estado** (prueba
+`plan_explain.mature_week_explained`); todo INFO sin calibrar; no predice lesiones.
+
+- **Por día** (solo días propuestos): `evidencia` (etiqueta de cada regla: P1 «E (práctica) / I (objetivo)», P2 «E (día
+  libre) / I (separación)», RT1 «E-r / I», RT2 «I», P4 «E», P7 «E-r / I», DM1 «E / I», P3 «E / I»), `por_que` con los
+  números («rápido 1 de 2 de la pauta (P1, fase NORMAL); 3 días desde el último rápido o carrera, mínimo 3 (RT1)…») y
+  `dias_desde_esfuerzo`.
+- **EX2, confianza** [I]: semanas con datos = semanas (de las 8 últimas) con alguna sesión con bloque de carga GNSS;
+  cobertura = sesiones de 28 d con bloque / sesiones de 28 d. ALTA si semanas ≥ 6 y cobertura ≥ 0,8; MEDIA si ≥ 3 y
+  ≥ 0,5; si no BAJA. Sin edad (`EDAD`) o árabe (`RAZA_EXTRAPOLADA`) → como mucho MEDIA. Tope `tope` = MEDIA mientras no
+  esté calibrado (`SIN_CALIBRAR`). Sale `confianza_datos` (antes de topes), `confianza` y `limitada_por`.
+- **EX1, proyección de A1/A2** [E-r umbrales / I proyección]: ventana de 30 d que acaba el último día de la semana.
+  Realizado = Σ canter y galope rápido con bloque de carga hasta la referencia; propuesto = rápidos × (tope o mediana
+  propia de 60 d) y canter = días RAPIDO × mediana del canter de los días rápidos de 30 d + días LENTO × mediana del de
+  los días lentos (SUAVE, LIBRE: 0; la distancia de las carreras previstas no entra, `carreras_sin_distancia`).
+  SUPERA > umbral (44 / 6 km), CERCA ≥ aviso (40 km en A1; 90 % de 6 km en A2), si no DENTRO; SIN_DATOS sin referencias.
+  CERCA y SUPERA añaden la pauta `PLANIFICADOR_EX1`.
+- **EX3, V200** [I]: última V200 de 30 d frente a la mediana de las del mismo método en los 60 d anteriores (≥ 3).
+  SUBE si el cambio > TE de V200 (3 %, VT1): pauta `PLANIFICADOR_EX3` («no autoriza por sí sola subir la carga de alta
+  velocidad»; el corazón se adapta en semanas, el hueso y el tendón en meses). `autoriza_subir_carga` siempre false.
+- **Opción** `planificador.explicacion`: `false` o `{semanas, semanas_alta, semanas_media, cobertura_alta,
+  cobertura_media, tope (ALTA|MEDIA|BAJA), cerca_fraccion, v200_dias}`.
+
+**Ejemplo (prueba `plan_explain.projection_near_and_over`):** maduro con 700 m rápidos cada 4 días y 1000 m de canter
+diarios, referencia día 40 → galope de 30 d: 6 × 700 = 4200 hechos + 2 × 700 propuestos = 5600 m ≥ 5400 → CERCA;
+canter 23 000 + 4 000 = 27 000 m → DENTRO; 6 de 8 semanas con datos y cobertura 1,0 → datos ALTA, confianza MEDIA
+(sin edad, o `SIN_CALIBRAR` con edad). Con 1100 m: A2 ya limita, un solo rápido → 6600 + 1100 = 7700 m → SUPERA.
+
 ## 5 quater. Playa por franjas: línea base PL2–PL6 (TRAINING 1.5.0, motor 2.0.0-dev39)
 `estado.playa` resume las sesiones de playa con franja por franja (mediana y MAD de zancada y frecuencia a la 1.ª
 velocidad de referencia, últimos 600 m, V200, impactos por km y humedad del suelo), el efecto de cada franja sobre la

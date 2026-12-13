@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.21.0";  // 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.22.0";  // 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -206,6 +206,17 @@ struct TrainingConfig {
     int age_years = -1;                // edad de carreras (opción «edad_anos»); -1: sin dato
     long birth_day = -1000000;         // fecha de nacimiento (opción «fecha_nacimiento»); edad = año de referencia − año
     bool has_birth = false;            //   de nacimiento (convenio del 1 de enero, hemisferio norte) [OFICIAL]
+    // Capa 3 (TRAINING 1.22.0, KB 1.49.0): explicación y confianza de la propuesta. Todo [I] (diseño del estudio
+    // ampliado 18/11: «confianza según las semanas de datos comparables»); sin calibrar.
+    bool explain = true;               // opción planificador.explicacion
+    int ex_weeks_window = 8;           // EX2: semanas que se miran hacia atrás [I]
+    int ex_high_weeks = 6;             // EX2: ALTA con ≥ 6 semanas con datos de carga [I]
+    int ex_mid_weeks = 3;              // EX2: MEDIA con ≥ 3 semanas [I]
+    double ex_high_coverage = 0.8;     // EX2: ALTA con ≥ 80 % de las sesiones de 28 d con bloque de carga GNSS [I]
+    double ex_mid_coverage = 0.5;      // EX2: MEDIA con ≥ 50 % [I]
+    std::string ex_cap = "MEDIA";      // EX2: tope mientras las pautas no estén calibradas con datos propios [I]
+    double ex_watch_fraction = 0.9;    // EX1: CERCA desde el 90 % del umbral de A1/A2 en la proyección [I]
+    int ex_v200_days = 30;             // EX3: V200 de los últimos 30 d frente a la mediana de los 60 d anteriores [I]
   } planner;
   // Prior poblacional ES1 y ES3 (TRAINING 1.13.0, KB 1.40.0): referencia de la población por raza y edad (no por sexo)
   // para la V200 y FC máxima común. Todo SIN CALIBRAR: descriptivo, nivel INFO, nunca cambia el estado del caballo.
@@ -1032,6 +1043,37 @@ struct PlanDay {
   double fast_max_m = NAN;             // distancia rápida máxima propuesta (solo días RAPIDO; NaN: sin tope propio)
   bool done = false;                   // día ya pasado de la semana: lo realizado según las sesiones (no es propuesta)
   double done_fast_m = NAN;            // metros de galope rápido hechos ese día (solo días pasados con datos de carga)
+  // Capa 3 (TRAINING 1.22.0): por qué y con qué evidencia (solo días propuestos)
+  std::string evidence;                // etiquetas de las reglas del día, p. ej. «E (práctica) / I (objetivo); E-r / I»
+  std::string why;                     // explicación con los números
+  int days_since_hard = -1;            // días desde el último rápido o carrera anterior (-1: ninguno)
+};
+// Capa 3 del planificador: proyección de las ventanas de 30 d de A1/A2 con la semana propuesta (EX1).
+struct PlanProjection {
+  std::string rule, metric;            // A1_CANTER_30D | A2_GALOPE_30D ; CANTER | GALOPE
+  long from_day = 0, to_day = 0;       // ventana de 30 d que acaba el último día de la semana
+  double done_m = NAN, planned_m = NAN, projected_m = NAN, limit_m = NAN, watch_m = NAN;
+  std::string state;                   // DENTRO | CERCA | SUPERA | SIN_DATOS
+  std::string label;                   // etiqueta del umbral
+  std::string reason;                  // por qué SIN_DATOS
+};
+struct PlanExplanation {
+  bool available = false;
+  int weeks_window = 0, weeks_with_data = 0;
+  int sessions_28d = 0, sessions_28d_load = 0;
+  double coverage_28d = NAN;
+  int history_days = 0;
+  bool age_known = false;
+  std::string breed;
+  std::string data_confidence, confidence;   // ALTA | MEDIA | BAJA
+  std::vector<std::string> limited_by;       // SEMANAS_CON_DATOS | COBERTURA_CARGA | EDAD | RAZA_EXTRAPOLADA | SIN_CALIBRAR
+  std::string text;
+  std::vector<PlanProjection> proj;
+  bool races_without_distance = false;       // carreras previstas en la semana: su distancia no entra en la proyección
+  // EX3: la mejora de la V200 no autoriza por sí sola subir la carga de alta velocidad
+  double v200_last = NAN, v200_ref = NAN, v200_change_pct = NAN, v200_te_pct = NAN;
+  int v200_ref_n = 0;
+  std::string v200_state;                    // SUBE | ESTABLE | BAJA | SIN_DATOS
 };
 struct WeekPlan {
   bool available = false;
@@ -1053,8 +1095,10 @@ struct WeekPlan {
   double fast_max_m = NAN;             // tope propuesto (DM1 o P7); NaN: sin tope
   double p5_mean_m = NAN, p5_p75_m = NAN;   // P5: media diaria de 60 d y su P75 propio
   int days_since_break = -1;           // P6: días desde el final del último descanso ≥ p6_break_min_days (-1: ninguno)
+  int min_gap_used = -1;               // separación mínima aplicada entre rápidos esta semana (RT1, P4/P7: 7)
   std::vector<PlanDay> days;
   std::vector<PlannerNote> notes;
+  PlanExplanation ex;                  // capa 3 (TRAINING 1.22.0)
 };
 
 struct TrainingResult {
@@ -1100,6 +1144,13 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c);
 WeekPlan training_plan_week(const std::vector<SessionSummary>& ok, const std::vector<KbDay>& kbdays, long at, long first_day,
                             const KbStatus& kb, const TrainingConfig& c);
 std::string training_week_plan_json(const WeekPlan& w, const TrainingConfig& c);
+// Capa 3 (src/training/plan_explain.cpp): explicación por día, confianza (EX2), proyección de A1/A2 (EX1) y guarda de la
+// V200 (EX3). Rellena w->ex, los campos por día y añade pautas PLANIFICADOR_EX1/EX3. Nunca cambia la propuesta ni el estado.
+void training_plan_explain(WeekPlan* w, const std::vector<SessionSummary>& ok, const std::vector<KbDay>& kbdays, long at,
+                           long first_day, const TrainingConfig& c);
+std::string training_plan_explain_json(const PlanExplanation& e, const TrainingConfig& c);
+// EX2: nivel de confianza de los datos (ALTA | MEDIA | BAJA) con las semanas con datos y la cobertura de 28 d.
+std::string training_plan_confidence(int weeks_with_data, double coverage, const TrainingConfig& c);
 
 // Opciones JSON (todas opcionales): factores, ventanas y umbrales de TrainingConfig con nombres en español.
 bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::string* err);

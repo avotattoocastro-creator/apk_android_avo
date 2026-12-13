@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.48.0",
-  "fecha": "2026-12-12",
+  "version": "1.49.0",
+  "fecha": "2026-12-13",
   "razas": [
     "PSI",
     "ARABE"
@@ -252,6 +252,11 @@
       "fecha": "2026-12-12",
       "titulo": "Motor nocturno 12/12: EC1, ectopia por fase con la recuperación primero y tendencia propia",
       "archivo": "estudios/2026-12-12_motor_ectopia_ec1.md"
+    },
+    {
+      "fecha": "2026-12-13",
+      "titulo": "Motor nocturno 13/12: capa 3 del planificador (explicación y confianza) y auditoría dominical",
+      "archivo": "estudios/2026-12-13_motor_planificador_capa3_explicacion.md"
     }
   ],
   "fuentes": [
@@ -365,7 +370,8 @@
       "doi": "10.1016/j.bone.2006.05.025",
       "pmid": "16926125",
       "nota": "resumen del editor: 1.178 caballos, 148 fracturas; riesgo alto en caballos que superaron 44 km de canter (≤ 14 m/s) Y 6 km de galope (> 14 m/s) en 30 días (umbral CONJUNTO; ~7.700 y ~880 ciclos); en 335 caballos que empezaron de añojos el canter acumulado sube el riesgo y el galope acumulado es PROTECTOR; aumentos rápidos de distancia en ≤ 1 mes suben el riesgo. Sin ORs ni límite inferior del canter leídos · KB 1.25.0 (auditoría 21/11): sin texto completo legal (Bristol Pure solo metadatos; ISC resumen; RVC sin PDF; ResearchGate con error). 13 entrenadores, 1998–2000, seguimiento hasta 2 años [E-r]; tesis de Verheyen 2005 (Univ. of London) solo en papel en la biblioteca del RVC. OR por categoría y forma de la interacción siguen [NV].",
-      "verificado_fecha": "2026-11-21"
+      "verificado_fecha": "2026-11-21",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026: resumen en el repositorio de la U. de Bristol (research-information.bris.ac.uk). Confirma 44 km de canter (≤ 14 m/s) y 6 km de galope (> 14 m/s) en 30 d (≈ 7.700 y 880 ciclos de carga), cohorte de 1.178 caballos y 148 fracturas; el resumen da los dos límites JUNTOS y solo valores de P (OR/IC [NV]). Que A1 y A2 disparen por separado es decisión de diseño [I] (VC1–VC4 pendiente de aprobación)"
     },
     {
       "id": "ESTBERG_1996",
@@ -660,7 +666,8 @@
       "doi": "10.1111/j.2042-3306.2006.tb05526.x",
       "pmid": "17402405",
       "nota": "r 0,41 con la raíz cuadrada de las ganancias máximas por salida; galopes de prueba 15–16 m/s; un entrenador; n 25; KB 1.11.0: VHRmax < 14,5 m/s ↔ < 2500 A$ por carrera de media; FCmax y Vmax sin correlación [E-r]; fórmula exacta de VHRmax [NV] · KB 1.25.0 (auditoría 21/11): resumen del agregador releído: VHRmax = velocidad a la FC máxima por EXTRAPOLACIÓN de la regresión lineal FC–velocidad (trote + galope) hasta la FCmax de cada caballo [E-r]; n 25 de un entrenador con ≥ 6 salidas; páginas 118–122. Cifras previas confirmadas.",
-      "verificado_fecha": "2026-11-21"
+      "verificado_fecha": "2026-11-21",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026 (agregador): confirma n = 25 y r = 0,41 (P < 0,05) entre VHRmax y la raíz cuadrada de las ganancias por salida; FCmax y Vmax sin relación; ganancias bajas por debajo de ≈ 14,5 m/s de VHRmax"
     },
     {
       "id": "SCHRURS_2024_TEXTO",
@@ -917,7 +924,8 @@
       "idioma": "en",
       "raza_fuente": "[NV] (caballos adultos en cinta)",
       "doi": "10.1152/jappl.1997.83.4.1235",
-      "nota": "KB 1.28.0 (auditoría 22/11): τ1 10,0 ± 0,9 s (bajo el umbral, 3→7 m/s) y 20,7 ± 3,4 s (sobre el umbral, 3→12,3 m/s); retraso 18,9/20,3 s; componente lento en 4/5 caballos [E-r]; texto completo de journals.physiology.org con error; 27/11: resumen releído, coincide (τ 10,0 ± 0,9 y 20,7 ± 3,4 s; retraso 18,9 y 20,3 s; componente lento desde ~136 s)"
+      "nota": "KB 1.28.0 (auditoría 22/11): τ1 10,0 ± 0,9 s (bajo el umbral, 3→7 m/s) y 20,7 ± 3,4 s (sobre el umbral, 3→12,3 m/s); retraso 18,9/20,3 s; componente lento en 4/5 caballos [E-r]; texto completo de journals.physiology.org con error; 27/11: resumen releído, coincide (τ 10,0 ± 0,9 y 20,7 ± 3,4 s; retraso 18,9 y 20,3 s; componente lento desde ~136 s)",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026 (agregador): confirma τ del VO₂ 10,0 ± 0,9 s a 7 m/s y 20,7 ± 3,4 s sobre el umbral de lactato (≈ 12,3 m/s), n = 5; componente lento hacia 136 s (≈ 12 % del aumento). CF1 sin cambios"
     },
     {
       "id": "NIST_CUSUM",
@@ -2400,7 +2408,8 @@
       "raza_fuente": "PSI",
       "verificado_fecha": "2026-12-04",
       "nota": "V200 623 ± 55 → 691 ± 64 m/min en 5 meses (P < 0,05); n ambiguo · KB 1.25.0 (auditoría 21/11): la repetibilidad entre días (31 pares) solo aparece en un capítulo de libro reproducido en un sitio de legalidad dudosa (veteriankey): NO se usa; texto original en Wiley sin acceso; cifras de repetibilidad [NV] · KB 1.40.0 (motor 04/12): prior ES1 de PSI_2 = media 657 m/min (10,95 m/s) y DE agrupada √((55²+64²)/2) = 59,7 m/min (0,995 m/s) [E-r, cálculo]; el resumen no dice si ± es DE o EE: con n ≈ 112 (o «5 a 112» por año) un EE de 55 m/min implicaría una DE de cientos de m/min, imposible para la V200, así que se toma como DE [I]; método de prueba de campo distinto del CRUCE_200_10S (MV1)",
-      "doi": "10.1111/j.2042-3306.1999.tb05208.x"
+      "doi": "10.1111/j.2042-3306.1999.tb05208.x",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026 (agregador): el resumen NO da V200 por edad; solo PSI de 2 años: 623 ± 55 m/min (≈ 10,4 m/s) al inicio y 691 ± 64 m/min (≈ 11,5 m/s) tras 5 meses de entrenamiento. El prior ES1 PSI_2 = 10,95 m/s es el punto medio de ambos (657 m/min), elección de diseño [I] sobre datos [E-r], no un valor publicado; n por grupo [NV]. Sin cambio de umbral (prior INFO)"
     },
     {
       "id": "PICCIONE_2004_ARABES_V200",
@@ -2883,7 +2892,8 @@
       "acceso": "AGREGADOR",
       "pais": "Reino Unido",
       "raza_fuente": "PSI",
-      "nota": "335 PSI, 79 episodios, 1,87/100 caballo-mes; picos cortos de canter/rápido → riesgo; acumulado → protector; HR [NV]"
+      "nota": "335 PSI, 79 episodios, 1,87/100 caballo-mes; picos cortos de canter/rápido → riesgo; acumulado → protector; HR [NV]",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026 (agregador): confirma solo la dirección (subidas bruscas de canter y alta velocidad en ≤ 1 mes aumentan la DMD; la distancia acumulada la reduce); 335 caballos, 79 casos, 1,87 por 100 caballos-mes; OR [NV]. DM2 sin cambios"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -3153,7 +3163,8 @@
       "pais": "EE. UU.",
       "raza_fuente": "trotón",
       "nota": "−2,71 % tras carrera, −1,24 % a la mañana siguiente (sin furosemida)",
-      "nota_auditoria_2026_11_29": "auditoría 29/11: resumen en scholars.uky.edu: n = 30 trotones (16 sin furosemida): −2,71 ± 0,66 % tras la carrera y −1,24 ± 0,35 % a la mañana siguiente; confirmado"
+      "nota_auditoria_2026_11_29": "auditoría 29/11: resumen en scholars.uky.edu: n = 30 trotones (16 sin furosemida): −2,71 ± 0,66 % tras la carrera y −1,24 ± 0,35 % a la mañana siguiente; confirmado",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026: sin registro legal accesible con resumen desde la nube; los cortes de PE2 (2 % y 4 % durante ≥ 3 d) siguen siendo diseño propio [I], sin cifra verificada en esta fuente [NV]"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -3166,7 +3177,8 @@
       "pais": "Canadá",
       "raza_fuente": "PSI (carreras de carretas)",
       "nota": "−3,5 kg por carrera; máximo −5,3 kg (1,0 %) a 24 h",
-      "nota_auditoria_2026_11_29": "auditoría 29/11: 40 castrados PSI de chuckwagon (521,5 kg), −3,5 ± 0,3 kg por carrera (0,7 %), máximo −5,3 ± 0,5 kg (1,0 %) a 24 h; déficit −4,8 kg toda la reunión; confirmado, contexto [I-raza]"
+      "nota_auditoria_2026_11_29": "auditoría 29/11: 40 castrados PSI de chuckwagon (521,5 kg), −3,5 ± 0,3 kg por carrera (0,7 %), máximo −5,3 ± 0,5 kg (1,0 %) a 24 h; déficit −4,8 kg toda la reunión; confirmado, contexto [I-raza]",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026: sin registro legal accesible con resumen desde la nube; los cortes de PE2 (2 % y 4 % durante ≥ 3 d) siguen siendo diseño propio [I], sin cifra verificada en esta fuente [NV]"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -3761,7 +3773,8 @@
       "raza_fuente": "PSI",
       "doi": "10.1294/jes.6.55",
       "nota": "5 PSI de 2 años en cinta 0/3/6/10 %: FC y gasto cardíaco suben con la pendiente, volumen sistólico igual [E-r]",
-      "verificado_fecha": "2026-11-22"
+      "verificado_fecha": "2026-11-22",
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026: resumen del editor en J-STAGE. Confirma la dirección (VO₂ y FC lineales con velocidad y pendiente 0/3/6/10 %; volumen sistólico sin cambio; 5 PSI de 2 años); cifras [NV] (PDF libre no abierto en esta sesión)"
     },
     {
       "id": "MUKAI_2003_SEXO_FC",
@@ -6333,6 +6346,27 @@
       "estado": "IMPLEMENTADO",
       "opcion": "ectopia_tendencia (historia)",
       "nota": "KB 1.48.0, motor 2.0.0-dev58; INFO sin calibrar; no cambia el nivel de A11 ni el estado"
+    },
+    {
+      "id": "planificador_explicacion_ex1_ex3",
+      "valor": {
+        "semanas": 8,
+        "semanas_alta": 6,
+        "semanas_media": 3,
+        "cobertura_alta": 0.8,
+        "cobertura_media": 0.5,
+        "tope": "MEDIA",
+        "cerca_fraccion": 0.9,
+        "v200_dias": 30,
+        "v200_referencia_dias": 60,
+        "v200_min_referencia": 3
+      },
+      "evidencia": "I (todos los cortes; diseño de la capa 3) / E-r (umbrales A1/A2 y TE de V200 que se reutilizan)",
+      "fuentes": [
+        "VERHEYEN_2006",
+        "VERMEULEN_EVANS_2006"
+      ],
+      "nota": "sin calibrar; opción planificador.explicacion"
     }
   ],
   "reglas": [
@@ -6647,7 +6681,8 @@
       "nota": "sustituye la interpretación del 2 % instantáneo de SO1; error típico propio del peso pendiente",
       "implementacion": "motor 2.0.0-dev43 (KB 1.35.0, training 1.8.0): estado.peso en la historia. PE1 solo pesajes MATINAL_AYUNAS (opción «pesajes» o pesos.caballo_momento de la ficha) y fuera de los que quedan < 12 h después de un trabajo rápido o una carrera (hora supuesta del pesaje 06:00 UTC y de la sesión 12:00 UTC si no la traen); PE2 desvío frente a la mediana de los pesajes válidos de los 7 d anteriores (≥ 3), persistente ≥ 3 mañanas seguidas (separadas ≤ 3 d): grado AVISO ≥ 2 %, ALTO ≥ 4 % en las tres; PE3 gracia de 3 d tras un transporte (opción «transportes» o transporte.horas de la ficha) con pérdida esperada 0,5 %/h (Oikawa & Maeda 2011) y la observada; todo SIN CALIBRAR: marcas INFO/AVISO informativas, nunca cambia el estado",
       "falta": "error típico propio del peso en báscula (≥ 14 mañanas sin trabajo rápido) para sustituir los cortes de 2 % y 4 %; la ficha de campo de las apps aún no pide el momento del pesaje ni las horas de transporte; zona horaria real del pesaje",
-      "nota_1_35_0": "auditoría 29/11: Coleman 2002 confirmado en el repositorio de U. Kentucky; Warren & Whelen 2002 es chuckwagon (5 días), no carrera en llano [E-r/I-raza]"
+      "nota_1_35_0": "auditoría 29/11: Coleman 2002 confirmado en el repositorio de U. Kentucky; Warren & Whelen 2002 es chuckwagon (5 días), no carrera en llano [E-r/I-raza]",
+      "nota_auditoria_2026_12_13": "Coleman 2002 y Warren-Whelen 2002 no accesibles: los cortes de 2 % y 4 % son [I] hasta leerlas"
     },
     {
       "id": "GOING_GO1_GO4",
@@ -6879,7 +6914,8 @@
       "estado": "IMPLEMENTADO",
       "nota": "KB 1.29.0 propuesta; KB 1.40.0 implementada (motor 2.0.0-dev49) como descriptiva [I]; nunca como predicción de lesiones",
       "implementacion": "motor 2.0.0-dev49 (KB 1.40.0, TRAINING 1.13.0): estado.prior_poblacional.v200 en la historia: estrato PSI_2 / PSI_3 / PSI_4_MAS / ARABE_3 / ARABE_4 / ARABE_5_MAS por raza (trabajo_pista u opción) y edad (fecha_nacimiento o edad_anos), nunca por sexo; media propia de la V200 (60 d, mismo método MV1, ECG no POBRE), σ = TE de V200 de la historia (RB1/TE2) o 3 %, contracción de Efron & Morris hacia μ_pop con τ² × 2 en PSI_2 y ARABE_3, peso propio, n½ = σ²/τ², z y percentil (BAJA < P10, ALTA > P90); prior por defecto solo PSI_2 (Kobayashi 2000 [E-r]); el resto con prior_poblacional.estratos (cuadra); INFO sin calibrar, no cambia A9 ni el estado",
-      "falta": "priores publicados de PSI 3 y 4+ y de árabes [NV] (configurar con los de la cuadra); calibrar con las V200 del PROTOTIPO de varios caballos de la misma edad (μ y τ de la cuadra) y decidir si A9 usa la línea base contraída en caballos con < 4 sesiones"
+      "falta": "priores publicados de PSI 3 y 4+ y de árabes [NV] (configurar con los de la cuadra); calibrar con las V200 del PROTOTIPO de varios caballos de la misma edad (μ y τ de la cuadra) y decidir si A9 usa la línea base contraída en caballos con < 4 sesiones",
+      "nota_auditoria_2026_12_13": "PSI_2 = 10,95 m/s es el punto medio de Kobayashi (10,4 → 11,5 m/s en 5 meses), diseño [I]; ver la fuente"
     },
     {
       "id": "PRIOR_ES2",
@@ -7024,6 +7060,19 @@
       "implementacion": "motor 2.0.0-dev56 (cardio 1.4.0, training 1.19.0): bloques cardio.coste_cardiaco y cardio.v150 del análisis; estado.coste_cardiaco en la historia (src/training/cardiac_cost.cpp); V150 en estado.error_tipico; tarjeta «Pulso a la misma velocidad» en el iPad",
       "falta": "calibrar con el PROTOTIPO (≥ 3 sesiones iguales en ≤ 7 d, por banda): TE propio en PSI y árabe, pendiente FC–velocidad propia, bandas y descarte; sin cifras publicadas en árabes de llano [NV]; mostrarlo en Android y Windows",
       "nota": "INFO, nunca cambia el estado ni es un diagnóstico; calor, excitación, peso, terreno y electrodos también lo mueven"
+    },
+    {
+      "id": "PLANIFICADOR_EXPLICACION_EX1_EX3",
+      "umbral": "EX1 proyección de las ventanas de 30 d de A1 (canter > 44 km) y A2 (galope > 6 km) con lo hecho + la semana propuesta: DENTRO / CERCA (≥ 90 % del umbral; A1 usa su aviso de 40 km) / SUPERA; EX2 confianza ALTA con ≥ 6 de 8 semanas con datos de carga y ≥ 80 % de sesiones de 28 d con bloque GNSS, MEDIA con ≥ 3 y ≥ 50 %, si no BAJA; sin edad o árabe como mucho MEDIA; tope MEDIA mientras no esté calibrado; EX3 V200 de los últimos 30 d frente a la mediana de los 60 d anteriores (mismo método, ≥ 3): si sube > TE 3 %, se dice que no autoriza subir la carga de alta velocidad",
+      "evidencia": "E-r (umbrales A1/A2, Verheyen 2006, auditado 13/12) / E-r-I (TE 3 % de V200, VT1) / I (proyección, cortes de confianza, 90 %, tope y forma)",
+      "fuentes": [
+        "VERHEYEN_2006",
+        "VERMEULEN_EVANS_2006"
+      ],
+      "estado": "PARCIAL",
+      "falta": "calibrar los cortes de confianza y el 90 % con ≥ 8 semanas de práctica real por caballo del PROTOTIPO (cuántas propuestas acepta el entrenador por nivel de confianza); proyección de 60 d (A3, P5) y de A6; distancia de las carreras previstas (hoy no entra); desviación frente a la línea base por métrica (A7/A8) en el texto de cada día; Android y Windows",
+      "nota": "capa 3 del estudio ampliado de 18/11/2026; informativa, no cambia la propuesta ni el estado; nunca una predicción de lesiones",
+      "implementacion": "motor 2.0.0-dev59 (KB 1.49.0, TRAINING 1.22.0): src/training/plan_explain.cpp → estado.planificador.semana_siguiente.explicacion (confianza, confianza_datos, limitada_por, proyeccion_30d, v200) y por día evidencia, por_que y dias_desde_esfuerzo; pautas PLANIFICADOR_EX1 y PLANIFICADOR_EX3; opción planificador.explicacion"
     }
   ],
   "pendiente_motor": [
@@ -7033,7 +7082,7 @@
     "Conectar las líneas base a A9 (V200) cuando el análisis traiga el ECG; A7 y A8 conectadas en 2.0.0-dev7 (KB 1.5.0) con superficie como criterio de comparables; falta el TE propio por métrica y la playa por franja · HECHO en 2.0.0-dev27 (KB 1.25.0): A9 conectada con kb_change_threshold + kb_drift_down sobre la V200 del ECG; falta el TE propio · KB 1.37.0 (dev46): TE propio por métrica HECHO (estado.error_tipico); A7/A8 informan si su umbral fijo queda dentro del ruido propio",
     "Velocidad final relativa propia de AVO (France Galop no publica ningún IDF; estudio extra 2 2026-11-19): v(últimos 600/400 m)/v media con par propio por pista y superficie, al estilo de la Finishing Speed % de Timeform; importador de los PDF de tracking por 200 m solo informativo; KB 1.10.0: FS % de Timeform = v final/v media frente al par de pista y distancia, sin umbrales; Wong 2023 usa v200 absoluta y longitudinal; ninguna fuente da umbral de riesgo: solo métrica descriptiva con par propio · HECHO en 2.0.0-dev45 (KB 1.36.0): estado.velocidad_final con FS % del último 200 m y de los últimos 600 m frente al par propio (VF1–VF2); falta el importador de los PDF de tracking y el par por pista concreta",
     "Índice tendinoso heurístico por bandas cualitativas (prioritario en árabes de 3–4 años): sin exponente de carga; faltan en la app la lesión previa, la CSA ecográfica y la firmeza del suelo (estudio extra 2026-11-19); extra 4: sin OR de árabes (Golfo, Turquía, Polonia); edad 3–4 años con 3 fuentes; no añadir término de carga (Çalışkan 2020b, Perkins 2005); CSA árabe de referencia 62–94 mm²; KB 1.12.0: OR de Takahashi 2004 y Lam 2007 AJVR siguen [NV] (AVMA 403); entradas cualitativas propuestas [I]: lesión o exploración tendinosa previa (Lam 2007) y peso en carrera alto para la cuadra (Takahashi 2004, Ikeda 2019) · PARCIAL en 2.0.0-dev50 (KB 1.41.0): estado.indice_tendinoso con 7 componentes y bandas por recuento; antecedente y ecografías por opción; falta la ficha en las apps y calibrar",
-    "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar",
+    "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar · capa 3 HECHA (PARCIAL) en 2.0.0-dev59 (KB 1.49.0): explicación por día con evidencia, confianza EX2, proyección de A1/A2 EX1 y guarda de la V200 EX3; falta calibrar y proyectar 60 d",
     "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4",
     "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo",
     "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10)",
@@ -7414,6 +7463,11 @@
       "version": "1.48.0",
       "fecha": "2026-12-12",
       "cambio": "EC1 PARCIAL (motor 2.0.0-dev58, cardio 1.5.0, training 1.21.0): fiabilidad de lectura por fase y orden de lectura con la recuperación primero en cardio.ectopia.ec1; estado.ectopia con la tasa de candidatos por 1000 latidos frente a la línea base propia (Poisson, estratos con/sin fase MAXIMA, REPETIDO 2 de 3); Trachsel 2011 releído (recuperación 6–45 min: 55–100 %); parámetro ectopia_ec1; INFO sin calibrar"
+    },
+    {
+      "version": "1.49.0",
+      "fecha": "2026-12-13",
+      "cambio": "PLANIFICADOR_EXPLICACION_EX1_EX3 PARCIAL (motor 2.0.0-dev59, training 1.22.0): capa 3 del planificador (explicación por día con etiquetas de evidencia, confianza ALTA/MEDIA/BAJA con tope sin calibrar, proyección de A1/A2 con la semana propuesta y guarda de la V200); parámetro planificador_explicacion_ex1_ex3; auditoría dominical de 8 fuentes (Verheyen 2006 y 2005, Gramkow & Evans 2006, Kobayashi 1999, Langsetmo 1997, Hiraga 1995, Coleman 2002, Warren-Whelen 2002): ningún umbral cambia; el prior PSI_2 de 10,95 m/s se documenta como punto medio [I]"
     }
   ]
 }

@@ -1020,6 +1020,38 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
       if (P.dm4_from_m > P.dm4_to_m) { if (err) *err = "planificador: dm4_desde_m debe ser ≤ dm4_hasta_m"; return false; }
+      // Capa 3 (TRAINING 1.22.0): «explicacion»: true/false o un objeto
+      if (k.has("explicacion")) {
+        const json::Value& x = k["explicacion"];
+        if (x.type == json::Value::BOOL) P.explain = x.b;
+        else if (x.type == json::Value::OBJ) {
+          P.explain = x["activo"].boolean(true);
+          const I xi[] = {{"semanas", &P.ex_weeks_window, 2, 26}, {"semanas_alta", &P.ex_high_weeks, 1, 26},
+                          {"semanas_media", &P.ex_mid_weeks, 1, 26}, {"v200_dias", &P.ex_v200_days, 7, 90}};
+          for (const auto& d : xi) {
+            if (!x.has(d.k)) continue;
+            const json::Value& y = x[d.k];
+            if (y.type != json::Value::NUM || y.n != std::floor(y.n) || y.n < d.lo || y.n > d.hi) { if (err) *err = std::string("opción fuera de rango: planificador.explicacion.") + d.k; return false; }
+            *d.p = (int)y.n;
+          }
+          const D xd[] = {{"cobertura_alta", &P.ex_high_coverage, 0, 1}, {"cobertura_media", &P.ex_mid_coverage, 0, 1},
+                          {"cerca_fraccion", &P.ex_watch_fraction, 0.5, 1}};
+          for (const auto& d : xd) {
+            if (!x.has(d.k)) continue;
+            const json::Value& y = x[d.k];
+            if (y.type != json::Value::NUM || !(y.n >= d.lo && y.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: planificador.explicacion.") + d.k; return false; }
+            *d.p = y.n;
+          }
+          if (x.has("tope")) {
+            std::string t = x["tope"].str();
+            if (t != "ALTA" && t != "MEDIA" && t != "BAJA") { if (err) *err = "planificador.explicacion.tope debe ser ALTA, MEDIA o BAJA"; return false; }
+            P.ex_cap = t;
+          }
+          if (P.ex_mid_weeks > P.ex_high_weeks || P.ex_high_weeks > P.ex_weeks_window || P.ex_mid_coverage > P.ex_high_coverage) {
+            if (err) *err = "planificador.explicacion: semanas_media ≤ semanas_alta ≤ semanas y cobertura_media ≤ cobertura_alta"; return false;
+          }
+        } else { if (err) *err = "planificador.explicacion debe ser true/false o un objeto"; return false; }
+      }
     } else { if (err) *err = "«planificador» debe ser true/false o un objeto"; return false; }
   }
   // Prior poblacional ES1/ES3 (TRAINING 1.13.0): «prior_poblacional»: true/false o un objeto.
