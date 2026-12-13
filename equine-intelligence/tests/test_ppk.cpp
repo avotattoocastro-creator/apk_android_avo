@@ -493,3 +493,71 @@ EQ_TEST(ppk_aplicado, rejects_non_ppk_and_empty) {
   CHECK(!st.present);
   CHECK(avoeq::ppk_apply_json(st) == "{\"aplicado\":false}");
 }
+
+// 1.1.0: PPK FLOAT ruidoso (σ 0,3 m de un segundo a otro, como el de la sesión del 13/12) no debe alargar la distancia;
+// en los bordes de un tramo con PPK la posición se empalma sin saltos con la solución en tiempo real.
+#include <random>
+namespace {
+double ppk_path_m(const avoeq::Session& s, size_t i0, size_t i1) {
+  double d = 0;
+  for (size_t i = i0 + 1; i <= i1; i++) {
+    const auto& a = s.gnss[i - 1]; const auto& b = s.gnss[i];
+    const double dn = (b.lat_deg - a.lat_deg) * 111320.0, de = (b.lon_deg - a.lon_deg) * 111320.0 * std::cos(a.lat_deg * M_PI / 180.0);
+    d += std::sqrt(dn * dn + de * de);
+  }
+  return d;
+}
+}  // namespace
+
+EQ_TEST(ppk_aplicado, noisy_float_does_not_inflate_distance_and_edges_are_continuous) {
+  const double lat0 = 43.41, lon0 = -3.42, v = 15.0;   // 15 m/s hacia el norte
+  const uint32_t itow0 = 345600000;
+  const double mlat = 1.0 / 111320.0, mlon = 1.0 / (111320.0 * std::cos(lat0 * M_PI / 180.0));
+  avoeq::Session s;
+  const int secs = 120;
+  for (int k = 0; k <= 8 * secs; k++) {
+    const double t = k * 0.125;
+    s.gnss.push_back(ppk_test_epoch(itow0 + (uint32_t)(k * 125), lat0 + v * t * mlat, lon0 + 1.0 * mlon, 60, 0, true));   // receptor 1 m al este
+  }
+  const double truth = v * secs;
+  std::mt19937 rng(7);
+  std::normal_distribution<double> nz(0, 0.3);
+  avoeq::PpkResult r;
+  for (int sec = 0; sec <= secs; sec++) {
+    if (sec >= 40 && sec <= 59) continue;               // tramo sin PPK: tiempo real
+    avoeq::PpkEpoch p;
+    p.week = 2400; p.tow_s = itow0 / 1000.0 + sec;
+    const bool fix = sec % 10 == 0;
+    p.lat_deg = lat0 + (v * sec + (fix ? 0 : nz(rng))) * mlat;
+    p.lon_deg = lon0 + (fix ? 0 : nz(rng)) * mlon;
+    p.h_m = 60 + (fix ? 0 : 3 * nz(rng));
+    p.q = fix ? 1 : 2;
+    p.sdn = p.sde = fix ? 0.01 : 0.25;
+    r.epochs.push_back(p);
+  }
+  avoeq::PpkApplyConfig cfg;
+  std::string err;
+  CHECK(avoeq::ppk_parse_result(avoeq::ppk_result_json(r, true), &cfg, &err));
+  avoeq::PpkApplyStats st = avoeq::ppk_apply(&s, cfg);
+  const double d = ppk_path_m(s, 0, s.gnss.size() - 1);
+  REPORT("distancia con PPK %.2f m (verdad %.0f m)\n", d, truth);
+  CHECK(std::fabs(d - truth) / truth < 0.005);          // < 0,5 %
+  CHECK(st.applied > 0 && st.applied < s.gnss.size());
+  // sin saltos: ningún paso de 8 Hz se aparta del avance real (1,875 m hacia el norte) más de 0,15 m
+  double worst = 0;
+  for (size_t i = 1; i < s.gnss.size(); i++) {
+    const auto& a = s.gnss[i - 1]; const auto& b = s.gnss[i];
+    const double dn = (b.lat_deg - a.lat_deg) * 111320.0 - v * 0.125;
+    const double de = (b.lon_deg - a.lon_deg) / mlon;
+    worst = std::max(worst, std::sqrt(dn * dn + de * de));
+  }
+  REPORT("mayor salto entre épocas de 8 Hz %.3f m\n", worst);
+  CHECK(worst < 0.15);
+  // en mitad de un tramo, cerca de una época FIX: la posición es la del PPK (este = 0) a pocos centímetros
+  const avoeq::GnssEpoch& m = s.gnss[8 * 20];
+  CHECK(std::fabs((m.lon_deg - lon0) / mlon) < 0.10);
+  CHECK(m.carr_soln() == 2);
+  // dentro del hueco sin PPK, lejos de los bordes: solución en tiempo real intacta
+  CHECK(s.gnss[8 * 50].carr_soln() == 0);
+  CHECK_NEAR((s.gnss[8 * 50].lon_deg - lon0) / mlon, 1.0, 1e-6);
+}

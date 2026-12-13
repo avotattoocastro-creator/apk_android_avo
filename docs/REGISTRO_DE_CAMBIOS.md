@@ -24,6 +24,19 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-13 — Motor 2.0.0-dev61 (ppk_aplicado 1.1.0) · iPad — PPK suavizado: la distancia ya no se alarga con PPK FLOAT
+**Autor:** Claude (a petición del usuario, tras probar la build 313) · **Rama:** `claude/ppk-suavizado` (desde `develop` `4866297`) · **Commits:** ver PR · **CI:** ver PR
+**Integración anterior:** el PR #164 (PPK aplicado 1.0.0, motor dev60) se fusionó en `develop` el 13/12 por orden del usuario (merge `4866297`) y salió en **TestFlight build 313** (run 49153408287); Android y Windows de ese merge ✅. App Store Connect avisó de ITMS-90725 (SDK de iOS 26.5; Xcode 27 obligatorio desde abril de 2027): no bloquea, queda pendiente cambiar el workflow con permiso del usuario.
+**Qué cambia:** con la 1.0.0, la sesión real del 13/12 11:20 (LIGHT MARC, base CANT a 28,8 km, PPK 11,2 % FIX y 73 % FLOAT, 84,5 % de las épocas de 8 Hz corregidas) pasó de **7,67 a 8,41 km**: la corrección FLOAT cambia de un segundo a otro y, aplicada tal cual, dibujaba un zigzag (también picos en la altitud y en hAcc). La 1.1.0, igual en `src/ppk/ppk_apply.cpp` y `ipad/AVOiPad/Core/PpkApply.swift`:
+- la corrección de cada época de 8 Hz es la media ponderada de las correcciones del mismo tramo de anclas a ± 5 s (núcleo de coseno, peso 1/σ² con σ ≥ 5 cm: las FIX mandan sin saltos);
+- empalme gradual de 3 s con la solución en tiempo real en los bordes de cada tramo con PPK (no en los extremos de la sesión);
+- anclas con corrección horizontal > 50 m descartadas (`anclas_descartadas`);
+- FIX solo fuera del empalme y con las dos anclas que la rodean FIX; bloque `ppk` con `version` 1.1.0, `suavizado_s` y `anclas_descartadas`.
+**Archivos:** `equine-intelligence/{include/avo_eq/ppk_apply.h,include/avo_eq/types.h,src/ppk/ppk_apply.cpp,src/core/engine.cpp,tests/test_ppk.cpp,docs/FORMATO_RESULTADOS.md}`, fixtures `core/src/test/resources/equine/{synthetic,sample}_analysis.json` (solo versiones), `ipad/AVOiPad/Core/PpkApply.swift`, `ipad/AVOiPadTests/PpkTests.swift`, `docs/PPK.md`, tabla de estado y README.
+**No se ha tocado:** workflows, firmas, `Info.plist`, número de build, firmware ni contratos binarios. Sin PPK el análisis no cambia.
+**Validación:** IMPLEMENTADO · pruebas locales del motor ✅ (Release y ASan/UBSan: 248 casos, 4411 comprobaciones, 0 fallos). Prueba nueva con 120 s a 15 m/s, PPK FLOAT con ruido de σ 0,3 m, FIX cada 10 s y 20 s sin PPK: distancia 1800,03 m frente a 1800 m reales (< 0,5 %) y salto máximo entre épocas de 8 Hz de 0,05 m. Swift sin compilar en local. **NO VERIFICADO** con la sesión real.
+**Pendiente:** comprobar en el iPad que la sesión del 13/12 vuelve a una distancia cercana a 7,67 km con el PPK aplicado; base más cercana que CANT; Android y Windows; Xcode 27 en el workflow del iPad (con permiso).
+
 ## 2026-12-13 — Motor 2.0.0-dev60 (ppk_aplicado 1.0.0) · iPad — el PPK se aplica a las posiciones del análisis
 **Autor:** Claude (a petición del usuario: «Fix no se aplica después de hacer PPK») · **Rama:** `claude/ppk-aplicar-analisis` (desde `develop` `bd617b8`) · **Commits:** `57277f7` (PR #164) · **CI:** `build-equine-engine.yml` run 49151150088 ✅ (`57277f7`) · iPad `build-avo-ipad.yml` run 49151152649 (`57277f7`, `testflight=false`): compilación y pruebas unitarias ✅; capturas en curso al cerrar
 **Qué cambia:** hasta la dev59 el PPK se calculaba y guardaba, pero la distancia, los parciales, el mapa y la página GPS seguían con la solución en tiempo real (sesión del 13/12 11:20: 0 % FIX en GPS con PPK del 11 % FIX, base CANT a ~47 km). Ahora:

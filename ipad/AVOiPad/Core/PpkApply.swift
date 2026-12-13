@@ -31,14 +31,23 @@ struct PpkApplied: Equatable {
     }
 }
 
-/// PPK aplicado 1.0.0 (motor 2.0.0-dev60, mismo algoritmo que `equine-intelligence/src/ppk/ppk_apply.cpp`):
+/// PPK aplicado 1.1.0 (motor 2.0.0-dev61, mismo algoritmo que `equine-intelligence/src/ppk/ppk_apply.cpp`):
 /// en cada época PPK FIX/FLOAT (1 Hz) que coincide con una época NAV-PVT del receptor se calcula la corrección
-/// PPK − receptor, y esa corrección se interpola a las épocas de 8 Hz entre dos anclas separadas como mucho 2,05 s.
+/// PPK − receptor. A cada época de 8 Hz de un tramo de anclas seguidas (≤ 2,05 s) se le suma la media ponderada de las
+/// correcciones del tramo a ± 5 s (núcleo de coseno, peso 1/σ²: las FIX mandan), con empalme gradual de 3 s en los
+/// bordes del tramo. 1.0.0 aplicaba la corrección de cada segundo tal cual y, con PPK FLOAT ruidoso, la distancia de la
+/// sesión del 13/12 pasó de 7,67 a 8,41 km.
 /// La trayectoria fina sigue siendo la del receptor y la posición absoluta pasa a ser la del PPK; nunca se extrapola.
 /// La velocidad sigue siendo la Doppler del receptor.
 enum PpkApply {
     static let maxGapMs: Double = 2050
     static let matchTolMs: Double = 60
+    /// 1.1.0: ventana (±) del suavizado de la corrección (núcleo de coseno, peso 1/σ² con σ ≥ 5 cm).
+    static let smoothMs: Double = 5000
+    /// 1.1.0: empalme gradual con la solución en tiempo real en los bordes de cada tramo con PPK.
+    static let taperMs: Double = 3000
+    /// 1.1.0: corrección horizontal mayor = PPK incoherente con el receptor, ancla descartada.
+    static let maxCorrectionM: Double = 50
     private static let weekMs: Double = 604_800_000
 
     struct Epoch {
@@ -135,32 +144,59 @@ enum PpkApply {
             }
             if best < 0 { continue }
             let g: TrackPoint = s.track[best]
+            let dn: Double = (p.lat - g.latitude) * 111_320
+            let de: Double = (p.lon - g.longitude) * 111_320 * cos(g.latitude * Double.pi / 180)
+            if (dn * dn + de * de).squareRoot() > maxCorrectionM { continue }
             anchors.append(Anchor(t: tp, dLat: p.lat - g.latitude, dLon: p.lon - g.longitude, dH: p.h - g.altitudeM,
                                   q: p.q, sigmaH: p.sigmaH))
         }
         anchors.sort { $0.t < $1.t }
         let aTimes: [Double] = anchors.map { $0.t }
-        // corrección interpolada; qué solución queda en cada itow corregido (para las épocas recibidas)
+        // tramos de anclas seguidas; corrección suavizada y empalme en los bordes (1.1.0)
         var corrected: Int = 0, corFix: Int = 0, corFloat: Int = 0
         var newSolution: [Int64: (GnssSolution, Double)] = [:]
         if !anchors.isEmpty {
+            var runOf: [Int] = Array(repeating: 0, count: anchors.count)
+            var runs: [(a: Int, b: Int)] = []
+            for k in anchors.indices {
+                if k == 0 || anchors[k].t - anchors[k - 1].t > maxGapMs { runs.append((a: k, b: k)) } else { runs[runs.count - 1].b = k }
+                runOf[k] = runs.count - 1
+            }
+            let tFirst: Double = times.first ?? 0
+            let tLast: Double = times.last ?? 0
             for (t, i) in idx {
                 let hi: Int = lowerBound(t, aTimes)
                 var a: Anchor? = nil, b: Anchor? = nil
-                if hi < anchors.count && abs(anchors[hi].t - t) <= matchTolMs { a = anchors[hi]; b = anchors[hi] }
-                else if hi > 0 && abs(anchors[hi - 1].t - t) <= matchTolMs { a = anchors[hi - 1]; b = anchors[hi - 1] }
-                else if hi > 0 && hi < anchors.count && anchors[hi].t - anchors[hi - 1].t <= maxGapMs {
-                    a = anchors[hi - 1]; b = anchors[hi]
+                var run: Int = -1
+                if hi < anchors.count && abs(anchors[hi].t - t) <= matchTolMs { a = anchors[hi]; b = anchors[hi]; run = runOf[hi] }
+                else if hi > 0 && abs(anchors[hi - 1].t - t) <= matchTolMs { a = anchors[hi - 1]; b = anchors[hi - 1]; run = runOf[hi - 1] }
+                else if hi > 0 && hi < anchors.count && runOf[hi] == runOf[hi - 1] { a = anchors[hi - 1]; b = anchors[hi]; run = runOf[hi] }
+                guard let aa = a, let bb = b, run >= 0 else { continue }
+                let r0: Int = runs[run].a, r1: Int = runs[run].b
+                var sw: Double = 0, sLat: Double = 0, sLon: Double = 0, sH: Double = 0
+                var k: Int = max(r0, lowerBound(t - smoothMs, aTimes))
+                while k <= r1 && anchors[k].t <= t + smoothMs {
+                    let u: Double = abs(anchors[k].t - t) / smoothMs
+                    if u < 1 {
+                        let kern: Double = 0.5 * (1 + cos(Double.pi * u))
+                        let sg: Double = max(0.05, anchors[k].sigmaH)
+                        let w: Double = kern / (sg * sg)
+                        sw += w; sLat += w * anchors[k].dLat; sLon += w * anchors[k].dLon; sH += w * anchors[k].dH
+                    }
+                    k += 1
                 }
-                guard let aa = a, let bb = b else { continue }
-                let w: Double = bb.t > aa.t ? (t - aa.t) / (bb.t - aa.t) : 0
+                if !(sw > 0) { continue }
+                var f: Double = 1
+                if anchors[r0].t - matchTolMs > tFirst { f = min(f, max(0, (t - anchors[r0].t) / taperMs)) }
+                if anchors[r1].t + matchTolMs < tLast { f = min(f, max(0, (anchors[r1].t - t) / taperMs)) }
+                if f <= 0 { continue }
                 var pt: TrackPoint = s.track[i]
-                let dh: Double = aa.dH + w * (bb.dH - aa.dH)
-                pt.latitude += aa.dLat + w * (bb.dLat - aa.dLat)
-                pt.longitude += aa.dLon + w * (bb.dLon - aa.dLon)
+                let dh: Double = f * sH / sw
+                pt.latitude += f * sLat / sw
+                pt.longitude += f * sLon / sw
                 pt.altitudeM += dh
                 if pt.mslAltitudeM.isFinite { pt.mslAltitudeM += dh }
-                let fix: Bool = aa.q == 1 && bb.q == 1
+                let fix: Bool = aa.q == 1 && bb.q == 1 && f >= 1
                 pt.carrierSolution = fix ? 2 : 1
                 pt.diffSoln = true
                 pt.accuracyM = max(0.005, max(aa.sigmaH, bb.sigmaH))

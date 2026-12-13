@@ -112,4 +112,48 @@ final class PpkTests: XCTestCase {
         XCTAssertEqual(s.track.map { $0.carrierSolution }, before.map { $0.carrierSolution })
         XCTAssertNil(PpkApply.apply("{\"formato\":\"avo-ppk\",\"epocas\":[]}", to: s))
     }
+
+    /// 1.1.0: PPK FLOAT ruidoso (± 0,3 m de un segundo a otro) no alarga la distancia y los bordes empalman sin saltos.
+    func testPpkApplyNoisyFloatKeepsDistance() throws {
+        let s = TrainingSession()
+        let itow0: Int64 = 345_600_000
+        let lat0: Double = 43.41, lon0: Double = -3.42, v: Double = 15
+        let mLat: Double = 1 / 111_320.0, mLon: Double = 1 / (111_320.0 * cos(lat0 * Double.pi / 180))
+        let secs: Int = 120
+        for k in 0...(8 * secs) {
+            let t: Double = Double(k) * 0.125
+            let itow: Int64 = itow0 + Int64(k * 125)
+            s.track.append(TrackPoint(latitude: lat0 + v * t * mLat, longitude: lon0 + mLon, speedMs: v, accuracyM: 0.6,
+                                      carrierSolution: 0, gpsWeekMs: itow, altitudeM: 60, fixType: 3, numSv: 30, diffSoln: true))
+            s.gnssEpochs.append(GnssEpoch(gpsWeekMs: itow, solution: .dgnss, numSv: 30, hAccM: 0.6, chestUs: UInt64(k)))
+        }
+        var seed: UInt64 = 12345
+        func noise() -> Double {   // uniforme ± 0,5 m (determinista)
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Double(seed >> 11) / Double(1 << 53) - 0.5
+        }
+        var ep: [String] = []
+        for sec in 0...secs where !(40...59).contains(sec) {
+            let fix: Bool = sec % 10 == 0
+            let lat: Double = lat0 + (v * Double(sec) + (fix ? 0 : noise())) * mLat
+            let lon: Double = lon0 + (fix ? 0 : noise()) * mLon
+            let sd: Double = fix ? 0.01 : 0.25
+            ep.append("{\"tow_s\":\(Double(itow0) / 1000 + Double(sec)),\"lat\":\(lat),\"lon\":\(lon),\"h\":60,\"q\":\(fix ? 1 : 2),\"sdn\":\(sd),\"sde\":\(sd)}")
+        }
+        let json: String = "{\"formato\":\"avo-ppk\",\"base\":{\"nombre\":\"CANT\",\"linea_base_km\":28.8},\"epocas\":[" + ep.joined(separator: ",") + "]}"
+        _ = try XCTUnwrap(PpkApply.apply(json, to: s))
+        var d: Double = 0, worst: Double = 0
+        for i in 1..<s.track.count {
+            let a: TrackPoint = s.track[i - 1], b: TrackPoint = s.track[i]
+            let dn: Double = (b.latitude - a.latitude) / mLat, de: Double = (b.longitude - a.longitude) / mLon
+            d += (dn * dn + de * de).squareRoot()
+            let jn: Double = dn - v * 0.125
+            worst = max(worst, (jn * jn + de * de).squareRoot())
+        }
+        XCTAssertEqual(d, v * Double(secs), accuracy: v * Double(secs) * 0.005)   // < 0,5 %
+        XCTAssertLessThan(worst, 0.15)
+        XCTAssertEqual(s.track[8 * 50].carrierSolution, 0)                       // hueco sin PPK: tiempo real
+        XCTAssertEqual((s.track[8 * 50].longitude - lon0) / mLon, 1, accuracy: 1e-6)
+        XCTAssertEqual(s.track[8 * 20].carrierSolution, 2)
+    }
 }

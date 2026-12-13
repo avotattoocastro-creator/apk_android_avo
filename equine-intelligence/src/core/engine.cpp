@@ -104,7 +104,7 @@ std::vector<std::pair<std::string, std::string>> algorithm_versions() {
   return {{"motor", ENGINE_VERSION}, {"gnss", "1.1.0"}, {"aceleracion", KINEMATICS_VERSION}, {"curvas", CURVES_VERSION},
           {"cadencia", CADENCE_VERSION}, {GAIT_V1_ID, "1.0.1"}, {GAIT_V2_ID, "2.0.0"}, {"fusion", FUSION_VERSION},
           {"rendimiento", PERFORMANCE_VERSION}, {"eventos", EVENTS_VERSION}, {"simetria", SYMMETRY_VERSION}, {"trabajo_pista", RACING_VERSION},
-          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}, {"pendiente", SLOPE_VERSION}, {"ppk_aplicado", "1.0.0"}};
+          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}, {"pendiente", SLOPE_VERSION}, {"ppk_aplicado", "1.1.0"}};
 }
 
 std::string params_hash(const EngineConfig& c) {

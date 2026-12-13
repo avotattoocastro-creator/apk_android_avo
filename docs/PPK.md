@@ -134,7 +134,14 @@ navegación de la base, `_01H_MN.rnx.gz`, que el PPK ya descarga) y **NAV-SAT/NA
 segundo, también el sondeo de respaldo. RAWX sigue a 1 Hz. Si con esto el receptor sigue descartando, el siguiente paso
 es cablear la espalda al UART1 del ZED.
 
-## Aplicación al análisis (motor 2.0.0-dev60 · iPad, 13/12/2026)
+## Aplicación al análisis (motor 2.0.0-dev60 · iPad, 13/12/2026; 1.1.0 en la dev61)
+
+**1.1.0 (dev61, 13/12 noche):** con la 1.0.0 la sesión real del 13/12 (PPK 11,2 % FIX, 73 % FLOAT) pasó de 7,67 a
+8,41 km: la corrección FLOAT cambia de un segundo a otro y, aplicada tal cual, dibuja un zigzag. Ahora la corrección de
+cada época de 8 Hz es la media ponderada de las del mismo tramo a ± 5 s (núcleo de coseno, peso 1/σ² con σ ≥ 5 cm),
+con empalme de 3 s con la solución en tiempo real en los bordes del tramo (no en los extremos de la sesión) y anclas con
+corrección > 50 m descartadas. Prueba con FLOAT ruidoso (σ 0,3 m): 1800,03 m de 1800 m y saltos ≤ 0,05 m.
+Lo que sigue describe la 1.0.0; el paso 2 queda sustituido por lo anterior.
 
 **Estado:** IMPLEMENTADO · pruebas del motor ✅ (local) · Swift sin compilar en local · **NO VERIFICADO** con datos reales.
 
