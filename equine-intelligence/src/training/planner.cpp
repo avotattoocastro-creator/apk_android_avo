@@ -217,6 +217,7 @@ WeekPlan training_plan_week(const std::vector<SessionSummary>& ok, const std::ve
     prev_hard = d; placed++;
   }
   w.fast_planned = placed;
+  w.min_gap_used = min_gap;
   // día siguiente a un rápido: SUAVE (RT2); día siguiente a una carrera: LIBRE
   for (int h = hp; h < H; h++) {
     long d = w.from_day + h;
@@ -342,6 +343,7 @@ WeekPlan training_plan_week(const std::vector<SessionSummary>& ok, const std::ve
                        "[I-raza]; velocidades ya escaladas por el ritmo de carrera (bandas relativas de KB-1)"});
   if (w.age_years < 0)
     w.notes.push_back({"PLANIFICADOR_EDAD", "sin edad del caballo (opción «fecha_nacimiento» o «edad_anos»): no se aplican las pautas de potros de 2 años (DM1–DM4)", "[I]"});
+  if (P.explain) training_plan_explain(&w, ok, kbdays, at, first_day, c);   // capa 3 (TRAINING 1.22.0)
   return w;
 }
 
@@ -365,14 +367,20 @@ std::string training_week_plan_json(const WeekPlan& w, const TrainingConfig& c) 
   for (size_t i = 0; i < w.days.size(); i++) {
     const PlanDay& x = w.days[i];
     o << (i ? "," : "") << "{\"fecha\":" << q(kb_day_text(x.day)) << ",\"tipo\":" << q(x.type) << ",\"motivo\":" << q(x.reason)
-      << ",\"realizado\":" << (x.done ? "true" : "false") << ",\"rapido_hecho_m\":" << num(x.done_fast_m) << ",\"rapido_max_m\":" << num(x.fast_max_m) << ",\"reglas\":[";
+      << ",\"realizado\":" << (x.done ? "true" : "false") << ",\"rapido_hecho_m\":" << num(x.done_fast_m) << ",\"rapido_max_m\":" << num(x.fast_max_m);
+    if (P.explain && !x.done)
+      o << ",\"evidencia\":" << (x.evidence.empty() ? std::string("null") : q(x.evidence)) << ",\"por_que\":" << (x.why.empty() ? std::string("null") : q(x.why))
+        << ",\"dias_desde_esfuerzo\":" << opt(x.days_since_hard);
+    o << ",\"reglas\":[";
     for (size_t k = 0; k < x.rules.size(); k++) o << (k ? "," : "") << q(x.rules[k]);
     o << "]}";
   }
   o << "],\"pautas\":[";
   for (size_t i = 0; i < w.notes.size(); i++)
     o << (i ? "," : "") << "{\"regla\":" << q(w.notes[i].rule) << ",\"texto\":" << q(w.notes[i].text) << ",\"evidencia\":" << q(w.notes[i].evidence) << "}";
-  o << "],\"parametros\":{\"rapidos_semana_maduro\":" << P.fast_per_week_mature << ",\"rapidos_semana_2anos\":" << P.fast_per_week_2y
+  o << "]";
+  if (P.explain) o << ",\"explicacion\":" << training_plan_explain_json(w.ex, c);
+  o << ",\"parametros\":{\"rapidos_semana_maduro\":" << P.fast_per_week_mature << ",\"rapidos_semana_2anos\":" << P.fast_per_week_2y
     << ",\"semana_calendario\":" << (P.calendar_week ? "true" : "false") << ",\"dias_min_entre_rapidos\":" << P.min_days_between_fast << ",\"dias_libres\":" << P.free_days
     << ",\"dias_sin_rapido_precarrera\":" << P.prerace_no_fast_days << ",\"dias_sin_rapido_poscarrera\":" << P.postrace_no_fast_days
     << ",\"p4_dias_lentos\":" << P.p4_slow_days << ",\"p7_dias_ventana\":" << P.p7_window_days << ",\"p7_fraccion_distancia\":" << num(P.p7_distance_fraction)

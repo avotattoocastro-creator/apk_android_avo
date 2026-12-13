@@ -591,6 +591,17 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
 - INFO; nunca cambia el estado ni el nivel de A11 ni es un diagnóstico. Ficha 15, §6 bis; estudio
   `2026-12-12_motor_ectopia_ec1.md`.
 
+## 3 octodecies. Capa 3 del planificador EX1–EX3 y auditoría dominical (KB-1 1.49.0, motor 2.0.0-dev59)
+- Regla nueva `PLANIFICADOR_EXPLICACION_EX1_EX3` (PARCIAL); parámetro `planificador_explicacion_ex1_ex3`. Explicación
+  por día con etiquetas, confianza EX2, proyección de A1/A2 con la semana propuesta (EX1) y guarda de la V200 (EX3).
+  Ficha 12, § 5 ter bis.
+- Evidencia: umbrales de Verheyen 2006 [E-r] (auditado: la fuente da canter y galope juntos); TE de V200 3 % [E-r/I];
+  cortes de confianza, 90 % y tope [I]. INFO; nunca cambia la propuesta ni el estado.
+- Auditoría dominical (8 fuentes; ningún umbral cambia): Verheyen 2006 y 2005, Gramkow & Evans 2006, Langsetmo 1997
+  y Hiraga 1995 confirman; Kobayashi 1999 no da V200 por edad → el prior PSI_2 de 10,95 m/s se documenta como punto
+  medio [I] de 10,4 y 11,5 m/s; Coleman 2002 y Warren-Whelen 2002 inaccesibles → cortes de PE2 [I]. Estudio
+  `2026-12-13_motor_planificador_capa3_explicacion.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

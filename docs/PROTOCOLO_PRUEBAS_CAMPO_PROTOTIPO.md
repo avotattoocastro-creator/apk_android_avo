@@ -344,6 +344,14 @@ PROTOTIPO (pecho + espalda RTK + cincha 0.5.0 con ECG, cápsula REV 5.10):
   medir cuántos candidatos del motor son reales en cada fase y ajustar `min_candidatos` y `p_valor`.
 - Anotar en la ficha electrodos recolocados, sudor intenso o ruido, que suben los candidatos sin ser del caballo.
 
+## 6 vicies. Confianza de la semana propuesta (capa 3 del planificador, motor 2.0.0-dev59)
+`semana_siguiente.explicacion` es INFO sin calibrar y no cambia la propuesta. Para calibrar sus cortes con el PROTOTIPO:
+- ≥ 8 semanas seguidas por caballo con la espalda RTK en todos los trabajos (cobertura de carga ≥ 80 %).
+- Cada lunes, anotar en la ficha si el entrenador siguió la semana propuesta, la cambió (qué días) o la descartó, y por
+  qué; cruzarlo con el nivel de confianza (ALTA/MEDIA/BAJA) para ver si los cortes de 6/3 semanas y 80/50 % separan.
+- Anotar la distancia real de las carreras y trials previstos (hoy no entra en la proyección de A1/A2).
+- Comparar al final de cada semana la proyección de 30 d (canter y galope) con lo realmente hecho: error medio en km.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

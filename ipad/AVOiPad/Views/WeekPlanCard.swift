@@ -25,6 +25,15 @@ struct WeekPlanCard: View {
                               accent: plan.limited ? Avo.warn : Avo.text)
                     AvoMetric(label: "Distancia rápida", value: plan.fastMaxM.map { "hasta \(KbText.metres($0))" } ?? KbText.metres(plan.fastRefM),
                               caption: plan.fastMaxM == nil ? "Mediana propia de 60 d" : "Tope propuesto")
+                    if plan.explanation.available {
+                        AvoMetric(label: "Confianza de la propuesta", value: plan.explanation.confidenceText,
+                                  caption: plan.explanation.confidenceCaption,
+                                  accent: plan.explanation.confidence == "BAJA" ? Avo.warn : Avo.text)
+                        ForEach(plan.explanation.projections) { (p: WeekPlanProjection) in
+                            AvoMetric(label: p.title, value: p.valueText, caption: p.stateText,
+                                      accent: p.flagged ? Avo.warn : Avo.text)
+                        }
+                    }
                 }
                 Divider().overlay(Avo.line)
                 VStack(alignment: .leading, spacing: 4) {
@@ -56,8 +65,14 @@ struct WeekPlanCard: View {
             } else if isToday {
                 AvoPill(text: "HOY", color: Avo.red)
             }
-            Text(KbText.sentence(d.reason)).font(.caption).foregroundStyle(Avo.textDim)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(KbText.sentence(d.reason)).font(.caption).foregroundStyle(Avo.textDim)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !d.done && !d.why.isEmpty {
+                    Text(KbText.sentence(d.why)).font(.caption2).foregroundStyle(Avo.textDim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Spacer(minLength: 4)
             Text(RuleText.list(d.rules, trainerMode: AvoTrainerMode.isOn)).font(.caption2).foregroundStyle(Avo.textDim)
         }
