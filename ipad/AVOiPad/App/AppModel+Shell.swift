@@ -403,8 +403,10 @@ extension AppModel {
                 continue
             }
             let window: ShellWindowEntry? = shellState.windows[session.sessionId]
+            let ppkStore: PpkStore = self.ppkStore
             let item: SessionItem = await Task.detached(priority: .userInitiated) { () -> SessionItem in
-                AppModel.buildItem(session, jerk: jerk, window: window, store: store, notesDir: notesDir)
+                AppModel.buildItem(session, jerk: jerk, window: window, store: store, notesDir: notesDir,
+                                   ppkJson: ppkStore.load(session.sessionId))
             }.value
             CrashGuard.end(guardTag)
             item.importStatus = outcome.status
@@ -510,8 +512,10 @@ extension AppModel {
 
     /// Builds the analysis objects of one session (off the main thread).
     static func buildItem(_ s: TrainingSession, jerk: Double, window: ShellWindowEntry?, store: SegmentStore,
-                                      notesDir: String) -> SessionItem {
+                                      notesDir: String, ppkJson: String? = nil) -> SessionItem {
         let p = SpeedSmoother.Parameters(jerkDensity: jerk)
+        // PPK aplicado 1.0.0: si la sesión tiene PPK guardado, sus posiciones sustituyen a las del receptor (docs/PPK.md)
+        if let j = ppkJson { PpkApply.apply(j, to: s) }
         let tl: SessionTimeline = SessionTimeline.build(s, parameters: p)
         let imu: ImuTimeline = ImuTimeline.build(s, tl)
         let item = SessionItem(s, tl, imu)

@@ -12,7 +12,7 @@ extension AppModel {
     /// Todas las llamadas al motor usan esta misma función para que el resultado guardado (caché) sea el mismo.
     func engineExtra(_ item: SessionItem) async -> String {
         let beach: String = await beachOptions(item)
-        return [corrections.engineOptions(item), beach].filter { !$0.isEmpty }.joined(separator: ",")
+        return [corrections.engineOptions(item), beach, ppkEngineOption(item)].filter { !$0.isEmpty }.joined(separator: ",")
     }
 
     func beachOptions(_ item: SessionItem) async -> String {

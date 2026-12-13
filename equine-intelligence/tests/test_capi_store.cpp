@@ -167,3 +167,47 @@ EQ_TEST(robustness, long_session_three_imus) {
   json::Value v; CHECK(json::parse(js, &v));
   CHECK(el < 300);
 }
+
+// PPK aplicado 1.0.0 (dev60): "ppk_fichero" en avo_eq_analyse_ex → posiciones del PPK, bloque "ppk" y caché distinta.
+EQ_TEST(store, capi_ppk_fichero_applies_and_changes_cache) {
+  namespace fs = std::filesystem;
+  const char* raw = "eq_store_ppk.avo";
+  std::string dir = "eq_store_ppk_dir";
+  fs::remove_all(dir); remove(raw);
+  Session s = full_session(30, "S_PPK");
+  for (GnssEpoch& g : s.gnss) g.flags = 0x01 | 0x02;   // receptor en DGNSS, sin RTK en tiempo real
+  CHECK(eqfix::write_raw(raw, s));
+  // PPK FIX en cada segundo entero, 0,8 m al norte de lo que da el receptor
+  PpkResult r;
+  r.base_name = "LARE"; r.baseline_km = 3.1;
+  for (const GnssEpoch& g : s.gnss) {
+    if (g.itow_ms % 1000 != 0) continue;
+    PpkEpoch p; p.week = 2400; p.tow_s = g.itow_ms / 1000.0;
+    p.lat_deg = g.lat_deg + 0.8 / 111320.0; p.lon_deg = g.lon_deg; p.h_m = g.height_m; p.q = 1; p.sdn = 0.01; p.sde = 0.01;
+    r.epochs.push_back(p); r.fix++;
+  }
+  CHECK(r.epochs.size() > 20);
+  const std::string ppk = "eq_store_ppk.ppk.json";
+  { std::ofstream(ppk) << ppk_result_json(r, true); }
+  const char* paths[] = {raw};
+  char* out = nullptr;
+  std::string base = "{\"cache_dir\":\"" + dir + "\",\"procesado_utc\":\"2026-12-13T00:00:00Z\"";
+  CHECK(avo_eq_analyse_ex(paths, 1, (base + "}").c_str(), nullptr, &out) == 0);
+  std::string plain = out ? out : ""; avo_eq_free(out); out = nullptr;
+  CHECK(avo_eq_analyse_ex(paths, 1, (base + ",\"ppk_fichero\":\"" + ppk + "\"}").c_str(), nullptr, &out) == 0);
+  std::string with = out ? out : ""; avo_eq_free(out); out = nullptr;
+  json::Value a, b;
+  CHECK(json::parse(plain, &a) && json::parse(with, &b));
+  CHECK(!a["ppk"]["aplicado"].boolean(true));
+  CHECK(b["ppk"]["aplicado"].boolean(false));
+  CHECK(b["ppk"]["base"].str() == "LARE");
+  CHECK(b["ppk"]["epocas_corregidas"].num(0) > 100);
+  CHECK(a["rtk"]["fix_s"].num(1) == 0);
+  CHECK(b["rtk"]["fix_s"].num(0) > 20);
+  CHECK(b["ppk"]["tiempo_real"]["dgnss"].num(0) > 100);
+  CHECK(a["fichero_resultado"].str() != b["fichero_resultado"].str());   // otra entrada de la caché
+  // fichero que no existe o no es un PPK: error de opciones (código 5)
+  CHECK(avo_eq_analyse_ex(paths, 1, (base + ",\"ppk_fichero\":\"no_existe.ppk.json\"}").c_str(), nullptr, &out) == 5);
+  avo_eq_free(out); out = nullptr;
+  fs::remove_all(dir); remove(raw); remove(ppk.c_str());
+}

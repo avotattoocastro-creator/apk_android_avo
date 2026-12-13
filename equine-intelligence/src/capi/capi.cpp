@@ -12,6 +12,7 @@
 #include "avo_eq/json.h"
 #include "avo_eq/store.h"
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <sstream>
 
@@ -141,6 +142,14 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
   o->force = v["forzar"].boolean(false);
   o->when = v["procesado_utc"].str("");
   o->cache_dir = v["cache_dir"].str("");
+  // PPK aplicado 1.0.0 (dev60): "ppk_fichero" = resultado avo-ppk (con épocas) de esta sesión; sus posiciones sustituyen a
+  // las del receptor. Un fichero que no se puede leer o no es un avo-ppk es un error (la app solo lo pasa si existe).
+  if (v.has("ppk_fichero") && !v["ppk_fichero"].str("").empty()) {
+    std::ifstream f(v["ppk_fichero"].str(""), std::ios::binary);
+    if (!f) { *err = "no se puede leer ppk_fichero"; return false; }
+    std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    if (!avoeq::ppk_parse_result(text, &o->cfg.ppk, err)) return false;
+  }
   // AVO-ASSIGN-1: "asignacion" is the block of the .avo manifest, passed verbatim by the apps
   const auto& asg = v["asignacion"];
   if (asg.type == avoeq::json::Value::OBJ) {
@@ -369,9 +378,11 @@ AVO_EQ_API int avo_eq_analyse_ex(const char* const* paths, int n, const char* op
       return 0;
     }
     avoeq::Session s;
-    if (!avoeq::ingest_raw(v, &s, &err)) return fail(out, 1, err);
+    avoeq::PpkApplyStats ppk;
+    if (!avoeq::ingest_prepared(v, o.cfg, &s, &ppk, &err)) return fail(out, 1, err);
     std::string fp = avoeq::fingerprint_files(v, &err);
     avoeq::Analysis a = avoeq::analyse(s, o.cfg, o.when);
+    a.ppk = ppk;
     a.input_fingerprint = fp;
     *out = dup(avoeq::to_json(a, s, o.cfg, o.series));
     return 0;

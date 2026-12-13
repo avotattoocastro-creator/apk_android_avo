@@ -58,8 +58,10 @@ bool analyse_cached(const std::vector<std::string>& segments, const std::string&
     }
   }
   Session s;
-  if (!ingest_raw(segments, &s, err)) return false;
+  PpkApplyStats ppk;
+  if (!ingest_prepared(segments, c, &s, &ppk, err)) return false;
   Analysis a = analyse(s, c, when);
+  a.ppk = ppk;
   a.input_fingerprint = fp;
   std::string js = to_json(a, s, c, true);
   std::string tmp = file + ".tmp";

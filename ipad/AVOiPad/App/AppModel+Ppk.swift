@@ -40,6 +40,7 @@ extension AppModel {
                 if let j = try? await live.cloud.downloadPpk(code: c, sessionId: sid, avoSha256: r.sha256),
                    let s = PpkSummary.parse(j) {
                     try store.save(sid, j)
+                    await applyStoredPpk(item)
                     log.info("ppk", "\(sid): PPK traído de la nube (\(s.base), FIX \(Int(s.pctFix)) %)")
                     return s
                 }
@@ -74,6 +75,7 @@ extension AppModel {
         let json: String = try await EquineEngine.ppk(segs, base: base, optionsJson: opts)
         guard let summary = PpkSummary.parse(json) else { throw PpkError.failed("Respuesta del motor no válida") }
         try store.save(sid, json)
+        await applyStoredPpk(item)
         log.info("ppk", "\(sid): PPK calculado (\(summary.base), FIX \(Int(summary.pctFix)) %, \(summary.epochs) épocas)")
         // 4) a la nube, junto al .avo, para que las demás apps no lo repitan
         if let c = code, let r = remote {
@@ -82,6 +84,30 @@ extension AppModel {
             catch { log.warn("ppk", "\(sid): no se pudo subir el PPK a la nube", error) }
         }
         return summary
+    }
+
+    /// PPK aplicado 1.0.0: pone las posiciones del PPK guardado en la sesión (o vuelve a las del receptor si no hay),
+    /// reconstruye sus líneas de tiempo y vuelve a pasar el motor con el mismo PPK (opción `ppk_fichero`).
+    @MainActor
+    func applyStoredPpk(_ item: SessionItem) async {
+        let json: String? = ppkStore.load(item.id)
+        let session: TrainingSession = item.session
+        let p = SpeedSmoother.Parameters(jerkDensity: settings.jerkDensity)
+        let applied: PpkApplied? = await Task.detached(priority: .userInitiated) { () -> PpkApplied? in
+            PpkApply.apply(json, to: session)
+        }.value
+        item.rebuildFromSession(p)
+        if let a = applied {
+            log.info("ppk", "\(item.id): PPK aplicado (\(a.corrected) épocas corregidas, \(a.correctedFix) FIX)")
+        }
+        if item === selected { notifySessionChanged() }
+        await runEngine(item, force: true)
+    }
+
+    /// Opción del motor con el PPK guardado de la sesión (vacía si no hay).
+    func ppkEngineOption(_ item: SessionItem) -> String {
+        guard ppkStore.load(item.id) != nil else { return "" }
+        return "\"ppk_fichero\":" + AvoJSON.quote(ppkStore.path(item.id))
     }
 
     /// Tras descargar entrenamientos de la nube: PPK en segundo plano de los que tengan RAWX (si hay estación elegida).

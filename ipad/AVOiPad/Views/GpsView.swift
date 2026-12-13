@@ -67,8 +67,9 @@ private struct GpsContent: View {
         let grid: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: wide ? 2 : 1)
         VStack(alignment: .leading, spacing: 12) {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 10, alignment: .top)], spacing: 10) {
-                AvoMetric(label: "RTK FIX", value: GpsFmt.num(sum.distribution[.rtkFix], "0.0"), unit: "%",
-                          caption: "De las épocas recibidas", accent: Avo.ok, icon: "scope")
+                AvoMetric(label: sum.ppk != nil ? "RTK FIX (PPK)" : "RTK FIX", value: GpsFmt.num(sum.distribution[.rtkFix], "0.0"), unit: "%",
+                          caption: sum.ppk.map { "Con PPK · en tiempo real \(GpsFmt.num($0.pctRealTime(.rtkFix), "0.0")) %" } ?? "De las épocas recibidas",
+                          accent: Avo.ok, icon: "scope")
                 AvoMetric(label: "Satélites (mediana)", value: GpsFmt.num(sum.satMedian, "0"),
                           caption: "Mín. \(GpsFmt.num(sum.satMin, "0")) · máx. \(GpsFmt.num(sum.satMax, "0"))", icon: "dot.radiowaves.up.forward")
                 AvoMetric(label: "hAcc reportada", value: GpsFmt.num(sum.hAccMedian, "0.000"), unit: "m",
@@ -82,6 +83,7 @@ private struct GpsContent: View {
                           accent: sum.losses.isEmpty ? Avo.text : Avo.bad, icon: "antenna.radiowaves.left.and.right.slash")
             }
             GpsQualityCard(summary: sum)
+            if let p = sum.ppk { GpsPpkCard(ppk: p) }
             LazyVGrid(columns: grid, spacing: 12) {
                 FeatureChartPanel(title: "Satélites usados en la solución",
                                   readout: "mediana \(GpsFmt.num(sum.satMedian, "0")) · mín. \(GpsFmt.num(sum.satMin, "0")) · máx. \(GpsFmt.num(sum.satMax, "0"))") {
@@ -109,6 +111,29 @@ private struct GpsContent: View {
                     FeatureKeyValue(key: "hAcc máxima", value: GpsFmt.num(sum.hAccMax, "0.000", " m"))
                 }
             }
+        }
+    }
+}
+
+/// PPK aplicado 1.0.0: de dónde salen las posiciones y cómo era la solución en tiempo real del receptor.
+private struct GpsPpkCard: View {
+    let ppk: PpkApplied
+
+    var body: some View {
+        let p: PpkApplied = ppk
+        let pct: Double = p.realTimeTotal > 0 ? 100.0 * Double(p.corrected) / Double(p.realTimeTotal) : 0
+        AvoCard(title: "Posiciones PPK", subtitle: "Las posiciones, el mapa, la distancia y los parciales usan el PPK donde hay solución FIX o FLOAT") {
+            FeatureKeyValue(key: "Base", value: p.base.isEmpty ? "—" : "\(p.base) · \(GpsFmt.num(p.baselineKm, "0.0", " km"))")
+            FeatureKeyValue(key: "Épocas PPK (1 Hz)", value: "\(p.ppkEpochs) · FIX \(GpsFmt.num(p.pctPpkFix, "0.0")) % · FLOAT \(GpsFmt.num(p.pctPpkFloat, "0.0")) %")
+            FeatureKeyValue(key: "Épocas de 8 Hz corregidas", value: "\(p.corrected) (\(GpsFmt.num(pct, "0.0")) %) · \(p.correctedFix) FIX · \(p.correctedFloat) FLOAT")
+            FeatureKeyValue(key: "Solución en tiempo real (receptor)",
+                            value: "FIX \(GpsFmt.num(p.pctRealTime(.rtkFix), "0.0")) % · FLOAT \(GpsFmt.num(p.pctRealTime(.rtkFloat), "0.0")) % · DGNSS \(GpsFmt.num(p.pctRealTime(.dgnss), "0.0")) % · autónomo \(GpsFmt.num(p.pctRealTime(.autonomous), "0.0")) %")
+            if p.baselineKm > 30 {
+                Text("La base está a más de 30 km: con una estación más cercana el FIX suele subir mucho.")
+                    .font(.caption).foregroundStyle(Avo.warn).fixedSize(horizontal: false, vertical: true)
+            }
+            Text("La velocidad sigue siendo la Doppler del receptor. Fuera de los tramos con PPK se conserva la solución en tiempo real.")
+                .font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
