@@ -352,6 +352,16 @@ PROTOTIPO (pecho + espalda RTK + cincha 0.5.0 con ECG, cápsula REV 5.10):
 - Anotar la distancia real de las carreras y trials previstos (hoy no entra en la proyección de A1/A2).
 - Comparar al final de cada semana la proyección de 30 d (canter y galope) con lo realmente hecho: error medio en km.
 
+## 6 unvicies. Longitud de zancada por tramos de ≥ 200 m (ZT1, motor 2.0.0-dev62)
+`zancada_tramos` es INFO sin calibrar (200 m, 1 % de error de velocidad, hueco 3 s, v ≥ 3 m/s [I]; rango plausible
+5,3–9,2 m a ≥ 12,57 m/s [E]). Para calibrarlo con el PROTOTIPO (espalda RTK + cincha XIAO/BNO085):
+- En recta, marcar con conos o fotocélulas cada 200 m un tramo de 600–800 m y grabar en vídeo lateral a ≥ 120 fps; contar
+  a mano las zancadas de cada tramo de 200 m (referencia de n y de L = 200 / n).
+- 3 velocidades por caballo (trote ≈ 4 m/s, canter ≈ 9–10 m/s y galope ≥ 13 m/s), 2 pasadas por velocidad, con RTK FIX.
+- Comparar L de ZT1 con la referencia: error medio y DE en %. Si el error es < 1 % con 200 m, probar 100 m; si supera el
+  1,5 %, revisar la sincronía de la cincha (σt) y la cadencia.
+- Repetir en curva (radio conocido) para ver cuánto empeora (tramos REDUCIDA) y decidir si `incluir_reducida` vale para algo.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

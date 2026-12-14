@@ -80,6 +80,23 @@ de rango o `llano_pct` > `ondulado_pct` = error 5). **Training 1.12.0:** el resu
 ONDULADO); `estado.condiciones` añade PD1 a `reglas`, `parametros.estrato_pendiente` (opción
 `condiciones.estrato_pendiente`), `ultima.pendiente`, `excluidas.pendiente` en cada regla de `comparables` y marcas PD1.
 
+**Longitud de zancada por tramos 1.0.0 (motor 2.0.0-dev62, KB 1.50.0, ZT1) — ficha 13:** bloque nuevo `zancada_tramos`
+en el análisis, siempre presente: `presente`, `version`, `regla` ZT1, `parametros` (`distancia_min_m`,
+`distancia_min_etiqueta` I, `hueco_max_s`, `v_min_m_s`, `error_velocidad_rel`, `error_velocidad_etiqueta` I,
+`rango_plausible_m` [mín, máx], `rango_plausible_v_min_m_s`, `rango_plausible_etiqueta` E, `incluir_reducida`, `cobertura_marcas_min`, `etiqueta` I,
+`calibrado: false`); sin tramos `motivo`, `nivel` INFO y `texto`. Con datos: `rachas`, `rachas_cortas_descartadas`,
+`tramos_fuera_de_rango`, `tramos_confianza_reducida`, `por_aire[]` (`aire` TROTE | GALOPE, `tramos`, `tramos_usados`,
+`distancia_m`, `longitud_zancada_m` (mediana de los tramos usados), `longitud_min_m`, `longitud_max_m`, `velocidad_m_s`,
+`cadencia_hz`, `incertidumbre_rel`, `longitud_por_ventanas_m`, `diferencia_pct`, `contraste_marcas` {`tramos`,
+`diferencia_pct`}; null sin tramos usados), `tramos[]`
+(`aire`, `t0`, `t1`, `duracion_s`, `distancia_m`, `zancadas`, `longitud_zancada_m`, `incertidumbre_m`, `incertidumbre_rel`,
+`cadencia_hz`, `velocidad_m_s`, `ventanas`, `longitud_por_ventanas_m`, `diferencia_pct`, `marcas` {`cobertura`, `zancadas`,
+`longitud_zancada_m`, `diferencia_pct`} (contraste con STRIDE_V2; null sin marcas suficientes), `geometria`, `confianza_gnss`,
+`plausibilidad` DENTRO | FUERA_DE_RANGO | null, `usado`, `motivo`), `nivel` INFO y `texto`.
+`procedencia.algoritmos.zancada_tramos` = 1.0.0. Opción nueva de `avo_eq_analyse_ex`: `zancada_tramos` (true/false u objeto
+con `activa`, `incluir_reducida`, `distancia_min_m` 100–1000, `hueco_max_s`, `v_min_m_s`, `error_velocidad_rel`,
+`rango_min_m`, `rango_max_m`, `rango_v_min_m_s`, `cobertura_marcas_min` 0,5–1; fuera de rango o mínimo ≥ máximo = error 5).
+
 **Calidad de la velocidad GNSS 1.0.0 (motor 2.0.0-dev47, KB 1.38.0, GN1) — ficha 13:** bloque nuevo
 `calidad_velocidad` en el análisis, siempre presente: `presente`, `version`, `regla` GN1, `parametros` (`radio_max_m`,
 `radio_max_etiqueta` E/I, `k_sigma_curvatura`, `aceleracion_max_m_s2`, `aceleracion_max_etiqueta` I, `v_min_m_s`,

@@ -258,6 +258,29 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       if (!(q.straight_max_fraction <= q.curve_min_fraction)) { *err = "calidad_velocidad: fraccion_recta_max debe ser ≤ fraccion_curva_min"; return false; }
     } else { *err = "«calidad_velocidad» debe ser true/false o un objeto"; return false; }
   }
+  // ZT1 (KB 1.50.0): "zancada_tramos": false | {"activa", "distancia_min_m", "hueco_max_s", "v_min_m_s", "error_velocidad_rel",
+  // "rango_min_m", "rango_max_m", "rango_v_min_m_s", "incluir_reducida", "cobertura_marcas_min"}. distancia_min y errores [I]; rango plausible [E].
+  if (v.has("zancada_tramos")) {
+    const auto& k = v["zancada_tramos"];
+    auto& z = o->cfg.stride_segments;
+    if (k.type == avoeq::json::Value::BOOL) z.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      z.enabled = k["activa"].boolean(true);
+      z.include_reduced = k["incluir_reducida"].boolean(z.include_reduced);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"distancia_min_m", &z.min_distance_m, 100, 1000}, {"hueco_max_s", &z.max_gap_s, 0.5, 10},
+                      {"v_min_m_s", &z.min_speed_m_s, 1, 15}, {"error_velocidad_rel", &z.speed_rel_error, 0, 0.1},
+                      {"rango_min_m", &z.plaus_min_m, 1, 10}, {"rango_max_m", &z.plaus_max_m, 2, 12}, {"rango_v_min_m_s", &z.plaus_min_speed_m_s, 5, 25},
+                      {"cobertura_marcas_min", &z.marks_min_coverage, 0.5, 1}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: zancada_tramos.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (!(z.plaus_min_m < z.plaus_max_m)) { *err = "zancada_tramos: rango_min_m debe ser < rango_max_m"; return false; }
+    } else { *err = "«zancada_tramos» debe ser true/false o un objeto"; return false; }
+  }
   // PD1 (KB 1.39.0): "pendiente": false | {"activa", "solo_fix", "vacc_max_m", "llano_pct", "ondulado_pct", "ventana_m",
   // "distancia_min_m", "cobertura_min", "histeresis_m", "suavizado_m", "fc_lpm_por_pct", "v_movimiento_m_s"}. [I] sin calibrar.
   if (v.has("pendiente")) {
