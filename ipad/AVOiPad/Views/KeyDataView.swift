@@ -84,6 +84,9 @@ struct KeyDataView: View {
             section("Pulso", pulse, kk)
         }
         section("Tranco", kk.tiles.filter { $0.group == 2 }, kk)
+        if let line = kk.strideSegments {   // ZT1 (motor 2.0.0-dev62): longitud promediada por tramos, informativa
+            Text(line).font(.caption).foregroundStyle(Avo.textDim)
+        }
         splitsCard(k)
         gaitsCard(k)
     }

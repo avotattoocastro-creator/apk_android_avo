@@ -149,4 +149,20 @@ final class KeyDataTests: XCTestCase {
         let late: Date = TrainingCalendar.weekStart(Date(timeIntervalSince1970: 1_761_900_000))   // 31 oct 2025
         XCTAssertEqual(TrainingCalendar.weekTitle(late), "27 oct – 2 nov 2025")
     }
+
+    /// ZT1 (motor 2.0.0-dev62): línea de la zancada por tramos desde el bloque `zancada_tramos`.
+    func testStrideSegmentsLine() {
+        let z: [String: Any] = ["presente": true, "parametros": ["distancia_min_m": 200] as [String: Any],
+                                "por_aire": [["aire": "TROTE", "tramos": 3, "tramos_usados": 2, "longitud_zancada_m": 2.4138, "velocidad_m_s": 3.5] as [String: Any],
+                                             ["aire": "GALOPE", "tramos": 4, "tramos_usados": 4, "longitud_zancada_m": 7.5, "velocidad_m_s": 15] as [String: Any],
+                                             ["aire": "GALOPE", "tramos": 1, "tramos_usados": 0, "longitud_zancada_m": NSNull()] as [String: Any]]]
+        XCTAssertEqual(KeyData.strideSegmentsLine(z),
+                       "Zancada media por tramos de 200 m · trote 2,41 m a 12,6 km/h (2 tramos) · galope 7,50 m a 54,0 km/h (4 tramos) · sin calibrar")
+        XCTAssertNil(KeyData.strideSegmentsLine(nil))
+        XCTAssertNil(KeyData.strideSegmentsLine(["presente": false, "motivo": "sin datos"]))
+        XCTAssertNil(KeyData.from(json: Self.json).strideSegments)   // motor anterior: sin bloque
+        let withBlock: String = Self.json.replacingOccurrences(of: "\"formato\":\"avo-equine-analysis\",",
+            with: "\"formato\":\"avo-equine-analysis\",\"zancada_tramos\":{\"presente\":true,\"parametros\":{\"distancia_min_m\":200},\"por_aire\":[{\"aire\":\"GALOPE\",\"tramos_usados\":1,\"longitud_zancada_m\":7.084,\"velocidad_m_s\":16.0}]},")
+        XCTAssertEqual(KeyData.from(json: withBlock).strideSegments, "Zancada media por tramos de 200 m · galope 7,08 m a 57,6 km/h (1 tramo) · sin calibrar")
+    }
 }

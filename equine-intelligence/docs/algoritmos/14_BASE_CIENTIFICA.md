@@ -602,6 +602,14 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
   medio [I] de 10,4 y 11,5 m/s; Coleman 2002 y Warren-Whelen 2002 inaccesibles → cortes de PE2 [I]. Estudio
   `2026-12-13_motor_planificador_capa3_explicacion.md`.
 
+## 3 novodecies. Longitud de zancada por tramos ZT1 (KB-1 1.50.0, motor 2.0.0-dev62)
+- Regla nueva `ZANCADA_TRAMOS_ZT1` (PARCIAL); parámetro `zancada_tramos_zt1`; completa la parte de zancada de GN1.
+  Longitud = distancia RTK / zancadas integradas de la cadencia de la cincha en tramos de ≥ 200 m [I], con incertidumbre,
+  confianza GN1, plausibilidad 5,3–9,2 m a ≥ 12,57 m/s [E] y contraste con las marcas STRIDE_V2 [I]. Ficha 13.
+- Fuente revisada en texto completo: Morrice-West 2020 (manuscrito de autor): el corte de velocidad del filtro es
+  12,57 m/s (la tabla del estudio 20/11 decía 12,6). INFO sin calibrar; nunca cambia el estado. Estudio
+  `2026-12-14_motor_zancada_tramos_zt1.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

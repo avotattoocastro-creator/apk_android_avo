@@ -78,6 +78,8 @@ struct KeyData: Equatable {
     var fastSpeedMs: Double? = nil
     /// 2.0 result: «Distancia de trabajo» and its t0–t1 are the engine's full work limits (select them as they are).
     var workIsFull: Bool = false
+    /// ZT1 (motor 2.0.0-dev62): línea «Zancada por tramos de 200 m» del bloque `zancada_tramos` (nil sin tramos usados).
+    var strideSegments: String? = nil
 
     static let ecgCaption: String = "Llega con el ECG de la cincha"
     static let girthCaption: String = "Necesita la cincha montada"
@@ -86,6 +88,7 @@ struct KeyData: Equatable {
 
     static func == (a: KeyData, b: KeyData) -> Bool {
         a.tiles == b.tiles && a.gaits == b.gaits && a.efforts == b.efforts && a.fixShare == b.fixShare && a.qualityLabel == b.qualityLabel && a.hasEngine == b.hasEngine
+            && a.strideSegments == b.strideSegments
     }
 
     // ------------------------------------------------------------------ parsing (same rules as KeyData.cs)
@@ -191,6 +194,7 @@ struct KeyData: Equatable {
             if r == 0 { t.append(tile("fref1", "Frecuencia " + at, reference(r, "f_hz"), "0.00", "tr/s", "Mediana de los trabajos", miss, 2)) }
         }
         k.tiles = t
+        k.strideSegments = strideSegmentsLine(root["zancada_tramos"] as? [String: Any])
 
         // efforts with their 200 m splits
         for e in efforts {
@@ -244,6 +248,24 @@ struct KeyData: Equatable {
     }
 
     // ------------------------------------------------------------------ helpers
+    /// ZT1: «Zancada media por tramos de 200 m · galope 7,50 m a 54,0 km/h (4 tramos) · trote 2,41 m a 12,6 km/h (2 tramos)
+    /// · sin calibrar». Solo aires con tramos usados; nil si el bloque falta, no está presente o no hay ninguno.
+    static func strideSegmentsLine(_ z: [String: Any]?) -> String? {
+        guard let z = z, (z["presente"] as? Bool) == true else { return nil }
+        let minD: Double = num(z["parametros"] as? [String: Any], "distancia_min_m") ?? 200
+        var parts: [String] = []
+        for a in (z["por_aire"] as? [Any] ?? []) {
+            guard let a = a as? [String: Any], let l = num(a, "longitud_zancada_m"), let n = num(a, "tramos_usados"), n > 0 else { continue }
+            let name: String = (a["aire"] as? String) == "TROTE" ? "trote" : "galope"
+            var p: String = name + " " + DotNetFormat.custom(l, "0.00", spanish: true) + " m"
+            if let v = num(a, "velocidad_m_s") { p += " a " + DotNetFormat.custom(v * 3.6, "0.0", spanish: true) + " km/h" }
+            p += " (\(Int(n)) " + (Int(n) == 1 ? "tramo" : "tramos") + ")"
+            parts.append(p)
+        }
+        if parts.isEmpty { return nil }
+        return "Zancada media por tramos de " + DotNetFormat.custom(minD, "0", spanish: true) + " m · " + parts.joined(separator: " · ") + " · sin calibrar"
+    }
+
     static func num(_ d: [String: Any]?, _ k: String) -> Double? {
         guard let n = d?[k] as? NSNumber, String(cString: n.objCType) != "c" else { return nil }
         let v: Double = n.doubleValue

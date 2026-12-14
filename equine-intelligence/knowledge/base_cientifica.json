@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.49.0",
-  "fecha": "2026-12-13",
+  "version": "1.50.0",
+  "fecha": "2026-12-14",
   "razas": [
     "PSI",
     "ARABE"
@@ -257,6 +257,11 @@
       "fecha": "2026-12-13",
       "titulo": "Motor nocturno 13/12: capa 3 del planificador (explicación y confianza) y auditoría dominical",
       "archivo": "estudios/2026-12-13_motor_planificador_capa3_explicacion.md"
+    },
+    {
+      "fecha": "2026-12-14",
+      "titulo": "Motor nocturno 14/12: longitud de zancada por tramos de ≥ 200 m (ZT1, completa GN1)",
+      "archivo": "estudios/2026-12-14_motor_zancada_tramos_zt1.md"
     }
   ],
   "fuentes": [
@@ -2124,7 +2129,7 @@
       "pais": "Australia (Tasmania)",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "nota": "manuscrito aceptado en minerva-access; 2.678 caballos, 25.259 salidas; StrideMASTER por parciales de 200 m; 16,63 ± 1,04 m/s, 7,08 ± 0,39 m, 28,32 ± 1,56 zancadas/200 m; R² velocidad–nº zancadas en fase final 0,536; ICC caballo 0,658 (nº zancadas) y 0,655 (duración); sin DE intra-caballo del último parcial; KB 1.44.0 (08/12): tabla 3 (modelo multivariable de zancadas/200 m, referencia sintética) leída en el manuscrito de autor: Firm 2 −0,005 (IC −0,257 a 0,246), Good 4 +0,047 (0,013–0,081), Soft 5 +0,081 (0,045–0,117), Soft 7 +0,293 (0,236–0,349), Heavy 8 +0,442 (0,389–0,494), Heavy 10 +0,642 (0,510–0,774); velocidad −1,134 (−1,138 a −1,130) por m/s; base del prior de GO2",
+      "nota": "manuscrito aceptado en minerva-access; 2.678 caballos, 25.259 salidas; StrideMASTER por parciales de 200 m; 16,63 ± 1,04 m/s, 7,08 ± 0,39 m, 28,32 ± 1,56 zancadas/200 m; R² velocidad–nº zancadas en fase final 0,536; ICC caballo 0,658 (nº zancadas) y 0,655 (duración); sin DE intra-caballo del último parcial; KB 1.44.0 (08/12): tabla 3 (modelo multivariable de zancadas/200 m, referencia sintética) leída en el manuscrito de autor: Firm 2 −0,005 (IC −0,257 a 0,246), Good 4 +0,047 (0,013–0,081), Soft 5 +0,081 (0,045–0,117), Soft 7 +0,293 (0,236–0,349), Heavy 8 +0,442 (0,389–0,494), Heavy 10 +0,642 (0,510–0,774); velocidad −1,134 (−1,138 a −1,130) por m/s; base del prior de GO2 · KB 1.50.0 (14/12): filtro de limpieza leído en el manuscrito de autor (minerva-access): se excluyen velocidades < 12,57 o > 21 m/s, zancadas < 5,3 o > 9,2 m y duraciones < 0,37 o > 0,49 s; GPS a 5 Hz y acelerómetro a 800 Hz; usado como rango plausible de ZT1",
       "verificado_fecha": "2026-12-08"
     },
     {
@@ -6367,6 +6372,28 @@
         "VERMEULEN_EVANS_2006"
       ],
       "nota": "sin calibrar; opción planificador.explicacion"
+    },
+    {
+      "id": "zancada_tramos_zt1",
+      "valor": {
+        "distancia_min_m": 200,
+        "hueco_max_s": 3.0,
+        "v_min_m_s": 3.0,
+        "error_velocidad_rel": 0.01,
+        "rango_plausible_m": [
+          5.3,
+          9.2
+        ],
+        "rango_plausible_v_min_m_s": 12.57,
+        "incluir_reducida": false,
+        "cobertura_marcas_min": 0.9
+      },
+      "evidencia": "I (distancia, error, hueco, v mínima) / E (rango plausible de Morrice-West 2020)",
+      "fuentes": [
+        "MORRICE_WEST_2020_VARIACION",
+        "WONG_2023"
+      ],
+      "nota": "sin calibrar; opción zancada_tramos"
     }
   ],
   "reglas": [
@@ -7023,7 +7050,7 @@
       "estado": "PARCIAL",
       "nota": "KB 1.38.0 (estudio 20/11 17:09); sin cifra publicada de RTK a galope [NV]; INFO sin calibrar, nunca cambia el estado",
       "implementacion": "motor 2.0.0-dev47: src/gnss/speed_quality.cpp → bloque calidad_velocidad del análisis (tiempos en curva, con aceleración alta y de baja confianza, tramo rápido, geometría de cada parcial, mesetas de la V200 marcadas/excluidas, cruce de 200 lpm); cardio 1.3.0 (cardio.v200.gn1); trabajo_pista 1.1.0 (geometria_ultimos_200m y confianza_ultimos_200m por trabajo); training 1.11.0 (VF2/VF3 del último 200 m solo con la misma geometría, opción velocidad_final.misma_geometria_200m); opción calidad_velocidad",
-      "falta": "calibrar los cortes (200 m, 0,5 m/s², 20/80 %) con fotocélulas cada 200 m en recta y curva (PROTOTIPO espalda RTK); decidir si las mesetas marcadas se excluyen por defecto; longitud de zancada solo por tramos ≥ 100–200 m; velocidad solo-IMU como relleno de cortes; geometría en la línea base de A8 y en el TE propio del último 200 m"
+      "falta": "calibrar los cortes (200 m, 0,5 m/s², 20/80 %) con fotocélulas cada 200 m en recta y curva (PROTOTIPO espalda RTK); decidir si las mesetas marcadas se excluyen por defecto; velocidad solo-IMU como relleno de cortes; geometría en la línea base de A8 y en el TE propio del último 200 m · longitud de zancada por tramos HECHA en 2.0.0-dev62 (regla ZANCADA_TRAMOS_ZT1)"
     },
     {
       "id": "PERSISTENCIA_NV1",
@@ -7073,6 +7100,21 @@
       "falta": "calibrar los cortes de confianza y el 90 % con ≥ 8 semanas de práctica real por caballo del PROTOTIPO (cuántas propuestas acepta el entrenador por nivel de confianza); proyección de 60 d (A3, P5) y de A6; distancia de las carreras previstas (hoy no entra); desviación frente a la línea base por métrica (A7/A8) en el texto de cada día; Android y Windows",
       "nota": "capa 3 del estudio ampliado de 18/11/2026; informativa, no cambia la propuesta ni el estado; nunca una predicción de lesiones",
       "implementacion": "motor 2.0.0-dev59 (KB 1.49.0, TRAINING 1.22.0): src/training/plan_explain.cpp → estado.planificador.semana_siguiente.explicacion (confianza, confianza_datos, limitada_por, proyeccion_30d, v200) y por día evidencia, por_que y dias_desde_esfuerzo; pautas PLANIFICADOR_EX1 y PLANIFICADOR_EX3; opción planificador.explicacion"
+    },
+    {
+      "id": "ZANCADA_TRAMOS_ZT1",
+      "umbral": "ZT1 longitud de zancada solo promediada por tramos: rachas de ventanas fusionadas OK (mismo aire TROTE o GALOPE, v ≥ 3 m/s, huecos ≤ 3 s) cortadas en tramos consecutivos de ≥ 200 m (resto corto unido al anterior); L = distancia GNSS / ∫ cadencia dt (trapecio); incertidumbre √(e_v² + e_f²) con e_v = 1 % y e_f = (σf/f)/√(T/ventana); en el resumen solo tramos con confianza GNSS ALTA (GN1); a galope ≥ 12,57 m/s, L fuera de 5,3–9,2 m = FUERA_DE_RANGO (revisar sincronía o cadencia) y fuera del resumen; contraste con las zancadas marcadas por la IMU (STRIDE_V2) si cubren ≥ 90 % del tramo",
+      "evidencia": "E (filtro de plausibilidad 12,57–21 m/s y 5,3–9,2 m de Morrice-West 2020, texto completo; unidad de 10 cm de Wong 2023) / I (200 m, 1 % de error de velocidad, hueco 3 s, v ≥ 3 m/s, tramos solo ALTA)",
+      "fuentes": [
+        "MORRICE_WEST_2020_VARIACION",
+        "WONG_2023",
+        "PARKES_2020_CURVAS_MANO",
+        "WITTE_2006"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.50.0 (estudio 2026-12-14, completa GN1 del 20/11 17:09); INFO sin calibrar, nunca cambia el estado del caballo; no es un indicador de lesión",
+      "implementacion": "motor 2.0.0-dev62: src/gnss/stride_segments.cpp → bloque zancada_tramos del análisis (tramos con distancia, zancadas, longitud, incertidumbre, cadencia, velocidad, geometría y confianza GN1, plausibilidad; resumen por aire con mediana y diferencia frente a la mediana por ventanas); opción zancada_tramos",
+      "falta": "calibrar los 200 m y el 1 % con fotocélulas cada 200 m y vídeo ≥ 120 fps (contar zancadas) en recta con la espalda RTK y la cincha del PROTOTIPO; tendencia propia de la longitud a velocidad estandarizada en la historia; mostrar en las apps; velocidad solo-IMU como relleno de cortes"
     }
   ],
   "pendiente_motor": [
@@ -7095,7 +7137,7 @@
     "NV1 (estudio 20/11 15:10, KB 1.17.0): subir severidad de A7/A8 solo con persistencia en ≥ 3 sesiones comparables (Hall 2026 StrideSAFE [E-r]: VPP 0,08–0,09 de una carrera frente a 0,74 con 3 salidas seguidas); [I], sin implementar · HECHO en 2.0.0-dev51 (KB 1.42.0): estado.persistencia y A7/A8 VIGILAR solo con racha de 3 comparables seguidas; falta calibrar",
     "CF1 (estudio 20/11 16:10, KB 1.18.0): en mesetas cerca del galope de trabajo o tras un salto grande de velocidad, descartar 30 s y exigir meseta ≥ 45–60 s para la V200 (τ del VO₂ 10→21 s sobre el umbral, Langsetmo 1997 [E-r]; deriva 204→221 lpm, Evans & Rose 1988 [E-r²]); [I], sin implementar hasta leer las fuentes completas · HECHO en 2.0.0-dev40 (KB 1.33.0): mesetas rápidas o tras salto ≥ 3 m/s con 30 s de descarte y ≥ 45 s, activo por defecto (opción cf1 en CardioConfig)",
     "CF2 (estudio 20/11 16:10): τ de recuperación de la FC solo como tendencia del propio caballo (exponencial sobre 1–10 min sin el primer minuto); nunca con valores de referencia (τ de PSI [NV]; solo ponis, Rugh 1992); velocidad de recuperación como covariable · HECHO en 2.0.0-dev40: cardio.cinetica.recuperacion_tau y tendencia en estado.cinetica_fc (INFO, sin calibrar)",
-    "GN1 (estudio 20/11 17:09, KB 1.19.0): calidad de la velocidad GNSS: menor confianza en tramos con radio < 200 m o aceleración longitudinal alta; no usarlos como mesetas de V200; comparar parciales de 200 m (A8) solo con igual geometría; longitud de zancada solo promediada por tramos ≥ 100–200 m (error ≈ 1–1,5 % [I]); velocidad solo-IMU únicamente como relleno de cortes cortos · PARCIAL en 2.0.0-dev47 (KB 1.38.0): calidad_velocidad por época y parcial (curva R < 200 m con |κ| ≥ 2σκ, |a| ≥ 0,5 m/s²), mesetas de la V200 marcadas (excluir es opción), geometría del último 200 m y VF2/VF3 solo con la misma geometría; falta la longitud de zancada por tramos ≥ 100–200 m, la velocidad solo-IMU como relleno y A8 por geometría en la línea base",
+    "GN1 (estudio 20/11 17:09, KB 1.19.0): calidad de la velocidad GNSS: menor confianza en tramos con radio < 200 m o aceleración longitudinal alta; no usarlos como mesetas de V200; comparar parciales de 200 m (A8) solo con igual geometría; longitud de zancada solo promediada por tramos ≥ 100–200 m (error ≈ 1–1,5 % [I]); velocidad solo-IMU únicamente como relleno de cortes cortos · PARCIAL en 2.0.0-dev47 (KB 1.38.0): calidad_velocidad por época y parcial (curva R < 200 m con |κ| ≥ 2σκ, |a| ≥ 0,5 m/s²), mesetas de la V200 marcadas (excluir es opción), geometría del último 200 m y VF2/VF3 solo con la misma geometría; falta la velocidad solo-IMU como relleno y A8 por geometría en la línea base · longitud de zancada por tramos ≥ 200 m HECHA (PARCIAL, sin calibrar) en 2.0.0-dev62 (KB 1.50.0): zancada_tramos (ZT1)",
     "ML1 (estudio 20/11 17:09): mano de galope EXPERIMENTAL desde la IMU de la cincha (fase de balanceo/guiñada respecto al pico vertical, curvatura RTK como a priori) hasta validar con vídeo ≥ 120 fps; % de zancadas en mano incorrecta en curva y % de tiempo por mano, recta y curva por separado; sentido de la pista como campo y criterio de comparables; nunca como riesgo de lesión · PARCIAL en 2.0.0-dev54 (KB 1.45.0): mano.ml1 por sesión (curvas izquierda/derecha, recta, tiempo, sentido de la pista por opción, ficha o deducido) y estado.mano_galope en la historia (tendencia propia solo con el signo fijado, signo sugerido); falta validar con vídeo ≥ 120 fps y calibrar",
     "AU1 (estudio 20/11 18:09, KB 1.20.0): no citar fuentes con duplicado_de en reglas nuevas (usar la canónica) ni fuentes con acceso SIN_AUDITAR como base de un cambio de lógica hasta reclasificarlas; prueba futura que lo compruebe al empaquetar la KB [I]",
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
@@ -7468,6 +7510,11 @@
       "version": "1.49.0",
       "fecha": "2026-12-13",
       "cambio": "PLANIFICADOR_EXPLICACION_EX1_EX3 PARCIAL (motor 2.0.0-dev59, training 1.22.0): capa 3 del planificador (explicación por día con etiquetas de evidencia, confianza ALTA/MEDIA/BAJA con tope sin calibrar, proyección de A1/A2 con la semana propuesta y guarda de la V200); parámetro planificador_explicacion_ex1_ex3; auditoría dominical de 8 fuentes (Verheyen 2006 y 2005, Gramkow & Evans 2006, Kobayashi 1999, Langsetmo 1997, Hiraga 1995, Coleman 2002, Warren-Whelen 2002): ningún umbral cambia; el prior PSI_2 de 10,95 m/s se documenta como punto medio [I]"
+    },
+    {
+      "version": "1.50.0",
+      "fecha": "2026-12-14",
+      "cambio": "ZANCADA_TRAMOS_ZT1 PARCIAL (motor 2.0.0-dev62, zancada_tramos 1.0.0): longitud de zancada promediada por tramos de ≥ 200 m (distancia GNSS / zancadas integradas de la cadencia de la cincha) con incertidumbre, confianza GN1 y filtro de plausibilidad 5,3–9,2 m a ≥ 12,57 m/s (Morrice-West 2020, leído en el manuscrito de autor: el corte de velocidad es 12,57 m/s, no 12,6); parámetro zancada_tramos_zt1; completa GN1"
     }
   ]
 }

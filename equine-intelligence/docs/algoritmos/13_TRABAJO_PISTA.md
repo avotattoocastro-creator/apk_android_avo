@@ -253,6 +253,35 @@ cuatro (15,30 · 15,60 · 15,15 · 15,45 m/s → mediana **15,375 m/s**, n = 4) 
 Todo es **INFO**: no cambia el estado del caballo ni es una predicción de lesiones. Probado solo con datos sintéticos;
 **NO VERIFICADO** con caballos reales.
 
+## Longitud de zancada por tramos ZT1 (motor 2.0.0-dev62, zancada_tramos 1.0.0, KB-1 1.50.0)
+La longitud de zancada de una ventana (velocidad GNSS / cadencia de la cincha) arrastra un error de ≈ 1–1,5 % [I]
+(estudio 20/11 17:09), del orden de la unidad de 10 cm con la que Wong 2023 [E] relaciona la caída de zancada con las
+lesiones; por eso GN1 pide **compararla solo promediada por tramos de ≥ 100–200 m**. ZT1 lo hace en
+`src/gnss/stride_segments.cpp` (bloque `zancada_tramos`, opción `zancada_tramos`).
+
+| Elemento | Fórmula / criterio | Defecto | Etiqueta |
+|---|---|---|---|
+| Ventanas útiles | ventanas fusionadas OK (cadencia válida y sincronía), aire TROTE o GALOPE, v ≥ `v_min_m_s`; una sola IMU (la de más ventanas) | 3 m/s | I |
+| Racha | ventanas del mismo aire con huecos entre centros ≤ `hueco_max_s` | 3 s | I |
+| Tramo | cortes consecutivos en cuanto la distancia GNSS acumulada llega a `distancia_min_m`; el resto corto se une al último tramo; una racha sin ningún tramo se descarta | 200 m | I (GN1: 100–200 m) |
+| Zancadas | n = ∫ f(t) dt con f interpolada linealmente entre centros de ventana (trapecio) | — | — |
+| Longitud | L = d / n; cadencia n / T; velocidad d / T | — | — |
+| Incertidumbre | √(e_v² + e_f²), e_v = `error_velocidad_rel`, e_f = (σf medio / f medio) / √(T / ventana de cadencia) | 1 % | I |
+| Confianza | geometría y confianza GN1 del tramo; en el resumen solo ALTA (salvo `incluir_reducida`) | `false` | I |
+| Plausibilidad | a GALOPE con v ≥ `rango_v_min_m_s`, L fuera de [`rango_min_m`, `rango_max_m`] → FUERA_DE_RANGO («revisar la sincronía o la cadencia»), fuera del resumen | 12,57 m/s; 5,3–9,2 m | E (filtro de Morrice-West 2020) |
+| Contraste STRIDE_V2 | si las zancadas marcadas por la IMU en los trabajos cubren ≥ `cobertura_marcas_min` del tramo: n_marcas = Σ solape/duración, L_marcas = d / n_marcas y diferencia con L (los dos contadores deben coincidir) | 0,9 | I |
+
+**Ejemplo (a mano y en `tests/test_stride_segments.cpp`).** 60 s en recta a 15 m/s con cadencia 2,0 Hz (σf 0,02 Hz) y
+ventanas cada 2 s en t = 2…58 s: el primer corte llega en t = 16 s (d = 210 m ≥ 200), así que salen 4 tramos de 14 s y
+210 m; n = 2,0 × 14 = 28 zancadas → **L = 7,50 m**, cadencia 2,0 Hz, 15 m/s. e_f = (0,02 / 2,0) / √(14 / 6) = 0,00655 →
+incertidumbre √(0,01² + 0,00655²) = 1,20 % (± 0,090 m). Con la cadencia en rampa 1,9 → 2,1 Hz el primer tramo da
+n = 1,925 × 14 = 26,95 → L = 7,792 m. Con marcas de la IMU de 0,52 s, n_marcas = 14 / 0,52 = 26,92 → L_marcas = 7,80 m y
+contraste −3,85 %. Si a 15 m/s la cadencia fuese 1,5 Hz, L = 10 m > 9,2 m → FUERA_DE_RANGO.
+
+Todo es **INFO** sin calibrar: no cambia el estado del caballo ni es un indicador de lesión. Probado solo con datos
+sintéticos; **NO VERIFICADO** con caballos reales. Falta: calibrar con fotocélulas cada 200 m y vídeo ≥ 120 fps,
+tendencia propia de la longitud a velocidad estandarizada en la historia y mostrarla en las apps.
+
 ## Pendiente del recorrido PD1 (motor 2.0.0-dev48, pendiente 1.0.0, training 1.12.0, KB-1 1.39.0)
 En cuesta, a igual velocidad, la FC es más alta (≈ 4–6 lpm por cada 1 % desde el canter: JRA, Haneda 2014, sobre la cinta
 de Hiraga 1995 con 5 PSI de 2 años [E, OFICIAL, sin revisión por pares]; Hiraga 1995 [E-r]: la FC sube lineal con la

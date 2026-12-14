@@ -86,6 +86,14 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":false}", nullptr, &out) == 0);
   CHECK(json::parse(out, &v) && v["calidad_velocidad"]["presente"].boolean(true) == false); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":{\"radio_max_m\":5}}", nullptr, &out) == 5); avo_eq_free(out);
+  // ZT1 (KB 1.50.0): opción zancada_tramos (objeto o booleano; fuera de rango = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":{\"distancia_min_m\":150,\"incluir_reducida\":true}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["zancada_tramos"]["parametros"]["distancia_min_m"].num() == 150 &&
+        v["zancada_tramos"]["parametros"]["incluir_reducida"].boolean(false)); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["zancada_tramos"]["presente"].boolean(true) == false && v["zancada_tramos"]["motivo"].str() == "desactivado"); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":{\"distancia_min_m\":50}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":{\"rango_min_m\":9,\"rango_max_m\":8}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":7}", nullptr, &out) == 5); avo_eq_free(out);
   // PD1 (KB 1.39.0): opción pendiente (objeto o booleano; fuera de rango o llano > ondulado = error)
   CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":{\"llano_pct\":1.5,\"solo_fix\":false}}", nullptr, &out) == 0);
