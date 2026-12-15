@@ -532,6 +532,33 @@ llevada a 15 °C = 11,00 m/s. FC del canter a 8 m/s = 150 + 0,8·(T − 15) (una
 Jinetes ANA (54–56 kg) y BEA (58–60 kg), v600 = 16 − 0,05·(kg − 54): b = −0,05 m/s por kg; ANA − BEA = 0,20 m/s, EE
 0,0408, gl 4, IC 0,087–0,313. El estado del caballo es el mismo con el bloque activado y desactivado.
 
+## 5 vicies. Error típico propio del peso PE4 (TRAINING 1.23.0, motor 2.0.0-dev63)
+`estado.peso.error_tipico` (`src/training/body_weight.cpp`). Los cortes de PE2 (2 % y 4 %) son [I] y no hay error típico
+publicado del peso matinal en PSI ni árabes [NV]; el contenido digestivo (agua, heno, heces) mueve el peso varios puntos
+(ayuno de 24 h ≈ −3,5 % en ponis, revisión de Duren, KER [E-r/I-raza]). PE4 mide **el ruido propio** de la rutina de
+pesaje de este caballo y dice si el aviso del 2 % queda dentro de él. INFO, **sin calibrar**: nunca cambia el grado de
+PE2 ni el estado del caballo.
+
+| Elemento | Fórmula / criterio | Defecto (opción `peso_corporal`) | Etiqueta |
+|---|---|---|---|
+| Pares | pesajes VÁLIDOS (PE1 y PE3 ya aplicados) consecutivos separados 1–`te_max_dias_par` días, el primero dentro de los últimos `te_dias_ventana` días | 2 d, 60 d | I |
+| Mínimo | `te_min_pares` | 6 | I |
+| Error típico | TE = DE(d_i)/√2, d_i = kg₂ − kg₁ (DE con n − 1: quita la deriva media de crecimiento o estación) | — | E (Hopkins 2000) |
+| TE % | 100·TE / media de los pares (media de (kg₁ + kg₂)/2) | — | — |
+| Cambio mínimo detectable | CMD = z·√2·TE %, z = 1,96 (95 %) | 1,96 | E (estadística) |
+| Aviso dentro del ruido | `aviso_pct` de PE2 < CMD → marca INFO PE4 | 2 % | I |
+
+Desactivar con `peso_corporal.error_tipico: false`.
+
+**Ejemplo (prueba `peso.pe4_typical_error_hand_values`).** Pesajes 500, 502, 498, 500, 501, 500, 499 y 501 kg en 8
+mañanas seguidas → 7 pares con d = {+2, −4, +2, +1, −1, −1, +2}: media 1/7, DE = √(30,857/6) = 2,268 kg, **TE = 1,604 kg**
+= 0,321 % de 500,07 kg, **CMD = 1,96·√2·0,321 = 0,889 %** < 2 % → el aviso de PE2 se puede leer. Con una rutina ruidosa
+(500, 512, 490, 510, 492, 508, 491, 509) TE = 13,57 kg = 2,71 % y CMD = 7,51 % > 2 % → INFO «el aviso queda dentro del
+ruido propio»; el grado de PE2 y el estado no cambian.
+
+Falta: ≥ 14 mañanas de pesaje en ayunas a la misma hora con la báscula de la cuadra (PROTOTIPO) para fijar el TE real y
+decidir con el usuario si los cortes de PE2 pasan a múltiplos del CMD propio. **NO VERIFICADO** con caballos reales.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

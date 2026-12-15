@@ -128,6 +128,49 @@ struct WeightGrowth: Equatable {
     }
 }
 
+/// PE4 (motor 2.0.0-dev63, TRAINING 1.23.0, KB-1 1.51.0): error típico propio del peso con pares de pesajes válidos
+/// consecutivos (≤ 2 días, últimos 60 días, ≥ 6 pares): TE = DE de las diferencias / √2 (Hopkins 2000) y cambio mínimo
+/// detectable al 95 % (1,96·√2·TE). Si el aviso del 2 % queda por debajo, el aviso está dentro del ruido del caballo.
+/// Sin calibrar: no cambia el estado. Ficha: equine-intelligence/docs/algoritmos/12_ENTRENAMIENTO.md, §5 vicies.
+struct WeightTypicalError: Equatable {
+    var present: Bool
+    var evaluated: Bool
+    var reason: String
+    var pairs: Int
+    var teKg: Double?
+    var tePct: Double?
+    var mdcPct: Double?
+    var warnPct: Double?
+    /// true: el aviso de PE2 queda dentro del ruido propio; nil sin evaluar.
+    var warnInNoise: Bool?
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        present = o != nil
+        evaluated = J.bool(o, "evaluado")
+        reason = J.str(o, "motivo")
+        pairs = J.int(J.num(o, "pares") ?? 0)
+        teKg = KbText.finite(J.num(o, "te_kg"))
+        tePct = KbText.finite(J.num(o, "te_pct"))
+        mdcPct = KbText.finite(J.num(o, "cambio_minimo_detectable_pct"))
+        warnPct = KbText.finite(J.num(o, "aviso_pct"))
+        warnInNoise = (o?["aviso_dentro_del_ruido"] as? Bool)
+    }
+
+    /// «±0,3 % (1,6 kg)» o «sin datos».
+    var valueText: String {
+        guard evaluated, let p = tePct else { return KbText.noData }
+        return "±" + AvoFormat.f(p, 1) + " %" + (teKg.map { " (" + AvoFormat.f($0, 1) + " kg)" } ?? "")
+    }
+
+    /// «Cambio real desde 0,9 % · 7 pares» o el motivo.
+    var captionText: String {
+        guard evaluated, let m = mdcPct else { return reason.isEmpty ? "Faltan pesajes seguidos" : KbText.sentence(reason) }
+        let base = "Cambio real desde " + AvoFormat.f(m, 1) + " % · \(pairs) pares"
+        return warnInNoise == true ? base + " · el aviso del " + AvoFormat.f(warnPct ?? 2, 0) + " % queda dentro de la variación" : base
+    }
+}
+
 struct TrainingBodyWeight: Equatable {
     var present: Bool
     var available: Bool
@@ -153,6 +196,7 @@ struct TrainingBodyWeight: Equatable {
     var marks: [WeightMark]
     var notes: [String]
     var growth: WeightGrowth
+    var typicalError: WeightTypicalError
 
     init(_ o: [String: Any]?) {
         typealias J = EngineJSON
@@ -190,6 +234,7 @@ struct TrainingBodyWeight: Equatable {
         }
         notes = J.arr(o, "notas").compactMap { $0 as? String }
         growth = WeightGrowth(J.obj(o, "crecimiento"))
+        typicalError = WeightTypicalError(J.obj(o, "error_tipico"))
     }
 
     /// «488 kg» o «sin datos».

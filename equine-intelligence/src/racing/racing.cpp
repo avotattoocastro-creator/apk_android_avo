@@ -362,6 +362,11 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       }
     }
 
+    // SAT1 (KB 1.51.0): límite de saturación por eje en LSB (antes 0,98·8 g; ahora el parámetro, 7,9 g por defecto)
+    const double sat_lsb = r.scale == "BNO085" ? c.sat_axis_g * r.g_lsb : 32700;
+    r.sat1.basis = r.scale == "BNO085" ? "EJE_G" : "LIMITE_INT16";
+    r.sat1.threshold_lsb = sat_lsb;
+    if (r.scale == "BNO085") r.sat1.threshold_g = c.sat_axis_g;
     // VeDBA and turns
     double vsum = 0, vdt = 0, gsum[3] = {0, 0, 0}, gdt[3] = {0, 0, 0};
     for (size_t k = 0; k < pieces.size(); k++) {
@@ -370,7 +375,7 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       double dt = 1.0 / P.fs;
       r.imu_seconds += P.dyn.size() * dt;
       for (size_t i = 0; i < P.dyn.size(); i++) {
-        if (P.amax_lsb[i] >= (r.scale == "BNO085" ? 0.98 * 8 * r.g_lsb : 32700)) r.saturated_samples++;
+        if (P.amax_lsb[i] >= sat_lsb) r.saturated_samples++;
         if (!moving(P, i, vlp)) continue;
         vsum += P.vedba[i] * dt; vdt += dt;
         int gs = gait_slot(P.gait[i]);
@@ -399,6 +404,17 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       while (i < n) {
         if (P.gait[i] != Gait::CANTER_GALLOP) { i++; continue; }
         size_t j = i; while (j < n && P.gait[j] == Gait::CANTER_GALLOP) j++;
+        // SAT1: fracción de muestras saturadas en este tramo de galope seguido
+        bool run_clipped = false;
+        {
+          uint32_t ns = 0;
+          for (size_t q = i; q < j; q++) if (P.amax_lsb[q] >= sat_lsb) ns++;
+          double pct = 100.0 * ns / (double)(j - i);
+          r.sat1.evaluated = true; r.sat1.runs++;
+          r.sat1.gallop_samples += (uint32_t)(j - i); r.sat1.gallop_saturated += ns;
+          if (!(r.sat1.max_run_pct >= pct)) r.sat1.max_run_pct = pct;
+          if (c.sat1 && pct > c.sat_gallop_max_pct) { run_clipped = true; r.sat1.runs_invalid++; }
+        }
         if (j - i >= (size_t)(3 * P.fs)) {
           std::vector<double> seg(P.av.begin() + i, P.av.begin() + j);
           dsp::Fundamental f0 = dsp::fundamental(seg, P.fs, c.breed.sf_min * 0.8, c.breed.sf_max * 1.1, 0.25);
@@ -452,6 +468,8 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
               }
               if (!std::isnan(s.length_m) && (s.length_m < c.breed.sl_min || s.length_m > c.breed.sl_max)) s.length_m = kNaN;
               s.in_curve = std::fabs(s.yaw_deg_s) >= c.turn_min_deg_s;
+              s.peak_clipped = run_clipped;
+              if (run_clipped) r.sat1.strides_clipped++;
               r.strides.push_back(s);
             }
           }
@@ -460,6 +478,14 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       }
     }
     std::sort(r.strides.begin(), r.strides.end(), [](const Stride& a, const Stride& b) { return a.t0 < b.t0; });
+    if (r.sat1.gallop_samples) r.sat1.gallop_pct = 100.0 * r.sat1.gallop_saturated / (double)r.sat1.gallop_samples;
+    r.sat1.peaks_valid = r.sat1.runs_invalid == 0;
+    if (r.sat1.runs_invalid) {
+      char b[220];
+      snprintf(b, sizeof(b), "SAT1: %d de %d tramos de galope con más del %.2f %% de muestras saturadas (peor %.2f %%): picos de %d zancadas no fiables (sin calibrar)",
+               r.sat1.runs_invalid, r.sat1.runs, c.sat_gallop_max_pct, r.sat1.max_run_pct, r.sat1.strides_clipped);
+      r.warnings.push_back(b);
+    }
 
     // ================================================================ C. lead (experimental)
     double sign = 0;
@@ -525,12 +551,12 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
     // ================================================================ E. girth events (experimental)
     {
       std::vector<double> peaks;
-      for (const auto& s : r.strides) if (!std::isnan(s.vert_peak_g)) peaks.push_back(s.vert_peak_g);
+      for (const auto& s : r.strides) if (!std::isnan(s.vert_peak_g) && !s.peak_clipped) peaks.push_back(s.vert_peak_g);   // SAT1
       if (peaks.size() >= 20) {
         double med = dsp::median(peaks), mad = dsp::mad(peaks);
         double thr = std::max(c.event_min_g, med + c.event_k * 1.4826 * std::max(mad, 0.02));
         for (const auto& s : r.strides)
-          if (s.vert_peak_g > thr) {
+          if (!s.peak_clipped && s.vert_peak_g > thr) {
             RacingEvent e; e.type = "IMPACTO_ATIPICO"; e.t = s.t0; e.value = s.vert_peak_g;
             char b[120]; snprintf(b, sizeof(b), "pico vertical %.2f g (habitual %.2f g)", s.vert_peak_g, med); e.detail = b;
             r.events.push_back(e);
@@ -559,7 +585,7 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
       }
       // saturation episodes
       for (const auto& P : pieces) {
-        double sat = r.scale == "BNO085" ? 0.98 * 8 * r.g_lsb : 32700, last = -1e9;
+        double sat = r.sat1.threshold_lsb, last = -1e9;
         for (size_t i = 0; i < P.amax_lsb.size(); i++)
           if (P.amax_lsb[i] >= sat && !std::isnan(P.tg[i]) && P.tg[i] - last > 0.5) {
             RacingEvent e; e.type = "SATURACION"; e.t = P.tg[i]; e.value = P.amax_lsb[i] / r.g_lsb; e.detail = "aceleración fuera de rango (±8 g)";
@@ -830,10 +856,22 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
     << ",\"vedba_por_aire_g\":{\"PASO\":" << num(r.vedba_gait[0]) << ",\"TROTE\":" << num(r.vedba_gait[1]) << ",\"GALOPE\":" << num(r.vedba_gait[2]) << "}"
     << ",\"giros\":"; turns(o, r.turns_total);
   o << ",\"giros_por_aire\":{\"PASO\":"; turns(o, r.turns_gait[0]); o << ",\"TROTE\":"; turns(o, r.turns_gait[1]); o << ",\"GALOPE\":"; turns(o, r.turns_gait[2]);
-  o << "},\"muestras_saturadas\":" << r.saturated_samples << ",\"fuente\":\"IMU_HORSE_FRAME_V1\"}";
+  o << "},\"muestras_saturadas\":" << r.saturated_samples;
+  {
+    const GallopSaturation& S = r.sat1;
+    o << ",\"saturacion_galope\":{\"regla\":\"SAT1\",\"activa\":" << (c.sat1 ? "true" : "false") << ",\"evaluada\":" << (S.evaluated ? "true" : "false")
+      << ",\"validado\":false,\"nivel\":\"INFO\",\"base\":" << q(S.basis) << ",\"umbral_g\":" << num(S.threshold_g) << ",\"umbral_lsb\":" << num(S.threshold_lsb)
+      << ",\"limite_tramo_pct\":" << num(c.sat_gallop_max_pct) << ",\"muestras_galope\":" << S.gallop_samples << ",\"saturadas_galope\":" << S.gallop_saturated
+      << ",\"saturadas_galope_pct\":" << num(S.gallop_pct) << ",\"peor_tramo_pct\":" << num(S.max_run_pct) << ",\"tramos_galope\":" << S.runs
+      << ",\"tramos_no_fiables\":" << S.runs_invalid << ",\"zancadas_pico_no_fiable\":" << S.strides_clipped
+      << ",\"picos_galope_fiables\":" << (S.evaluated ? (S.peaks_valid ? "true" : "false") : "null")
+      << ",\"etiquetas\":{\"fondo_escala_8g\":\"E\",\"umbral_g\":\"I\",\"limite_tramo_pct\":\"I\"}"
+      << ",\"nota\":\"sin calibrar: marca los picos recortados por el rango del sensor; no es un indicador del caballo\"}";
+  }
+  o << ",\"fuente\":\"IMU_HORSE_FRAME_V1\"}";
   // strides summary + list
   std::vector<double> f, l, vd, vp;
-  for (const auto& s : r.strides) { f.push_back(s.freq_hz); l.push_back(s.length_m); vd.push_back(s.vert_disp_m); vp.push_back(s.vert_peak_g); }
+  for (const auto& s : r.strides) { f.push_back(s.freq_hz); l.push_back(s.length_m); vd.push_back(s.vert_disp_m); if (!s.peak_clipped) vp.push_back(s.vert_peak_g); }
   o << ",\"zancadas\":{\"algoritmo\":\"STRIDE_V2\",\"n\":" << r.strides.size() << ",\"frecuencia_mediana_hz\":" << num(median_of(f))
     << ",\"longitud_mediana_m\":" << num(median_of(l)) << ",\"desplazamiento_vertical_mediano_m\":" << num(median_of(vd))
     << ",\"pico_vertical_mediano_g\":" << num(median_of(vp)) << ",\"lista\":[";
@@ -841,7 +879,8 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
     const Stride& s = r.strides[i];
     o << (i ? "," : "") << "{\"t0\":" << num(s.t0) << ",\"t1\":" << num(s.t1) << ",\"f_hz\":" << num(s.freq_hz) << ",\"v\":" << num(s.speed) << ",\"l_m\":" << num(s.length_m)
       << ",\"pico_v_g\":" << num(s.vert_peak_g) << ",\"desp_v_m\":" << num(s.vert_disp_m) << ",\"vedba_g\":" << num(s.vedba_g) << ",\"rasgo_lateral\":" << num(s.lat_feature)
-      << ",\"giro_deg_s\":" << num(s.yaw_deg_s) << ",\"mano\":\"" << (s.lead > 0 ? "IZQUIERDA" : s.lead < 0 ? "DERECHA" : "INDETERMINADA") << "\",\"curva\":" << (s.in_curve ? "true" : "false") << "}";
+      << ",\"giro_deg_s\":" << num(s.yaw_deg_s) << ",\"mano\":\"" << (s.lead > 0 ? "IZQUIERDA" : s.lead < 0 ? "DERECHA" : "INDETERMINADA") << "\",\"curva\":" << (s.in_curve ? "true" : "false")
+      << ",\"pico_recortado\":" << (s.peak_clipped ? "true" : "false") << "}";
   }
   o << "]}";
   o << ",\"mano\":{\"algoritmo\":\"LEAD_V1\",\"experimental\":true,\"calibracion\":" << q(r.lead_calibration) << ",\"signo\":" << num(r.lead_sign_used) << ",\"acuerdo_curvas\":" << num(r.lead_agreement)

@@ -27,7 +27,7 @@
 
 namespace avoeq {
 
-static const char* const RACING_VERSION = "1.2.0";   // 1.2.0: STRIDE_V2, zancada por distancia RTK entre marcas de la IMU
+static const char* const RACING_VERSION = "1.3.0";   // 1.2.0: STRIDE_V2, zancada por distancia RTK entre marcas de la IMU; 1.3.0: SAT1 (saturación en galope)
 // antes:   // 1.1.0: GN1, geometría y confianza del último 200 m de cada trabajo (KB 1.38.0)
 
 struct BreedProfile {
@@ -84,6 +84,14 @@ struct RacingConfig {
   double ml1_dir_min_deg = 180.0;    // grados mínimos girados en galope (media vuelta) para deducirlo [I]
   double event_k = 6.0;              // eventos: pico por encima de mediana + k·MAD de los picos de zancada
   double event_min_g = 1.5;          // y por encima de este valor absoluto (g)
+  // SAT1 (KB 1.51.0, motor 2.0.0-dev63): saturación de la cincha en GALOPE. Una muestra está saturada si algún eje BRUTO
+  // (con la gravedad) llega a |a| ≥ 7,9 g (BNO085 ±8 g, hoja de datos BNO080 [E]; 7,9 g = 98,75 % del fondo [I]); sin
+  // escala BNO085, el límite de int16. Si en un tramo de galope seguido la fracción saturada supera el 0,1 % [I], los
+  // PICOS de sus zancadas (pico vertical) no son fiables: salen marcados, fuera de la mediana y de los impactos atípicos.
+  // SIN CALIBRAR: no se sabe con qué frecuencia el tronco de un PSI al galope de carrera llega a 8 g [NV].
+  bool sat1 = true;                  // opción «sat1»
+  double sat_axis_g = 7.9;           // |a| por eje (g) [I] (fondo de escala ±8 g [E])
+  double sat_gallop_max_pct = 0.1;   // % de muestras saturadas en un tramo de galope por encima del cual sus picos no valen [I]
   double walk_speed = 2.2;           // m/s: recuperación = hasta volver al paso (por debajo de esto)…
   double recovery_hold_s = 5.0;      // …y mantenerlo este tiempo
   double warmup_min_s = 600.0;       // aviso si el calentamiento antes del primer trabajo rápido es más corto
@@ -108,6 +116,20 @@ struct Stride {
   double yaw_deg_s = NAN;            // giro medio sobre la vertical (+ izquierda)
   int lead = 0;                      // +1 izquierda, -1 derecha, 0 indeterminada
   bool in_curve = false;
+  bool peak_clipped = false;         // SAT1: el tramo de galope de la zancada supera el 0,1 % de muestras saturadas
+};
+
+// SAT1 (KB 1.51.0): saturación de la cincha por tramos de galope seguidos (aire GALOPE de la IMU).
+struct GallopSaturation {
+  bool evaluated = false;            // hay cincha con muestras de galope
+  std::string basis;                 // EJE_G (BNO085) | LIMITE_INT16 (escala estimada)
+  double threshold_g = NAN, threshold_lsb = NAN;
+  uint32_t gallop_samples = 0, gallop_saturated = 0;
+  double gallop_pct = NAN;           // % de muestras de galope saturadas (sesión)
+  double max_run_pct = NAN;          // % del peor tramo
+  int runs = 0, runs_invalid = 0;    // tramos de galope y tramos con picos no fiables
+  int strides_clipped = 0;           // zancadas con el pico marcado
+  bool peaks_valid = true;           // false si algún tramo supera el límite
 };
 
 struct TurnStats { double left_s = 0, right_s = 0, left_deg = 0, right_deg = 0; };
@@ -189,6 +211,7 @@ struct RacingResult {
   double vedba_gait[3] = {NAN, NAN, NAN};             // PASO, TROTE, GALOPE
   TurnStats turns_total, turns_gait[3];
   uint32_t saturated_samples = 0;
+  GallopSaturation sat1;             // SAT1 (KB 1.51.0)
   // B/C. zancadas y mano
   std::vector<Stride> strides;
   std::string lead_calibration;      // CURVAS | OPCION | SIN_CALIBRAR

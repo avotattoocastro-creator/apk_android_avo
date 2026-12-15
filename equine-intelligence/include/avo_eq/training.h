@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.22.0";  // 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.23.0";  // 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -134,6 +134,16 @@ struct TrainingConfig {
     int growth_min_points = 6;         // SO3: pesajes válidos mínimos para la recta [I]
     int growth_min_span_days = 21;     // SO3: el ajuste debe abarcar ≥ 21 d [I]
     int growth_max_extrap_days = 21;   // SO3: no se extrapola más de 21 d desde el último pesaje del ajuste [I]
+    // PE4 (TRAINING 1.23.0, KB 1.51.0): ERROR TÍPICO PROPIO del peso (Hopkins 2000 [E]: TE = DE de las diferencias entre
+    // dos medidas / √2) con pares de pesajes VÁLIDOS consecutivos separados ≤ 2 d dentro de los últimos 60 d (≥ 6 pares),
+    // y cambio mínimo detectable al 95 % (CMD = 1,96·√2·TE). Si el aviso de PE2 (2 %) queda por debajo del CMD propio, se
+    // informa de que el aviso está dentro del ruido del caballo. No hay error típico publicado del peso matinal en PSI ni
+    // árabes [NV]: todo [I] y SIN CALIBRAR; nunca cambia el grado de PE2 ni el estado del caballo.
+    bool te_enabled = true;
+    int te_window_days = 60;           // PE4: pesajes de los últimos 60 d [I]
+    int te_max_pair_gap_days = 2;      // PE4: pares de pesajes válidos consecutivos separados ≤ 2 d [I]
+    int te_min_pairs = 6;              // PE4: pares mínimos [I]
+    double te_z = 1.96;                // PE4: CMD al 95 % (z normal) [E: estadística]
     std::vector<Weighing> weighings;   // opción «pesajes»
     std::vector<Transport> transports; // opción «transportes» (y «transporte.horas» de la ficha de campo)
   } bw;
@@ -671,6 +681,16 @@ struct WeightGrowth {
   std::string direction;               // BAJA | SUBE | ""
   int run = 0; long run_from = -1;
 };
+// PE4 (KB 1.51.0): error típico propio del peso corporal.
+struct WeightTypicalError {
+  bool evaluated = false;
+  std::string reason;
+  int pairs = 0;
+  long from = -1, to = -1;             // primer y último día de los pares usados
+  double mean_kg = NAN, mean_diff_kg = NAN, sd_diff_kg = NAN;
+  double te_kg = NAN, te_pct = NAN, mdc_pct = NAN;
+  int warn_in_noise = -1;              // 1: aviso_pct < CMD; 0: no; -1: sin evaluar
+};
 struct BodyWeightStatus {
   bool available = false;
   std::string reason;
@@ -683,6 +703,7 @@ struct BodyWeightStatus {
   long run_from = -1;
   bool so1 = false;                    // SO1: A9 (pérdida de forma) y bajada de peso persistente (PE2 o SO3) coinciden
   WeightGrowth growth;                 // SO3
+  WeightTypicalError te;               // PE4
   int valid = 0, excluded = 0;
   std::vector<WeightPoint> series;
   std::vector<WeightTransport> transports;

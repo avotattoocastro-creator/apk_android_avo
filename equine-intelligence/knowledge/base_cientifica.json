@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.50.0",
-  "fecha": "2026-12-14",
+  "version": "1.51.0",
+  "fecha": "2026-12-15",
   "razas": [
     "PSI",
     "ARABE"
@@ -262,6 +262,11 @@
       "fecha": "2026-12-14",
       "titulo": "Motor nocturno 14/12: longitud de zancada por tramos de ≥ 200 m (ZT1, completa GN1)",
       "archivo": "estudios/2026-12-14_motor_zancada_tramos_zt1.md"
+    },
+    {
+      "fecha": "2026-12-15",
+      "titulo": "Motor nocturno 15/12: saturación de la cincha en galope (SAT1) y error típico propio del peso (PE4)",
+      "archivo": "estudios/2026-12-15_motor_saturacion_sat1_peso_pe4.md"
     }
   ],
   "fuentes": [
@@ -4572,6 +4577,30 @@
       "raza_fuente": "PSI",
       "verificado_fecha": "2026-12-07",
       "nota": "632.540 pesos de carrera JRA 2002–2014: ≈ 30 kg de ganancia en la vida deportiva, sobre todo hasta los 5 años; variación estacional (machos y castrados más pesados en otoño–invierno y más ligeros en verano); amplitud [NV]; el texto del editor no se abrió desde la nube"
+    },
+    {
+      "id": "HILLCREST_BNO080_DATASHEET",
+      "cita": "Hillcrest Laboratories 2017, BNO080 Data Sheet, documento 1000-3927 rev 1.3",
+      "doi": null,
+      "url": "https://cdn.sparkfun.com/assets/b/e/e/7/4/BNO080.pdf",
+      "acceso": "OFICIAL",
+      "pais": "EE. UU.",
+      "idioma": "en",
+      "raza_fuente": "no aplica",
+      "verificado_fecha": "2026-12-15",
+      "nota": "§1, p. 6: acelerómetro triaxial de 12 bits con rango ±8 g y giróscopo de ±2000 °/s; la hoja propia del BNO085 de CEVA no se abrió (mismo documento base) [NV]; copia del distribuidor, no del fabricante"
+    },
+    {
+      "id": "DUREN_KER_INTESTINO_EJERCICIO",
+      "cita": "Duren SE, The Gut During Exercise, en Pagan JD (ed.) Advances in Equine Nutrition I, KER, pp. 149–160",
+      "doi": null,
+      "url": "https://ker.com/wp-content/uploads/The-Gut-During-Exercise.pdf",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "EE. UU.",
+      "idioma": "en",
+      "raza_fuente": "ponis y caballos (revisión)",
+      "verificado_fecha": "2026-12-15",
+      "nota": "revisión: un ayuno parcial de 24 h baja el peso ≈ 3,5 % en ponis entrenados (cita Duren 1990 [NV]); ≈ 10 kg de agua por kg de heno (cita Meyer 1987); el contenido digestivo mueve el peso varios puntos: pesar siempre a la misma hora y antes del pienso y del agua"
     }
   ],
   "parametros": [
@@ -4767,7 +4796,8 @@
       ],
       "estado": "PROPUESTA",
       "nota": "no hay picos de aceleración del tronco publicados a ≥ 12 m/s; afecta al firmware, no al motor",
-      "nota_1_29_0": "auditoría 23/11: Bosch 2018 en texto completo: EquiMoves fusiona ±16 g y ±400 g; validación solo a paso y trote en warmblood [E] [I-raza]"
+      "nota_1_29_0": "auditoría 23/11: Bosch 2018 en texto completo: EquiMoves fusiona ±16 g y ±400 g; validación solo a paso y trote en warmblood [E] [I-raza]",
+      "nota_1_51_0": "15/12: hoja de datos BNO080 (rev 1.3) leída: ±8 g [E]; SAT1 en el motor (7,9 g, 0,1 % por tramo de galope) [I]; sigue sin publicarse el pico del tronco de PSI al galope en g"
     },
     {
       "id": "ecg_prematuro",
@@ -6705,7 +6735,7 @@
         "WARREN_WHELEN_2002"
       ],
       "estado": "IMPLEMENTADO",
-      "nota": "sustituye la interpretación del 2 % instantáneo de SO1; error típico propio del peso pendiente",
+      "nota": "sustituye la interpretación del 2 % instantáneo de SO1; error típico propio del peso en PE4 (KB 1.51.0)",
       "implementacion": "motor 2.0.0-dev43 (KB 1.35.0, training 1.8.0): estado.peso en la historia. PE1 solo pesajes MATINAL_AYUNAS (opción «pesajes» o pesos.caballo_momento de la ficha) y fuera de los que quedan < 12 h después de un trabajo rápido o una carrera (hora supuesta del pesaje 06:00 UTC y de la sesión 12:00 UTC si no la traen); PE2 desvío frente a la mediana de los pesajes válidos de los 7 d anteriores (≥ 3), persistente ≥ 3 mañanas seguidas (separadas ≤ 3 d): grado AVISO ≥ 2 %, ALTO ≥ 4 % en las tres; PE3 gracia de 3 d tras un transporte (opción «transportes» o transporte.horas de la ficha) con pérdida esperada 0,5 %/h (Oikawa & Maeda 2011) y la observada; todo SIN CALIBRAR: marcas INFO/AVISO informativas, nunca cambia el estado",
       "falta": "error típico propio del peso en báscula (≥ 14 mañanas sin trabajo rápido) para sustituir los cortes de 2 % y 4 %; la ficha de campo de las apps aún no pide el momento del pesaje ni las horas de transporte; zona horaria real del pesaje",
       "nota_1_35_0": "auditoría 29/11: Coleman 2002 confirmado en el repositorio de U. Kentucky; Warren & Whelen 2002 es chuckwagon (5 días), no carrera en llano [E-r/I-raza]",
@@ -7115,6 +7145,35 @@
       "nota": "KB 1.50.0 (estudio 2026-12-14, completa GN1 del 20/11 17:09); INFO sin calibrar, nunca cambia el estado del caballo; no es un indicador de lesión",
       "implementacion": "motor 2.0.0-dev62: src/gnss/stride_segments.cpp → bloque zancada_tramos del análisis (tramos con distancia, zancadas, longitud, incertidumbre, cadencia, velocidad, geometría y confianza GN1, plausibilidad; resumen por aire con mediana y diferencia frente a la mediana por ventanas); opción zancada_tramos",
       "falta": "calibrar los 200 m y el 1 % con fotocélulas cada 200 m y vídeo ≥ 120 fps (contar zancadas) en recta con la espalda RTK y la cincha del PROTOTIPO; tendencia propia de la longitud a velocidad estandarizada en la historia; mostrar en las apps; velocidad solo-IMU como relleno de cortes"
+    },
+    {
+      "id": "CINCHA_SATURACION_SAT1",
+      "umbral": "SAT1 muestra saturada si algún eje BRUTO de la cincha llega a |a| ≥ 7,9 g (BNO085 ±8 g; sin escala BNO085, límite de int16); por tramo de galope seguido (aire GALOPE de la IMU), si las muestras saturadas superan el 0,1 %, los picos verticales de sus zancadas no son fiables: salen marcados (pico_recortado), fuera de la mediana del pico y de los impactos atípicos",
+      "evidencia": "E (fondo de escala ±8 g, hoja de datos BNO080) / I (7,9 g y 0,1 %)",
+      "fuentes": [
+        "HILLCREST_BNO080_DATASHEET",
+        "PARKES_2019_ANIMALS",
+        "FERCHER_2024_SENSORS",
+        "SCHMUTZ_2020_IMU_VELOCIDAD"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.51.0 (estudio 2026-12-15, cierra el pendiente del contador de saturación del 20/11 16:10); no hay picos del tronco al galope de PSI publicados en g ni informes de saturación a ±8 g [NV]; Parkes 2019 usó ±20 g en el sacro de PSI al galope (indicio indirecto); INFO sin calibrar, no es un indicador del caballo",
+      "implementacion": "motor 2.0.0-dev63 (trabajo_pista 1.3.0): src/racing/racing.cpp → trabajo_pista.cincha.saturacion_galope (umbral, muestras y % saturadas en galope, peor tramo, tramos no fiables, zancadas con pico no fiable, picos_galope_fiables) y pico_recortado por zancada; opción sat1 {activa, umbral_g, limite_tramo_pct}; muestras_saturadas usa ahora 7,9 g (antes 0,98·8 = 7,84 g)",
+      "falta": "medir en campo con la cincha del PROTOTIPO el % de muestras ≥ 7,9 g a galope rápido (≥ 15 m/s) en recta y curva; si no es despreciable, subir la BETA a ±16 g (LSM6DSV16X) y calibrar el 0,1 %; mostrar en las apps; llevar la fracción a la historia"
+    },
+    {
+      "id": "PESO_ERROR_TIPICO_PE4",
+      "umbral": "PE4 error típico propio del peso: TE = DE de las diferencias entre pares de pesajes VÁLIDOS consecutivos separados ≤ 2 d en los últimos 60 d / √2 (≥ 6 pares); TE % sobre la media de los pares; cambio mínimo detectable CMD = 1,96·√2·TE %; si el aviso de PE2 (2 %) < CMD, INFO «el aviso queda dentro del ruido propio»",
+      "evidencia": "E (método del error típico, Hopkins 2000) / I (ventana de 60 d, pares ≤ 2 d, mínimo 6 pares; sin error típico publicado del peso matinal en PSI ni árabes [NV])",
+      "fuentes": [
+        "HOPKINS_2000",
+        "DUREN_KER_INTESTINO_EJERCICIO",
+        "TAKAHASHI_2017_PESO_ESTACIONAL"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.51.0 (estudio 2026-12-15, cierra «falta el error típico propio del peso» de PE1–PE3); la DE de las diferencias quita la deriva media (crecimiento, estación); INFO sin calibrar, nunca cambia el grado de PE2 ni el estado; no es un diagnóstico",
+      "implementacion": "motor 2.0.0-dev63 (training 1.23.0): src/training/body_weight.cpp → estado.peso.error_tipico (pares, desde, hasta, media, DE, te_kg, te_pct, cambio_minimo_detectable_pct, aviso_dentro_del_ruido) y marca PE4; opciones peso_corporal.error_tipico, te_dias_ventana, te_max_dias_par, te_min_pares",
+      "falta": "≥ 14 mañanas seguidas de pesaje en ayunas a la misma hora con la báscula de la cuadra (PROTOTIPO: ficha de campo del iPad) para fijar el TE real; decidir con él si los cortes de 2 % y 4 % de PE2 pasan a múltiplos del CMD propio; mostrar en Android y Windows"
     }
   ],
   "pendiente_motor": [
@@ -7127,7 +7186,7 @@
     "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar · capa 3 HECHA (PARCIAL) en 2.0.0-dev59 (KB 1.49.0): explicación por día con evidencia, confianza EX2, proyección de A1/A2 EX1 y guarda de la V200 EX3; falta calibrar y proyectar 60 d",
     "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4",
     "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo",
-    "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10)",
+    "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10) · PARCIAL en 2.0.0-dev63 (KB 1.51.0): SAT1, trabajo_pista.cincha.saturacion_galope con 7,9 g por eje y 0,1 % por tramo de galope; picos de las zancadas del tramo marcados y fuera de la mediana y de los impactos atípicos; falta calibrar con datos de campo y llevarlo a la historia",
     "A1/A2 de Verheyen: el resumen da un umbral CONJUNTO (> 44 km de canter Y > 6 km de galope en 30 d) y galope acumulado protector en añojos; con el texto completo, decidir si A2 por separado se rebaja a INFO o se sustituye por la regla combinada (KB 1.9.0)",
     "A8: añadir la velocidad del último parcial de 200 m (unidad de Wong 2023, HR 1,18 por 0,1 m/s) junto a la de 600 m, y documentar el umbral como diseño (KB 1.9.0); KB 1.14.0: mostrarlo solo junto a su dispersión propia (DE de las comparables), nunca como umbral fijo: el ruido entre carreras es ≈ 0,66 m/s [I] · HECHO en 2.0.0-dev45 (VF3): v del último 200 m del trabajo rápido junto a su mediana y DE propias, sin umbral fijo; A8 sigue con los 600 m",
     "Planificador P7 (estudio 20/11 11:10): ventana de reincorporación de 21 d (prudente 30 d) tras ≥ 60 d sin trabajo rápido, sin dos trabajos rápidos seguidos ni picos de canter; evidencia Carrier 1998 y Choi 2026 solo por resumen; implementar con el planificador (capa 2) · HECHO en 2.0.0-dev35: fase REINCORPORACION_RAPIDO (21 d, 1 rápido/semana, tope 75 % de la mediana anterior [I]); «picos de canter» sin regla propia (A1/A3)",
@@ -7142,7 +7201,7 @@
     "AU1 (estudio 20/11 18:09, KB 1.20.0): no citar fuentes con duplicado_de en reglas nuevas (usar la canónica) ni fuentes con acceso SIN_AUDITAR como base de un cambio de lógica hasta reclasificarlas; prueba futura que lo compruebe al empaquetar la KB [I]",
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
     "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); SO3 PARCIAL en 2.0.0-dev52 (estado.peso.crecimiento: desvío del potro frente a su tendencia propia de crecimiento, sin calibrar); faltan SO2 y calibrar",
-    "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso",
+    "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso · error típico propio del peso HECHO (PARCIAL) en 2.0.0-dev63 (KB 1.51.0): PE4, estado.peso.error_tipico con CMD al 95 % y aviso «dentro del ruido»; falta calibrar con ≥ 14 mañanas",
     "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes · GO2–GO4 HECHOS en 2.0.0-dev53 (KB 1.44.0): estado.going (zancada con el going como covariable, fuente del going y penetración, mejora en firme), sin calibrar",
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso) · coste cardíaco y V150 HECHOS en 2.0.0-dev56 (KB 1.46.0, regla CC1), sin calibrar",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método) · EC1 PARCIAL en 2.0.0-dev58 (KB 1.48.0): fiabilidad de lectura por fase, orden con la recuperación primero (cardio.ectopia.ec1) y tendencia propia de candidatos por 1000 latidos en estado.ectopia (Poisson frente a la línea base propia), INFO sin calibrar; falta calibrar, FA y multiformes",
@@ -7515,6 +7574,11 @@
       "version": "1.50.0",
       "fecha": "2026-12-14",
       "cambio": "ZANCADA_TRAMOS_ZT1 PARCIAL (motor 2.0.0-dev62, zancada_tramos 1.0.0): longitud de zancada promediada por tramos de ≥ 200 m (distancia GNSS / zancadas integradas de la cadencia de la cincha) con incertidumbre, confianza GN1 y filtro de plausibilidad 5,3–9,2 m a ≥ 12,57 m/s (Morrice-West 2020, leído en el manuscrito de autor: el corte de velocidad es 12,57 m/s, no 12,6); parámetro zancada_tramos_zt1; completa GN1"
+    },
+    {
+      "version": "1.51.0",
+      "fecha": "2026-12-15",
+      "cambio": "CINCHA_SATURACION_SAT1 y PESO_ERROR_TIPICO_PE4 PARCIALES (motor 2.0.0-dev63, trabajo_pista 1.3.0, training 1.23.0): saturación de la cincha por tramos de galope (7,9 g por eje, 0,1 % por tramo; picos de las zancadas del tramo no fiables) y error típico propio del peso con pares de pesajes matinales consecutivos y cambio mínimo detectable; fuentes HILLCREST_BNO080_DATASHEET y DUREN_KER_INTESTINO_EJERCICIO"
     }
   ]
 }

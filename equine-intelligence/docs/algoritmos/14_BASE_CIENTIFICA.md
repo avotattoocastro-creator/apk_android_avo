@@ -610,6 +610,15 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
   12,57 m/s (la tabla del estudio 20/11 decía 12,6). INFO sin calibrar; nunca cambia el estado. Estudio
   `2026-12-14_motor_zancada_tramos_zt1.md`.
 
+## 3 vicies. Saturación de la cincha SAT1 y error típico propio del peso PE4 (KB-1 1.51.0, motor 2.0.0-dev63)
+- Regla nueva `CINCHA_SATURACION_SAT1` (PARCIAL): muestra saturada con |a| ≥ 7,9 g por eje bruto [I] (BNO085 ±8 g,
+  hoja de datos BNO080 [E]); si un tramo de galope supera el 0,1 % [I], los picos de sus zancadas no son fiables. Cierra el
+  pendiente del contador de saturación (estudio 20/11 16:10). Ficha 13.
+- Regla nueva `PESO_ERROR_TIPICO_PE4` (PARCIAL): TE = DE de las diferencias entre pesajes válidos consecutivos (≤ 2 d,
+  60 d, ≥ 6 pares) / √2 (Hopkins 2000 [E]); CMD = 1,96·√2·TE; INFO si el 2 % de PE2 queda por debajo. Ficha 12 §5 vicies.
+- Fuentes nuevas: `HILLCREST_BNO080_DATASHEET` (OFICIAL) y `DUREN_KER_INTESTINO_EJERCICIO` (texto completo, revisión).
+  Sin error típico publicado del peso matinal en PSI ni árabes [NV]. Estudio `2026-12-15_motor_saturacion_sat1_peso_pe4.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

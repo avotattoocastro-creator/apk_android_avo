@@ -80,6 +80,19 @@ de rango o `llano_pct` > `ondulado_pct` = error 5). **Training 1.12.0:** el resu
 ONDULADO); `estado.condiciones` añade PD1 a `reglas`, `parametros.estrato_pendiente` (opción
 `condiciones.estrato_pendiente`), `ultima.pendiente`, `excluidas.pendiente` en cada regla de `comparables` y marcas PD1.
 
+**SAT1 y PE4 (motor 2.0.0-dev63, KB 1.51.0, trabajo_pista 1.3.0, training 1.23.0) — fichas 13 y 12:** el análisis añade
+`trabajo_pista.cincha.saturacion_galope` {`regla` SAT1, `activa`, `evaluada`, `validado` false, `nivel` INFO, `base`
+EJE_G | LIMITE_INT16, `umbral_g` (null sin escala BNO085), `umbral_lsb`, `limite_tramo_pct`, `muestras_galope`,
+`saturadas_galope`, `saturadas_galope_pct`, `peor_tramo_pct`, `tramos_galope`, `tramos_no_fiables`,
+`zancadas_pico_no_fiable`, `picos_galope_fiables` (null sin cincha), `etiquetas`, `nota`} y `pico_recortado` en cada
+zancada de `trabajo_pista.zancadas.lista`; `pico_vertical_mediano_g` excluye las zancadas recortadas. Opción nueva de
+`avo_eq_analyse_ex`: `sat1` (true/false u objeto con `activa`, `umbral_g` 7–8, `limite_tramo_pct` 0–10; fuera de rango =
+error 5). La historia añade `estado.peso.error_tipico` {`regla` PE4, `activo`, `evaluado`, `validado` false, `nivel` INFO,
+`cambia_estado` false, `motivo`, `pares`, `desde`, `hasta`, `media_kg`, `diferencia_media_kg`, `de_diferencias_kg`, `te_kg`,
+`te_pct`, `cambio_minimo_detectable_pct`, `aviso_pct`, `aviso_dentro_del_ruido` (null sin evaluar), `parametros`
+{`dias_ventana`, `max_dias_par`, `min_pares`, `z`}, `etiquetas`, `evidencia`}, PE4 en `estado.peso.reglas` y marcas PE4;
+opciones `peso_corporal.error_tipico`, `te_dias_ventana`, `te_max_dias_par` y `te_min_pares`.
+
 **Longitud de zancada por tramos 1.0.0 (motor 2.0.0-dev62, KB 1.50.0, ZT1) — ficha 13:** bloque nuevo `zancada_tramos`
 en el análisis, siempre presente: `presente`, `version`, `regla` ZT1, `parametros` (`distancia_min_m`,
 `distancia_min_etiqueta` I, `hueco_max_s`, `v_min_m_s`, `error_velocidad_rel`, `error_velocidad_etiqueta` I,

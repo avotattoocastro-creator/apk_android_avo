@@ -124,4 +124,39 @@ final class BodyWeightTests: XCTestCase {
         XCTAssertEqual(adult.ageYears, 4)
         XCTAssertNil(adult.slopeKgWeek)
     }
+
+    /// PE4 (motor 2.0.0-dev63): error típico propio del peso. Valores del caso a mano del motor
+    /// (tests/test_body_weight.cpp, pe4_typical_error_hand_values y pe4_noisy_routine_is_info_only).
+    func testTypicalErrorPE4() throws {
+        let ok = WeightTypicalError(try EngineJSON.root(#"""
+            {"regla":"PE4","activo":true,"evaluado":true,"validado":false,"nivel":"INFO","cambia_estado":false,"motivo":null,
+            "pares":7,"desde":"2026-02-16","hasta":"2026-02-23","media_kg":500.1,"diferencia_media_kg":0.14,"de_diferencias_kg":2.27,
+            "te_kg":1.6,"te_pct":0.321,"cambio_minimo_detectable_pct":0.89,"aviso_pct":2,"aviso_dentro_del_ruido":false}
+            """#))
+        XCTAssertTrue(ok.present && ok.evaluated)
+        XCTAssertEqual(ok.pairs, 7)
+        XCTAssertEqual(ok.teKg ?? 0, 1.6, accuracy: 1e-9)
+        XCTAssertEqual(ok.warnInNoise, false)
+        XCTAssertEqual(ok.valueText, "±0,3 % (1,6 kg)")
+        XCTAssertEqual(ok.captionText, "Cambio real desde 0,9 % · 7 pares")
+        let noisy = WeightTypicalError(try EngineJSON.root(#"""
+            {"regla":"PE4","evaluado":true,"pares":7,"te_kg":13.57,"te_pct":2.708,"cambio_minimo_detectable_pct":7.51,
+            "aviso_pct":2,"aviso_dentro_del_ruido":true}
+            """#))
+        XCTAssertEqual(noisy.warnInNoise, true)
+        XCTAssertEqual(noisy.captionText, "Cambio real desde 7,5 % · 7 pares · el aviso del 2 % queda dentro de la variación")
+        let few = WeightTypicalError(try EngineJSON.root(#"""
+            {"regla":"PE4","evaluado":false,"motivo":"pocos pares de pesajes válidos separados ≤ 2 d en los últimos 60 d (2 de 6)",
+            "pares":2,"te_kg":null,"te_pct":null,"cambio_minimo_detectable_pct":null,"aviso_pct":2,"aviso_dentro_del_ruido":null}
+            """#))
+        XCTAssertFalse(few.evaluated)
+        XCTAssertNil(few.warnInNoise)
+        XCTAssertNil(few.teKg)
+        XCTAssertEqual(few.valueText, KbText.noData)
+        XCTAssertTrue(few.captionText.hasPrefix("Pocos pares"))
+        // motor antiguo: sin bloque
+        let old = WeightTypicalError(nil)
+        XCTAssertFalse(old.present || old.evaluated)
+        XCTAssertNil(old.warnInNoise)
+    }
 }

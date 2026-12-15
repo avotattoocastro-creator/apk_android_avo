@@ -282,6 +282,32 @@ Todo es **INFO** sin calibrar: no cambia el estado del caballo ni es un indicado
 sintéticos; **NO VERIFICADO** con caballos reales. Falta: calibrar con fotocélulas cada 200 m y vídeo ≥ 120 fps,
 tendencia propia de la longitud a velocidad estandarizada en la historia y mostrarla en las apps.
 
+## Saturación de la cincha en galope SAT1 (motor 2.0.0-dev63, trabajo_pista 1.3.0, KB-1 1.51.0)
+El BNO085 de la cincha PROTOTIPO mide ±8 g (hoja de datos BNO080 rev 1.3, §1 [E]). No hay picos del tronco de PSI al
+galope publicados en g ni informes de saturación a ±8 g [NV] (Parkes 2019 usó ±20 g en el sacro de PSI, indicio
+indirecto). Un pico recortado por el rango falsea el **pico vertical** de la zancada y los **impactos atípicos**; SAT1 lo
+marca por tramo de galope en `src/racing/racing.cpp` (bloque `trabajo_pista.cincha.saturacion_galope`, opción `sat1`).
+
+| Elemento | Criterio | Defecto | Etiqueta |
+|---|---|---|---|
+| Muestra saturada | algún eje BRUTO (con la gravedad) con \|a\| ≥ `umbral_g`·LSB/g (escala BNO085); sin escala BNO085, ≥ 32 700 LSB (int16) | 7,9 g (98,75 % del fondo) | I (fondo ±8 g: E) |
+| Tramo de galope | muestras seguidas con aire GALOPE de la IMU | — | — |
+| Tramo no fiable | % de muestras saturadas del tramo > `limite_tramo_pct` | 0,1 % | I |
+| Efecto | zancadas del tramo con `pico_recortado: true`, fuera de `pico_vertical_mediano_g` y de la detección de IMPACTO_ATIPICO; aviso SAT1 en `avisos` | — | — |
+
+`muestras_saturadas` (sesión completa) y los eventos SATURACION usan ahora el mismo umbral (antes 0,98·8 = 7,84 g).
+Desactivar la invalidación con `sat1: false` (sigue contando). Opción: `sat1` {`activa`, `umbral_g` 7–8,
+`limite_tramo_pct` 0–10}.
+
+**Ejemplo (prueba `pista.sat1_gallop_saturation`).** Sesión sintética de 140 s a 125 Hz con un galope de ≈ 86 s
+(10 750 muestras) y un golpe de +10 g a t = 50 s que satura 3 muestras (±12 ms): 3 / 10 750 = **0,028 %** < 0,1 % → picos
+fiables y el golpe sale como IMPACTO_ATIPICO. Con `limite_tramo_pct` 0,01 el tramo pasa a no fiable: sus zancadas llevan
+`pico_recortado` y el golpe ya no cuenta como impacto atípico.
+
+INFO **sin calibrar**: no es un indicador del caballo. Falta medir con la cincha del PROTOTIPO el % de muestras ≥ 7,9 g a
+galope rápido (≥ 15 m/s) en recta y curva; si no es despreciable, pasar la BETA a ±16 g (LSM6DSV16X). **NO VERIFICADO**
+con caballos reales.
+
 ## Pendiente del recorrido PD1 (motor 2.0.0-dev48, pendiente 1.0.0, training 1.12.0, KB-1 1.39.0)
 En cuesta, a igual velocidad, la FC es más alta (≈ 4–6 lpm por cada 1 % desde el canter: JRA, Haneda 2014, sobre la cinta
 de Hiraga 1995 con 5 PSI de 2 años [E, OFICIAL, sin revisión por pares]; Hiraga 1995 [E-r]: la FC sube lineal con la
