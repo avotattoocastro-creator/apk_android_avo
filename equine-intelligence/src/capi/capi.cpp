@@ -258,6 +258,23 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       if (!(q.straight_max_fraction <= q.curve_min_fraction)) { *err = "calidad_velocidad: fraccion_recta_max debe ser ≤ fraccion_curva_min"; return false; }
     } else { *err = "«calidad_velocidad» debe ser true/false o un objeto"; return false; }
   }
+  // SAT1 (KB 1.51.0): "sat1": false | {"activa", "umbral_g" (7–8), "limite_tramo_pct" (0–10)}. [I] sin calibrar.
+  if (v.has("sat1")) {
+    const auto& k = v["sat1"];
+    auto& r = o->cfg.racing;
+    if (k.type == avoeq::json::Value::BOOL) r.sat1 = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      r.sat1 = k["activa"].boolean(true);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"umbral_g", &r.sat_axis_g, 7, 8}, {"limite_tramo_pct", &r.sat_gallop_max_pct, 0, 10}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: sat1.") + d.k; return false; }
+        *d.p = x.n;
+      }
+    } else { *err = "«sat1» debe ser true/false o un objeto"; return false; }
+  }
   // ZT1 (KB 1.50.0): "zancada_tramos": false | {"activa", "distancia_min_m", "hueco_max_s", "v_min_m_s", "error_velocidad_rel",
   // "rango_min_m", "rango_max_m", "rango_v_min_m_s", "incluir_reducida", "cobertura_marcas_min"}. distancia_min y errores [I]; rango plausible [E].
   if (v.has("zancada_tramos")) {

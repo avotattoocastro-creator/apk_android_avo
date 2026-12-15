@@ -54,7 +54,7 @@ void to_sensor(const Mount& M, const double h[3], double s[3]) {
   for (int i = 0; i < 3; i++) s[i] = M.m[0][i] * h[0] + M.m[1][i] * h[1] + M.m[2][i] * h[2];
 }
 
-Session race_session(double secs, uint8_t units, double spike_t = -1, int lead_flip = 1) {
+Session race_session(double secs, uint8_t units, double spike_t = -1, int lead_flip = 1, double spike_g = 5) {
   Session s;
   s.session_id = "ENTRENO_SINT"; s.horse = "FLECHA";
   s.gnss = synth::track_fn(secs, 10, race_v, race_w, 0.05, 0.0, 5);
@@ -88,7 +88,7 @@ Session race_session(double secs, uint8_t units, double spike_t = -1, int lead_f
         h[0] = 0.5 * std::sin(phase); h[1] = 0.3 * std::sin(phase + 1); h[2] = G0 + 0.8 * std::sin(2 * phase);
         om[0] = 0.05 * std::sin(phase); om[1] = 0.05 * std::sin(phase); om[2] = -w;
       }
-      if (spike_t > 0 && std::fabs(t - spike_t) < 0.012) h[2] += 5 * G0;
+      if (spike_t > 0 && std::fabs(t - spike_t) < 0.012) h[2] += spike_g * G0;
       for (int k = 0; k < 3; k++) { h[k] += 0.15 * nz(rng); om[k] += 0.01 * nz(rng); }
       double sa[3], sg[3];
       to_sensor(M, h, sa); to_sensor(M, om, sg);
@@ -555,4 +555,71 @@ EQ_TEST(pista, base_cientifica_kb1) {
   CHECK(va["trabajo_pista"]["base_cientifica"]["v_carrera_origen"].str() == "CABALLO");
   CHECK(!va["trabajo_pista"]["base_cientifica"]["fatiga_osea"]["calibrado"].boolean(true));
   CHECK_NEAR(va["trabajo_pista"]["perfil"]["v_referencia"][1].num(), 14.0, 1e-9);
+}
+
+// SAT1 (KB 1.51.0): saturación de la cincha por tramos de galope. Un golpe de +10 g a 17 m/s satura el eje vertical del
+// BNO085 (±8 g) durante 3 muestras (±12 ms a 125 Hz). En un tramo de galope de ~85 s (≈ 10 600 muestras) eso es
+// ≈ 0,03 % < 0,1 %: los picos siguen siendo fiables. Con el límite en 0,01 % el tramo se invalida y el golpe deja de
+// contar como impacto atípico.
+EQ_TEST(pista, sat1_gallop_saturation) {
+  Session s = race_session(140, 1, 50.0, 1, 10.0);
+  Analysis a = analyse(s, psi());
+  const GallopSaturation& S = a.racing.sat1;
+  REPORT("SAT1: %u de %u muestras de galope saturadas (%.4f %%), peor tramo %.4f %%, tramos %d, no fiables %d\n", S.gallop_saturated, S.gallop_samples,
+         S.gallop_pct, S.max_run_pct, S.runs, S.runs_invalid);
+  CHECK(S.evaluated && S.basis == "EJE_G");
+  CHECK_NEAR(S.threshold_g, 7.9, 1e-12);
+  CHECK_NEAR(S.threshold_lsb, 7.9 * a.racing.g_lsb, 1e-6);
+  CHECK(S.gallop_saturated == 3 && a.racing.saturated_samples == 3);
+  CHECK(S.gallop_samples > 9000 && S.gallop_samples < 11500);
+  CHECK_NEAR(S.gallop_pct, 100.0 * 3 / S.gallop_samples, 1e-12);
+  CHECK(S.max_run_pct >= S.gallop_pct - 1e-12 && S.max_run_pct < 0.1);
+  CHECK(S.runs_invalid == 0 && S.strides_clipped == 0 && S.peaks_valid);
+  bool impact = false;
+  for (const auto& e : a.racing.events) if (e.type == "IMPACTO_ATIPICO" && std::fabs(e.t - 50.0) < 1.0) impact = true;
+  CHECK(impact);
+  std::string js = racing_json(a.racing, psi().racing);
+  json::Value v; std::string err;
+  CHECK(json::parse(js, &v, &err));
+  const auto& J = v["cincha"]["saturacion_galope"];
+  CHECK(J["regla"].str() == "SAT1" && J["picos_galope_fiables"].boolean(false) && J["saturadas_galope"].num(0) == 3);
+  CHECK(J["etiquetas"]["umbral_g"].str() == "I" && J["etiquetas"]["fondo_escala_8g"].str() == "E");
+
+  // límite 0,01 %: el tramo con el golpe queda sin picos fiables
+  EngineConfig c = psi(); c.racing.sat_gallop_max_pct = 0.01;
+  Analysis b = analyse(s, c);
+  const GallopSaturation& T = b.racing.sat1;
+  CHECK(T.runs_invalid >= 1 && !T.peaks_valid && T.strides_clipped > 0);
+  int clipped = 0; for (const auto& st : b.racing.strides) clipped += st.peak_clipped;
+  CHECK(clipped == T.strides_clipped);
+  bool impact2 = false;
+  for (const auto& e : b.racing.events) if (e.type == "IMPACTO_ATIPICO" && std::fabs(e.t - 50.0) < 1.0) impact2 = true;
+  CHECK(!impact2);
+  bool warned = false; for (const auto& w : b.racing.warnings) if (w.find("SAT1") != std::string::npos) warned = true;
+  CHECK(warned);
+  std::string js2 = racing_json(b.racing, c.racing);
+  json::Value v2; CHECK(json::parse(js2, &v2, &err));
+  CHECK(!v2["cincha"]["saturacion_galope"]["picos_galope_fiables"].boolean(true));
+
+  // SAT1 desactivado: cuenta, pero no invalida
+  EngineConfig d = c; d.racing.sat1 = false;
+  Analysis e = analyse(s, d);
+  CHECK(e.racing.sat1.gallop_saturated == 3 && e.racing.sat1.runs_invalid == 0 && e.racing.sat1.peaks_valid);
+
+  // sin golpe: ninguna saturada
+  Analysis f = analyse(race_session(140, 1), psi());
+  CHECK(f.racing.sat1.evaluated && f.racing.sat1.gallop_saturated == 0);
+  CHECK_NEAR(f.racing.sat1.gallop_pct, 0.0, 1e-12);
+}
+
+EQ_TEST(pista, sat1_without_girth_and_option) {
+  Session s = race_session(140, 1);
+  s.imu.clear();
+  Analysis a = analyse(s, psi());
+  CHECK(!a.racing.sat1.evaluated);
+  std::string js = racing_json(a.racing, psi().racing);
+  json::Value v; std::string err;
+  CHECK(json::parse(js, &v, &err));
+  CHECK(v["cincha"]["saturacion_galope"]["picos_galope_fiables"].type == json::Value::NUL);
+  CHECK(v["cincha"]["saturacion_galope"]["saturadas_galope_pct"].type == json::Value::NUL);
 }

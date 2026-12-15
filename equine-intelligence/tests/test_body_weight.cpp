@@ -192,3 +192,81 @@ EQ_TEST(peso, options_validation) {
   CHECK(training_config_from_json(v, &c, &err));
   CHECK(c.bw.warn_pct == 1.5 && c.bw.persist_mornings == 2 && c.bw.weighings.size() == 1 && !c.bw.weighings[0].morning);
 }
+
+// PE4 (TRAINING 1.23.0, KB 1.51.0): error típico propio del peso. Pesajes 500, 502, 498, 500, 501, 500, 499, 501 →
+// 7 pares de 1 d con diferencias {+2, −4, +2, +1, −1, −1, +2}: media 1/7, DE = √(30,857143/6) = 2,267787 kg,
+// TE = 2,267787/√2 = 1,603567 kg; media de los pares 500,071429 kg → TE 0,320668 %; CMD = 1,96·√2·0,320668 = 0,888845 %
+// < 2 % → el aviso de PE2 no está dentro del ruido.
+EQ_TEST(peso, pe4_typical_error_hand_values) {
+  TrainingConfig c = with_weights(500, 499, 501);
+  TrainingResult r = analyse_training(history(), at7(), c);
+  const WeightTypicalError& T = r.weight.te;
+  CHECK(T.evaluated && T.pairs == 7);
+  CHECK(T.from == D0 && T.to == D0 + 7);
+  CHECK_NEAR(T.mean_diff_kg, 1.0 / 7, 1e-12);
+  CHECK_NEAR(T.sd_diff_kg, 2.2677868380553634, 1e-9);
+  CHECK_NEAR(T.te_kg, 1.6035674514745462, 1e-9);
+  CHECK_NEAR(T.mean_kg, 500.07142857142856, 1e-9);
+  CHECK_NEAR(T.te_pct, 0.32066768062624834, 1e-9);
+  CHECK_NEAR(T.mdc_pct, 0.8888454625944746, 1e-9);
+  CHECK(T.warn_in_noise == 0);
+  for (const auto& m : r.weight.marks) CHECK(m.rule != "PE4");
+  std::string js = training_to_json(r, c);
+  json::Value v; std::string err;
+  CHECK(json::parse(js, &v, &err));
+  const json::Value& e = v["estado"]["peso"]["error_tipico"];
+  CHECK(e["regla"].str() == "PE4" && e["evaluado"].boolean(false) && e["pares"].num() == 7);
+  CHECK_NEAR(e["te_kg"].num(), 1.6, 1e-9);
+  CHECK_NEAR(e["te_pct"].num(), 0.321, 1e-9);
+  CHECK_NEAR(e["cambio_minimo_detectable_pct"].num(), 0.89, 1e-9);
+  CHECK(!e["aviso_dentro_del_ruido"].boolean(true) && !e["cambia_estado"].boolean(true));
+  CHECK(e["etiquetas"]["metodo_te"].str() == "E" && e["etiquetas"]["min_pares"].str() == "I");
+}
+
+// Báscula o rutina ruidosas: 500, 512, 490, 510, 492, 508, 491, 509 → diferencias {12, −22, 20, −18, 16, −17, 18}:
+// DE 19,189531 kg, TE 13,569047 kg = 2,708007 % de 501,071429 kg, CMD 7,506211 % > 2 % → INFO PE4 «dentro del ruido».
+// El grado de PE2 y el estado del caballo no cambian.
+EQ_TEST(peso, pe4_noisy_routine_is_info_only) {
+  TrainingConfig c;
+  const double kg[8] = {500, 512, 490, 510, 492, 508, 491, 509};
+  for (int i = 0; i < 8; i++) { TrainingConfig::Weighing w; w.day = D0 + i; w.kg = kg[i]; c.bw.weighings.push_back(w); }
+  TrainingResult r = analyse_training(history(), at7(), c);
+  const WeightTypicalError& T = r.weight.te;
+  CHECK(T.evaluated);
+  CHECK_NEAR(T.te_kg, 13.569047410155495, 1e-9);
+  CHECK_NEAR(T.te_pct, 2.7080066107224083, 1e-9);
+  CHECK_NEAR(T.mdc_pct, 7.506211364724072, 1e-9);
+  CHECK(T.warn_in_noise == 1);
+  bool info = false; for (const auto& m : r.weight.marks) if (m.rule == "PE4") info = m.level == "INFO";
+  CHECK(info);
+  TrainingConfig off = c; off.bw.te_enabled = false;
+  TrainingResult r0 = analyse_training(history(), at7(), off);
+  CHECK(!r0.weight.te.evaluated && r0.weight.te.reason == "PE4 desactivado por opción");
+  CHECK(r.level == r0.level && r.weight.grade == r0.weight.grade);
+}
+
+// Pocos pares: pesajes cada 3 días → ningún par ≤ 2 d; sin pesajes → sin error típico y campos null.
+EQ_TEST(peso, pe4_not_enough_pairs_and_options) {
+  TrainingConfig c;
+  for (int i = 0; i < 8; i++) { TrainingConfig::Weighing w; w.day = D0 - 21 + 3 * i; w.kg = 500 + i; c.bw.weighings.push_back(w); }
+  TrainingResult r = analyse_training(history(), at7(), c);
+  CHECK(!r.weight.te.evaluated && r.weight.te.pairs == 0 && r.weight.te.warn_in_noise == -1);
+  CHECK(r.weight.te.reason.find("pocos pares") != std::string::npos);
+  std::string js = training_to_json(r, c);
+  json::Value v; std::string err;
+  CHECK(json::parse(js, &v, &err));
+  CHECK(v["estado"]["peso"]["error_tipico"]["te_kg"].is_null() && v["estado"]["peso"]["error_tipico"]["aviso_dentro_del_ruido"].is_null());
+  // con 3 d como par máximo, los 7 pares cuentan (mínimo 6)
+  TrainingConfig c3 = c; c3.bw.te_max_pair_gap_days = 3;
+  TrainingResult r3 = analyse_training(history(), at7(), c3);
+  CHECK(r3.weight.te.evaluated && r3.weight.te.pairs == 7);
+  CHECK_NEAR(r3.weight.te.sd_diff_kg, 0.0, 1e-12);
+  // opciones
+  json::Value o; TrainingConfig k;
+  CHECK(json::parse("{\"peso_corporal\":{\"error_tipico\":false,\"te_min_pares\":4,\"te_max_dias_par\":3,\"te_dias_ventana\":90}}", &o, &err));
+  CHECK(training_config_from_json(o, &k, &err));
+  CHECK(!k.bw.te_enabled && k.bw.te_min_pairs == 4 && k.bw.te_max_pair_gap_days == 3 && k.bw.te_window_days == 90);
+  json::Value b1; TrainingConfig kb;
+  CHECK(json::parse("{\"peso_corporal\":{\"te_min_pares\":2}}", &b1, &err) && !training_config_from_json(b1, &kb, &err));
+  CHECK(json::parse("{\"peso_corporal\":{\"error_tipico\":1}}", &b1, &err) && !training_config_from_json(b1, &kb, &err));
+}

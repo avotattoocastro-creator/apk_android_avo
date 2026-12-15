@@ -362,6 +362,16 @@ PROTOTIPO (pecho + espalda RTK + cincha 0.5.0 con ECG, cápsula REV 5.10):
   1,5 %, revisar la sincronía de la cincha (σt) y la cadencia.
 - Repetir en curva (radio conocido) para ver cuánto empeora (tramos REDUCIDA) y decidir si `incluir_reducida` vale para algo.
 
+## 6 duovicies. Saturación de la cincha (SAT1) y error típico del peso (PE4), motor 2.0.0-dev63
+`saturacion_galope` (7,9 g por eje y 0,1 % por tramo de galope [I]) y `peso.error_tipico` (pares ≤ 2 d, ≥ 6 pares [I])
+son INFO sin calibrar. Para calibrarlos con el PROTOTIPO:
+- **SAT1:** en 3 trabajos rápidos por caballo (galope ≥ 15 m/s, recta y curva) con la cincha XIAO/BNO085 bien apretada,
+  anotar `saturadas_galope_pct` y `peor_tramo_pct`. Si el peor tramo supera el 0,1 % en más de 1 de cada 3 trabajos,
+  avisar: la BETA debe ir a ±16 g y el pico vertical del PROTOTIPO no vale a esas velocidades.
+- **PE4:** pesar al caballo ≥ 14 mañanas seguidas en ayunas, a la misma hora, antes del pienso y del agua, con la misma
+  báscula (anotar `pesos.caballo_momento = MATINAL_AYUNAS` en la ficha del iPad), sin trabajo rápido en las 12 h previas.
+  Con el `te_pct` resultante, decidir con el usuario si los cortes de 2 % y 4 % de PE2 pasan a múltiplos del CMD propio.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

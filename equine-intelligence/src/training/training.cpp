@@ -873,12 +873,17 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
                       {"dias_marcas", &P.marks_days, 1, 120}, {"dias_serie", &P.series_days, 7, 730},
                       {"crecimiento_edad_max_anos", &P.growth_max_age, 0, 10}, {"crecimiento_dias_ajuste", &P.growth_fit_days, 14, 365},
                       {"crecimiento_dias_hueco", &P.growth_gap_days, 0, 60}, {"crecimiento_min_pesajes", &P.growth_min_points, 3, 100},
-                      {"crecimiento_min_dias", &P.growth_min_span_days, 7, 365}, {"crecimiento_max_extrapolacion_dias", &P.growth_max_extrap_days, 1, 90}};
+                      {"crecimiento_min_dias", &P.growth_min_span_days, 7, 365}, {"crecimiento_max_extrapolacion_dias", &P.growth_max_extrap_days, 1, 90},
+                      {"te_dias_ventana", &P.te_window_days, 7, 730}, {"te_max_dias_par", &P.te_max_pair_gap_days, 1, 7}, {"te_min_pares", &P.te_min_pairs, 3, 100}};
       for (const auto& d : ki) {
         if (!k.has(d.k)) continue;
         const json::Value& x = k[d.k];
         if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: peso_corporal.") + d.k; return false; }
         *d.p = (int)x.n;
+      }
+      if (k.has("error_tipico")) {   // PE4 (KB 1.51.0)
+        if (k["error_tipico"].type != json::Value::BOOL) { if (err) *err = "peso_corporal.error_tipico debe ser true/false"; return false; }
+        P.te_enabled = k["error_tipico"].b;
       }
       if (k.has("crecimiento")) {
         if (k["crecimiento"].type != json::Value::BOOL) { if (err) *err = "peso_corporal.crecimiento debe ser true/false"; return false; }

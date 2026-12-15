@@ -95,6 +95,14 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":{\"distancia_min_m\":50}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":{\"rango_min_m\":9,\"rango_max_m\":8}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":7}", nullptr, &out) == 5); avo_eq_free(out);
+  // SAT1 (KB 1.51.0): opción sat1 (objeto o booleano; fuera de rango = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":{\"umbral_g\":7.5,\"limite_tramo_pct\":0.5}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["trabajo_pista"]["cincha"]["saturacion_galope"]["limite_tramo_pct"].num() == 0.5 &&
+        v["trabajo_pista"]["cincha"]["saturacion_galope"]["activa"].boolean(false)); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["trabajo_pista"]["cincha"]["saturacion_galope"]["activa"].boolean(true) == false); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":{\"umbral_g\":9}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":3}", nullptr, &out) == 5); avo_eq_free(out);
   // PD1 (KB 1.39.0): opción pendiente (objeto o booleano; fuera de rango o llano > ondulado = error)
   CHECK(avo_eq_analyse_ex(p, 1, "{\"pendiente\":{\"llano_pct\":1.5,\"solo_fix\":false}}", nullptr, &out) == 0);
   CHECK(json::parse(out, &v) && v["pendiente"]["parametros"]["llano_pct"].num() == 1.5 &&

@@ -16,6 +16,9 @@
 //       potros siguen creciendo en el entrenamiento (Wijnberg 2008: 392 → 427 kg [E, I-raza trotón]) y lo hacen a
 //       saltos (crecimiento compensatorio de primavera a ≈ 26 meses, Onoda 2013 [E]); la mediana plana de PE2 tarda en
 //       ver que un potro deja de crecer. Sin curva de crecimiento poblacional: solo la tendencia propia.
+//  PE4  (TRAINING 1.23.0, KB 1.51.0) error típico propio del peso con pares de pesajes válidos consecutivos (≤ 2 d,
+//       últimos 60 d, ≥ 6 pares): TE = DE(diferencias)/√2 (Hopkins 2000 [E]), CMD = 1,96·√2·TE; INFO si el aviso de PE2
+//       (2 %) queda por debajo del CMD propio.
 // Todo SIN CALIBRAR: marcas INFO / AVISO informativas que nunca cambian el estado del caballo. No es un diagnóstico.
 #include <algorithm>
 #include <cmath>
@@ -68,6 +71,10 @@ const char* const EV_SO3 = "SO3 [E/I] (estudio 20/11 19:08 y noche 07/12): potro
                            "ventana de 56 d, hueco de 7 d, recorte de la pendiente negativa y cortes sin calibrar [I]";
 int year_of(long day) { return std::atoi(training_day_text(day).substr(0, 4).c_str()); }
 
+const char* const EV_PE4 = "PE4 [I] (noche 15/12): error típico = DE de las diferencias entre pares / √2 (Hopkins 2000, Sports Med 30:1 [E]) "
+                           "y cambio mínimo detectable 1,96·√2·TE; sin error típico publicado del peso matinal en PSI ni árabes [NV]; "
+                           "el contenido digestivo mueve el peso varios puntos (ayuno de 24 h ≈ −3,5 % en ponis, Duren, revisión KER [E-r/I-raza]); "
+                           "ventana de 60 d, pares ≤ 2 d y mínimo de 6 pares sin calibrar";
 const char* const EV_SO1 = "SO1 [I] (estudio 20/11 19:08): severidad alta solo con 2 señales; la V200 y el peso bajan juntos con sobrecarga "
                            "(Hamlin 2002, trotones [E-r/I-raza]); no es un diagnóstico";
 
@@ -295,6 +302,47 @@ BodyWeightStatus training_body_weight(const std::vector<SessionSummary>& ok, lon
       }
     }
   }
+  // PE4: error típico propio del peso con pares de pesajes válidos consecutivos
+  {
+    WeightTypicalError& T = w.te;
+    if (!P.te_enabled) T.reason = "PE4 desactivado por opción";
+    else {
+      std::vector<double> d, m;
+      for (size_t k = 1; k < valid.size(); k++) {
+        const WeightPoint& a0 = *valid[k - 1];
+        const WeightPoint& a1 = *valid[k];
+        if (at - a0.day > P.te_window_days || a1.day - a0.day < 1 || a1.day - a0.day > P.te_max_pair_gap_days) continue;
+        d.push_back(a1.kg - a0.kg); m.push_back(0.5 * (a0.kg + a1.kg));
+        if (T.from < 0) T.from = a0.day;
+        T.to = a1.day;
+      }
+      T.pairs = (int)d.size();
+      if (T.pairs < P.te_min_pairs) {
+        T.reason = "pocos pares de pesajes válidos separados ≤ " + std::to_string(P.te_max_pair_gap_days) + " d en los últimos " +
+                   std::to_string(P.te_window_days) + " d (" + std::to_string(T.pairs) + " de " + std::to_string(P.te_min_pairs) + ")";
+      } else {
+        double sd = 0, sm = 0, mk = 0;
+        for (double x : d) sd += x;
+        for (double x : m) mk += x;
+        T.mean_diff_kg = sd / T.pairs; T.mean_kg = mk / T.pairs;
+        for (double x : d) sm += (x - T.mean_diff_kg) * (x - T.mean_diff_kg);
+        T.sd_diff_kg = std::sqrt(sm / (T.pairs - 1));
+        T.te_kg = T.sd_diff_kg / std::sqrt(2.0);
+        if (T.mean_kg > 0) {
+          T.evaluated = true;
+          T.te_pct = 100.0 * T.te_kg / T.mean_kg;
+          T.mdc_pct = P.te_z * std::sqrt(2.0) * T.te_pct;
+          T.warn_in_noise = P.warn_pct < T.mdc_pct ? 1 : 0;
+          if (T.warn_in_noise == 1) {
+            snprintf(b, sizeof(b), "el aviso de PE2 (%.1f %%) queda dentro del ruido propio del peso: error típico %.2f %% (%.1f kg), cambio mínimo "
+                     "detectable %.1f %% con %d pares; mejorar la rutina de pesaje (misma hora, antes del pienso y del agua); sin calibrar",
+                     P.warn_pct, T.te_pct, T.te_kg, T.mdc_pct, T.pairs);
+            w.marks.push_back({T.to, "PE4", "INFO", b, EV_PE4});
+          }
+        } else T.reason = "pesos no válidos";
+      }
+    }
+  }
   const bool down = w.direction == "BAJA" || w.growth.direction == "BAJA";
   // SO1: coincidencia con A9
   if (a9 && down) {
@@ -315,7 +363,7 @@ BodyWeightStatus training_body_weight(const std::vector<SessionSummary>& ok, lon
 std::string training_body_weight_json(const BodyWeightStatus& w, const TrainingConfig& c) {
   const auto& P = c.bw;
   std::ostringstream o;
-  o << "{\"reglas\":[\"PE1\",\"PE2\",\"PE3\",\"SO1\",\"SO3\"],\"disponible\":" << (w.available ? "true" : "false")
+  o << "{\"reglas\":[\"PE1\",\"PE2\",\"PE3\",\"PE4\",\"SO1\",\"SO3\"],\"disponible\":" << (w.available ? "true" : "false")
     << ",\"activa\":" << (P.enabled ? "true" : "false") << ",\"nivel\":\"INFO\",\"validado\":false,\"cambia_estado\":false,\"motivo\":" << q(w.reason)
     << ",\"parametros\":{\"dias_referencia\":" << P.ref_days << ",\"min_pesajes_referencia\":" << P.min_ref
     << ",\"aviso_pct\":" << num(P.warn_pct) << ",\"alto_pct\":" << num(P.high_pct) << ",\"mananas_persistencia\":" << P.persist_mornings
@@ -351,6 +399,18 @@ std::string training_body_weight_json(const BodyWeightStatus& w, const TrainingC
       << ",\"esperado_kg\":" << num(g.expected_kg, 1) << ",\"desvio_pct\":" << num(g.dev_pct, 2) << ",\"grado\":" << q(g.grade)
       << ",\"persistencia\":{\"direccion\":" << q(g.direction) << ",\"mananas\":" << g.run
       << ",\"desde\":" << (g.run_from < 0 ? std::string("null") : q(training_day_text(g.run_from))) << "},\"evidencia\":" << q(EV_SO3) << "}";
+  }
+  {
+    const WeightTypicalError& T = w.te;
+    o << ",\"error_tipico\":{\"regla\":\"PE4\",\"activo\":" << (P.te_enabled ? "true" : "false") << ",\"evaluado\":" << (T.evaluated ? "true" : "false")
+      << ",\"validado\":false,\"nivel\":\"INFO\",\"cambia_estado\":false,\"motivo\":" << q(T.reason) << ",\"pares\":" << T.pairs
+      << ",\"desde\":" << (T.from < 0 ? std::string("null") : q(training_day_text(T.from))) << ",\"hasta\":" << (T.to < 0 ? std::string("null") : q(training_day_text(T.to)))
+      << ",\"media_kg\":" << num(T.mean_kg, 1) << ",\"diferencia_media_kg\":" << num(T.mean_diff_kg, 2) << ",\"de_diferencias_kg\":" << num(T.sd_diff_kg, 2)
+      << ",\"te_kg\":" << num(T.te_kg, 2) << ",\"te_pct\":" << num(T.te_pct, 3) << ",\"cambio_minimo_detectable_pct\":" << num(T.mdc_pct, 2)
+      << ",\"aviso_pct\":" << num(P.warn_pct) << ",\"aviso_dentro_del_ruido\":" << (T.warn_in_noise < 0 ? "null" : T.warn_in_noise ? "true" : "false")
+      << ",\"parametros\":{\"dias_ventana\":" << P.te_window_days << ",\"max_dias_par\":" << P.te_max_pair_gap_days << ",\"min_pares\":" << P.te_min_pairs
+      << ",\"z\":" << num(P.te_z) << "},\"etiquetas\":{\"metodo_te\":\"E\",\"z\":\"E\",\"dias_ventana\":\"I\",\"max_dias_par\":\"I\",\"min_pares\":\"I\"}"
+      << ",\"evidencia\":" << q(EV_PE4) << "}";
   }
   o << ",\"pesajes_validos\":" << w.valid << ",\"pesajes_excluidos\":" << w.excluded
     << ",\"serie\":[";
