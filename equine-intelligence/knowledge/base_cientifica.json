@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.51.0",
-  "fecha": "2026-12-15",
+  "version": "1.52.0",
+  "fecha": "2026-12-16",
   "razas": [
     "PSI",
     "ARABE"
@@ -267,6 +267,11 @@
       "fecha": "2026-12-15",
       "titulo": "Motor nocturno 15/12: saturación de la cincha en galope (SAT1) y error típico propio del peso (PE4)",
       "archivo": "estudios/2026-12-15_motor_saturacion_sat1_peso_pe4.md"
+    },
+    {
+      "fecha": "2026-12-16",
+      "titulo": "Motor nocturno 16/12: tendencia propia de la longitud de zancada por tramos (ZT2)",
+      "archivo": "estudios/2026-12-16_motor_zancada_tendencia_zt2.md"
     }
   ],
   "fuentes": [
@@ -2736,7 +2741,8 @@
       "raza_fuente": "PSI",
       "verificado_fecha": "2026-11-20",
       "nota": "GPS 10 Hz infraestima la velocidad en curvas cerradas (cualitativo); FZ = 1/duración desde IMU 300 Hz; 40 PSI de 2–3 años",
-      "doi": "10.3390/ani9070466"
+      "doi": "10.3390/ani9070466",
+      "nota_1_52_0": "KB 1.52.0 (16/12, texto completo PMC6680649 leído por subagente): 40 PSI de 2 años (24 repetidos a los 3) con GPS-IMU en el sacro en galopes de trabajo; modelo mixto con el caballo como efecto aleatorio: ICC de la DURACIÓN de zancada 0,48 a los 2 años y ≈ 0,2 a los 3; −11,78 ms por m/s (2 años) y −1,95 ms por m/s (3 años); longitud media 5,0 ± 0,74 m y 5,1 ± 0,9 m. No es una repetibilidad entre días estricta: no da TE de la longitud [NV]"
     },
     {
       "id": "LINDNER_BRAND_2019_GPS",
@@ -4601,6 +4607,18 @@
       "raza_fuente": "ponis y caballos (revisión)",
       "verificado_fecha": "2026-12-15",
       "nota": "revisión: un ayuno parcial de 24 h baja el peso ≈ 3,5 % en ponis entrenados (cita Duren 1990 [NV]); ≈ 10 kg de agua por kg de heno (cita Meyer 1987); el contenido digestivo mueve el peso varios puntos: pesar siempre a la misma hora y antes del pienso y del agua"
+    },
+    {
+      "id": "GMEL_2024_TROTE_CINTA",
+      "cita": "Gmel AI, Haraldsdóttir EH, Serra Bragança FM, Cruz AM, Weishaupt MA 2024, J Equine Vet Sci 133:105005 (variables de zancada al trote frente a la velocidad en cinta rodante instrumentada)",
+      "doi": "10.1016/j.jevs.2024.105005",
+      "url": "https://dspace.library.uu.nl/",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Suiza / Países Bajos",
+      "idioma": "en",
+      "raza_fuente": "Franches-Montagnes (24 sementales) y Warmblood (38), NO PSI ni árabes",
+      "verificado_fecha": "2026-12-16",
+      "nota": "texto completo en el repositorio de la Universidad de Utrecht (leído por subagente 16/12): cinta rodante a 3,25–5,5 m/s; regresión centrada en la media de cada caballo; longitud de zancada +0,460 m por m/s (Franches-Montagnes) y +0,521 m por m/s (Warmblood), R² 0,98; longitud media al trote 2,90 y 3,02 m; los autores limitan la validez a la cinta. Base de la pendiente de trote de ZT2 [E, I-raza]"
     }
   ],
   "parametros": [
@@ -6424,6 +6442,29 @@
         "WONG_2023"
       ],
       "nota": "sin calibrar; opción zancada_tramos"
+    },
+    {
+      "id": "zancada_tendencia_zt2",
+      "valor": {
+        "dias_ventana": 90,
+        "min_comparables": 3,
+        "max_comparables": 10,
+        "sesiones_recientes": 3,
+        "min_tramos": 2,
+        "dif_velocidad_pct": 10,
+        "pendiente_galope_m_por_m_s": 0.359,
+        "pendiente_trote_m_por_m_s": 0.46,
+        "min_sesiones_pendiente_propia": 8,
+        "min_de_v_pendiente_propia_m_s": 0.5,
+        "te_defecto_pct": 2.0
+      },
+      "evidencia": "E (pendiente de galope, Pfau 2024) / E, I-raza (pendiente de trote, Gmel 2024) / I (resto)",
+      "fuentes": [
+        "PFAU_2024",
+        "GMEL_2024_TROTE_CINTA",
+        "HOPKINS_2000"
+      ],
+      "nota": "sin calibrar; opción zancada_tendencia"
     }
   ],
   "reglas": [
@@ -7144,7 +7185,8 @@
       "estado": "PARCIAL",
       "nota": "KB 1.50.0 (estudio 2026-12-14, completa GN1 del 20/11 17:09); INFO sin calibrar, nunca cambia el estado del caballo; no es un indicador de lesión",
       "implementacion": "motor 2.0.0-dev62: src/gnss/stride_segments.cpp → bloque zancada_tramos del análisis (tramos con distancia, zancadas, longitud, incertidumbre, cadencia, velocidad, geometría y confianza GN1, plausibilidad; resumen por aire con mediana y diferencia frente a la mediana por ventanas); opción zancada_tramos",
-      "falta": "calibrar los 200 m y el 1 % con fotocélulas cada 200 m y vídeo ≥ 120 fps (contar zancadas) en recta con la espalda RTK y la cincha del PROTOTIPO; tendencia propia de la longitud a velocidad estandarizada en la historia; mostrar en las apps; velocidad solo-IMU como relleno de cortes"
+      "falta": "calibrar los 200 m y el 1 % con fotocélulas cada 200 m y vídeo ≥ 120 fps (contar zancadas) en recta con la espalda RTK y la cincha del PROTOTIPO; tendencia propia de la longitud a velocidad estandarizada en la historia; mostrar en las apps; velocidad solo-IMU como relleno de cortes",
+      "nota_1_52_0": "KB 1.52.0: la tendencia propia de la longitud a velocidad estandarizada en la historia queda en ZT2 (ZANCADA_TENDENCIA_ZT2, motor 2.0.0-dev64)"
     },
     {
       "id": "CINCHA_SATURACION_SAT1",
@@ -7174,6 +7216,22 @@
       "nota": "KB 1.51.0 (estudio 2026-12-15, cierra «falta el error típico propio del peso» de PE1–PE3); la DE de las diferencias quita la deriva media (crecimiento, estación); INFO sin calibrar, nunca cambia el grado de PE2 ni el estado; no es un diagnóstico",
       "implementacion": "motor 2.0.0-dev63 (training 1.23.0): src/training/body_weight.cpp → estado.peso.error_tipico (pares, desde, hasta, media, DE, te_kg, te_pct, cambio_minimo_detectable_pct, aviso_dentro_del_ruido) y marca PE4; opciones peso_corporal.error_tipico, te_dias_ventana, te_max_dias_par, te_min_pares",
       "falta": "≥ 14 mañanas seguidas de pesaje en ayunas a la misma hora con la báscula de la cuadra (PROTOTIPO: ficha de campo del iPad) para fijar el TE real; decidir con él si los cortes de 2 % y 4 % de PE2 pasan a múltiplos del CMD propio; mostrar en Android y Windows"
+    },
+    {
+      "id": "ZANCADA_TENDENCIA_ZT2",
+      "umbral": "ZT2 tendencia propia de la longitud de zancada por tramos (ZT1) por aire (TROTE, GALOPE): sesiones con ≥ 2 tramos usados; L' = L + b·(v_última − v) con b propia (≥ 8 sesiones, DE de v ≥ 0,5 m/s, 0 < b ≤ 1,5) o publicada (galope 0,359 m por m/s; trote 0,46 m por m/s); comparables de la misma superficie y franja, condiciones mecánicas (peso, jinete, going, pendiente), |Δv| ≤ 10 % en 90 d; línea base = mediana de ≤ 10 comparables (≥ 3); CMD95 = 1,96·√2·TE con TE propio RB1 o 2 % por defecto, nunca menor que la incertidumbre de ZT1; sostenido = media de las 3 últimas frente a la mediana anterior, las 3 en la misma dirección y |cambio| ≥ 1,96·TE·√(1/3 + (π/2)/n)",
+      "evidencia": "E (pendiente de galope de Pfau 2024; CMD95 de Hopkins 2000) / E, I-raza (pendiente de trote de Gmel 2024, cinta) / NV (TE entre días de la longitud de zancada: no publicado) / I (cortes, TE por defecto 2 %, transferencia a PSI y árabes)",
+      "fuentes": [
+        "PFAU_2024",
+        "GMEL_2024_TROTE_CINTA",
+        "PARKES_2019_ANIMALS",
+        "HOPKINS_2000",
+        "MORRICE_WEST_2020_VARIACION"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.52.0 (estudio 2026-12-16, pendiente de ZT1 del 14/12); INFO sin calibrar, nunca cambia el estado del caballo; no es una predicción de lesiones",
+      "implementacion": "motor 2.0.0-dev64 (TRAINING 1.24.0): src/training/stride_trend.cpp → estado.zancada_tendencia de la historia (por aire: última sesión, pendiente con su origen, comparables, línea base, cambio en % y cm, TE y su origen, CMD95, bloque sostenido y serie ajustada); el resumen de sesión guarda zancada_tramos [tramos usados, L, v, incertidumbre, distancia] por aire; opción zancada_tendencia; iPad: tarjeta «Zancada a la misma velocidad» en la historia",
+      "falta": "TE propio real con ≥ 3 sesiones estandarizadas por bloque (PROTOTIPO, mismo jinete y pista, ≤ 7 d); validar la pendiente de trote en PSI/árabes sobre tierra o arena (cinta ≠ pista); comprobar con vídeo ≥ 120 fps o fotocélulas cada 200 m que un cambio de 10–20 cm se detecta; Android y Windows"
     }
   ],
   "pendiente_motor": [
@@ -7206,7 +7264,8 @@
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso) · coste cardíaco y V150 HECHOS en 2.0.0-dev56 (KB 1.46.0, regla CC1), sin calibrar",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método) · EC1 PARCIAL en 2.0.0-dev58 (KB 1.48.0): fiabilidad de lectura por fase, orden con la recuperación primero (cardio.ectopia.ec1) y tendencia propia de candidatos por 1000 latidos en estado.ectopia (Poisson frente a la línea base propia), INFO sin calibrar; falta calibrar, FA y multiformes",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
-    "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes"
+    "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes",
+    "ZT2 (estudio 2026-12-16, KB 1.52.0): tendencia propia de la longitud de zancada por tramos de ZT1 a la velocidad de la última sesión · HECHO PARCIAL en 2.0.0-dev64 (estado.zancada_tendencia, INFO sin calibrar); falta TE propio con sesiones reales del PROTOTIPO, pendiente de trote propia en pista y Android/Windows"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -7579,6 +7638,11 @@
       "version": "1.51.0",
       "fecha": "2026-12-15",
       "cambio": "CINCHA_SATURACION_SAT1 y PESO_ERROR_TIPICO_PE4 PARCIALES (motor 2.0.0-dev63, trabajo_pista 1.3.0, training 1.23.0): saturación de la cincha por tramos de galope (7,9 g por eje, 0,1 % por tramo; picos de las zancadas del tramo no fiables) y error típico propio del peso con pares de pesajes matinales consecutivos y cambio mínimo detectable; fuentes HILLCREST_BNO080_DATASHEET y DUREN_KER_INTESTINO_EJERCICIO"
+    },
+    {
+      "version": "1.52.0",
+      "fecha": "2026-12-16",
+      "cambio": "ZANCADA_TENDENCIA_ZT2 PARCIAL (motor 2.0.0-dev64, training 1.24.0): tendencia propia de la longitud de zancada por tramos (ZT1) por aire a la velocidad de la última sesión, con pendiente propia o publicada (galope 0,359, trote 0,46 m por m/s), comparables por condiciones, CMD95 con TE propio o 2 % por defecto y cambio sostenido en 3 sesiones; fuente nueva GMEL_2024_TROTE_CINTA; nota de PARKES_2019_ANIMALS (ICC de la duración de zancada)"
     }
   ]
 }

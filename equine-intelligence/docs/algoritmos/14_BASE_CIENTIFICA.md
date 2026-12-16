@@ -619,6 +619,15 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
 - Fuentes nuevas: `HILLCREST_BNO080_DATASHEET` (OFICIAL) y `DUREN_KER_INTESTINO_EJERCICIO` (texto completo, revisión).
   Sin error típico publicado del peso matinal en PSI ni árabes [NV]. Estudio `2026-12-15_motor_saturacion_sat1_peso_pe4.md`.
 
+## 3 duovicies. Tendencia propia de la zancada por tramos ZT2 (KB-1 1.52.0, motor 2.0.0-dev64)
+- Regla nueva `ZANCADA_TENDENCIA_ZT2` (PARCIAL): longitud de zancada por tramos de ZT1 llevada a la velocidad de la última
+  sesión con pendiente propia o publicada (galope 0,359 m por m/s, Pfau 2024 [E]; trote 0,46 m por m/s, Gmel 2024
+  [E, I-raza]); CMD95 con TE propio o 2 % por defecto [I]; cambio sostenido en 3 sesiones. Cierra el pendiente de ZT1
+  «tendencia propia de la longitud a velocidad estandarizada». Ficha 13.
+- Fuente nueva `GMEL_2024_TROTE_CINTA` (texto completo, repositorio de Utrecht); nota nueva en `PARKES_2019_ANIMALS` (ICC de
+  la duración de zancada 0,48 a los 2 años). Sin error típico entre días publicado para la longitud de zancada [NV].
+  Estudio `2026-12-16_motor_zancada_tendencia_zt2.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

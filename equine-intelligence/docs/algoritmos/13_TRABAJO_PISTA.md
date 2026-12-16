@@ -282,6 +282,34 @@ Todo es **INFO** sin calibrar: no cambia el estado del caballo ni es un indicado
 sintéticos; **NO VERIFICADO** con caballos reales. Falta: calibrar con fotocélulas cada 200 m y vídeo ≥ 120 fps,
 tendencia propia de la longitud a velocidad estandarizada en la historia y mostrarla en las apps.
 
+## Tendencia propia de la zancada por tramos ZT2 (motor 2.0.0-dev64, training 1.24.0, KB-1 1.52.0)
+La historia (`estado.zancada_tendencia`) compara la longitud de zancada por tramos de ZT1 de la última sesión con la del
+propio caballo **a la misma velocidad**, por aire (TROTE, GALOPE). Código: `src/training/stride_trend.cpp`.
+
+- **Dato por sesión:** del bloque `zancada_tramos.por_aire` del análisis, L (mediana de los tramos usados), v, incertidumbre
+  relativa y nº de tramos usados (≥ `min_tramos` = 2 [I]). El resumen de sesión lo guarda en `zancada_tramos`
+  `[tramos, L, v, incertidumbre, distancia]` por aire.
+- **Ajuste de velocidad:** L' = L + b·(v_última − v). b **propia** (regresión L–v entre las sesiones del aire de la ventana,
+  misma superficie y franja; ≥ 8 sesiones, DE de v ≥ 0,5 m/s, 0 < b ≤ 1,5 [I]) o **publicada**: galope 0,359 m por m/s
+  (Pfau 2024, PSI outriders [E]); trote 0,46 m por m/s (Gmel 2024, Franches-Montagnes en cinta [E, I-raza]).
+- **Comparables:** misma superficie y franja, condiciones mecánicas de PC/GO1/PD1 (peso, jinete, going, pendiente) y
+  |Δv| ≤ 10 % [I] en 90 d [I]; línea base = mediana de las ≤ 10 anteriores (≥ 3) [I].
+- **Ruido:** CMD95 = 1,96·√2·TE (Hopkins 2000 [E]); TE propio por bloques RB1 o **2 % por defecto [I]** (no hay error
+  típico entre días publicado de la longitud de zancada [NV]); nunca por debajo de la incertidumbre de ZT1 de la última.
+- **Estados:** SIN_DATOS, SIN_LINEA_BASE, DENTRO_DEL_RUIDO, MAS_LARGA / MAS_CORTA (una sesión), MAS_LARGA_SOSTENIDA /
+  MAS_CORTA_SOSTENIDA (media de las 3 últimas frente a la mediana anterior, las 3 en la misma dirección y |cambio| ≥
+  1,96·TE·√(1/3 + (π/2)/n) [I]).
+- **Ejemplo (prueba `stride_trend.sustained_shortening_by_hand`):** galope a 15 m/s; base 6,50, 6,52 (6,879 m a 16 m/s →
+  6,879 − 0,359 = 6,52) y 6,48 m; últimas 6,30, 6,31 y 6,29 m. Media reciente 6,30 frente a 6,50: −20 cm (−3,08 %). Con
+  TE 1,5 %: límite 1,96·1,5·√(1/3 + 1,5708/3) = 2,72 % → MAS_CORTA_SOSTENIDA; con el 2 % por defecto el límite es 3,63 %
+  y queda DENTRO_DEL_RUIDO. La última sola (−2,93 % frente a 6,48) está dentro del CMD95 (4,16 % con TE 1,5 %).
+- Opción `zancada_tendencia` (true/false o objeto: `dias_ventana`, `min_comparables`, `max_comparables`,
+  `sesiones_recientes`, `min_tramos`, `dif_velocidad_pct`, `pendiente_galope_m_por_m_s`, `pendiente_trote_m_por_m_s`,
+  `min_sesiones_pendiente_propia`, `min_de_v_pendiente_propia_m_s`, `te_defecto_pct`).
+- **INFO sin calibrar:** nunca cambia el estado del caballo ni es una predicción de lesiones. Calibrar con el PROTOTIPO:
+  ≥ 3 sesiones estandarizadas por bloque (≤ 7 d, mismo jinete y pista) para el TE propio, y fotocélulas o vídeo ≥ 120 fps
+  cada 200 m para comprobar que un cambio de 10–20 cm se detecta.
+
 ## Saturación de la cincha en galope SAT1 (motor 2.0.0-dev63, trabajo_pista 1.3.0, KB-1 1.51.0)
 El BNO085 de la cincha PROTOTIPO mide ±8 g (hoja de datos BNO080 rev 1.3, §1 [E]). No hay picos del tronco de PSI al
 galope publicados en g ni informes de saturación a ±8 g [NV] (Parkes 2019 usó ±20 g en el sacro de PSI, indicio

@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.23.0";  // 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.24.0";  // 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -354,6 +354,27 @@ struct TrainingConfig {
     double p_value = 0.01;             // cola de Poisson [I]
     double prior_candidates = 0.5;     // candidatos añadidos a la línea base para que una tasa 0 no lo marque todo [I]
   } ect;
+  // ZT2 (TRAINING 1.24.0, KB 1.52.0): tendencia PROPIA de la longitud de zancada por tramos (ZT1, bloque «zancada_tramos»
+  // del análisis) a la velocidad de la última sesión, por aire (TROTE, GALOPE). L' = L + b·(v_ult − v) con b propia
+  // (regresión entre sesiones, ≥ min_propia sesiones y DE de v ≥ min_de_v) o publicada: galope +0,359 m por m/s (Pfau 2024,
+  // PSI outriders [E]); trote +0,46 m por m/s (Gmel 2024, Franches-Montagnes en cinta [E, I-raza]). Comparables: misma
+  // superficie y franja, condiciones mecánicas (peso, jinete, going, pendiente) y |Δv| ≤ dif_velocidad_pct. CMD95 =
+  // 1,96·√2·TE (TE propio RB1; sin él, te_defecto_pct [I]: no hay TE entre días publicado [NV]). INFO sin calibrar: nunca
+  // cambia el estado del caballo ni es una predicción de lesiones.
+  struct StrideTrendCfg {
+    bool enabled = true;
+    int window_days = 90;              // sesiones comparables [I]
+    int min_baseline = 3;              // comparables mínimas [I]
+    int max_baseline = 10;             // las 10 comparables más recientes [I]
+    int recent = 3;                    // sesiones recientes para un cambio sostenido [I] (como NV1 y CC1)
+    int min_segments = 2;              // tramos ZT1 usados mínimos del aire en la sesión [I] (≥ 400 m con 200 m por tramo)
+    double speed_match_pct = 10.0;     // |Δv| ≤ 10 % de la velocidad de la última sesión [I]
+    double slope_gallop = 0.359;       // m por m/s al galope (Pfau 2024 [E], PSI outriders; transferencia [I])
+    double slope_trot = 0.46;          // m por m/s al trote (Gmel 2024 [E, I-raza], cinta rodante; transferencia [I])
+    int min_own = 8;                   // sesiones del aire para la pendiente propia [I] (como PL3 y GO2)
+    double min_own_sd_v = 0.5;         // DE mínima de la velocidad entre sesiones para la pendiente propia (m/s) [I]
+    double te_default_pct = 2.0;       // TE por defecto [I] (ZT1 ≈ 1–1,5 % de medida + variación biológica [NV])
+  } zt;
   // TC5 y PC4 (TRAINING 1.20.0, KB 1.47.0): coeficientes PROPIOS del caballo. Regresión por mínimos cuadrados, con la
   // fecha como segunda covariable (la forma cambia con el tiempo), de la V200 (en escala logarítmica) y de la FC del
   // canter a igual velocidad frente a la temperatura (TC5), y de la v de los últimos 600 m y de la zancada a la velocidad
@@ -456,6 +477,14 @@ struct CardioSummary {
   int ph_beats[4] = {0, 0, 0, 0}, ph_cand[4] = {0, 0, 0, 0}, ph_complex[4] = {0, 0, 0, 0}, ph_interp[4] = {-1, -1, -1, -1};
 };
 
+// ZT1 (bloque «zancada_tramos» del análisis, motor 2.0.0-dev62): resumen por aire de los tramos usados. NaN = sin dato.
+static const int ZT_GAITS = 2;         // 0 TROTE, 1 GALOPE
+struct StrideSegSummary {
+  int used = 0;                        // tramos usados en el resumen de ZT1
+  double length_m = NAN, speed_m_s = NAN, rel_unc = NAN, distance_m = NAN;
+};
+const char* stride_trend_gait_name(int k);
+
 struct SessionSummary {
   std::string id, horse, rider, date_utc;       // date_utc ISO-8601 (AAAA-MM-DD[THH:MM:SSZ])
   long day = 0;                                 // días desde 1970-01-01 (calculado)
@@ -503,6 +532,7 @@ struct SessionSummary {
   bool counts_as_race() const { return session_type == "CARRERA" || session_type == "TRIAL"; }
   RaceSummary race;
   CardioSummary cardio;
+  StrideSegSummary zt[ZT_GAITS];      // ZT2 (TRAINING 1.24.0): longitud de zancada por tramos de ZT1
   std::vector<std::string> warnings;
 };
 
@@ -965,6 +995,32 @@ struct CardiacCostStatus {
 CardiacCostStatus training_cardiac_cost(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
 std::string training_cardiac_cost_json(const CardiacCostStatus& t, const TrainingConfig& c);
 
+// ZT2 (TRAINING 1.24.0, KB 1.52.0): tendencia propia de la longitud de zancada por tramos. Informativo y sin calibrar.
+struct ZtPoint { long day = 0; std::string id; double length = NAN, adjusted = NAN, speed = NAN, rel_unc = NAN; int segments = 0; };
+struct ZtGait {
+  std::string gait;                    // TROTE | GALOPE
+  std::string state = "SIN_DATOS";     // SIN_DATOS | SIN_LINEA_BASE | DENTRO_DEL_RUIDO | MAS_LARGA | MAS_CORTA | MAS_LARGA_SOSTENIDA | MAS_CORTA_SOSTENIDA
+  bool has_last = false;
+  std::string last_id, surface, beach_band; long last_day = -1;
+  double last = NAN, speed = NAN, rel_unc = NAN; int segments = 0;
+  std::string slope_origin;            // PROPIA | PUBLICADA
+  double slope = NAN, slope_r2 = NAN; int slope_n = 0;
+  int comparables = 0, baseline_n = 0;
+  double baseline = NAN, change_pct = NAN, change_m = NAN;
+  bool te_own = false; double te_pct = NAN, mdc_pct = NAN;
+  int sustained_n = 0;
+  double sustained_baseline = NAN, sustained_pct = NAN, sustained_m = NAN, sustained_limit_pct = NAN;
+  std::vector<ZtPoint> series;
+};
+struct StrideTrendStatus {
+  bool enabled = true, available = false;
+  std::string state = "SIN_DATOS", main_gait, text;
+  std::vector<ZtGait> gaits;
+  std::vector<std::string> notes;
+};
+StrideTrendStatus training_stride_trend(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_stride_trend_json(const StrideTrendStatus& t, const TrainingConfig& c);
+
 // EC1 (TRAINING 1.21.0): tendencia propia de la ectopia por grupo de fases. NaN / −1 = sin dato.
 struct EctopyPoint { std::string id; long day = 0; int beats = 0, cand = 0, complex = 0; bool with_max = false; double rate = NAN; std::string state; };
 struct EctopyGroup {
@@ -1144,6 +1200,7 @@ struct TrainingResult {
   PriorStatus prior;                                // ES1, ES3: prior poblacional por raza y edad (TRAINING 1.13.0)
   TendonStatus tendon;                              // índice tendinoso heurístico y TA1/TA2 (TRAINING 1.14.0)
   CardiacCostStatus cc;                             // CC1: coste cardíaco (TRAINING 1.19.0)
+  StrideTrendStatus zt;                             // ZT2: tendencia propia de la zancada por tramos (TRAINING 1.24.0)
   OwnCoefStatus coef;                               // TC5 y PC4: coeficientes propios (TRAINING 1.20.0)
   EctopyTrendStatus ect;                            // EC1: tendencia propia de la ectopia (TRAINING 1.21.0)
   LeadTrendStatus lead;                             // ML1: mano de galope experimental (TRAINING 1.18.0)

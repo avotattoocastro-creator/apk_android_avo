@@ -372,6 +372,17 @@ son INFO sin calibrar. Para calibrarlos con el PROTOTIPO:
   báscula (anotar `pesos.caballo_momento = MATINAL_AYUNAS` en la ficha del iPad), sin trabajo rápido en las 12 h previas.
   Con el `te_pct` resultante, decidir con el usuario si los cortes de 2 % y 4 % de PE2 pasan a múltiplos del CMD propio.
 
+## 6 tervicies. Tendencia propia de la zancada por tramos (ZT2), motor 2.0.0-dev64
+`estado.zancada_tendencia` (TE por defecto 2 % [I], pendientes publicadas 0,359 m por m/s al galope y 0,46 al trote,
+|Δv| ≤ 10 %) es INFO sin calibrar. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cincha XIAO/BNO085):
+- **TE propio:** 3 sesiones por caballo en ≤ 7 días con el mismo jinete, la misma pista y franja y el mismo trabajo
+  (≥ 4 tramos de 200 m seguidos al galope de trabajo, 13–15 m/s, y ≥ 3 al trote), anotando temperatura, going y peso del
+  jinete en la ficha. Con ≥ 2 bloques así, el TE propio sustituye al 2 %.
+- **Pendiente propia:** ≥ 8 sesiones del mismo aire con velocidades distintas (DE ≥ 0,5 m/s); comprobar que al trote en
+  arena sale cerca de 0,46 m por m/s (la publicada es de cinta rodante).
+- **Sensibilidad:** en una sesión, conos o fotocélulas cada 200 m y vídeo ≥ 120 fps para contar zancadas; comprobar que un
+  cambio de 10–20 cm de L por tramo se ve en `cambio_cm`.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

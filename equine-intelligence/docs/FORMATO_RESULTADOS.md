@@ -80,6 +80,18 @@ de rango o `llano_pct` > `ondulado_pct` = error 5). **Training 1.12.0:** el resu
 ONDULADO); `estado.condiciones` añade PD1 a `reglas`, `parametros.estrato_pendiente` (opción
 `condiciones.estrato_pendiente`), `ultima.pendiente`, `excluidas.pendiente` en cada regla de `comparables` y marcas PD1.
 
+**ZT2 (motor 2.0.0-dev64, KB 1.52.0, training 1.24.0) — ficha 13:** el resumen de sesión (`avo-training-session`) añade
+`zancada_tramos` (solo si hay tramos): `[[tramos, L m, v m/s, incertidumbre_rel, distancia m] TROTE, [...] GALOPE]`; la
+historia (`avo-training-analysis`) añade `estado.zancada_tendencia` {`regla` ZT2, `activo`, `disponible`, `nivel` INFO,
+`validado` false, `cambia_estado` false, `estado` (SIN_DATOS | SIN_LINEA_BASE | DENTRO_DEL_RUIDO | MAS_LARGA | MAS_CORTA |
+MAS_LARGA_SOSTENIDA | MAS_CORTA_SOSTENIDA | DESACTIVADO), `aire_principal`, `texto`, `parametros` (con `etiquetas`),
+`aires` [{`aire`, `estado`, `ultima` {`fecha`, `sesion`, `superficie`, `franja`, `longitud_zancada_m`, `velocidad_m_s`,
+`incertidumbre_rel`, `tramos`} | null, `pendiente` {`m_por_m_s`, `origen` PROPIA | PUBLICADA, `r2`, `sesiones`} | null,
+`comparables`, `linea_base_m`, `linea_base_n`, `cambio_pct`, `cambio_cm`, `te_pct`, `te_origen` PROPIO | POR_DEFECTO,
+`cambio_minimo_detectable_pct`, `sostenido` {`sesiones`, `linea_base_m`, `linea_base_n`, `cambio_pct`, `cambio_cm`,
+`limite_pct`} | null, `serie` [{`fecha`, `sesion`, `longitud_zancada_m`, `ajustada_m`, `velocidad_m_s`, `tramos`}]}],
+`notas`, `evidencia`, `nota`}. Sin dato = `null`.
+
 **SAT1 y PE4 (motor 2.0.0-dev63, KB 1.51.0, trabajo_pista 1.3.0, training 1.23.0) — fichas 13 y 12:** el análisis añade
 `trabajo_pista.cincha.saturacion_galope` {`regla` SAT1, `activa`, `evaluada`, `validado` false, `nivel` INFO, `base`
 EJE_G | LIMITE_INT16, `umbral_g` (null sin escala BNO085), `umbral_lsb`, `limite_tramo_pct`, `muestras_galope`,
