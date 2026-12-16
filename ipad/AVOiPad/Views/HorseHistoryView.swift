@@ -98,6 +98,9 @@ struct HorseHistoryView: View {
         if r.costeCardiaco.available {
             CardiacCostCard(cost: r.costeCardiaco)
         }
+        if r.zancadaTendencia.available {
+            StrideTrendCard(trend: r.zancadaTendencia)
+        }
         if r.ectopia.available {
             EctopyCard(ect: r.ectopia)
         }

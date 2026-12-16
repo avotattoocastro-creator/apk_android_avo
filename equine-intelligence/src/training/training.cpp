@@ -405,6 +405,16 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     }
     if (C.quality == "NO_UTILIZABLE") { C.v200 = NAN; C.v200_regression = NAN; C.vhrmax = NAN; C.v150 = NAN; s.warnings.push_back("ECG no utilizable: sin V200 ni ectopia"); }
   }
+  // ZT1 (motor 2.0.0-dev62): longitud de zancada por tramos, para ZT2 (TRAINING 1.24.0)
+  const json::Value& zt = a["zancada_tramos"];
+  if (zt.type == json::Value::OBJ && zt["presente"].boolean(false))
+    for (const auto& g : zt["por_aire"].a)
+      for (int k = 0; k < ZT_GAITS; k++)
+        if (g["aire"].str() == stride_trend_gait_name(k)) {
+          StrideSegSummary& Z = s.zt[k];
+          Z.used = (int)g["tramos_usados"].num(0); Z.length_m = nnum(g["longitud_zancada_m"]); Z.speed_m_s = nnum(g["velocidad_m_s"]);
+          Z.rel_unc = nnum(g["incertidumbre_rel"]); Z.distance_m = nnum(g["distancia_m"]);
+        }
   if (s.gnss_quality == "NO_UTILIZABLE") s.warnings.push_back("GNSS no utilizable: distancias y velocidades no fiables");
   if (!s.has_imu) s.warnings.push_back("sesión sin cincha: sin cadencia ni regularidad");
   *out = s;
@@ -494,6 +504,16 @@ std::string training_summary_to_json(const SessionSummary& s) {
       o << (p ? "," : "") << "[" << C.ph_beats[p] << "," << C.ph_cand[p] << "," << C.ph_complex[p] << ","
         << (C.ph_interp[p] < 0 ? std::string("null") : std::to_string(C.ph_interp[p])) << "]";
     o << "]}";
+  }
+  bool any_zt = false;
+  for (int k = 0; k < ZT_GAITS; k++) any_zt = any_zt || s.zt[k].used > 0;
+  if (any_zt) {   // ZT2: [tramos usados, longitud m, velocidad m/s, incertidumbre relativa, distancia m] por aire (TROTE, GALOPE)
+    o << ",\"zancada_tramos\":[";
+    for (int k = 0; k < ZT_GAITS; k++) {
+      const StrideSegSummary& Z = s.zt[k];
+      o << (k ? "," : "") << "[" << Z.used << "," << num(Z.length_m) << "," << num(Z.speed_m_s) << "," << num(Z.rel_unc) << "," << num(Z.distance_m) << "]";
+    }
+    o << "]";
   }
   o << ",\"avisos\":[";
   for (size_t i = 0; i < s.warnings.size(); i++) o << (i ? "," : "") << q(s.warnings[i]);
@@ -602,6 +622,11 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
       double lo = nnum(b[0]), sec = nnum(b[1]);
       if (std::isfinite(lo) && std::isfinite(sec) && sec > 0) C.hr_hist.push_back({lo, sec});
     }
+  }
+  for (size_t k = 0; k < (size_t)ZT_GAITS && k < v["zancada_tramos"].a.size(); k++) {   // ZT2
+    const json::Value& z = v["zancada_tramos"][k];
+    StrideSegSummary& Z = s.zt[k];
+    Z.used = (int)z[0].num(0); Z.length_m = nnum(z[1]); Z.speed_m_s = nnum(z[2]); Z.rel_unc = nnum(z[3]); Z.distance_m = nnum(z[4]);
   }
   for (const auto& w : v["avisos"].a) s.warnings.push_back(w.str());
   *out = s;
@@ -1220,6 +1245,34 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       if (P.min_baseline > P.max_baseline) { if (err) *err = "coste_cardiaco: min_comparables no puede superar a max_comparables"; return false; }
     } else { if (err) *err = "«coste_cardiaco» debe ser true/false o un objeto"; return false; }
+  }
+  // ZT2 (TRAINING 1.24.0): «zancada_tendencia»: true/false o un objeto.
+  if (v.has("zancada_tendencia")) {
+    const json::Value& k = v["zancada_tendencia"];
+    auto& P = c->zt;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"dif_velocidad_pct", &P.speed_match_pct, 1, 30}, {"pendiente_galope_m_por_m_s", &P.slope_gallop, 0, 1.5},
+                      {"pendiente_trote_m_por_m_s", &P.slope_trot, 0, 1.5}, {"min_de_v_pendiente_propia_m_s", &P.min_own_sd_v, 0.1, 5},
+                      {"te_defecto_pct", &P.te_default_pct, 0.5, 20}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: zancada_tendencia.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 14, 730}, {"min_comparables", &P.min_baseline, 2, 30},
+                      {"max_comparables", &P.max_baseline, 2, 60}, {"sesiones_recientes", &P.recent, 2, 10},
+                      {"min_tramos", &P.min_segments, 1, 50}, {"min_sesiones_pendiente_propia", &P.min_own, 4, 100}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: zancada_tendencia.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.min_baseline > P.max_baseline) { if (err) *err = "zancada_tendencia: min_comparables no puede superar a max_comparables"; return false; }
+    } else { if (err) *err = "«zancada_tendencia» debe ser true/false o un objeto"; return false; }
   }
   // EC1 (TRAINING 1.21.0): «ectopia_tendencia»: true/false o un objeto.
   if (v.has("ectopia_tendencia")) {
@@ -1979,6 +2032,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.going = training_going(ok, r.reference_day, r.days_since_last, c);   // GO2–GO4 (TRAINING 1.17.0)
   r.lead = training_lead_trend(ok, r.reference_day, c);                  // ML1 (TRAINING 1.18.0)
   r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
+  r.zt = training_stride_trend(ok, r.reference_day, c);                  // ZT2 (TRAINING 1.24.0)
   r.coef = training_own_coefficients(ok, r.reference_day, c);            // TC5 y PC4 (TRAINING 1.20.0)
   r.ect = training_ectopy_trend(ok, r.reference_day, c);                 // EC1 (TRAINING 1.21.0)
   if (c.cg.enabled) {
@@ -2127,6 +2181,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"going\":" << training_going_json(r.going, c);
   o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
+  o << ",\"zancada_tendencia\":" << training_stride_trend_json(r.zt, c);
   o << ",\"coeficientes_propios\":" << training_own_coefficients_json(r.coef, c);
   o << ",\"ectopia\":" << training_ectopy_trend_json(r.ect, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";

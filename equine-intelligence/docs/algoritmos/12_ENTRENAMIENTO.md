@@ -559,6 +559,11 @@ ruido propio»; el grado de PE2 y el estado no cambian.
 Falta: ≥ 14 mañanas de pesaje en ayunas a la misma hora con la báscula de la cuadra (PROTOTIPO) para fijar el TE real y
 decidir con el usuario si los cortes de PE2 pasan a múltiplos del CMD propio. **NO VERIFICADO** con caballos reales.
 
+## Zancada por tramos a la misma velocidad ZT2 (TRAINING 1.24.0, KB-1 1.52.0)
+`estado.zancada_tendencia`: tendencia propia de la longitud de zancada por tramos de ZT1 por aire, llevada a la velocidad
+de la última sesión. Fórmula, parámetros, etiquetas y ejemplo en la ficha 13 («Tendencia propia de la zancada por tramos
+ZT2»). INFO sin calibrar; opción `zancada_tendencia`.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|
