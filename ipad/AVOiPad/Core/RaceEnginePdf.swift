@@ -266,7 +266,7 @@ private final class RaceEnginePdfWriter {
             ("Tiempo", RaceFormat.official(us.officialTimeS), nil),
             ("Al ganador", r.ourGapToWinnerS.map { RaceFormat.seconds($0) } ?? "—", r.ourGapToWinnerS.map { RaceFormat.lengths($0) }),
             ("Redk", RaceFormat.official(us.redk), "por km"),
-            ("Pista", r.goingValue?.spanish ?? "Sin indicar", r.goingValue?.french),
+            ("Pista", r.goingSpanish ?? "Sin indicar", r.goingFrench),
         ])
         paragraph("Confianza \(rep.confidence.rawValue.lowercased()): \(rep.confidenceReason).", size: 8, color: ReportBuilder.dim)
 

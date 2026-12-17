@@ -125,11 +125,22 @@ struct RaceEngineAnalysisView: View {
             Text("ESTADO DE LA PISTA").font(.caption2.weight(.semibold)).tracking(0.6).foregroundStyle(Avo.silver)
             Menu {
                 Button("Sin indicar") { model.setGoing(r.id, nil) }
-                ForEach(RaceGoing.allCases) { (g: RaceGoing) in
-                    Button(g.label) { model.setGoing(r.id, g) }
+                Section("Césped") {
+                    ForEach(RaceGoing.turf) { (g: RaceGoing) in
+                        Button(g.label) { model.setGoing(r.id, g) }
+                    }
+                }
+                Section("Arena fibrada (PSF)") {
+                    ForEach(RaceGoing.psf) { (g: RaceGoing) in
+                        Button(g.label) { model.setGoing(r.id, g) }
+                        if g == .psfStandard {
+                            Button(g.label + " +") { model.setGoing(r.id, g, modifier: "+") }
+                            Button(g.label + " −") { model.setGoing(r.id, g, modifier: "−") }
+                        }
+                    }
                 }
             } label: {
-                Label(r.goingValue?.spanish ?? "Indicar…", systemImage: "cloud.rain")
+                Label(r.goingSpanish ?? "Indicar…", systemImage: "cloud.rain")
                     .font(.callout.weight(.semibold)).foregroundStyle(Avo.red)
             }
             .accessibilityIdentifier("raceEngine.going")
@@ -141,12 +152,12 @@ struct RaceEngineAnalysisView: View {
     /// Where the state of the track came from (automatic: tracking PDF or Equidia; or typed by hand).
     private func goingCaption(_ r: Race) -> String {
         if model.goingSearching.contains(r.id) { return "Buscando en el PDF y en Equidia…" }
-        guard let g = r.goingValue else { return "No encontrado: elígelo a mano" }
+        guard r.goingValue != nil, let g = r.goingFrench else { return "No encontrado: elígelo a mano" }
         let pen: String = r.goingPenetrometer.map { " · penetrómetro " + AvoFormat.f($0, 1) } ?? ""
         switch r.goingSource {
-        case "pdf": return g.french + " · del PDF de la carrera" + pen
-        case "equidia": return g.french + " · de Equidia (automático)" + pen
-        default: return g.french + " · indicado a mano"
+        case "pdf": return g + " · del PDF de la carrera" + pen
+        case "equidia": return g + " · de Equidia (automático)" + pen
+        default: return g + " · indicado a mano"
         }
     }
 

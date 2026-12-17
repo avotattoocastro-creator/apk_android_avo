@@ -7,8 +7,8 @@ import Foundation
 ///    (unit tested); the requests are made by RacesModel.
 enum RaceGoingLookup {
     /// France Galop labels, normalized, longest first («TRES SOUPLE» before «SOUPLE», «BON SOUPLE» before «BON»).
-    private static let labels: [(String, RaceGoing)] = RaceGoing.allCases
-        .map { (norm($0.french), $0) }
+    private static let labels: [(String, RaceGoing)] = (RaceGoing.allCases.map { (norm($0.french), $0) }
+        + [("PSF LENTE", .psfSlow), ("PSF TRES RAPIDE", .psfVeryFast)])
         .sorted { $0.0.count > $1.0.count }
 
     /// Upper case, no accents, letters and digits separated by single spaces.
@@ -28,6 +28,12 @@ enum RaceGoingLookup {
             return g
         }
         return nil
+    }
+
+    /// Nuance after a PSF state: «PSF STANDARD +» → "+", «PSF Standard -» → "−"; nil for turf or without nuance.
+    static func modifier(fromText text: String) -> String? {
+        guard let g = RaceRegex.groups(#"^\s*PSF\s+(?:TR[EÈ]S\s+)?[A-Za-zÀ-ÿ]+\s*([+\-−])"#, text.uppercased()) else { return nil }
+        return g[1] == "+" ? "+" : "−"
     }
 
     /// A header line of the tracking PDF: «Lourd (4,7)» → (Lourd, 4.7). Nothing else on the line.
@@ -86,18 +92,18 @@ enum RaceGoingLookup {
         return r.count >= 4 && norm(text).contains(r)
     }
 
-    /// «… Terrain Souple 3.5 à 05:00 …» → (Souple, 3.5). Only the capitalised field label «Terrain», so race comments
+    /// «… Terrain Souple 3.5 à 05:00 …» → (Souple, 3.5). «Terrain PSF STANDARD +» → (PSF standard, nil, "+"). Only the capitalised field label «Terrain», so race comments
     /// such as «perdre du terrain» are ignored.
-    static func goingFromEquidia(_ text: String) -> (going: RaceGoing, penetrometer: Double?)? {
+    static func goingFromEquidia(_ text: String) -> (going: RaceGoing, penetrometer: Double?, modifier: String?)? {
         var search: Substring = Substring(text)
         while let r = search.range(of: "Terrain ") {
             let after: String = String(search[r.upperBound...].prefix(40))
             if let g = going(fromText: after) {
                 var pen: Double? = nil
-                if let p = RaceRegex.groups(#"^\D{0,25}?(\d+[.,]\d+)"#, after) {
+                if !g.isPsf, let p = RaceRegex.groups(#"^\D{0,25}?(\d+[.,]\d+)"#, after) {
                     pen = Double(p[1].replacingOccurrences(of: ",", with: "."))
                 }
-                return (g, pen)
+                return (g, pen, g.isPsf ? modifier(fromText: after) : nil)
             }
             search = search[r.upperBound...]
         }

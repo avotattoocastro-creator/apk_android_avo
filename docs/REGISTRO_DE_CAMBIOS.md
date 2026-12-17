@@ -24,6 +24,29 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-17 — iPad 1.0.0 — Estado de pista PSF (arena fibrada) en las carreras, con matiz «+»/«−»
+**Autor:** Claude · **Rama:** `claude/ipad-terreno-psf` (desde `develop` `b17c3c0`), PR #170 · **CI:** iPad run 50066105144 ✅ (compilación, pruebas unitarias y capturas)
+**Qué cambia:** `RaceGoing` añade la escala de France Galop para PSF (desde 2017, medida con Clegg Impact): `PSF_LENT`,
+`PSF_STANDARD`, `PSF_RAPIDE`, `PSF_TRES_RAPIDE` («Arena fibrada lenta / estándar / rápida / muy rápida»). Nuevo campo
+`Race.goingModifier` («+» o «−»), p. ej. «Terrain PSF STANDARD +» (Pau, 17/12/2026). La búsqueda automática en Equidia
+reconoce «Terrain PSF …» con su matiz (sin penetrómetro en PSF). El selector «Estado de la pista» se divide en
+«Césped» y «Arena fibrada (PSF)» (con «estándar +» y «estándar −» a mano). En el análisis motor de la carrera las
+carreras en PSF forman su propio grupo y no se comparan con las de césped. El PDF del análisis muestra el estado con
+el matiz. También se anota el pendiente de las builds 313/315 de TestFlight: PR #164 → build 313 y PR #165 → build 315.
+**Por qué:** petición del usuario (captura de France Galop, Pau 17/12/2026, «Tipo de terreno para poner en la app»):
+antes «PSF STANDARD» no se reconocía y la carrera quedaba sin estado de pista.
+**Archivos:** `ipad/AVOiPad/Core/RaceDeepEngine.swift`, `Core/RaceGoingLookup.swift`, `Core/RaceModels.swift`,
+`Core/RaceEnginePdf.swift`, `App/RacesModel.swift`, `Views/RaceEngineAnalysisView.swift`,
+`AVOiPadTests/RaceGoingLookupTests.swift`.
+**No se ha tocado:** motor (el going de los entrenamientos, GO1–GO4, sigue en la escala de césped), Android y Windows
+(no tienen módulo de carreras), workflows, firmas, `Info.plist`.
+**Validación:** IMPLEMENTADO · CI ✅ · NO VERIFICADO en el iPad.
+**Pendiente:** el formato exacto de Equidia para PSF no se ha visto en una página real (prueba con texto sintético);
+si France Galop publica el matiz «+»/«−» también para lent/rapide, ya se lee, pero el selector manual solo lo ofrece en
+estándar.
+
+---
+
 ## 2026-12-17 — Motor 2.0.0-dev65 (KB-1 1.53.0, relleno_imu 1.0.0) · iPad — RI1: relleno de cortes cortos del GNSS con la cadencia de la cincha
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-17` (desde `develop` `6cfcec0`, sin PR de motor abiertos) · **Commits:** `2b67d1c` (PR #169) · **CI:** `build-equine-engine.yml` run 139 ✅ (`2b67d1c`) · iPad `build-avo-ipad.yml` run 325 (`2b67d1c`, `testflight=false`): compilación y pruebas unitarias ✅; capturas en curso al cerrar la sesión
 **Qué cambia:** `src/gnss/imu_gap_fill.cpp` nuevo → bloque `relleno_imu` del análisis (regla RI1, cierra el pendiente de GN1 «velocidad solo-IMU como relleno de cortes cortos»): cada corte entre épocas GNSS utilizables (> 0,5 s) se rellena si dura ≤ 3 s y los bordes son estables (≥ 3 m/s, mismo aire, |Δv| ≤ min(1 m/s; 10 %), |Δv|/Δt ≤ 1 m/s², |ΔL|/L̄ ≤ 5 %, rango 5,3–9,2 m a galope rápido): L anclada en los bordes (mediana de v/f en 1 s), v(t) = cadencia(t) × L(t), distancia y zancadas integradas, contraste con la interpolación lineal y la cuerda, incertidumbre. Resumen con la distancia GNSS sin puentear, la rellenada y la distancia con relleno. Opción `relleno_imu`. iPad: línea «Cortes de GNSS» bajo el tranco en Datos clave (`KeyData.gapFillLine`).
