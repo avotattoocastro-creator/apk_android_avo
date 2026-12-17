@@ -383,6 +383,17 @@ son INFO sin calibrar. Para calibrarlos con el PROTOTIPO:
 - **Sensibilidad:** en una sesión, conos o fotocélulas cada 200 m y vídeo ≥ 120 fps para contar zancadas; comprobar que un
   cambio de 10–20 cm de L por tramo se ve en `cambio_cm`.
 
+## 6 quatervicies. Relleno de cortes cortos del GNSS con la cincha (RI1), motor 2.0.0-dev65
+`relleno_imu` (cortes ≤ 3 s, |Δv| ≤ 1 m/s y 10 %, a ≤ 1 m/s², ΔL ≤ 5 %, todo [I]) es INFO sin calibrar y no cambia la
+distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cincha XIAO/BNO085, sincronizadas):
+- **Cortes provocados sin tocar el hardware:** en sesiones reales con RTK FIX continuo (≥ 3 por caballo, trote y galope de
+  trabajo, recta y curva), quitar en el análisis tramos de 1, 2, 3, 4 y 5 s del RTK (copia del `.avr`, nunca el original)
+  y comparar `distancia_imu_m` con la distancia RTK real del tramo quitado: error medio y percentil 95 por aire y duración.
+  Con eso se fijan `hueco_max_s` y los cortes de Δv y ΔL.
+- **Cortes reales:** anotar en la ficha de campo dónde se pierde la señal (árboles, tribuna, playa bajo el acantilado) y
+  contar en `huecos` cuántos hay por sesión y su duración; si son frecuentes, decidir con el usuario si la distancia con
+  relleno sustituye a la GNSS.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

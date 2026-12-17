@@ -298,6 +298,31 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       if (!(z.plaus_min_m < z.plaus_max_m)) { *err = "zancada_tramos: rango_min_m debe ser < rango_max_m"; return false; }
     } else { *err = "«zancada_tramos» debe ser true/false o un objeto"; return false; }
   }
+  // RI1 (KB 1.53.0): "relleno_imu": false | {"activa", "hueco_min_s", "hueco_max_s", "v_min_m_s", "dv_max_m_s", "dv_max_rel",
+  // "a_max_m_s2", "dl_max_rel", "ventana_borde_s", "cadencia_hueco_max_s", "error_velocidad_rel", "rango_min_m", "rango_max_m",
+  // "rango_v_min_m_s"}. Todos [I] salvo el rango plausible [E]; solo informativo.
+  if (v.has("relleno_imu")) {
+    const auto& k = v["relleno_imu"];
+    auto& z = o->cfg.imu_gap_fill;
+    if (k.type == avoeq::json::Value::BOOL) z.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      z.enabled = k["activa"].boolean(true);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"hueco_min_s", &z.min_gap_s, 0.1, 5}, {"hueco_max_s", &z.max_gap_s, 0.5, 30}, {"v_min_m_s", &z.min_speed_m_s, 0.5, 15},
+                      {"dv_max_m_s", &z.max_dv_m_s, 0, 5}, {"dv_max_rel", &z.max_dv_rel, 0, 0.5}, {"a_max_m_s2", &z.max_accel_m_s2, 0, 5},
+                      {"dl_max_rel", &z.max_dl_rel, 0, 0.5}, {"ventana_borde_s", &z.edge_window_s, 0, 5}, {"cadencia_hueco_max_s", &z.cadence_max_gap_s, 0.5, 10},
+                      {"error_velocidad_rel", &z.speed_rel_error, 0, 0.1}, {"rango_min_m", &z.plaus_min_m, 1, 10}, {"rango_max_m", &z.plaus_max_m, 2, 12},
+                      {"rango_v_min_m_s", &z.plaus_min_speed_m_s, 5, 25}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: relleno_imu.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (!(z.min_gap_s < z.max_gap_s)) { *err = "relleno_imu: hueco_min_s debe ser < hueco_max_s"; return false; }
+      if (!(z.plaus_min_m < z.plaus_max_m)) { *err = "relleno_imu: rango_min_m debe ser < rango_max_m"; return false; }
+    } else { *err = "«relleno_imu» debe ser true/false o un objeto"; return false; }
+  }
   // PD1 (KB 1.39.0): "pendiente": false | {"activa", "solo_fix", "vacc_max_m", "llano_pct", "ondulado_pct", "ventana_m",
   // "distancia_min_m", "cobertura_min", "histeresis_m", "suavizado_m", "fc_lpm_por_pct", "v_movimiento_m_s"}. [I] sin calibrar.
   if (v.has("pendiente")) {

@@ -80,6 +80,8 @@ struct KeyData: Equatable {
     var workIsFull: Bool = false
     /// ZT1 (motor 2.0.0-dev62): línea «Zancada por tramos de 200 m» del bloque `zancada_tramos` (nil sin tramos usados).
     var strideSegments: String? = nil
+    /// RI1 (motor 2.0.0-dev65): línea «Cortes de GNSS» del bloque `relleno_imu` (nil sin cortes o sin bloque).
+    var gapFill: String? = nil
 
     static let ecgCaption: String = "Llega con el ECG de la cincha"
     static let girthCaption: String = "Necesita la cincha montada"
@@ -88,7 +90,7 @@ struct KeyData: Equatable {
 
     static func == (a: KeyData, b: KeyData) -> Bool {
         a.tiles == b.tiles && a.gaits == b.gaits && a.efforts == b.efforts && a.fixShare == b.fixShare && a.qualityLabel == b.qualityLabel && a.hasEngine == b.hasEngine
-            && a.strideSegments == b.strideSegments
+            && a.strideSegments == b.strideSegments && a.gapFill == b.gapFill
     }
 
     // ------------------------------------------------------------------ parsing (same rules as KeyData.cs)
@@ -195,6 +197,7 @@ struct KeyData: Equatable {
         }
         k.tiles = t
         k.strideSegments = strideSegmentsLine(root["zancada_tramos"] as? [String: Any])
+        k.gapFill = gapFillLine(root["relleno_imu"] as? [String: Any])
 
         // efforts with their 200 m splits
         for e in efforts {
@@ -264,6 +267,23 @@ struct KeyData: Equatable {
         }
         if parts.isEmpty { return nil }
         return "Zancada media por tramos de " + DotNetFormat.custom(minD, "0", spanish: true) + " m · " + parts.joined(separator: " · ") + " · sin calibrar"
+    }
+
+    /// RI1: «Cortes de GNSS: 2 (3,4 s) · 1 rellenado con la cincha: +7 m (1,6 %) · sin calibrar». Solo informativo: la
+    /// distancia de la sesión no cambia. nil si el bloque falta, no está presente o no hay cortes.
+    static func gapFillLine(_ r: [String: Any]?) -> String? {
+        guard let r = r, (r["presente"] as? Bool) == true, let n = num(r, "huecos"), n > 0 else { return nil }
+        let secs: String = DotNetFormat.custom(num(r, "tiempo_huecos_s") ?? 0, "0.0", spanish: true)
+        var line: String = "Cortes de GNSS: \(Int(n)) (" + secs + " s)"
+        let filled: Int = Int(num(r, "rellenados") ?? 0)
+        if filled > 0, let d = num(r, "distancia_rellenada_m") {
+            line += " · \(filled) " + (filled == 1 ? "rellenado" : "rellenados") + " con la cincha: +" + DotNetFormat.custom(d, "0", spanish: true) + " m"
+            if let p = num(r, "anadido_pct") { line += " (" + DotNetFormat.custom(p, "0.0", spanish: true) + " %)" }
+            line += " · sin calibrar"
+        } else {
+            line += " · ninguno rellenable con la cincha"
+        }
+        return line
     }
 
     static func num(_ d: [String: Any]?, _ k: String) -> Double? {

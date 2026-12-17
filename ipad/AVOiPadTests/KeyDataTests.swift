@@ -165,4 +165,18 @@ final class KeyDataTests: XCTestCase {
             with: "\"formato\":\"avo-equine-analysis\",\"zancada_tramos\":{\"presente\":true,\"parametros\":{\"distancia_min_m\":200},\"por_aire\":[{\"aire\":\"GALOPE\",\"tramos_usados\":1,\"longitud_zancada_m\":7.084,\"velocidad_m_s\":16.0}]},")
         XCTAssertEqual(KeyData.from(json: withBlock).strideSegments, "Zancada media por tramos de 200 m · galope 7,08 m a 57,6 km/h (1 tramo) · sin calibrar")
     }
+
+    func testGapFillLine() {   // RI1 (motor 2.0.0-dev65)
+        let r: [String: Any] = ["presente": true, "huecos": 2, "rellenados": 1, "tiempo_huecos_s": 3.4, "distancia_rellenada_m": 7.005, "anadido_pct": 1.62]
+        XCTAssertEqual(KeyData.gapFillLine(r), "Cortes de GNSS: 2 (3,4 s) · 1 rellenado con la cincha: +7 m (1,6 %) · sin calibrar")
+        let none: [String: Any] = ["presente": true, "huecos": 1, "rellenados": 0, "tiempo_huecos_s": 5, "distancia_rellenada_m": 0]
+        XCTAssertEqual(KeyData.gapFillLine(none), "Cortes de GNSS: 1 (5,0 s) · ninguno rellenable con la cincha")
+        XCTAssertNil(KeyData.gapFillLine(["presente": true, "huecos": 0, "rellenados": 0]))
+        XCTAssertNil(KeyData.gapFillLine(["presente": false, "motivo": "desactivado"]))
+        XCTAssertNil(KeyData.gapFillLine(nil))
+        XCTAssertNil(KeyData.from(json: Self.json).gapFill)   // motor anterior: sin bloque
+        let withBlock: String = Self.json.replacingOccurrences(of: "\"formato\":\"avo-equine-analysis\",",
+            with: "\"formato\":\"avo-equine-analysis\",\"relleno_imu\":{\"presente\":true,\"huecos\":3,\"rellenados\":2,\"tiempo_huecos_s\":4.25,\"distancia_rellenada_m\":51.4,\"anadido_pct\":0.84},")
+        XCTAssertEqual(KeyData.from(json: withBlock).gapFill, "Cortes de GNSS: 3 (4,3 s) · 2 rellenados con la cincha: +51 m (0,8 %) · sin calibrar")
+    }
 }

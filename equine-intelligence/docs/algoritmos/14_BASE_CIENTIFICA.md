@@ -628,6 +628,14 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
   la duración de zancada 0,48 a los 2 años). Sin error típico entre días publicado para la longitud de zancada [NV].
   Estudio `2026-12-16_motor_zancada_tendencia_zt2.md`.
 
+## 3 tervicies. Relleno de cortes cortos del GNSS con la cincha RI1 (KB-1 1.53.0, motor 2.0.0-dev65)
+- Regla nueva `RELLENO_IMU_RI1` (PARCIAL) y parámetro `relleno_imu_ri1`: cortes de ≤ 3 s rellenados con v = f·L (cadencia
+  de la cincha y longitud anclada en los bordes), con filtros de estabilidad [I] y el rango plausible de Morrice-West 2020
+  [E]; solo informativo. Cierra la parte «velocidad solo-IMU como relleno de cortes» de GN1. Ficha 13.
+- Fuentes nuevas `DARBANDI_2021_IMU_VELOCIDAD` (texto completo, PMC) y `HEGLUND_TAYLOR_1988` (editor, sin tablas); nota
+  nueva en `SCHMUTZ_2020_IMU_VELOCIDAD`. Frecuencia de cortes de GNSS en hipódromos sin cifra publicada [NV]. Estudio
+  `2026-12-17_motor_relleno_imu_ri1.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].
