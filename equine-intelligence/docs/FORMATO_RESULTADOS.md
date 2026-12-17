@@ -105,6 +105,22 @@ error 5). La historia añade `estado.peso.error_tipico` {`regla` PE4, `activo`, 
 {`dias_ventana`, `max_dias_par`, `min_pares`, `z`}, `etiquetas`, `evidencia`}, PE4 en `estado.peso.reglas` y marcas PE4;
 opciones `peso_corporal.error_tipico`, `te_dias_ventana`, `te_max_dias_par` y `te_min_pares`.
 
+**Relleno de cortes del GNSS con la cincha 1.0.0 (motor 2.0.0-dev65, KB 1.53.0, RI1) — ficha 13:** bloque nuevo
+`relleno_imu` en el análisis, siempre presente: `presente`, `version`, `regla` RI1, `parametros` (`hueco_min_s`,
+`hueco_max_s`, `v_min_m_s`, `dv_max_m_s`, `dv_max_rel`, `a_max_m_s2`, `dl_max_rel`, `ventana_borde_s`,
+`cadencia_hueco_max_s`, `error_velocidad_rel`, `rango_plausible_m` [mín, máx], `rango_plausible_v_min_m_s`,
+`rango_plausible_etiqueta` E, `etiqueta` I, `calibrado: false`); sin GNSS o desactivado `motivo`, `nivel` INFO y `texto`
+null. Con GNSS: `huecos`, `rellenados`, `no_rellenados` {`largos`, `parado`, `sin_cadencia`, `inestables`},
+`tiempo_huecos_s`, `tiempo_rellenado_s`, `distancia_gnss_m` (sin puentear), `distancia_rellenada_m`, `cuerda_rellenada_m`,
+`distancia_con_relleno_m`, `anadido_pct`, `aplicado: false`, `tramos[]` (`t0`, `t1`, `duracion_s`, `aire` TROTE | GALOPE |
+null, `v_borde_m_s` [a, b], `cadencia_borde_hz` [a, b], `longitud_borde_m` [a, b], `cuerda_m`, `distancia_imu_m`,
+`distancia_lineal_m`, `imu_frente_lineal_pct`, `zancadas`, `velocidad_imu_m_s`, `incertidumbre_rel`, `incertidumbre_m`;
+null sin rellenar, `estado` RELLENADO | NO_RELLENADO, `motivo`), `nivel` INFO y `texto`.
+`procedencia.algoritmos.relleno_imu` = 1.0.0. Opción nueva de `avo_eq_analyse_ex`: `relleno_imu` (true/false u objeto con
+`activa` y los parámetros anteriores con nombre corto: `hueco_min_s` 0,1–5, `hueco_max_s` 0,5–30, `v_min_m_s`, `dv_max_m_s`,
+`dv_max_rel`, `a_max_m_s2`, `dl_max_rel`, `ventana_borde_s`, `cadencia_hueco_max_s`, `error_velocidad_rel`, `rango_min_m`,
+`rango_max_m`, `rango_v_min_m_s`; fuera de rango o mínimo ≥ máximo = error 5). Ningún otro número del análisis cambia.
+
 **Longitud de zancada por tramos 1.0.0 (motor 2.0.0-dev62, KB 1.50.0, ZT1) — ficha 13:** bloque nuevo `zancada_tramos`
 en el análisis, siempre presente: `presente`, `version`, `regla` ZT1, `parametros` (`distancia_min_m`,
 `distancia_min_etiqueta` I, `hueco_max_s`, `v_min_m_s`, `error_velocidad_rel`, `error_velocidad_etiqueta` I,

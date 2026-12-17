@@ -310,6 +310,36 @@ propio caballo **a la misma velocidad**, por aire (TROTE, GALOPE). Código: `src
   ≥ 3 sesiones estandarizadas por bloque (≤ 7 d, mismo jinete y pista) para el TE propio, y fotocélulas o vídeo ≥ 120 fps
   cada 200 m para comprobar que un cambio de 10–20 cm se detecta.
 
+## Relleno de cortes cortos del GNSS con la cincha RI1 (motor 2.0.0-dev65, relleno_imu 1.0.0, KB-1 1.53.0)
+La distancia GNSS del motor **no puentea los cortes** (entre épocas no utilizables no se suma nada), así que cada corte en
+movimiento (árboles, tribuna, pérdida de fix) acorta la distancia de la sesión. RI1 completa el pendiente de GN1 «velocidad
+solo-IMU únicamente como relleno de cortes cortos» y estima lo recorrido dentro de cada corte con la cadencia de la cincha:
+- **Hueco:** dos épocas utilizables consecutivas a y b con t_b − t_a > 0,5 s [I].
+- **Bordes:** velocidad GNSS v_a y v_b; cadencia f interpolada entre los centros de las ventanas de la cincha con cadencia
+  VÁLIDA (también las HUECO_GNSS: la cadencia no depende del GNSS; separación ≤ 3 s [I]); longitud de cada borde
+  L = mediana de v/f en 1 s de épocas hacia fuera del hueco [I]; aire de la ventana más cercana.
+- **Se rellena solo si** Δt ≤ 3 s [I] (4–7 zancadas), los dos bordes ≥ 3 m/s y con el mismo aire (TROTE o GALOPE),
+  |Δv| ≤ min(1 m/s; 10 % de la media) [I], |Δv|/Δt ≤ 1 m/s² [I], |ΔL|/L̄ ≤ 5 % [I] y, a galope rápido (≥ 12,57 m/s), L de
+  los dos bordes dentro de 5,3–9,2 m (filtro de Morrice-West 2020 [E]); la cadencia tiene que cubrir todo el hueco.
+- **Relleno:** L(t) lineal entre L_a y L_b, **v(t) = f(t)·L(t)**, d_IMU = ∫ v dt y zancadas = ∫ f dt (trapecio, paso
+  0,05 s). Se dan también la interpolación lineal d_lin = (v_a + v_b)/2·Δt y la cuerda entre las posiciones de los bordes
+  (cota inferior).
+- **Incertidumbre relativa** √(0,01² + (ΔL/2L̄)² + (σf/f)²) [I] (1 % de la velocidad RTK, como ZT1).
+- **Por qué anclar la longitud:** la cadencia sola predice mal la velocidad (RMSE ≈ 0,8 m/s, Darbandi 2021 [I-raza]) y al
+  galope la velocidad sube sobre todo por longitud (Heglund & Taylor 1988 [I-raza]; Witte 2006 y Parkes 2019 en PSI [E]);
+  en un corte de pocas zancadas la longitud cambia poco y queda anclada en los dos bordes.
+- **Ejemplo** (prueba `ri1_reference_values_constant_gallop`): galope a 15 m/s y 2,0 Hz (L = 7,5 m), corte de 2 s:
+  d_IMU = 2·2·7,5 = 30 m, 4 zancadas, incertidumbre √(0,01² + 0 + 0,01²) = 1,41 % (0,42 m). Sesión de 40 s: distancia GNSS
+  570 m, con relleno 600 m (+5,26 %). Con la cadencia subiendo a 2,2 Hz dentro del corte (bordes a 2,15 Hz) el relleno da
+  30,35 m frente a 30 m de la interpolación lineal (+1,16 %).
+- Bloque `relleno_imu` del análisis (ver `docs/FORMATO_RESULTADOS.md`); opción `relleno_imu` (true/false u objeto:
+  `hueco_min_s`, `hueco_max_s`, `v_min_m_s`, `dv_max_m_s`, `dv_max_rel`, `a_max_m_s2`, `dl_max_rel`, `ventana_borde_s`,
+  `cadencia_hueco_max_s`, `error_velocidad_rel`, `rango_min_m`, `rango_max_m`, `rango_v_min_m_s`).
+- **INFO sin calibrar:** `aplicado: false`; nunca cambia la distancia, la velocidad máxima, los parciales, ZT1 ni el estado
+  del caballo. Calibrar con el PROTOTIPO quitando a propósito tramos de 1–5 s del RTK en sesiones reales (espalda RTK +
+  cincha) y comparando el relleno con la distancia RTK real; decidir con el usuario si la distancia con relleno sustituye a
+  la GNSS. iPad: línea «Cortes de GNSS» bajo el tranco en Datos clave.
+
 ## Saturación de la cincha en galope SAT1 (motor 2.0.0-dev63, trabajo_pista 1.3.0, KB-1 1.51.0)
 El BNO085 de la cincha PROTOTIPO mide ±8 g (hoja de datos BNO080 rev 1.3, §1 [E]). No hay picos del tronco de PSI al
 galope publicados en g ni informes de saturación a ±8 g [NV] (Parkes 2019 usó ±20 g en el sacro de PSI, indicio

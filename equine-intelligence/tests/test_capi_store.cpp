@@ -95,6 +95,15 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":{\"distancia_min_m\":50}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"zancada_tramos\":{\"rango_min_m\":9,\"rango_max_m\":8}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"calidad_velocidad\":7}", nullptr, &out) == 5); avo_eq_free(out);
+  // RI1 (KB 1.53.0): opción relleno_imu (objeto o booleano; fuera de rango = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":{\"hueco_max_s\":5,\"dv_max_rel\":0.2}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["relleno_imu"]["parametros"]["hueco_max_s"].num() == 5 && v["relleno_imu"]["parametros"]["dv_max_rel"].num() == 0.2 &&
+        v["relleno_imu"]["regla"].str() == "RI1" && !v["relleno_imu"]["parametros"]["calibrado"].boolean(true)); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["relleno_imu"]["presente"].boolean(true) == false && v["relleno_imu"]["motivo"].str() == "desactivado"); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":{\"hueco_max_s\":60}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":{\"hueco_min_s\":3,\"hueco_max_s\":2}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":\"si\"}", nullptr, &out) == 5); avo_eq_free(out);
   // SAT1 (KB 1.51.0): opción sat1 (objeto o booleano; fuera de rango = error)
   CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":{\"umbral_g\":7.5,\"limite_tramo_pct\":0.5}}", nullptr, &out) == 0);
   CHECK(json::parse(out, &v) && v["trabajo_pista"]["cincha"]["saturacion_galope"]["limite_tramo_pct"].num() == 0.5 &&
