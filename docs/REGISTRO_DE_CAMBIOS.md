@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-17 — iPad 1.0.0 — Estado de pista PSF (arena fibrada) en las carreras, con matiz «+»/«−»
-**Autor:** Claude · **Rama:** `claude/ipad-terreno-psf` (desde `develop` `b17c3c0`) · **CI:** iPad (ver PR)
+**Autor:** Claude · **Rama:** `claude/ipad-terreno-psf` (desde `develop` `b17c3c0`), PR #170 · **CI:** iPad run 50066105144 ✅ (compilación, pruebas unitarias y capturas)
 **Qué cambia:** `RaceGoing` añade la escala de France Galop para PSF (desde 2017, medida con Clegg Impact): `PSF_LENT`,
 `PSF_STANDARD`, `PSF_RAPIDE`, `PSF_TRES_RAPIDE` («Arena fibrada lenta / estándar / rápida / muy rápida»). Nuevo campo
 `Race.goingModifier` («+» o «−»), p. ej. «Terrain PSF STANDARD +» (Pau, 17/12/2026). La búsqueda automática en Equidia
@@ -40,7 +40,7 @@ antes «PSF STANDARD» no se reconocía y la carrera quedaba sin estado de pista
 `AVOiPadTests/RaceGoingLookupTests.swift`.
 **No se ha tocado:** motor (el going de los entrenamientos, GO1–GO4, sigue en la escala de césped), Android y Windows
 (no tienen módulo de carreras), workflows, firmas, `Info.plist`.
-**Validación:** IMPLEMENTADO · CI pendiente (ver PR) · NO VERIFICADO en el iPad.
+**Validación:** IMPLEMENTADO · CI ✅ · NO VERIFICADO en el iPad.
 **Pendiente:** el formato exacto de Equidia para PSF no se ha visto en una página real (prueba con texto sintético);
 si France Galop publica el matiz «+»/«−» también para lent/rapide, ya se lee, pero el selector manual solo lo ofrece en
 estándar.
