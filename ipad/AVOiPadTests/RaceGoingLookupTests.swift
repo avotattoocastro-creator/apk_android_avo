@@ -11,8 +11,32 @@ final class RaceGoingLookupTests: XCTestCase {
         XCTAssertEqual(RaceGoingLookup.going(fromText: "Souple"), .soft)
         XCTAssertEqual(RaceGoingLookup.going(fromText: "Bon"), .good)
         XCTAssertEqual(RaceGoingLookup.going(fromText: "Très lourd"), .veryHeavy)
-        XCTAssertNil(RaceGoingLookup.going(fromText: "PSF STANDARD"))
+        XCTAssertEqual(RaceGoingLookup.going(fromText: "PSF STANDARD"), .psfStandard)
+        XCTAssertEqual(RaceGoingLookup.going(fromText: "PSF STANDARD +"), .psfStandard)
+        XCTAssertEqual(RaceGoingLookup.going(fromText: "PSF Lente"), .psfSlow)
+        XCTAssertEqual(RaceGoingLookup.going(fromText: "PSF Très rapide"), .psfVeryFast)
+        XCTAssertEqual(RaceGoingLookup.going(fromText: "PSF RAPIDE"), .psfFast)
+        XCTAssertNil(RaceGoingLookup.going(fromText: "PSF"))
         XCTAssertNil(RaceGoingLookup.going(fromText: "Bonjour"))
+    }
+
+    /// France Galop, Pau 17/12/2026: «Terrain PSF STANDARD +».
+    func testPsfWithModifier() throws {
+        XCTAssertEqual(RaceGoingLookup.modifier(fromText: "PSF STANDARD +"), "+")
+        XCTAssertEqual(RaceGoingLookup.modifier(fromText: "PSF Standard -"), "−")
+        XCTAssertEqual(RaceGoingLookup.modifier(fromText: "PSF TRÈS RAPIDE +"), "+")
+        XCTAssertNil(RaceGoingLookup.modifier(fromText: "PSF STANDARD à 08:00"))
+        XCTAssertNil(RaceGoingLookup.modifier(fromText: "Bon souple 3,5"))
+        let g = try XCTUnwrap(RaceGoingLookup.goingFromEquidia("R1 PAU C3 PRIX X Discipline Plat Terrain PSF STANDARD + Corde à gauche"))
+        XCTAssertEqual(g.going, .psfStandard)
+        XCTAssertEqual(g.modifier, "+")
+        XCTAssertNil(g.penetrometer)
+        XCTAssertTrue(RaceGoing.psfStandard.isPsf)
+        XCTAssertEqual(RaceGoing.psfStandard.group, "arena fibrada (PSF)")
+        XCTAssertNotEqual(RaceGoing.psfStandard.group, RaceGoing.good.group)
+        XCTAssertEqual(RaceGoing.turf.count, 10)
+        XCTAssertEqual(RaceGoing.psf, [.psfSlow, .psfStandard, .psfFast, .psfVeryFast])
+        XCTAssertNil(try XCTUnwrap(RaceGoingLookup.goingFromEquidia("Terrain Souple 3.5 à 05:00")).modifier)
     }
 
     func testPdfHeaderLine() throws {

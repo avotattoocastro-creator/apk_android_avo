@@ -22,6 +22,12 @@ enum RaceGoing: String, CaseIterable, Identifiable, Codable {
     case sticky = "COLLANT"
     case heavy = "LOURD"
     case veryHeavy = "TRES_LOURD"
+    // PSF (piste en sable fibré, arena fibrada), escala de France Galop desde 2017: lent, standard, rapide, très rapide.
+    // A veces se publica con un matiz «+»/«−» («Terrain PSF STANDARD +», Pau 17/12/2026): va en Race.goingModifier.
+    case psfSlow = "PSF_LENT"
+    case psfStandard = "PSF_STANDARD"
+    case psfFast = "PSF_RAPIDE"
+    case psfVeryFast = "PSF_TRES_RAPIDE"
 
     var id: String { rawValue }
 
@@ -37,6 +43,10 @@ enum RaceGoing: String, CaseIterable, Identifiable, Codable {
         case .sticky: return "Collant"
         case .heavy: return "Lourd"
         case .veryHeavy: return "Très lourd"
+        case .psfSlow: return "PSF lent"
+        case .psfStandard: return "PSF standard"
+        case .psfFast: return "PSF rapide"
+        case .psfVeryFast: return "PSF très rapide"
         }
     }
 
@@ -52,17 +62,30 @@ enum RaceGoing: String, CaseIterable, Identifiable, Codable {
         case .sticky: return "Pegajoso"
         case .heavy: return "Pesado"
         case .veryHeavy: return "Muy pesado"
+        case .psfSlow: return "Arena fibrada lenta"
+        case .psfStandard: return "Arena fibrada estándar"
+        case .psfFast: return "Arena fibrada rápida"
+        case .psfVeryFast: return "Arena fibrada muy rápida"
         }
     }
 
     /// "Bueno-blando (Bon souple)".
     var label: String { "\(spanish) (\(french))" }
 
-    /// 0 = firmest … 9 = heaviest.
+    /// 0 = firmest … 9 = heaviest (turf only; PSF states come after and are not on this scale).
     var softness: Int { RaceGoing.allCases.firstIndex(of: self) ?? 0 }
 
-    /// Groups used to compare races: firm, good, soft, heavy.
+    /// Arena fibrada (PSF): otra superficie, no se compara con el césped.
+    var isPsf: Bool { rawValue.hasPrefix("PSF_") }
+
+    /// Turf states (0 = firmest … 9 = heaviest), for the picker.
+    static var turf: [RaceGoing] { allCases.filter { !$0.isPsf } }
+    /// PSF states, slowest first.
+    static var psf: [RaceGoing] { allCases.filter { $0.isPsf } }
+
+    /// Groups used to compare races: firm, good, soft, heavy (turf) and PSF (all-weather, compared only among themselves).
     var group: String {
+        if isPsf { return "arena fibrada (PSF)" }
         switch softness {
         case 0...2: return "firme"
         case 3...4: return "bueno"
@@ -74,6 +97,10 @@ enum RaceGoing: String, CaseIterable, Identifiable, Codable {
 
 extension Race {
     var goingValue: RaceGoing? { going.flatMap { RaceGoing(rawValue: $0) } }
+    /// «Arena fibrada estándar +», «Bueno-blando»: state in Spanish with the France Galop nuance, when there is one.
+    var goingSpanish: String? { goingValue.map { $0.spanish + (goingModifier.map { " " + $0 } ?? "") } }
+    /// «PSF standard +», «Bon souple».
+    var goingFrench: String? { goingValue.map { $0.french + (goingModifier.map { " " + $0 } ?? "") } }
 }
 
 // MARK: - report
@@ -363,7 +390,7 @@ enum RaceDeepEngine {
         let us: RaceRunner = race.runners[ourIndex]
         let field: Int = race.fieldSize
         var going: String = ""
-        if let g = race.goingValue { going = " · pista \(g.spanish.lowercased())" }
+        if let g = race.goingSpanish { going = " · pista \(g.lowercased())" }
         out.subhead = "\(race.hippodrome) · \(race.dateText) · \(race.distanceText)\(going) · \(field) participantes"
         guard let finish = us.finish else {
             out.headline = "Sin puesto de llegada en el PDF: solo se analiza el recorrido."

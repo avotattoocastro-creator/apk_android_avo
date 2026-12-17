@@ -313,11 +313,20 @@ final class RacesModel {
     }
 
     /// State of the track of a race (nil = unknown). The analyses are recomputed.
+    /// PSF state with its France Galop nuance («+» / «−»), typed by hand.
+    func setGoing(_ id: String, _ g: RaceGoing, modifier: String?) {
+        setGoing(id, g)
+        guard let i = races.firstIndex(where: { $0.id == id }) else { return }
+        races[i].goingModifier = g.isPsf ? modifier : nil
+        save()
+    }
+
     func setGoing(_ id: String, _ g: RaceGoing?) {
         guard let i = races.firstIndex(where: { $0.id == id }) else { return }
         races[i].going = g?.rawValue
         races[i].goingPenetrometer = nil
         races[i].goingSource = g == nil ? nil : "manual"
+        races[i].goingModifier = nil
         save()
     }
 
@@ -343,7 +352,7 @@ final class RacesModel {
             defer { self.goingBusy = false }
             for r in list {
                 self.goingSearching.insert(r.id)
-                let found: (going: RaceGoing, penetrometer: Double?, source: String)? = await self.findGoing(r)
+                let found: (going: RaceGoing, penetrometer: Double?, source: String, modifier: String?)? = await self.findGoing(r)
                 self.goingSearching.remove(r.id)
                 guard let f = found, let i = self.races.firstIndex(where: { $0.id == r.id }), self.races[i].going == nil else {
                     if found == nil { self.app.log.info("carreras", "Estado de pista no encontrado", ["race": r.raceName] as [String: Any]) }
@@ -352,6 +361,7 @@ final class RacesModel {
                 self.races[i].going = f.going.rawValue
                 self.races[i].goingPenetrometer = f.penetrometer
                 self.races[i].goingSource = f.source
+                self.races[i].goingModifier = f.modifier
                 self.save()
                 self.app.log.info("carreras", "Estado de pista automático",
                                   ["race": r.raceName, "going": f.going.french, "source": f.source] as [String: Any])
@@ -360,13 +370,13 @@ final class RacesModel {
     }
 
     /// 1) the stored tracking PDF; 2) the Equidia page of the race.
-    private func findGoing(_ r: Race) async -> (going: RaceGoing, penetrometer: Double?, source: String)? {
+    private func findGoing(_ r: Race) async -> (going: RaceGoing, penetrometer: Double?, source: String, modifier: String?)? {
         if let p = pdfPath(r) {
             let header: RaceTrackingParser.RaceHeader? = await Task.detached(priority: .utility) { () -> RaceTrackingParser.RaceHeader? in
                 guard let doc = PDFDocument(url: URL(fileURLWithPath: p)), let text = doc.page(at: 0)?.string else { return nil }
                 return RaceTrackingParser.parseHeader(text)
             }.value
-            if let h = header, let g = h.going { return (g, h.penetrometer, "pdf") }
+            if let h = header, let g = h.going { return (g, h.penetrometer, "pdf", nil) }
         }
         guard let date = r.date, !r.hippodrome.isEmpty, !r.raceName.isEmpty else { return nil }
         let day: String = AvoTime.formatter("yyyy-MM-dd").string(from: date)
@@ -377,12 +387,12 @@ final class RacesModel {
                   RaceGoingLookup.sameHippodrome(h.hippodrome, r.hippodrome) else { continue }
             // right meeting: the race is the known course number, or the one whose page names the race
             if RaceGoingLookup.namesRace(text, r.raceName), let g = RaceGoingLookup.goingFromEquidia(text) {
-                return (g.going, g.penetrometer, "equidia")
+                return (g.going, g.penetrometer, "equidia", g.modifier)
             }
             for course in 1...16 where course != (known ?? 1) {
                 guard let t = await equidiaText(day, reunion, course) else { break }
                 if RaceGoingLookup.namesRace(t, r.raceName) {
-                    return RaceGoingLookup.goingFromEquidia(t).map { ($0.going, $0.penetrometer, "equidia") }
+                    return RaceGoingLookup.goingFromEquidia(t).map { ($0.going, $0.penetrometer, "equidia", $0.modifier) }
                 }
             }
             return nil

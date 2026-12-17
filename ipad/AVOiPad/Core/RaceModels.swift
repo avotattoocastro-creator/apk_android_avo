@@ -101,6 +101,8 @@ struct Race: Codable, Equatable, Identifiable {
     var goingPenetrometer: Double? = nil
     /// Where the state of the track came from: "pdf" (tracking PDF), "equidia" (race page) or "manual".
     var goingSource: String? = nil
+    /// Nuance published with a PSF state: "+" or "−" («Terrain PSF STANDARD +»). Nil for turf and when there is none.
+    var goingModifier: String? = nil
 
     var fieldSize: Int { runners.count }
 
