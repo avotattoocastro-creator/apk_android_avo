@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-18 — Motor 2.0.0-dev66 (KB-1 1.54.0, perfil_aceleracion 1.0.0, training 1.25.0) · iPad — PA1/PA2: perfil aceleración–velocidad in situ y su tendencia propia
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-18` (desde `develop` `14a0f2b`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-18` (desde `develop` `14a0f2b`, sin PR de motor abiertos) · **Commits:** `9949c5a` (PR #171) · **CI:** `build-equine-engine.yml` run 142 ✅ (`9949c5a`) · iPad `build-avo-ipad.yml` run 332 (`9949c5a`, `testflight=false`): compilación y pruebas unitarias ✅; capturas en curso al cerrar la sesión
 **Qué cambia:** `src/gnss/accel_profile.cpp` nuevo → bloque `perfil_aceleracion` del análisis (regla PA1): envolvente superior
 (velocidad, aceleración longitudinal) de la trayectoria GNSS de la sesión (v ≥ 3 m/s, σ_a ≤ 0,5 m/s², bandas de 0,5 m/s con
 las 2 mayores aceleraciones), modelo lineal a = A0 + b·v con quita de residuos fuera del IC 95 % (A0, S0 extrapolada, R²) y
@@ -50,7 +50,7 @@ algoritmos/13_TRABAJO_PISTA.md,algoritmos/14_BASE_CIENTIFICA.md}}`, `core/src/te
 `ipad/AVOiPad/{Core/KeyData.swift,Views/KeyDataView.swift}`, `ipad/AVOiPadTests/KeyDataTests.swift`.
 **No se ha tocado:** firmware, contratos binarios, workflows, firmas, `Info.plist`, build de TestFlight; ningún otro número
 del análisis cambia.
-**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 280 casos; Release: CLI y fixtures) · CI: ver PR · NO VERIFICADO con caballos reales.
+**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 280 casos; Release: CLI y fixtures) · CI ✅ (motor run 142; iPad run 332 compilación y pruebas) · NO VERIFICADO con caballos reales.
 **Pendiente:** calibrar con arrancadas a fondo del PROTOTIPO y TE propio (RB1) en lugar del 6 %; masa de caballo + jinete;
 Android y Windows.
 
