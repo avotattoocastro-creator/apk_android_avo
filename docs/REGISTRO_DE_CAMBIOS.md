@@ -24,6 +24,38 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-18 — Motor 2.0.0-dev66 (KB-1 1.54.0, perfil_aceleracion 1.0.0, training 1.25.0) · iPad — PA1/PA2: perfil aceleración–velocidad in situ y su tendencia propia
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-18` (desde `develop` `14a0f2b`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:** `src/gnss/accel_profile.cpp` nuevo → bloque `perfil_aceleracion` del análisis (regla PA1): envolvente superior
+(velocidad, aceleración longitudinal) de la trayectoria GNSS de la sesión (v ≥ 3 m/s, σ_a ≤ 0,5 m/s², bandas de 0,5 m/s con
+las 2 mayores aceleraciones), modelo lineal a = A0 + b·v con quita de residuos fuera del IC 95 % (A0, S0 extrapolada, R²) y
+modelo de potencia p = a·v (mediana de los 3 mayores con v ≥ 5 m/s, W/kg de caballo + jinete) con la meseta de baja
+velocidad; válido con ≥ 6 bandas, ≥ 4 m/s de rango y pendiente negativa. Opción `perfil_aceleracion`.
+`src/training/accel_trend.cpp` nuevo → `estado.perfil_aceleracion` de la historia (PA2): potencia de la última sesión frente
+a la mediana de ≥ 3 comparables (misma superficie y franja, v máxima ±15 %, 90 d), CMD95 con TE por defecto 6 % no propio;
+el resumen de sesión guarda [A0, S0, p, v máx]; opción `perfil_aceleracion_tendencia`. iPad: línea «Aceleración (envolvente
+de la sesión)» en Datos clave (`KeyData.accelProfileLine`).
+**Por qué:** a)–g) están hechos o PARCIALES a la espera de datos de campo; la capacidad de aceleración (salidas y cambios de
+ritmo) no se resumía por sesión ni se seguía en el tiempo, y la espalda RTK del PROTOTIPO ya mide la aceleración con su σ.
+**Evidencia:** Williams 2009 (ponis de polo, texto completo PMC: cabeceo ≈ 6 m/s² a baja velocidad, límite de potencia por
+encima de ≈ 5 m/s, ≈ 30 W/kg [I-raza]); Morin 2021 y Alonso-Callejo 2022 (perfil in situ en futbolistas [I-raza]); Hopkins
+2000 [E]; perfil A–V en PSI/árabes y TE entre días [NV]. Estudio `knowledge/estudios/2026-12-18_motor_perfil_aceleracion_pa1.md`.
+**Archivos:** `equine-intelligence/{include/avo_eq/{accel_profile,engine,training,types,knowledge}.h,src/gnss/accel_profile.cpp,
+src/training/{accel_trend,training}.cpp,src/core/engine.cpp,src/capi/capi.cpp,tests/{test_accel_profile,test_accel_trend,
+test_capi_store,test_knowledge}.cpp,knowledge/base_cientifica.json (regla PERFIL_ACELERACION_PA1 PARCIAL, parámetro
+perfil_aceleracion_pa1, fuentes WILLIAMS_2009_ACELERACION, MORIN_2021_PERFIL_AV y ALONSO_CALLEJO_2022_PERFIL_AV, pendiente,
+historial y estudio),knowledge/estudios/2026-12-18_motor_perfil_aceleracion_pa1.md,docs/{FORMATO_RESULTADOS.md,
+algoritmos/13_TRABAJO_PISTA.md,algoritmos/14_BASE_CIENTIFICA.md}}`, `core/src/test/resources/equine/{sample,synthetic}_analysis.json`
+(regeneradas: solo versiones, hash de parámetros y el bloque nuevo), `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md` (6 quinvicies),
+`ipad/AVOiPad/{Core/KeyData.swift,Views/KeyDataView.swift}`, `ipad/AVOiPadTests/KeyDataTests.swift`.
+**No se ha tocado:** firmware, contratos binarios, workflows, firmas, `Info.plist`, build de TestFlight; ningún otro número
+del análisis cambia.
+**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 280 casos; Release: CLI y fixtures) · CI: ver PR · NO VERIFICADO con caballos reales.
+**Pendiente:** calibrar con arrancadas a fondo del PROTOTIPO y TE propio (RB1) en lugar del 6 %; masa de caballo + jinete;
+Android y Windows.
+
+---
+
 ## 2026-12-17 — iPad 1.0.0 — Estado de pista PSF (arena fibrada) en las carreras, con matiz «+»/«−»
 **Autor:** Claude · **Rama:** `claude/ipad-terreno-psf` (desde `develop` `b17c3c0`), PR #170 · **CI:** iPad run 50066105144 ✅ (compilación, pruebas unitarias y capturas)
 **Qué cambia:** `RaceGoing` añade la escala de France Galop para PSF (desde 2017, medida con Clegg Impact): `PSF_LENT`,

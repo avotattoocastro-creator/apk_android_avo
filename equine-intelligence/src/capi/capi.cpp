@@ -323,6 +323,29 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       if (!(z.plaus_min_m < z.plaus_max_m)) { *err = "relleno_imu: rango_min_m debe ser < rango_max_m"; return false; }
     } else { *err = "«relleno_imu» debe ser true/false o un objeto"; return false; }
   }
+  // PA1 (KB 1.54.0): "perfil_aceleracion": false | {"activa", "v_min_m_s", "banda_m_s", "puntos_por_banda", "separacion_min_s",
+  // "sigma_max_m_s2", "a_fisica_max_m_s2", "z_residuos", "v_potencia_m_s", "bandas_min", "rango_min_m_s", "r2_aviso"}. [I]/[I-raza], solo informativo.
+  if (v.has("perfil_aceleracion")) {
+    const auto& k = v["perfil_aceleracion"];
+    auto& z = o->cfg.accel_profile;
+    if (k.type == avoeq::json::Value::BOOL) z.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      z.enabled = k["activa"].boolean(true);
+      double per_bin = z.per_bin, min_bins = z.min_bins;
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"v_min_m_s", &z.min_speed_m_s, 0.5, 15}, {"banda_m_s", &z.bin_m_s, 0.05, 3}, {"puntos_por_banda", &per_bin, 1, 10},
+                      {"separacion_min_s", &z.min_sep_s, 0, 10}, {"sigma_max_m_s2", &z.sigma_max_m_s2, 0.01, 5}, {"a_fisica_max_m_s2", &z.physical_max_m_s2, 1, 30},
+                      {"z_residuos", &z.outlier_z, 0.5, 5}, {"v_potencia_m_s", &z.power_min_speed_m_s, 0, 20}, {"bandas_min", &min_bins, 2, 60},
+                      {"rango_min_m_s", &z.min_span_m_s, 0, 20}, {"r2_aviso", &z.r2_warn, 0, 1}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: perfil_aceleracion.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      z.per_bin = (int)std::lround(per_bin); z.min_bins = (int)std::lround(min_bins);
+    } else { *err = "«perfil_aceleracion» debe ser true/false o un objeto"; return false; }
+  }
   // PD1 (KB 1.39.0): "pendiente": false | {"activa", "solo_fix", "vacc_max_m", "llano_pct", "ondulado_pct", "ventana_m",
   // "distancia_min_m", "cobertura_min", "histeresis_m", "suavizado_m", "fc_lpm_por_pct", "v_movimiento_m_s"}. [I] sin calibrar.
   if (v.has("pendiente")) {

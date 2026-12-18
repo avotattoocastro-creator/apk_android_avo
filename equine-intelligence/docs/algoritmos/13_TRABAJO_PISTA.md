@@ -340,6 +340,44 @@ solo-IMU únicamente como relleno de cortes cortos» y estima lo recorrido dentr
   cincha) y comparando el relleno con la distancia RTK real; decidir con el usuario si la distancia con relleno sustituye a
   la GNSS. iPad: línea «Cortes de GNSS» bajo el tranco en Datos clave.
 
+## Perfil aceleración–velocidad in situ PA1 (motor 2.0.0-dev66, perfil_aceleracion 1.0.0, KB-1 1.54.0)
+En cada sesión el caballo acelera muchas veces a distintas velocidades. La **envolvente superior** de los puntos
+(velocidad, aceleración longitudinal) describe su capacidad de aceleración sin una prueba específica (perfil «in situ»).
+- **Puntos:** épocas GNSS utilizables con v ≥ 3 m/s [I-raza] (Morin 2021: por debajo las aceleraciones no son máximas),
+  aceleración longitudinal a > 0 del mismo filtro Kalman + RTS que la velocidad, σ_a ≤ 0,5 m/s² [I] y a ≤ 15 m/s² [I].
+- **Envolvente:** bandas de velocidad de 0,5 m/s [I] (en personas 0,2 m/s [I-raza]); en cada banda las 2 mayores
+  aceleraciones [I-raza] separadas ≥ 0,5 s [I] (no dos épocas del mismo arranque).
+- **Modelo lineal** (Morin 2021, futbolistas [I-raza]): a = A0 + b·v por mínimos cuadrados; se quitan los puntos con
+  |residuo| > 1,96·DE (fuera del IC 95 % [I-raza]) y se reajusta una vez. **A0** = aceleración teórica a velocidad 0,
+  **S0 = −A0/b** = velocidad teórica a aceleración 0 (EXTRAPOLADA; aviso si supera en > 25 % la máxima observada).
+- **Modelo de potencia** (Williams 2009, ponis de polo [I-raza]): en caballos, por encima de ≈ 5 m/s la aceleración
+  máxima sigue un límite de potencia constante (a·v ≈ constante) y por debajo la limita el cabeceo (≈ 6 m/s²). Potencia
+  longitudinal p = a·v (W/kg de la masa que se mueve, caballo + jinete; sin aire ni pendiente):
+  **p_envolvente** = mediana de los 3 mayores a·v con v ≥ 5 m/s; **meseta de cabeceo** = máxima a con v < 5 m/s.
+  Referencia de contexto, no umbral: ≈ 30 W/kg de masa del caballo en los ponis de Williams 2009 [I-raza].
+- **Válido** con ≥ 6 bandas con puntos [I], rango de velocidad ≥ 4 m/s [I] y pendiente < 0; aviso si R² < 0,5 [I]
+  (la envolvente no es lineal: en caballos se espera la curva de potencia, mirar antes p_envolvente que A0/S0).
+- **Ejemplo** (prueba `pa1_reference_linear_envelope`): envolvente a = 6 − 0,4·v entre 3,25 y 11,75 m/s (18 bandas, dos
+  puntos por banda y uno por debajo que no se usa): A0 = 6 m/s², b = −0,4 s⁻¹, S0 = 15 m/s (27,7 % sobre 11,75 m/s →
+  aviso), R² = 1; a·v = 6v − 0,4v² máximo en 7,25 y 7,75 m/s → p_envolvente = 22,475 W/kg; meseta a(3,25) = 4,7 m/s².
+  Un pico aislado de 9 m/s² a 10,25 m/s queda fuera del IC 95 % y el reajuste vuelve a A0 = 6 y b = −0,4.
+- Bloque `perfil_aceleracion` del análisis (ver `docs/FORMATO_RESULTADOS.md`); opción `perfil_aceleracion` (true/false u
+  objeto: `v_min_m_s`, `banda_m_s`, `puntos_por_banda`, `separacion_min_s`, `sigma_max_m_s2`, `a_fisica_max_m_s2`,
+  `z_residuos`, `v_potencia_m_s`, `bandas_min`, `rango_min_m_s`, `r2_aviso`).
+- **INFO sin calibrar:** descriptor de la sesión, nunca cambia el estado del caballo ni es una predicción de lesiones. La
+  aceleración GNSS está suavizada (los picos reales son mayores), la antena va en la espalda del jinete y una sesión sin
+  arrancadas a fondo da un perfil bajo que NO significa pérdida de capacidad. Calibrar con el PROTOTIPO: sesiones con
+  2–3 arrancadas a fondo (desde paso o salida de cajón) y repetidas en ≤ 7 días para el TE propio (RB1) antes de abrir la
+  tendencia en la historia (PA2). NO VERIFICADO con caballos reales.
+- **PA2 en la historia** (training 1.25.0, `estado.perfil_aceleracion`): la potencia de la envolvente de la última sesión
+  con perfil válido frente a la mediana de ≥ 3 comparables [I] (misma superficie y franja, v máxima observada a ±15 % [I],
+  90 d [I], hasta 10 [I]); cambio de potencia y de A0 en %; CMD95 = 1,96·√2·TE (Hopkins 2000 [E]) con TE por defecto 6 %
+  [I] «no propio» (TE entre días del perfil A–V en caballos [NV]). Estados SIN_DATOS | SIN_LINEA_BASE | DENTRO_DEL_RUIDO |
+  MAYOR | MENOR. Ejemplo (prueba `pa2_reference_by_hand`): base 20, 21 y 19 W/kg (mediana 20), última 18,5 W/kg → −7,5 %,
+  dentro de la CMD95 de 16,6 %; con TE 2 % (CMD95 5,5 %) → MENOR. Opción `perfil_aceleracion_tendencia` (true/false u
+  objeto: `dias_ventana`, `min_comparables`, `max_comparables`, `dif_vmax_pct`, `te_defecto_pct`). INFO, nunca cambia el
+  estado del caballo.
+
 ## Saturación de la cincha en galope SAT1 (motor 2.0.0-dev63, trabajo_pista 1.3.0, KB-1 1.51.0)
 El BNO085 de la cincha PROTOTIPO mide ±8 g (hoja de datos BNO080 rev 1.3, §1 [E]). No hay picos del tronco de PSI al
 galope publicados en g ni informes de saturación a ±8 g [NV] (Parkes 2019 usó ±20 g en el sacro de PSI, indicio

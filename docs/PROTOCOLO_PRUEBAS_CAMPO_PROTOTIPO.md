@@ -394,6 +394,18 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   contar en `huecos` cuántos hay por sesión y su duración; si son frecuentes, decidir con el usuario si la distancia con
   relleno sustituye a la GNSS.
 
+## 6 quinvicies. Perfil aceleración–velocidad (PA1) y su tendencia (PA2), motor 2.0.0-dev66
+- **Qué grabar:** espalda RTK (FIX) + cincha; en cada sesión de calibración, 2–3 arrancadas a fondo desde paso o desde
+  parado hasta galope de trabajo, en recta, anotadas en la ficha de campo (superficie, going, peso del jinete y, si se
+  puede, peso del caballo).
+- **Repetibilidad:** repetir la misma sesión 3 veces en ≤ 7 días (bloque RB1) en la misma pista para el TE propio de la
+  potencia de la envolvente y de A0; con él se sustituye el 6 % por defecto de PA2.
+- **Cortes a revisar:** banda de 0,5 m/s, 2 puntos por banda, ≥ 6 bandas y ≥ 4 m/s de rango (PA1); ±15 % de velocidad
+  máxima observada para comparar sesiones (PA2). Comparar la aceleración GNSS suavizada con la de la cincha en los
+  arranques.
+- **Interpretación:** INFO sin calibrar; una sesión sin arrancadas a fondo da un perfil bajo que no es pérdida de
+  capacidad. Nunca cambia el estado del caballo.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

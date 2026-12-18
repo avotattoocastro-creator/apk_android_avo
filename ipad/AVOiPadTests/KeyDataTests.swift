@@ -179,4 +179,19 @@ final class KeyDataTests: XCTestCase {
             with: "\"formato\":\"avo-equine-analysis\",\"relleno_imu\":{\"presente\":true,\"huecos\":3,\"rellenados\":2,\"tiempo_huecos_s\":4.25,\"distancia_rellenada_m\":51.4,\"anadido_pct\":0.84},")
         XCTAssertEqual(KeyData.from(json: withBlock).gapFill, "Cortes de GNSS: 3 (4,3 s) · 2 rellenados con la cincha: +51 m (0,8 %) · sin calibrar")
     }
+
+    func testAccelProfileLine() {   // PA1 (motor 2.0.0-dev66)
+        let r: [String: Any] = ["presente": true, "valido": true, "lineal": ["a0_m_s2": 5.85, "s0_m_s": 16.0],
+                                "potencia": ["p_envolvente_w_kg": 21.32, "v_p_envolvente_m_s": 7.5]]
+        XCTAssertEqual(KeyData.accelProfileLine(r), "Aceleración (envolvente de la sesión): potencia 21,3 W/kg a 27,0 km/h · A0 5,85 m/s² · S0 57,6 km/h (extrapolada) · sin calibrar")
+        let noPower: [String: Any] = ["presente": true, "valido": true, "lineal": ["a0_m_s2": 4.2, "s0_m_s": 10.0], "potencia": ["p_envolvente_w_kg": NSNull()]]
+        XCTAssertEqual(KeyData.accelProfileLine(noPower), "Aceleración (envolvente de la sesión): A0 4,20 m/s² · S0 36,0 km/h (extrapolada) · sin calibrar")
+        XCTAssertNil(KeyData.accelProfileLine(["presente": true, "valido": false, "motivo": "solo 2 bandas"]))
+        XCTAssertNil(KeyData.accelProfileLine(["presente": false, "motivo": "desactivado"]))
+        XCTAssertNil(KeyData.accelProfileLine(nil))
+        XCTAssertNil(KeyData.from(json: Self.json).accelProfile)   // motor anterior: sin bloque
+        let withBlock: String = Self.json.replacingOccurrences(of: "\"formato\":\"avo-equine-analysis\",",
+            with: "\"formato\":\"avo-equine-analysis\",\"perfil_aceleracion\":{\"presente\":true,\"valido\":true,\"lineal\":{\"a0_m_s2\":6.0,\"s0_m_s\":15.0},\"potencia\":{\"p_envolvente_w_kg\":22.475,\"v_p_envolvente_m_s\":7.25}},")
+        XCTAssertEqual(KeyData.from(json: withBlock).accelProfile, "Aceleración (envolvente de la sesión): potencia 22,5 W/kg a 26,1 km/h · A0 6,00 m/s² · S0 54,0 km/h (extrapolada) · sin calibrar")
+    }
 }
