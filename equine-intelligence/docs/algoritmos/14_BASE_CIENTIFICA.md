@@ -636,6 +636,14 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
   nueva en `SCHMUTZ_2020_IMU_VELOCIDAD`. Frecuencia de cortes de GNSS en hipódromos sin cifra publicada [NV]. Estudio
   `2026-12-17_motor_relleno_imu_ri1.md`.
 
+## 3 quatervicies. Perfil aceleración–velocidad in situ PA1 (KB-1 1.54.0, motor 2.0.0-dev66)
+- Regla nueva `PERFIL_ACELERACION_PA1` (PARCIAL) y parámetro `perfil_aceleracion_pa1`: envolvente superior (v, a) de cada
+  sesión desde la trayectoria GNSS con modelo lineal (A0, S0; Morin 2021 [I-raza]) y de potencia (a·v; Williams 2009
+  [I-raza]); solo informativo. Ficha 13.
+- Fuentes nuevas `WILLIAMS_2009_ACELERACION` (texto completo, PMC), `MORIN_2021_PERFIL_AV` (método leído en la descripción
+  de Alonso-Callejo 2022) y `ALONSO_CALLEJO_2022_PERFIL_AV` (texto completo, PMC). Perfil A–V publicado en PSI o árabes:
+  no encontrado [NV]. Estudio `2026-12-18_motor_perfil_aceleracion_pa1.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].

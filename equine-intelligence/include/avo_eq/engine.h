@@ -17,6 +17,7 @@
 #include "avo_eq/slope.h"
 #include "avo_eq/stride_segments.h"
 #include "avo_eq/imu_gap_fill.h"
+#include "avo_eq/accel_profile.h"
 #include "avo_eq/symmetry.h"
 #include "avo_eq/sync.h"
 #include "avo_eq/types.h"
@@ -63,6 +64,7 @@ struct EngineConfig {
   BeachConfig beach;               // AVO BEACH 1.0.0: tide curve and beach lines (franja automática)
   StrideSegmentConfig stride_segments;   // ZT1 (KB 1.50.0): longitud de zancada por tramos de ≥ 200 m (GN1)
   ImuGapFillConfig imu_gap_fill;         // RI1 (KB 1.53.0): relleno de huecos cortos del GNSS con la cadencia de la cincha (GN1)
+  AccelProfileConfig accel_profile;      // PA1 (KB 1.54.0): perfil aceleración–velocidad in situ (trayectoria GNSS)
   SlopeConfig slope;               // PD1 (KB 1.39.0): pendiente del recorrido desde la altitud RTK
   PpkApplyConfig ppk;              // PPK aplicado 1.0.0 (dev60): posiciones PPK en lugar de las del receptor (vacío = no)
   bool performance_uses_v2 = false;   // V1 stays the reference until V2 is shown better on labelled data
@@ -97,6 +99,7 @@ struct Analysis {
   SpeedQualityResult speed_quality;   // GN1 (KB 1.38.0): calidad de la velocidad GNSS por época y por parcial
   StrideSegmentsResult stride_segments;   // ZT1 (KB 1.50.0): longitud de zancada por tramos (present = false sin cincha o sin tramos)
   ImuGapFillResult imu_gap_fill;          // RI1 (KB 1.53.0): huecos GNSS rellenados con la cincha (solo informativo)
+  AccelProfileResult accel_profile;       // PA1 (KB 1.54.0): perfil aceleración–velocidad de la sesión (solo informativo)
   SlopeResult slope;              // PD1 (KB 1.39.0): perfil de pendiente (LLANO | SUBIDA | BAJADA | ONDULADO)
   CardioResult cardio;            // empty (present = false) without ECG in the RAW
   BeachResult beach;              // AVO BEACH 1.0.0: tide of the work and automatic beach band (present = false without options)

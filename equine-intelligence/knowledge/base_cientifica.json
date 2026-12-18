@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.53.0",
-  "fecha": "2026-12-17",
+  "version": "1.54.0",
+  "fecha": "2026-12-18",
   "razas": [
     "PSI",
     "ARABE"
@@ -277,6 +277,11 @@
       "fecha": "2026-12-17",
       "titulo": "Motor nocturno 17/12: relleno de cortes cortos del GNSS con la cadencia de la cincha (RI1)",
       "archivo": "estudios/2026-12-17_motor_relleno_imu_ri1.md"
+    },
+    {
+      "fecha": "2026-12-18",
+      "titulo": "Motor nocturno 18/12: perfil aceleración–velocidad in situ de la sesión (PA1)",
+      "archivo": "estudios/2026-12-18_motor_perfil_aceleracion_pa1.md"
     }
   ],
   "fuentes": [
@@ -4649,6 +4654,42 @@
       "raza_fuente": "cuadrúpedos de varios tamaños, incluido el caballo; NO PSI de carreras",
       "verificado_fecha": "2026-12-17",
       "nota": "leído en la web del editor sin las tablas (subagente 17/12): al trote la frecuencia sube casi linealmente con la velocidad; al galope sube muy poco y la longitud explica casi todo el aumento de velocidad; la pendiente propia del caballo está en una tabla no leída [NV]. Base cualitativa de RI1 [I-raza]"
+    },
+    {
+      "id": "WILLIAMS_2009_ACELERACION",
+      "cita": "Williams SB, Tan H, Usherwood JR, Wilson AM 2009, Biol Lett 5(5):610–613 (Pitch then power: limitations to acceleration in quadrupeds)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2781967",
+      "doi": "10.1098/rsbl.2009.0360",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "5 ponis de polo montados (GPS + inerciales, 160 zancadas) y galgos; NO PSI de carreras",
+      "verificado_fecha": "2026-12-18",
+      "nota": "leído en PMC (18/12): a baja velocidad la aceleración máxima la limita el cabeceo (≈ 6 m/s² en caballos, 10 m/s² en galgos); por encima de ≈ 5 m/s es compatible con un límite de potencia constante; potencia específica ≈ 30 W/kg de masa del caballo (85 W/kg de músculo); frenada ≈ −23 W/kg de caballo + jinete. Base del modelo de potencia de PA1 [I-raza]"
+    },
+    {
+      "id": "MORIN_2021_PERFIL_AV",
+      "cita": "Morin JB, Le Mat Y, Osgnach C, et al. 2021, J Biomech 123:110524 (Individual acceleration-speed profile in-situ: a proof of concept in professional football players)",
+      "url": "https://doi.org/10.1016/j.jbiomech.2021.110524",
+      "doi": "10.1016/j.jbiomech.2021.110524",
+      "acceso": "RESUMEN",
+      "pais": "Francia / Italia",
+      "idioma": "en",
+      "raza_fuente": "futbolistas profesionales (personas)",
+      "verificado_fecha": "2026-12-18",
+      "nota": "método leído en la descripción de Alonso-Callejo 2022 (texto completo, PMC9649751): puntos desde 3 m/s, bandas de 0,2 m/s, las 2 mayores aceleraciones por banda, regresión lineal, quitar residuos fuera del IC 95 %; A0 = ordenada, S0 = corte con el eje de velocidad, pendiente = −A0/S0. Fiabilidad del original [NV] (no leída). Base del modelo lineal de PA1 [I-raza]"
+    },
+    {
+      "id": "ALONSO_CALLEJO_2022_PERFIL_AV",
+      "cita": "Alonso-Callejo A, García-Unanue J, Perez-Guerra A, et al. 2022, Sci Rep 12:19266 (Effect of playing position and microcycle days on the acceleration speed profile of elite football players)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9649751",
+      "doi": "10.1038/s41598-022-23790-w",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "España",
+      "idioma": "en",
+      "raza_fuente": "futbolistas de élite (personas), GPS 18 Hz",
+      "verificado_fecha": "2026-12-18",
+      "nota": "describe paso a paso el perfil in situ de Morin 2021 (3 m/s, 0,2 m/s, 2 puntos por banda, IC 95 %); sin CV ni CCI propios [NV]"
     }
   ],
   "parametros": [
@@ -6524,6 +6565,36 @@
         "WITTE_2006"
       ],
       "nota": "sin calibrar; opción relleno_imu; nunca cambia la distancia del análisis"
+    },
+    {
+      "id": "perfil_aceleracion_pa1",
+      "valor": {
+        "v_min_m_s": 3.0,
+        "banda_m_s": 0.5,
+        "puntos_por_banda": 2,
+        "separacion_min_s": 0.5,
+        "sigma_max_m_s2": 0.5,
+        "a_fisica_max_m_s2": 15.0,
+        "z_residuos": 1.96,
+        "v_potencia_m_s": 5.0,
+        "bandas_min": 6,
+        "rango_min_m_s": 4.0,
+        "r2_aviso": 0.5,
+        "tendencia_pa2": {
+          "dias_ventana": 90,
+          "min_comparables": 3,
+          "max_comparables": 10,
+          "dif_vmax_pct": 15.0,
+          "te_defecto_pct": 6.0
+        }
+      },
+      "evidencia": "I-raza (v_min, puntos por banda e IC 95 % de Morin 2021 en personas; v_potencia de Williams 2009 en ponis de polo) / I (banda, separación, σ, bandas y rango mínimos, R² de aviso)",
+      "fuentes": [
+        "MORIN_2021_PERFIL_AV",
+        "ALONSO_CALLEJO_2022_PERFIL_AV",
+        "WILLIAMS_2009_ACELERACION"
+      ],
+      "nota": "sin calibrar; opción perfil_aceleracion; solo informativo"
     }
   ],
   "reglas": [
@@ -7308,6 +7379,21 @@
       "nota": "KB 1.53.0 (estudio 2026-12-17, pendiente de GN1 del 20/11 17:09); INFO sin calibrar: NUNCA cambia la distancia, la velocidad máxima, los parciales, ZT1 ni el estado del caballo; no es una predicción de lesiones",
       "implementacion": "motor 2.0.0-dev65: src/gnss/imu_gap_fill.cpp → bloque relleno_imu del análisis (huecos detectados, rellenados y motivos de no relleno, tiempo, distancia GNSS sin puentear, distancia rellenada, cuerda entre bordes, distancia con relleno y % añadido; por hueco: bordes de v, f y L, d IMU frente a la interpolación lineal, zancadas, incertidumbre); opción relleno_imu; iPad: línea «Cortes de GNSS» bajo el tranco en Datos clave",
       "falta": "calibrar los cortes (3 s, 1 m/s, 10 %, 5 %) quitando a propósito tramos de 1–5 s del RTK en sesiones reales del PROTOTIPO (espalda RTK + cincha) y comparando el relleno con la distancia RTK real; medir la frecuencia real de cortes en Laredo y en la pista; decidir con el usuario si la distancia con relleno sustituye a la GNSS; Android y Windows"
+    },
+    {
+      "id": "PERFIL_ACELERACION_PA1",
+      "umbral": "PA1 perfil aceleración–velocidad in situ de la sesión (trayectoria GNSS): épocas utilizables con v ≥ 3 m/s, a > 0, σ_a ≤ 0,5 m/s² y a ≤ 15 m/s²; bandas de 0,5 m/s con las 2 mayores aceleraciones (separadas ≥ 0,5 s); lineal a = A0 + b·v, quitar |residuo| > 1,96·DE y reajustar; S0 = −A0/b (extrapolada); potencia longitudinal p = a·v (W/kg de caballo + jinete, sin aire ni pendiente) = mediana de los 3 mayores a·v con v ≥ 5 m/s; meseta de cabeceo = máxima a con v < 5 m/s; válido con ≥ 6 bandas, rango ≥ 4 m/s y b < 0; aviso si R² < 0,5 o S0 > 25 % por encima de la v máxima observada · PA2 (historia): potencia de la última sesión frente a la mediana de ≥ 3 comparables (misma superficie y franja, v máxima observada ±15 %, 90 d, hasta 10); CMD95 = 1,96·√2·TE con TE por defecto 6 % no propio",
+      "evidencia": "I-raza (método lineal de Morin 2021 en futbolistas, descrito en Alonso-Callejo 2022; límite de potencia por encima de ≈ 5 m/s y de cabeceo por debajo en ponis de polo, Williams 2009) / I (banda, cortes de validez, σ) / NV (perfil A–V publicado en PSI o árabes: no encontrado)",
+      "fuentes": [
+        "MORIN_2021_PERFIL_AV",
+        "ALONSO_CALLEJO_2022_PERFIL_AV",
+        "WILLIAMS_2009_ACELERACION",
+        "HOPKINS_2000"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.54.0 (estudio 2026-12-18); INFO sin calibrar: descriptor de la sesión; una sesión sin arrancadas a fondo da un perfil bajo que no significa pérdida de capacidad; la aceleración GNSS está suavizada (Kalman + RTS); nunca cambia el estado del caballo ni es una predicción de lesiones",
+      "implementacion": "motor 2.0.0-dev66: src/gnss/accel_profile.cpp → bloque perfil_aceleracion del análisis (candidatos, bandas, puntos de la envolvente y quitados por el IC 95 %, v y a máximas observadas, modelo lineal A0/S0/pendiente/R²/DE de residuos/extrapolación de S0, modelo de potencia p_envolvente y su velocidad, meseta de baja velocidad, avisos); opción perfil_aceleracion · training 1.25.0: src/training/accel_trend.cpp → estado.perfil_aceleracion de la historia (PA2: SIN_DATOS | SIN_LINEA_BASE | DENTRO_DEL_RUIDO | MAYOR | MENOR, cambio de potencia y de A0, CMD95, serie); opción perfil_aceleracion_tendencia",
+      "falta": "calibrar con sesiones reales del PROTOTIPO con arrancadas a fondo (salidas de cajón o desde paso) y comparar con la aceleración de la cincha; TE propio entre sesiones (RB1) en lugar del 6 % por defecto de PA2; masa del caballo + jinete para pasar a W/kg del caballo; Android, Windows e iPad"
     }
   ],
   "pendiente_motor": [
@@ -7342,7 +7428,8 @@
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
     "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes",
     "ZT2 (estudio 2026-12-16, KB 1.52.0): tendencia propia de la longitud de zancada por tramos de ZT1 a la velocidad de la última sesión · HECHO PARCIAL en 2.0.0-dev64 (estado.zancada_tendencia, INFO sin calibrar); falta TE propio con sesiones reales del PROTOTIPO, pendiente de trote propia en pista y Android/Windows",
-    "RI1 (estudio 2026-12-17, KB 1.53.0): relleno de cortes cortos (≤ 3 s) de la velocidad GNSS con la cadencia de la cincha y la longitud anclada en los bordes · HECHO PARCIAL en 2.0.0-dev65 (relleno_imu, INFO sin calibrar, nunca cambia la distancia); falta calibrar con cortes provocados en sesiones reales del PROTOTIPO, decidir con el usuario si se aplica a la distancia, llevarlo a la historia y a Android/Windows"
+    "RI1 (estudio 2026-12-17, KB 1.53.0): relleno de cortes cortos (≤ 3 s) de la velocidad GNSS con la cadencia de la cincha y la longitud anclada en los bordes · HECHO PARCIAL en 2.0.0-dev65 (relleno_imu, INFO sin calibrar, nunca cambia la distancia); falta calibrar con cortes provocados en sesiones reales del PROTOTIPO, decidir con el usuario si se aplica a la distancia, llevarlo a la historia y a Android/Windows",
+    "PA1 (estudio 2026-12-18, KB 1.54.0): perfil aceleración–velocidad in situ por sesión (modelo lineal de Morin 2021 y de potencia de Williams 2009, ambos [I-raza]) · HECHO PARCIAL en 2.0.0-dev66 (perfil_aceleracion, INFO sin calibrar); y PA2 en la historia (estado.perfil_aceleracion, TE por defecto 6 %); falta el TE propio, calibrar con arrancadas reales del PROTOTIPO y las apps"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -7725,6 +7812,11 @@
       "version": "1.53.0",
       "fecha": "2026-12-17",
       "cambio": "RELLENO_IMU_RI1 PARCIAL (motor 2.0.0-dev65, relleno_imu 1.0.0): cortes cortos de la señal GNSS (≤ 3 s) rellenados con la cadencia de la cincha y la longitud de zancada anclada en los bordes (v = f·L), con filtros de estabilidad (Δv, aceleración, ΔL, rango plausible de Morrice-West 2020) e incertidumbre; solo informativo, la distancia del análisis no cambia; fuentes nuevas DARBANDI_2021_IMU_VELOCIDAD y HEGLUND_TAYLOR_1988; nota de SCHMUTZ_2020_IMU_VELOCIDAD; GN1 actualizado"
+    },
+    {
+      "version": "1.54.0",
+      "fecha": "2026-12-18",
+      "cambio": "PERFIL_ACELERACION_PA1 PARCIAL (motor 2.0.0-dev66, perfil_aceleracion 1.0.0): envolvente superior aceleración–velocidad de cada sesión desde la trayectoria GNSS, con modelo lineal (A0, S0) y de potencia (a·v); PA2 (training 1.25.0): tendencia propia de la potencia de aceleración frente a sesiones comparables; solo informativo; fuentes nuevas WILLIAMS_2009_ACELERACION, MORIN_2021_PERFIL_AV y ALONSO_CALLEJO_2022_PERFIL_AV"
     }
   ]
 }

@@ -415,6 +415,12 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
           Z.used = (int)g["tramos_usados"].num(0); Z.length_m = nnum(g["longitud_zancada_m"]); Z.speed_m_s = nnum(g["velocidad_m_s"]);
           Z.rel_unc = nnum(g["incertidumbre_rel"]); Z.distance_m = nnum(g["distancia_m"]);
         }
+  // PA1 (motor 2.0.0-dev66): perfil aceleración–velocidad válido, para PA2 (TRAINING 1.25.0)
+  const json::Value& pa = a["perfil_aceleracion"];
+  if (pa.type == json::Value::OBJ && pa["valido"].boolean(false)) {
+    s.pa_a0 = nnum(pa["lineal"]["a0_m_s2"]); s.pa_s0 = nnum(pa["lineal"]["s0_m_s"]);
+    s.pa_power = nnum(pa["potencia"]["p_envolvente_w_kg"]); s.pa_vmax = nnum(pa["v_max_observada_m_s"]);
+  }
   if (s.gnss_quality == "NO_UTILIZABLE") s.warnings.push_back("GNSS no utilizable: distancias y velocidades no fiables");
   if (!s.has_imu) s.warnings.push_back("sesión sin cincha: sin cadencia ni regularidad");
   *out = s;
@@ -515,6 +521,8 @@ std::string training_summary_to_json(const SessionSummary& s) {
     }
     o << "]";
   }
+  if (std::isfinite(s.pa_power) || std::isfinite(s.pa_a0))   // PA2: [A0 m/s², S0 m/s, p W/kg, v máxima observada m/s]
+    o << ",\"perfil_aceleracion\":[" << num(s.pa_a0) << "," << num(s.pa_s0) << "," << num(s.pa_power) << "," << num(s.pa_vmax) << "]";
   o << ",\"avisos\":[";
   for (size_t i = 0; i < s.warnings.size(); i++) o << (i ? "," : "") << q(s.warnings[i]);
   o << "]}";
@@ -628,6 +636,8 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     StrideSegSummary& Z = s.zt[k];
     Z.used = (int)z[0].num(0); Z.length_m = nnum(z[1]); Z.speed_m_s = nnum(z[2]); Z.rel_unc = nnum(z[3]); Z.distance_m = nnum(z[4]);
   }
+  { const json::Value& z = v["perfil_aceleracion"];   // PA2
+    if (z.a.size() >= 4) { s.pa_a0 = nnum(z[0]); s.pa_s0 = nnum(z[1]); s.pa_power = nnum(z[2]); s.pa_vmax = nnum(z[3]); } }
   for (const auto& w : v["avisos"].a) s.warnings.push_back(w.str());
   *out = s;
   return true;
@@ -1273,6 +1283,30 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       if (P.min_baseline > P.max_baseline) { if (err) *err = "zancada_tendencia: min_comparables no puede superar a max_comparables"; return false; }
     } else { if (err) *err = "«zancada_tendencia» debe ser true/false o un objeto"; return false; }
+  }
+  // PA2 (TRAINING 1.25.0): «perfil_aceleracion_tendencia»: true/false o un objeto.
+  if (v.has("perfil_aceleracion_tendencia")) {
+    const json::Value& k = v["perfil_aceleracion_tendencia"];
+    auto& P = c->pa;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"dif_vmax_pct", &P.vmax_match_pct, 1, 50}, {"te_defecto_pct", &P.te_default_pct, 0.5, 30}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: perfil_aceleracion_tendencia.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 14, 730}, {"min_comparables", &P.min_baseline, 2, 30}, {"max_comparables", &P.max_baseline, 2, 60}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: perfil_aceleracion_tendencia.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.min_baseline > P.max_baseline) { if (err) *err = "perfil_aceleracion_tendencia: min_comparables no puede superar a max_comparables"; return false; }
+    } else { if (err) *err = "«perfil_aceleracion_tendencia» debe ser true/false o un objeto"; return false; }
   }
   // EC1 (TRAINING 1.21.0): «ectopia_tendencia»: true/false o un objeto.
   if (v.has("ectopia_tendencia")) {
@@ -2033,6 +2067,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.lead = training_lead_trend(ok, r.reference_day, c);                  // ML1 (TRAINING 1.18.0)
   r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
   r.zt = training_stride_trend(ok, r.reference_day, c);                  // ZT2 (TRAINING 1.24.0)
+  r.pa = training_accel_trend(ok, r.reference_day, c);                   // PA2 (TRAINING 1.25.0)
   r.coef = training_own_coefficients(ok, r.reference_day, c);            // TC5 y PC4 (TRAINING 1.20.0)
   r.ect = training_ectopy_trend(ok, r.reference_day, c);                 // EC1 (TRAINING 1.21.0)
   if (c.cg.enabled) {
@@ -2182,6 +2217,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
   o << ",\"zancada_tendencia\":" << training_stride_trend_json(r.zt, c);
+  o << ",\"perfil_aceleracion\":" << training_accel_trend_json(r.pa, c);
   o << ",\"coeficientes_propios\":" << training_own_coefficients_json(r.coef, c);
   o << ",\"ectopia\":" << training_ectopy_trend_json(r.ect, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";

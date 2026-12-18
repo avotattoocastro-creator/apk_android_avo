@@ -105,6 +105,28 @@ error 5). La historia añade `estado.peso.error_tipico` {`regla` PE4, `activo`, 
 {`dias_ventana`, `max_dias_par`, `min_pares`, `z`}, `etiquetas`, `evidencia`}, PE4 en `estado.peso.reglas` y marcas PE4;
 opciones `peso_corporal.error_tipico`, `te_dias_ventana`, `te_max_dias_par` y `te_min_pares`.
 
+**Perfil aceleración–velocidad 1.0.0 (motor 2.0.0-dev66, KB 1.54.0, PA1) — ficha 13:** bloque nuevo `perfil_aceleracion`
+en el análisis, siempre presente: `presente`, `version`, `regla` PA1, `fuente` TRAYECTORIA_GNSS, `parametros` (`v_min_m_s`,
+`v_min_etiqueta` I-raza, `banda_m_s`, `puntos_por_banda`, `puntos_por_banda_etiqueta` I-raza, `separacion_min_s`,
+`sigma_max_m_s2`, `a_fisica_max_m_s2`, `z_residuos`, `z_residuos_etiqueta` I-raza, `v_potencia_m_s`, `v_potencia_etiqueta`
+I-raza, `bandas_min`, `rango_min_m_s`, `r2_aviso`, `etiqueta` I, `calibrado: false`); sin GNSS o desactivado `valido: false`,
+`motivo`, `nivel` INFO y `texto` null. Con GNSS: `valido`, `motivo` (null si es válido), `candidatos`, `bandas`, `puntos`,
+`quitados_ic95`, `v_min_observada_m_s`, `v_max_observada_m_s`, `a_max_observada_m_s2`, `lineal` {`a0_m_s2`, `s0_m_s`,
+`pendiente_s_1`, `r2`, `de_residuos_m_s2`, `s0_extrapolacion_pct` (null si no es válido), `etiqueta` I-raza, `modelo`},
+`potencia` {`p_envolvente_w_kg`, `v_p_envolvente_m_s`, `puntos`, `a_max_baja_velocidad_m_s2`, `masa` «caballo + jinete»,
+`sin_rozamiento_ni_pendiente: true`, `etiqueta` I-raza, `modelo`}, `envolvente[]` (`t`, `v_m_s`, `a_m_s2`, `usado`),
+`avisos[]`, `nivel` INFO y `texto`. `procedencia.algoritmos.perfil_aceleracion` = 1.0.0. Opción nueva de
+`avo_eq_analyse_ex`: `perfil_aceleracion` (true/false u objeto con `activa` y los parámetros anteriores; fuera de rango =
+error 5). Ningún otro número del análisis cambia. La historia (training 1.25.0, PA2) añade `estado.perfil_aceleracion`
+{`regla` PA2, `activo`, `disponible`, `estado` SIN_DATOS | SIN_LINEA_BASE | DENTRO_DEL_RUIDO | MAYOR | MENOR, `nivel` INFO,
+`cambia_estado` false, `validado` false, `ultima` {`id`, `dia`, `superficie`, `franja`, `p_envolvente_w_kg`, `a0_m_s2`,
+`s0_m_s`, `v_max_observada_m_s`} o null, `comparables`, `linea_base` {`p_envolvente_w_kg`, `a0_m_s2`},
+`cambio_potencia_pct`, `cambio_a0_pct`, `te_pct`, `te_propio` false, `cambio_minimo_detectable_pct`, `serie[]` (`id`, `dia`,
+`p_envolvente_w_kg`, `a0_m_s2`, `s0_m_s`, `v_max_observada_m_s`, `comparable`), `parametros` {`dias_ventana`,
+`min_comparables`, `max_comparables`, `dif_vmax_pct`, `te_defecto_pct`, `etiqueta` I, `calibrado` false}, `evidencia`,
+`texto`}; el resumen de sesión (`avo-training-session`) añade `perfil_aceleracion` [A0, S0, p, v máxima] solo con perfil
+válido; opción de la historia `perfil_aceleracion_tendencia`.
+
 **Relleno de cortes del GNSS con la cincha 1.0.0 (motor 2.0.0-dev65, KB 1.53.0, RI1) — ficha 13:** bloque nuevo
 `relleno_imu` en el análisis, siempre presente: `presente`, `version`, `regla` RI1, `parametros` (`hueco_min_s`,
 `hueco_max_s`, `v_min_m_s`, `dv_max_m_s`, `dv_max_rel`, `a_max_m_s2`, `dl_max_rel`, `ventana_borde_s`,

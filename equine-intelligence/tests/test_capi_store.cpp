@@ -104,6 +104,14 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":{\"hueco_max_s\":60}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":{\"hueco_min_s\":3,\"hueco_max_s\":2}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"relleno_imu\":\"si\"}", nullptr, &out) == 5); avo_eq_free(out);
+  // PA1 (KB 1.54.0): opción perfil_aceleracion (objeto o booleano; fuera de rango = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"perfil_aceleracion\":{\"banda_m_s\":0.25,\"puntos_por_banda\":3}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["perfil_aceleracion"]["parametros"]["banda_m_s"].num() == 0.25 && v["perfil_aceleracion"]["parametros"]["puntos_por_banda"].num() == 3 &&
+        v["perfil_aceleracion"]["regla"].str() == "PA1" && !v["perfil_aceleracion"]["parametros"]["calibrado"].boolean(true)); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"perfil_aceleracion\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["perfil_aceleracion"]["presente"].boolean(true) == false && v["perfil_aceleracion"]["motivo"].str() == "desactivado"); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"perfil_aceleracion\":{\"puntos_por_banda\":0}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"perfil_aceleracion\":7}", nullptr, &out) == 5); avo_eq_free(out);
   // SAT1 (KB 1.51.0): opción sat1 (objeto o booleano; fuera de rango = error)
   CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":{\"umbral_g\":7.5,\"limite_tramo_pct\":0.5}}", nullptr, &out) == 0);
   CHECK(json::parse(out, &v) && v["trabajo_pista"]["cincha"]["saturacion_galope"]["limite_tramo_pct"].num() == 0.5 &&

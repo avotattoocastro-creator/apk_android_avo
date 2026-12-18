@@ -82,6 +82,8 @@ struct KeyData: Equatable {
     var strideSegments: String? = nil
     /// RI1 (motor 2.0.0-dev65): línea «Cortes de GNSS» del bloque `relleno_imu` (nil sin cortes o sin bloque).
     var gapFill: String? = nil
+    /// PA1 (motor 2.0.0-dev66): línea «Aceleración» del bloque `perfil_aceleracion` (nil sin perfil válido o sin bloque).
+    var accelProfile: String? = nil
 
     static let ecgCaption: String = "Llega con el ECG de la cincha"
     static let girthCaption: String = "Necesita la cincha montada"
@@ -90,7 +92,7 @@ struct KeyData: Equatable {
 
     static func == (a: KeyData, b: KeyData) -> Bool {
         a.tiles == b.tiles && a.gaits == b.gaits && a.efforts == b.efforts && a.fixShare == b.fixShare && a.qualityLabel == b.qualityLabel && a.hasEngine == b.hasEngine
-            && a.strideSegments == b.strideSegments && a.gapFill == b.gapFill
+            && a.strideSegments == b.strideSegments && a.gapFill == b.gapFill && a.accelProfile == b.accelProfile
     }
 
     // ------------------------------------------------------------------ parsing (same rules as KeyData.cs)
@@ -198,6 +200,7 @@ struct KeyData: Equatable {
         k.tiles = t
         k.strideSegments = strideSegmentsLine(root["zancada_tramos"] as? [String: Any])
         k.gapFill = gapFillLine(root["relleno_imu"] as? [String: Any])
+        k.accelProfile = accelProfileLine(root["perfil_aceleracion"] as? [String: Any])
 
         // efforts with their 200 m splits
         for e in efforts {
@@ -284,6 +287,24 @@ struct KeyData: Equatable {
             line += " · ninguno rellenable con la cincha"
         }
         return line
+    }
+
+    /// PA1: «Aceleración (envolvente de la sesión): potencia 21,3 W/kg a 27,0 km/h · A0 5,85 m/s² · S0 57,6 km/h
+    /// (extrapolada) · sin calibrar». Solo informativo y solo con perfil válido; nil en otro caso.
+    static func accelProfileLine(_ r: [String: Any]?) -> String? {
+        guard let r = r, (r["presente"] as? Bool) == true, (r["valido"] as? Bool) == true else { return nil }
+        let lin: [String: Any]? = r["lineal"] as? [String: Any]
+        let pw: [String: Any]? = r["potencia"] as? [String: Any]
+        var parts: [String] = []
+        if let p = num(pw, "p_envolvente_w_kg") {
+            var s: String = "potencia " + DotNetFormat.custom(p, "0.0", spanish: true) + " W/kg"
+            if let v = num(pw, "v_p_envolvente_m_s") { s += " a " + DotNetFormat.custom(v * 3.6, "0.0", spanish: true) + " km/h" }
+            parts.append(s)
+        }
+        if let a0 = num(lin, "a0_m_s2") { parts.append("A0 " + DotNetFormat.custom(a0, "0.00", spanish: true) + " m/s²") }
+        if let s0 = num(lin, "s0_m_s") { parts.append("S0 " + DotNetFormat.custom(s0 * 3.6, "0.0", spanish: true) + " km/h (extrapolada)") }
+        if parts.isEmpty { return nil }
+        return "Aceleración (envolvente de la sesión): " + parts.joined(separator: " · ") + " · sin calibrar"
     }
 
     static func num(_ d: [String: Any]?, _ k: String) -> Double? {
