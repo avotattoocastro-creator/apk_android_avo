@@ -24,6 +24,32 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-19 — Motor 2.0.0-dev67 (KB-1 1.55.0, training 1.26.0) · iPad — VC1–VC4 de Verheyen en sombra y WU3B, intensidad del calentamiento
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-19` (desde `develop` `661ea77`, sin PR de motor abiertos) · **Commits:** `f965fce`, `39585cc` (PR #172) · **CI:** `build-equine-engine.yml` run 145 ✅ (`39585cc`: linux, windows y android ×3)
+**Qué cambia:** `src/knowledge/knowledge.cpp` → bloque `base_cientifica.verheyen_combinada` (regla VC1 en SOMBRA): canter y
+galope de 30 d, fracción de sus umbrales (44 y 6 km), estado DENTRO | CERCA_AMBOS (≥ 90 % [I]) | SOLO_CANTER | SOLO_GALOPE |
+AMBOS_SUPERAN, acción vigente de A1/A2 y acción que propondrían VC1 (LIMITAR), VC2 (A1 aislada AVISO) y VC3 (A2 aislada INFO);
+marca `VC1_COMBINADA_30D` INFO/AVISO «no validada» con el texto de VC4. **A1 y A2 no cambian.** Opciones
+`base_cientifica.vc1_combinada` y `vc1_fraccion_cerca`. `src/training/hr_kinetics.cpp` → WU3B: velocidad media del
+calentamiento (ya calculada por WU2, ahora en el resumen `calentamiento_v_m_s`) frente a la mediana de sus comparables
+(±20 % [I]) en `estado.cinetica_fc.ultima.calentamiento_intensidad`, marca INFO y recuento de comparables de τ/THR100 con
+intensidad distinta; filtro opcional `cinetica_fc.filtrar_intensidad_calentamiento` (false). iPad: indicador «Canter +
+galope en 30 d (sin validar)» en la base científica y «Intensidad del calentamiento» en la tarjeta de la FC.
+**Por qué:** a)–g) están hechos o PARCIALES a la espera de datos de campo; VC1 era la única regla PROPUESTA con la evidencia
+auditada y se implementa en sombra para que el usuario decida con datos; WU3 tenía anotado «por intensidad y no solo por
+distancia» (Mukai 2010).
+**Evidencia:** sin fuentes nuevas: Verheyen 2006 [E-r] (resumen) con la interacción en Morrice-West 2020 y Rosanowski 2018
+(texto completo) y OR [NV]; Mukai 2010 [E-r]; cortes 90 % y 20 % [I]. Estudio `2026-12-19_motor_verheyen_sombra_vc1_wu3b.md`.
+**Archivos:** `equine-intelligence/{include/avo_eq/{knowledge,training,types}.h, src/knowledge/knowledge.cpp,
+src/training/{hr_kinetics,training}.cpp, tests/{test_vc1_wu3b,test_knowledge}.cpp, knowledge/base_cientifica.json,
+knowledge/estudios/…, docs/FORMATO_RESULTADOS.md, docs/algoritmos/{12,14,15}_*.md}`, fixtures `core/src/test/resources/equine/*`
+(solo versiones), `ipad/AVOiPad/{Core/ScientificBase.swift, Core/TrainingHrKinetics.swift, Views/ScientificBaseView.swift,
+Views/HrKineticsCard.swift}`, `ipad/AVOiPadTests/{ScientificBaseTests,HrKineticsTests}.swift`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md` §6 sexvicies.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 284 casos, 0 fallos; Release + `check_fixtures.py`: solo
+versiones, regeneradas); iPad sin compilar en local (sin Swift); NO VERIFICADO con caballos reales.
+**Pendiente:** aprobación del usuario para aplicar VC2/VC3; calibrar WU3B (§6 sexvicies); Android y Windows.
+
 ## 2026-12-18 — Motor 2.0.0-dev66 (KB-1 1.54.0, perfil_aceleracion 1.0.0, training 1.25.0) · iPad — PA1/PA2: perfil aceleración–velocidad in situ y su tendencia propia
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-18` (desde `develop` `14a0f2b`, sin PR de motor abiertos) · **Commits:** `9949c5a` (PR #171) · **CI:** `build-equine-engine.yml` run 142 ✅ (`9949c5a`) · iPad `build-avo-ipad.yml` run 332 (`9949c5a`, `testflight=false`): compilación y pruebas unitarias ✅; capturas en curso al cerrar la sesión
 **Qué cambia:** `src/gnss/accel_profile.cpp` nuevo → bloque `perfil_aceleracion` del análisis (regla PA1): envolvente superior

@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.54.0",
-  "fecha": "2026-12-18",
+  "version": "1.55.0",
+  "fecha": "2026-12-19",
   "razas": [
     "PSI",
     "ARABE"
@@ -282,6 +282,11 @@
       "fecha": "2026-12-18",
       "titulo": "Motor nocturno 18/12: perfil aceleración–velocidad in situ de la sesión (PA1)",
       "archivo": "estudios/2026-12-18_motor_perfil_aceleracion_pa1.md"
+    },
+    {
+      "fecha": "2026-12-19",
+      "titulo": "Motor nocturno 19/12: Verheyen combinada en sombra (VC1–VC4) e intensidad del calentamiento (WU3B)",
+      "archivo": "estudios/2026-12-19_motor_verheyen_sombra_vc1_wu3b.md"
     }
   ],
   "fuentes": [
@@ -6595,6 +6600,30 @@
         "WILLIAMS_2009_ACELERACION"
       ],
       "nota": "sin calibrar; opción perfil_aceleracion; solo informativo"
+    },
+    {
+      "id": "vc1_fraccion_cerca",
+      "valor": 0.9,
+      "evidencia": "I",
+      "fuentes": [
+        "VERHEYEN_2006_RESUMEN",
+        "MORRICE_WEST_2020",
+        "ROSANOWSKI_2018_AAM"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "base_cientifica.vc1_fraccion_cerca",
+      "nota": "VC1 en sombra: CERCA_AMBOS cuando canter y galope de 30 d están los dos ≥ 90 % de su umbral (44 y 6 km [E-r]); mismo 90 % que el aviso de A1 y EX1 [I]; sin calibrar"
+    },
+    {
+      "id": "wu3b_intensidad_calentamiento_pct",
+      "valor": 20,
+      "evidencia": "I",
+      "fuentes": [
+        "MUKAI_2010_EVJ_WARMUP"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "cinetica_fc.calentamiento_dif_intensidad_pct",
+      "nota": "WU3B: velocidad media del calentamiento ±20 % frente a la mediana de las comparables; Mukai 2010 [E-r] da la dirección (igual distancia al 30, 60 o 100 % del VO2max cambia la FC y el VO2 del sprint), no el corte; solo informa salvo cinetica_fc.filtrar_intensidad_calentamiento"
     }
   ],
   "reglas": [
@@ -6763,9 +6792,10 @@
         "VERHEYEN_2006_PVM_PELVIS",
         "VERHEYEN_2006_RESUMEN"
       ],
-      "estado": "PROPUESTO",
-      "falta": "texto completo de Verheyen 2006 (ORs por categoría y cortes) antes de decidir si A1 y A2 aislados bajan a AVISO",
-      "nota_1_16_0": "Estudio 20/11 14:10: 3 secundarios en texto completo (Morrice-West AAM, Anwar arXiv, Rosanowski 2018 con Verheyen) describen INTERACCIÓN canter ≤ 14 m/s > 44 km × galope > 14 m/s > 6 km por mes; galope acumulado protector en añojos [E-r]. Propuesta VC1–VC4 [I]: combinada como LIMITAR, A1 aislada como AVISO, A2 aislada a INFO; no implementada (OR [NV], cambia severidades: requiere aprobación)"
+      "estado": "PARCIAL",
+      "falta": "aprobación del usuario para aplicar VC2/VC3 (cambian severidades de A1 y A2); texto completo de Verheyen 2006 (OR por categoría y cortes) y datos de campo del PROTOTIPO con kilómetros reales de canter/galope por mes",
+      "nota_1_16_0": "Estudio 20/11 14:10: 3 secundarios en texto completo (Morrice-West AAM, Anwar arXiv, Rosanowski 2018 con Verheyen) describen INTERACCIÓN canter ≤ 14 m/s > 44 km × galope > 14 m/s > 6 km por mes; galope acumulado protector en añojos [E-r]. Propuesta VC1–VC4 [I]: combinada como LIMITAR, A1 aislada como AVISO, A2 aislada a INFO; no implementada (OR [NV], cambia severidades: requiere aprobación)",
+      "implementacion": "motor 2.0.0-dev67 (KB 1.55.0): VC1–VC4 en SOMBRA en kb_evaluate (src/knowledge/knowledge.cpp): bloque base_cientifica.verheyen_combinada (canter y galope de 30 d, fracción de su umbral, estado DENTRO | CERCA_AMBOS (ambos ≥ 90 % [I]) | SOLO_CANTER | SOLO_GALOPE | AMBOS_SUPERAN, acción vigente de A1/A2 y acción que propondrían VC1 (LIMITAR), VC2 (A1 aislada AVISO) y VC3 (A2 aislada INFO)) y marca VC1_COMBINADA_30D INFO/AVISO «no validada» con el texto de VC4 cuando ambos superan; A1 y A2 NO cambian de severidad; opciones base_cientifica.vc1_combinada y vc1_fraccion_cerca"
     },
     {
       "id": "TENDON_INDICE_HEURISTICO",
@@ -6946,15 +6976,16 @@
       ],
       "estado": "PARCIAL",
       "nota": "efecto del calentamiento en la V200 de campo no publicado [NV]",
-      "implementacion": "motor 2.0.0-dev40 (KB 1.33.0, cardio 1.2.0, training 1.6.0): WU1 atributo «suficiente» (≥ 1000 m o ≥ 10 min); WU2 bloque cardio.cinetica.calentamiento (duración, distancia, FC y velocidad media hasta la primera época ≥ 60 % de la velocidad máxima; sin GNSS, hasta la fase MAXIMA; segundos con FC ≥ 120 lpm a < 1,7 m/s y aviso si suman ≥ 60 s); WU3 A9, τ y THR100 comparan solo calentamientos con distancia ±20 %; WU4 clase de vuelta a la calma (ya en dev29) como criterio de comparables de CF2 y RC1",
-      "falta": "calibrar con datos propios del PROTOTIPO (calentamiento corto frente a largo el mismo día de la semana); efecto del calentamiento en la V200 de campo [NV]; WU3 por intensidad y no solo por distancia (Mukai 2010: igual distancia, distinta intensidad)",
+      "implementacion": "motor 2.0.0-dev40 (KB 1.33.0, cardio 1.2.0, training 1.6.0): WU1 atributo «suficiente» (≥ 1000 m o ≥ 10 min); WU2 bloque cardio.cinetica.calentamiento (duración, distancia, FC y velocidad media hasta la primera época ≥ 60 % de la velocidad máxima; sin GNSS, hasta la fase MAXIMA; segundos con FC ≥ 120 lpm a < 1,7 m/s y aviso si suman ≥ 60 s); WU3 A9, τ y THR100 comparan solo calentamientos con distancia ±20 %; WU4 clase de vuelta a la calma (ya en dev29) como criterio de comparables de CF2 y RC1 · motor 2.0.0-dev67 (KB 1.55.0, TRAINING 1.26.0): WU3B intensidad del calentamiento = velocidad media (cardio.cinetica.calentamiento.velocidad_media_m_s, ya existente) guardada en el resumen (calentamiento_v_m_s); estado.cinetica_fc.ultima.calentamiento_intensidad frente a la mediana de las comparables (misma superficie y franja, TC/GO, distancia ±20 %, ≥ 3) con estado PARECIDA | MAS_INTENSA | MENOS_INTENSA (±20 % [I]) | SIN_BASE | SIN_DATO, marca INFO WU3B «no validado» y, por métrica CF2/RC1, comparables con intensidad distinta; filtrar es opcional (cinetica_fc.filtrar_intensidad_calentamiento, por defecto false)",
+      "falta": "calibrar con datos propios del PROTOTIPO (calentamiento corto frente a largo y suave frente a intenso a igual distancia, mismo día de la semana); efecto del calentamiento en la V200 de campo [NV]; decidir con datos si WU3B filtra por defecto y si se aplica también a A9; intensidad por FC del calentamiento como alternativa sin GNSS",
       "umbral_valores": {
         "fraccion_rapida": "0,60 [I]",
         "fc_alta_lpm": "120 [I]",
         "v_lenta_m_s": "1,7 [I]",
         "marca_s": "60 [I]",
         "calentamiento_dif_pct": "20 [I]",
-        "min_m_s": "1000 m / 600 s [E-r De Mare 2017; uso I]"
+        "min_m_s": "1000 m / 600 s [E-r De Mare 2017; uso I]",
+        "intensidad_dif_pct": "20 [I] (dirección Mukai 2010 [E-r])"
       }
     },
     {
@@ -7405,13 +7436,13 @@
     "Índice tendinoso heurístico por bandas cualitativas (prioritario en árabes de 3–4 años): sin exponente de carga; faltan en la app la lesión previa, la CSA ecográfica y la firmeza del suelo (estudio extra 2026-11-19); extra 4: sin OR de árabes (Golfo, Turquía, Polonia); edad 3–4 años con 3 fuentes; no añadir término de carga (Çalışkan 2020b, Perkins 2005); CSA árabe de referencia 62–94 mm²; KB 1.12.0: OR de Takahashi 2004 y Lam 2007 AJVR siguen [NV] (AVMA 403); entradas cualitativas propuestas [I]: lesión o exploración tendinosa previa (Lam 2007) y peso en carrera alto para la cuadra (Takahashi 2004, Ikeda 2019) · PARCIAL en 2.0.0-dev50 (KB 1.41.0): estado.indice_tendinoso con 7 componentes y bandas por recuento; antecedente y ecografías por opción; falta la ficha en las apps y calibrar",
     "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar · capa 3 HECHA (PARCIAL) en 2.0.0-dev59 (KB 1.49.0): explicación por día con evidencia, confianza EX2, proyección de A1/A2 EX1 y guarda de la V200 EX3; falta calibrar y proyectar 60 d",
     "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4",
-    "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo",
+    "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo · EN SOMBRA en 2.0.0-dev67 (KB 1.55.0): base_cientifica.verheyen_combinada y marca INFO VC1_COMBINADA_30D; sin cambiar A1/A2",
     "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10) · PARCIAL en 2.0.0-dev63 (KB 1.51.0): SAT1, trabajo_pista.cincha.saturacion_galope con 7,9 g por eje y 0,1 % por tramo de galope; picos de las zancadas del tramo marcados y fuera de la mediana y de los impactos atípicos; falta calibrar con datos de campo y llevarlo a la historia",
-    "A1/A2 de Verheyen: el resumen da un umbral CONJUNTO (> 44 km de canter Y > 6 km de galope en 30 d) y galope acumulado protector en añojos; con el texto completo, decidir si A2 por separado se rebaja a INFO o se sustituye por la regla combinada (KB 1.9.0)",
+    "A1/A2 de Verheyen: el resumen da un umbral CONJUNTO (> 44 km de canter Y > 6 km de galope en 30 d) y galope acumulado protector en añojos; con el texto completo, decidir si A2 por separado se rebaja a INFO o se sustituye por la regla combinada (KB 1.9.0) · KB 1.55.0 (dev67): la propuesta (A1 aislada AVISO, A2 aislada INFO) se informa en accion_propuesta, sin aplicarla",
     "A8: añadir la velocidad del último parcial de 200 m (unidad de Wong 2023, HR 1,18 por 0,1 m/s) junto a la de 600 m, y documentar el umbral como diseño (KB 1.9.0); KB 1.14.0: mostrarlo solo junto a su dispersión propia (DE de las comparables), nunca como umbral fijo: el ruido entre carreras es ≈ 0,66 m/s [I] · HECHO en 2.0.0-dev45 (VF3): v del último 200 m del trabajo rápido junto a su mediana y DE propias, sin umbral fijo; A8 sigue con los 600 m",
     "Planificador P7 (estudio 20/11 11:10): ventana de reincorporación de 21 d (prudente 30 d) tras ≥ 60 d sin trabajo rápido, sin dos trabajos rápidos seguidos ni picos de canter; evidencia Carrier 1998 y Choi 2026 solo por resumen; implementar con el planificador (capa 2) · HECHO en 2.0.0-dev35: fase REINCORPORACION_RAPIDO (21 d, 1 rápido/semana, tope 75 % de la mediana anterior [I]); «picos de canter» sin regla propia (A1/A3)",
     "Comparables por temperatura y peso (estudio 20/11 13:12, KB 1.15.0): campos de temperatura, humedad/WBGT, jinete y peso cargado en Session; A9 y recuperación solo con |ΔT| ≤ 5 °C y marca «no comparable por calor» (WBGT ≥ 28 °C); A7/A8 con |Δpeso| ≤ 3 kg y mismo jinete preferente; todo [I], sin coeficiente de corrección hasta calibrarlo con datos propios · HECHO en 2.0.0-dev41 (KB 1.34.0): TC1–TC4 y PC1–PC3 en estado.condiciones y en los comparables de A7, A8, A9 y la cinética de la FC; faltan TC5 y PC4 (coeficientes propios) · TC5 y PC4 HECHOS en 2.0.0-dev57 (KB 1.47.0): estado.coeficientes_propios con el coeficiente propio por caballo (V200 y FC del canter frente a la temperatura; v últimos 600 m y zancada frente al peso del jinete; diferencia entre jinetes), informado y nunca aplicado; falta calibrar y decidir si corrige",
-    "VC1–VC4 (estudio 20/11 14:10, KB 1.16.0): regla combinada Verheyen (canter > 44 km Y galope > 6 km en 30 d) como LIMITAR; A1 aislada solo AVISO; A2 aislada a INFO; base: resumen [E-r] + 3 secundarios en texto completo; OR [NV]; cambia severidades de alertas existentes, implementar con aprobación del usuario",
+    "VC1–VC4 (estudio 20/11 14:10, KB 1.16.0): regla combinada Verheyen (canter > 44 km Y galope > 6 km en 30 d) como LIMITAR; A1 aislada solo AVISO; A2 aislada a INFO; base: resumen [E-r] + 3 secundarios en texto completo; OR [NV]; cambia severidades de alertas existentes, implementar con aprobación del usuario · PARCIAL EN SOMBRA en 2.0.0-dev67 (KB 1.55.0): se evalúa VC1, se muestran las acciones de VC1–VC3 junto a las vigentes y el texto de VC4; falta la aprobación del usuario para aplicarlas",
     "VT1–VT3 (estudio 20/11 14:10): TE por defecto de V200 del 3 % marcado «no validado» hasta TE propio (≥ 3 pruebas); aviso de posible artefacto si |ΔV200| > 5 % en ≤ 31 d; V200 de árabes (Piccione 2004) solo como contexto · VT1 y VT2 HECHOS en 2.0.0-dev27 (te_v200_pct 3, salto 5 % en 31 d); VT3 solo contexto · KB 1.37.0 (dev46): el «TE propio con ≥ 3 pruebas» existe ya (estado.error_tipico, RB1) y A9 lo usa",
     "NV1 (estudio 20/11 15:10, KB 1.17.0): subir severidad de A7/A8 solo con persistencia en ≥ 3 sesiones comparables (Hall 2026 StrideSAFE [E-r]: VPP 0,08–0,09 de una carrera frente a 0,74 con 3 salidas seguidas); [I], sin implementar · HECHO en 2.0.0-dev51 (KB 1.42.0): estado.persistencia y A7/A8 VIGILAR solo con racha de 3 comparables seguidas; falta calibrar",
     "CF1 (estudio 20/11 16:10, KB 1.18.0): en mesetas cerca del galope de trabajo o tras un salto grande de velocidad, descartar 30 s y exigir meseta ≥ 45–60 s para la V200 (τ del VO₂ 10→21 s sobre el umbral, Langsetmo 1997 [E-r]; deriva 204→221 lpm, Evans & Rose 1988 [E-r²]); [I], sin implementar hasta leer las fuentes completas · HECHO en 2.0.0-dev40 (KB 1.33.0): mesetas rápidas o tras salto ≥ 3 m/s con 30 s de descarte y ≥ 45 s, activo por defecto (opción cf1 en CardioConfig)",
@@ -7422,7 +7453,7 @@
     "DM1–DM4 (estudio 20/11 19:08, KB 1.21.0): pautas de carga del planificador para potros de 2 años frente a la DMD (rápido corto y frecuente, sin picos agudos de canter, escalones de distancia); [I], sin implementar con la capa 2 · HECHO en 2.0.0-dev35 (pautas del planificador; sin calibrar)",
     "SO1–SO3 (estudio 20/11 19:08): A9 con caída de V200/rendimiento y dos señales coincidentes; VLa4 al alza con rendimiento a la baja = sospechoso; A10 relativa a la tendencia de crecimiento en 2 años; [I], sin implementar · SO1 PARCIAL en 2.0.0-dev43: coincidencia A9 + bajada de peso persistente (estado.peso.coincide_a9), INFO/AVISO sin calibrar · SO1 con la señal de comportamiento en 2.0.0-dev51 (estado.persistencia.so1); SO3 PARCIAL en 2.0.0-dev52 (estado.peso.crecimiento: desvío del potro frente a su tendencia propia de crecimiento, sin calibrar); faltan SO2 y calibrar",
     "RT1–RT3 y PE1–PE3 (estudio 20/11 20:08, KB 1.22.0): separación ≥ 72 h entre trabajos rápidos en el planificador; peso solo matinal con persistencia ≥ 3 d (AVISO ≥ 2 %, ALTO ≥ 4 %) y gracia tras transporte; [I], sin implementar · RT1–RT3 HECHOS en 2.0.0-dev35 (planificador); PE1–PE3 siguen sin implementar · PE1–PE3 HECHOS en 2.0.0-dev43 (KB 1.35.0): estado.peso (pesajes matinales, mediana 7 d, persistencia 3 mañanas, gracia de transporte 3 d), sin calibrar; falta el error típico propio del peso · error típico propio del peso HECHO (PARCIAL) en 2.0.0-dev63 (KB 1.51.0): PE4, estado.peso.error_tipico con CMD al 95 % y aviso «dentro del ruido»; falta calibrar con ≥ 14 mañanas",
-    "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes · GO2–GO4 HECHOS en 2.0.0-dev53 (KB 1.44.0): estado.going (zancada con el going como covariable, fuente del going y penetración, mejora en firme), sin calibrar",
+    "GO1–GO4 y WU1–WU4 (estudio 20/11 21:08, KB 1.23.0): going como estrato y covariable de comparables A7/A8 (campo going/penetración en Session); calentamiento mínimo y clase de vuelta a la calma para A9 y CF2; [I], sin implementar · WU1–WU4 PARCIAL en 2.0.0-dev40 (calentamiento, FC alta sin velocidad, comparables ±20 % en A9/CF2/RC1); GO1–GO4 sin implementar · GO1 HECHO en 2.0.0-dev41 (estratos de going en los comparables de A7, A8, A9 y la cinética de la FC); GO2–GO4 pendientes · GO2–GO4 HECHOS en 2.0.0-dev53 (KB 1.44.0): estado.going (zancada con el going como covariable, fuente del going y penetración, mejora en firme), sin calibrar · WU3 por intensidad (Mukai 2010: igual distancia, distinta intensidad) HECHO (PARCIAL, informativo) en 2.0.0-dev67 (KB 1.55.0): WU3B, estado.cinetica_fc.ultima.calentamiento_intensidad; filtro opcional",
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso) · coste cardíaco y V150 HECHOS en 2.0.0-dev56 (KB 1.46.0, regla CC1), sin calibrar",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método) · EC1 PARCIAL en 2.0.0-dev58 (KB 1.48.0): fiabilidad de lectura por fase, orden con la recuperación primero (cardio.ectopia.ec1) y tendencia propia de candidatos por 1000 latidos en estado.ectopia (Poisson frente a la línea base propia), INFO sin calibrar; falta calibrar, FA y multiformes",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
@@ -7817,6 +7848,11 @@
       "version": "1.54.0",
       "fecha": "2026-12-18",
       "cambio": "PERFIL_ACELERACION_PA1 PARCIAL (motor 2.0.0-dev66, perfil_aceleracion 1.0.0): envolvente superior aceleración–velocidad de cada sesión desde la trayectoria GNSS, con modelo lineal (A0, S0) y de potencia (a·v); PA2 (training 1.25.0): tendencia propia de la potencia de aceleración frente a sesiones comparables; solo informativo; fuentes nuevas WILLIAMS_2009_ACELERACION, MORIN_2021_PERFIL_AV y ALONSO_CALLEJO_2022_PERFIL_AV"
+    },
+    {
+      "version": "1.55.0",
+      "fecha": "2026-12-19",
+      "cambio": "A1A2_VERHEYEN_COMBINADO PROPUESTO → PARCIAL en SOMBRA (motor 2.0.0-dev67): VC1 evaluada e informada con las acciones que propondrían VC1–VC3 y el texto de VC4, sin cambiar A1/A2; CALENTAMIENTO_WU1_WU4: WU3B intensidad del calentamiento (TRAINING 1.26.0), informativa y con filtro opcional; parámetros vc1_fraccion_cerca y wu3b_intensidad_calentamiento_pct"
     }
   ]
 }

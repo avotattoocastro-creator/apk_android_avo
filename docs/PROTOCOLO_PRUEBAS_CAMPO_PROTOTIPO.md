@@ -406,6 +406,15 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
 - **Interpretación:** INFO sin calibrar; una sesión sin arrancadas a fondo da un perfil bajo que no es pérdida de
   capacidad. Nunca cambia el estado del caballo.
 
+## 6 sexvicies. Verheyen combinada en sombra (VC1) e intensidad del calentamiento (WU3B), motor 2.0.0-dev67
+- **VC1:** no necesita sesiones especiales; hace falta que todas las sesiones del mes se graben con la espalda RTK (o que
+  las que falten se anoten) para que los kilómetros de canter y galope de 30 d sean reales. Para decidir VC2/VC3 hace
+  falta la aprobación del usuario y, a ser posible, el texto completo de Verheyen 2006.
+- **WU3B:** dos días de la misma semana con el mismo trabajo rápido y el ECG puesto: uno con calentamiento suave (trote,
+  ≈ 3–3,5 m/s) y otro con la misma distancia más intenso (canter, ≈ 5–6 m/s), anotados en la ficha. Repetirlo 3 veces.
+  Con eso se ve cuánto cambian la V200, τ y THR100 por la intensidad del calentamiento y si el ±20 % debe filtrar.
+- **Interpretación:** INFO sin calibrar; nunca cambia el estado del caballo.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

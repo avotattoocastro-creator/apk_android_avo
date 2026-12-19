@@ -57,6 +57,7 @@ El corte de 14 m/s es de Verheyen 2006 en PSI [E]; su escalado al árabe es [I].
 |---|---|---|---|
 | A1_CANTER_30D | canter > 40 km en 30 d (aviso) / > 44 km (límite) | AVISO / LIMITAR | Verheyen 2006 [E]; aviso al 90 % [I] |
 | A2_GALOPE_30D | galope rápido > 6 km en 30 d | LIMITAR | Verheyen 2006 [E-r]; **KB 1.9.0:** el umbral publicado es conjunto con A1 y el galope acumulado fue protector en añojos: A1 y A2 por separado son derivadas [I] |
+| VC1_COMBINADA_30D (KB 1.55.0, en sombra) | canter > 44 km **y** galope > 6 km en los mismos 30 d | INFO / AVISO «no validada» | Verheyen 2006 [E-r] (interacción en 3 secundarios); OR [NV]; no cambia A1 ni A2 (§3 quinvicies) |
 | A3_RAMPA | galope rápido 30 d > 1,4 × los 30 d anteriores (≥ 1 km; 60 d de historia) | LIMITAR | Estberg 1996, OR 3,9 [E]; ventanas [I] |
 | A5_VUELTA_DESCANSO | primera sesión rápida tras ≥ 60 d sin ella: 21 d vigilados | LIMITAR | Carrier 1998, RR 71 a 10 d [E] |
 | A6_VUELTA_TENDON | igual tras ≥ 90 d: sugiere ecografía del TFDS | LIMITAR | Choi & Parkin 2025, OR 3,10 [E] |
@@ -643,6 +644,23 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
 - Fuentes nuevas `WILLIAMS_2009_ACELERACION` (texto completo, PMC), `MORIN_2021_PERFIL_AV` (método leído en la descripción
   de Alonso-Callejo 2022) y `ALONSO_CALLEJO_2022_PERFIL_AV` (texto completo, PMC). Perfil A–V publicado en PSI o árabes:
   no encontrado [NV]. Estudio `2026-12-18_motor_perfil_aceleracion_pa1.md`.
+
+## 3 quinvicies. Verheyen combinada en sombra VC1–VC4 y WU3B (KB-1 1.55.0, motor 2.0.0-dev67)
+- **VC1–VC4 en sombra** (`A1A2_VERHEYEN_COMBINADO` PROPUESTO → PARCIAL). En cada evaluación de la base, con contadores de
+  Verheyen (raza con `v_carrera`), se calcula en la ventana de 30 d:
+  `fraccion_canter = canter_km / 44` y `fraccion_galope = galope_km / 6` (umbrales de A1 y A2, [E-r]) y el estado
+  `AMBOS_SUPERAN` (los dos > 1), `SOLO_CANTER`, `SOLO_GALOPE`, `CERCA_AMBOS` (los dos ≥ `vc1_fraccion_cerca` = 0,90 [I]) o
+  `DENTRO`. Se escribe la acción **vigente** de A1/A2 y la que **propondrían** VC1 (combinada LIMITAR), VC2 (A1 aislada
+  AVISO a partir de 40 km) y VC3 (A2 aislada INFO) [I]. Con `AMBOS_SUPERAN` sale la marca `VC1_COMBINADA_30D` (INFO,
+  AVISO) con el texto de VC4 («patrón asociado a más riesgo en una cohorte del Reino Unido; NO VALIDADA»). **A1 y A2 no
+  cambian de severidad**: aplicar VC2/VC3 necesita la aprobación del usuario. Opciones `base_cientifica.vc1_combinada`
+  (true) y `vc1_fraccion_cerca` (0,5–1).
+  Ejemplo (prueba `vc1.verheyen_combined_shadow_states`): 1600 m/d de canter y 250 m/d de galope durante 30 d → 48 km y
+  7,5 km, fracciones 1,0909 y 1,25, `AMBOS_SUPERAN`; vigente A1 LIMITAR y A2 LIMITAR; propuesta VC1 LIMITAR, A1 AVISO, A2
+  INFO. Con 1350 y 185 m/d → 40,5 km (0,9205) y 5,55 km (0,925): `CERCA_AMBOS`, A1 vigente AVISO.
+- **WU3B** (intensidad del calentamiento, `CALENTAMIENTO_WU1_WU4`): ficha 15, §7 ter.
+- Sin fuentes nuevas: la evidencia ya estaba auditada (Verheyen 2006 por resumen y 3 secundarios en texto completo;
+  Mukai 2010 por resumen). Estudio `2026-12-19_motor_verheyen_sombra_vc1_wu3b.md`.
 
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se

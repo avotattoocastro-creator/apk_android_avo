@@ -8,6 +8,10 @@
 //  FW1  FC media del tramo fijo de trote del calentamiento a la misma velocidad (±0,3 m/s) y superficie: tendencia diaria
 //       sustituta de la V200 (Yamanobe 1993 [E-r]).
 //  WU3  comparables solo con calentamiento parecido (distancia ±20 %) [I]; la misma regla se aplica a A9 (training.cpp).
+//  WU3B (TRAINING 1.26.0, KB 1.55.0): intensidad del calentamiento = su velocidad media. Mukai 2010 [E-r] (9 PSI, misma
+//       distancia al 30, 60 o 100 % del VO2max): el calentamiento intenso sube la FC del sprint y acelera el VO2. La
+//       distancia ±20 % de WU3 no lo ve; se informa la velocidad frente a la mediana de las comparables (±20 % [I]) y
+//       cuántas comparables de CF2/RC1 tienen intensidad distinta. Filtrar es opcional (filtrar_intensidad_calentamiento).
 //  TC2/TC3/GO1 (TRAINING 1.7.0): además, temperatura ±5 °C, misma clase de calor y mismo estrato de going (conditions.cpp).
 // Todo SIN CALIBRAR: las marcas son INFO y nunca cambian el estado del caballo. No es un diagnóstico.
 #include <algorithm>
@@ -44,6 +48,11 @@ bool warmup_similar(double ref_m, double other_m, double pct) {
   if (!(pct > 0) || !std::isfinite(ref_m) || !std::isfinite(other_m) || !(ref_m > 0)) return true;
   return std::fabs(other_m - ref_m) <= pct / 100.0 * ref_m;
 }
+// WU3B: true si las dos velocidades de calentamiento existen y difieren más de pct % de la de referencia.
+bool intensity_differs(double ref_v, double other_v, double pct) {
+  if (!(pct > 0) || !std::isfinite(ref_v) || !std::isfinite(other_v) || !(ref_v > 0)) return false;
+  return std::fabs(other_v - ref_v) > pct / 100.0 * ref_v + 1e-12;
+}
 std::string surf_of(const SessionSummary& s) { return (s.surface.empty() ? "sin anotar" : s.surface) + (s.beach_band.empty() ? "" : " · " + s.beach_band); }
 
 const char* const EV_CF2 = "CF2 [I] (estudio 20/11 16:10): τ solo como tendencia propia; ponis biexponencial τ 15 y 455 s (Rugh 1992 [E-r]); "
@@ -78,14 +87,19 @@ HrKinMetric eval_metric(const std::vector<SessionSummary>& ok, size_t i, const T
     } else {
       if (z.cardio.cooldown_class.empty() || z.cardio.cooldown_class != s.cardio.cooldown_class) continue;
       if (!warmup_similar(s.cardio.warmup_m, z.cardio.warmup_m, P.warmup_match_pct)) continue;
+      if (intensity_differs(s.cardio.warmup_speed, z.cardio.warmup_speed, P.warmup_intensity_pct)) {
+        if (P.warmup_intensity_filter) { m.n_intensity_excluded++; continue; }
+        m.n_intensity_diff++;
+      }
     }
     x.push_back(get(z));
   }
   m.n = (int)x.size();
   char b[160];
   if (m.rule == "FW1") snprintf(b, sizeof(b), "misma superficie «%s» y velocidad %.2f ± %.2f m/s", surf_of(s).c_str(), s.cardio.fw_speed, P.fw_speed_match_m_s);
-  else snprintf(b, sizeof(b), "misma superficie «%s», vuelta a la calma %s y calentamiento ±%.0f %%", surf_of(s).c_str(),
-                s.cardio.cooldown_class.empty() ? "sin clase" : s.cardio.cooldown_class.c_str(), P.warmup_match_pct);
+  else snprintf(b, sizeof(b), "misma superficie «%s», vuelta a la calma %s y calentamiento ±%.0f %%%s", surf_of(s).c_str(),
+                s.cardio.cooldown_class.empty() ? "sin clase" : s.cardio.cooldown_class.c_str(), P.warmup_match_pct,
+                P.warmup_intensity_filter ? " de distancia y de intensidad" : "");
   m.comparable = b;
   if (m.n < P.min_baseline) return m;
   m.baseline = med(x); m.mad = mad_of(x, m.baseline);
@@ -95,6 +109,35 @@ HrKinMetric eval_metric(const std::vector<SessionSummary>& ok, size_t i, const T
   m.marked = std::isfinite(m.change) && m.change >= thr;
   return m;
 }
+
+// WU3B: velocidad media del calentamiento de la sesión i frente a la mediana de sus comparables anteriores.
+HrKinetics::WarmupIntensity eval_intensity(const std::vector<SessionSummary>& ok, size_t i, const TrainingConfig& c) {
+  const auto& P = c.hrkin;
+  const SessionSummary& s = ok[i];
+  HrKinetics::WarmupIntensity w;
+  w.speed = s.cardio.warmup_speed; w.hr = s.cardio.warmup_hr;
+  if (!std::isfinite(w.speed) || !(w.speed > 0)) { w.state = "SIN_DATO"; return w; }
+  std::vector<double> x;
+  for (size_t jj = i; jj-- > 0 && (int)x.size() < P.max_baseline;) {
+    const SessionSummary& z = ok[jj];
+    if (s.day - z.day > P.window_days) break;
+    if (!z.cardio.present || !std::isfinite(z.cardio.warmup_speed) || !(z.cardio.warmup_speed > 0)) continue;
+    if (z.surface != s.surface || z.beach_band != s.beach_band) continue;
+    if (!training_conditions_comparable(s, z, CondUse::FC, c, nullptr)) continue;
+    if (!warmup_similar(s.cardio.warmup_m, z.cardio.warmup_m, P.warmup_match_pct)) continue;
+    x.push_back(z.cardio.warmup_speed);
+  }
+  w.n = (int)x.size();
+  if (w.n < P.min_baseline) { w.state = "SIN_BASE"; return w; }
+  w.baseline = med(x);
+  w.change_pct = 100.0 * (w.speed - w.baseline) / w.baseline;
+  w.state = !intensity_differs(w.baseline, w.speed, P.warmup_intensity_pct) ? "PARECIDA" : w.change_pct > 0 ? "MAS_INTENSA" : "MENOS_INTENSA";
+  return w;
+}
+
+const char* const EV_WU3B = "WU3B [I] (KB 1.55.0): Mukai 2010 (EVJ Suppl 38:33, 9 PSI [E-r]): calentamientos de igual distancia al 30, 60 "
+                            "o 100 % del VO2max cambian la FC y la cinética del VO2 del sprint; intensidad = velocidad media del "
+                            "calentamiento y corte del 20 % sin calibrar";
 
 }  // namespace
 
@@ -115,6 +158,7 @@ HrKinetics training_hr_kinetics(const std::vector<SessionSummary>& ok, long at, 
   k.metrics.push_back(eval_metric(ok, last_i, c, "TAU_RECUPERACION", "CF2", "s", true));
   k.metrics.push_back(eval_metric(ok, last_i, c, "THR100", "RC1", "s", true));
   k.metrics.push_back(eval_metric(ok, last_i, c, "FC_TRAMO_FIJO", "FW1", "lpm", false));
+  k.intensity = eval_intensity(ok, (size_t)last_i, c);
   // marcas de las sesiones de los últimos marks_days días (cada una frente a sus comparables anteriores)
   char b[400];
   for (size_t i = 0; i < ok.size(); i++) {
@@ -132,6 +176,13 @@ HrKinetics training_hr_kinetics(const std::vector<SessionSummary>& ok, long at, 
       snprintf(b, sizeof(b), "la FC tarda más en bajar de 100 lpm: %.0f s frente a %.0f s de mediana propia (%+.0f %%, %d sesiones con %s); sin calibrar",
                t1.last, t1.baseline, t1.change, t1.n, t1.comparable.c_str());
       k.marks.push_back({z.day, z.id, "RC1", b, EV_RC1});
+    }
+    HrKinetics::WarmupIntensity wi = eval_intensity(ok, i, c);
+    if (wi.state == "MAS_INTENSA" || wi.state == "MENOS_INTENSA") {
+      snprintf(b, sizeof(b), "calentamiento %s que el habitual con distancia parecida: %.2f m/s frente a %.2f m/s de mediana (%+.0f %%, %d sesiones); "
+               "la FC del esfuerzo, la V200 y la recuperación de esta sesión pueden no ser comparables; no validado",
+               wi.state == "MAS_INTENSA" ? "más intenso" : "más suave", wi.speed, wi.baseline, wi.change_pct, wi.n);
+      k.marks.push_back({z.day, z.id, "WU3B", b, EV_WU3B});
     }
     HrKinMetric fw = eval_metric(ok, i, c, "FC_TRAMO_FIJO", "FW1", "lpm", false);
     if (fw.marked) {
@@ -152,24 +203,32 @@ HrKinetics training_hr_kinetics(const std::vector<SessionSummary>& ok, long at, 
 std::string training_hr_kinetics_json(const HrKinetics& k, const TrainingConfig& c) {
   const auto& P = c.hrkin;
   std::ostringstream o;
-  o << "{\"reglas\":[\"CF2\",\"RC1\",\"FW1\",\"WU3\"],\"disponible\":" << (k.available ? "true" : "false")
+  o << "{\"reglas\":[\"CF2\",\"RC1\",\"FW1\",\"WU3\",\"WU3B\"],\"disponible\":" << (k.available ? "true" : "false")
     << ",\"nivel\":\"INFO\",\"validado\":false,\"motivo\":" << q(k.reason)
     << ",\"parametros\":{\"dias_ventana\":" << P.window_days << ",\"min_comparables\":" << P.min_baseline << ",\"max_comparables\":" << P.max_baseline
     << ",\"tau_subida_pct\":" << num(P.tau_rise_pct) << ",\"thr100_subida_pct\":" << num(P.thr100_rise_pct) << ",\"tramo_fijo_subida_lpm\":" << num(P.fw_hr_rise_bpm)
-    << ",\"tramo_fijo_dif_v_m_s\":" << num(P.fw_speed_match_m_s) << ",\"calentamiento_dif_pct\":" << num(P.warmup_match_pct) << ",\"dias_marcas\":" << P.marks_days
+    << ",\"tramo_fijo_dif_v_m_s\":" << num(P.fw_speed_match_m_s) << ",\"calentamiento_dif_pct\":" << num(P.warmup_match_pct)
+    << ",\"calentamiento_dif_intensidad_pct\":" << num(P.warmup_intensity_pct) << ",\"filtrar_intensidad_calentamiento\":" << (P.warmup_intensity_filter ? "true" : "false")
+    << ",\"dias_marcas\":" << P.marks_days
     << ",\"etiquetas\":{\"tau_subida\":\"I\",\"thr100_subida\":\"I\",\"thr100_referencia_200_s\":\"OFICIAL\",\"tramo_fijo_subida\":\"I\",\"tramo_fijo_dif_v\":\"I\","
-       "\"calentamiento_dif\":\"I\",\"min_comparables\":\"E-r\",\"ventana\":\"I\"}}"
+       "\"calentamiento_dif\":\"I\",\"calentamiento_dif_intensidad\":\"I\",\"intensidad_direccion\":\"E-r\",\"min_comparables\":\"E-r\",\"ventana\":\"I\"}}"
     << ",\"sesiones_ecg\":" << k.ecg_sessions << ",\"ultima\":";
   if (!k.available) o << "null";
   else {
     o << "{\"id\":" << q(k.last_id) << ",\"fecha\":" << q(training_day_text(k.last_day)) << ",\"vuelta_calma\":" << q(k.cooldown_class)
-      << ",\"calentamiento_m\":" << num(k.warmup_m, 0) << ",\"calentamiento_s\":" << num(k.warmup_s, 0) << ",\"metricas\":[";
+      << ",\"calentamiento_m\":" << num(k.warmup_m, 0) << ",\"calentamiento_s\":" << num(k.warmup_s, 0);
+    const auto& W = k.intensity;
+    o << ",\"calentamiento_intensidad\":{\"regla\":\"WU3B\",\"validado\":false,\"velocidad_media_m_s\":" << num(W.speed, 2)
+      << ",\"fc_media_lpm\":" << num(W.hr, 0) << ",\"mediana_comparables_m_s\":" << num(W.baseline, 2) << ",\"n\":" << W.n
+      << ",\"cambio_pct\":" << num(W.change_pct, 1) << ",\"estado\":" << q(W.state) << "}"
+      << ",\"metricas\":[";
     for (size_t i = 0; i < k.metrics.size(); i++) {
       const HrKinMetric& m = k.metrics[i];
       o << (i ? "," : "") << "{\"metrica\":" << q(m.metric) << ",\"regla\":" << q(m.rule) << ",\"unidad\":" << q(m.unit)
         << ",\"valor\":" << num(m.last, 1) << ",\"mediana\":" << num(m.baseline, 1) << ",\"mad\":" << num(m.mad, 1) << ",\"n\":" << m.n
         << ",\"cambio\":" << num(m.change, 1) << ",\"cambio_unidad\":" << (m.rule == "FW1" ? "\"lpm\"" : "\"%\"")
-        << ",\"comparables\":" << q(m.comparable) << ",\"marcada\":" << (m.marked ? "true" : "false") << "}";
+        << ",\"comparables\":" << q(m.comparable) << ",\"comparables_intensidad_distinta\":" << m.n_intensity_diff
+        << ",\"excluidas_intensidad\":" << m.n_intensity_excluded << ",\"marcada\":" << (m.marked ? "true" : "false") << "}";
     }
     o << "]}";
   }

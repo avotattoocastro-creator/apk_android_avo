@@ -380,7 +380,8 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     const json::Value& kn = ca["cinetica"];   // cardio 1.2.0 (KB 1.33.0)
     if (kn.type == json::Value::OBJ) {
       C.warmup_s = nnum(kn["calentamiento"]["duracion_s"]); C.warmup_m = nnum(kn["calentamiento"]["distancia_m"]);
-      C.warmup_hr = nnum(kn["calentamiento"]["fc_media_lpm"]); C.high_hr_still_s = nnum(kn["calentamiento"]["s_fc_alta_sin_velocidad"]);
+      C.warmup_hr = nnum(kn["calentamiento"]["fc_media_lpm"]);
+      C.warmup_speed = nnum(kn["calentamiento"]["velocidad_media_m_s"]); C.high_hr_still_s = nnum(kn["calentamiento"]["s_fc_alta_sin_velocidad"]);
       C.fw_hr = nnum(kn["tramo_fijo"]["fc_media_lpm"]); C.fw_speed = nnum(kn["tramo_fijo"]["velocidad_media_m_s"]);
       C.tau_s = nnum(kn["recuperacion_tau"]["tau_s"]); C.tau_r2 = nnum(kn["recuperacion_tau"]["r2"]);
       C.thr100_s = nnum(kn["thr100"]["s"]);
@@ -500,7 +501,7 @@ std::string training_summary_to_json(const SessionSummary& s) {
       << ",\"trimp\":" << num(C.trimp) << ",\"trimp_cobertura_pct\":" << num(C.trimp_coverage_pct) << ",\"histograma_fc\":[";
     for (size_t k = 0; k < C.hr_hist.size(); k++) o << (k ? "," : "") << "[" << num(C.hr_hist[k].first) << "," << num(C.hr_hist[k].second) << "]";
     o << "],\"vuelta_calma\":" << q(C.cooldown_class) << ",\"cinetica\":{\"calentamiento_s\":" << num(C.warmup_s) << ",\"calentamiento_m\":" << num(C.warmup_m)
-      << ",\"calentamiento_fc_lpm\":" << num(C.warmup_hr) << ",\"s_fc_alta_sin_velocidad\":" << num(C.high_hr_still_s)
+      << ",\"calentamiento_fc_lpm\":" << num(C.warmup_hr) << ",\"calentamiento_v_m_s\":" << num(C.warmup_speed) << ",\"s_fc_alta_sin_velocidad\":" << num(C.high_hr_still_s)
       << ",\"tramo_fijo_fc_lpm\":" << num(C.fw_hr) << ",\"tramo_fijo_v_m_s\":" << num(C.fw_speed)
       << ",\"tau_s\":" << num(C.tau_s) << ",\"tau_r2\":" << num(C.tau_r2) << ",\"thr100_s\":" << num(C.thr100_s) << "},\"v150_m_s\":" << num(C.v150)
       << ",\"coste_cardiaco\":[";   // CC1: [FC media, velocidad media] por banda (TROTE, CANTER, GALOPE_MEDIO)
@@ -615,6 +616,7 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     C.cooldown_class = ca["vuelta_calma"].str();
     const json::Value& kn = ca["cinetica"];
     C.warmup_s = nnum(kn["calentamiento_s"]); C.warmup_m = nnum(kn["calentamiento_m"]); C.warmup_hr = nnum(kn["calentamiento_fc_lpm"]);
+    C.warmup_speed = nnum(kn["calentamiento_v_m_s"]);
     C.high_hr_still_s = nnum(kn["s_fc_alta_sin_velocidad"]); C.fw_hr = nnum(kn["tramo_fijo_fc_lpm"]); C.fw_speed = nnum(kn["tramo_fijo_v_m_s"]);
     C.tau_s = nnum(kn["tau_s"]); C.tau_r2 = nnum(kn["tau_r2"]); C.thr100_s = nnum(kn["thr100_s"]);
     C.v150 = nnum(ca["v150_m_s"]);
@@ -739,6 +741,7 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     else if (k.type == json::Value::OBJ) {
       c->kb.enabled = k["activa"].boolean(true);
       c->kb.drift_rules = k["reglas_linea_base"].boolean(true);
+      c->kb.vc1_shadow = k["vc1_combinada"].boolean(true);
       const D kd[] = {{"canter_30d_aviso_km", &c->kb.canter_30d_watch_km, 1, 500}, {"canter_30d_limite_km", &c->kb.canter_30d_limit_km, 1, 500},
                       {"galope_30d_limite_km", &c->kb.gallop_30d_limit_km, 0.1, 100}, {"rampa_ratio", &c->kb.ramp_ratio, 1, 10},
                       {"rampa_min_m", &c->kb.ramp_min_m, 0, 100000}, {"galope_sesion_min_m", &c->kb.gallop_session_min_m, 0, 10000},
@@ -747,7 +750,7 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
                       {"caida_zancada_m", &c->kb.stride_drop_m, 0.01, 1}, {"caida_v_600m", &c->kb.final_speed_drop, 0.01, 3},
                       {"cusum_h", &c->kb.drift_h, 2, 20},
                       {"te_v200_pct", &c->kb.v200_te_pct, 0.5, 20}, {"swc_v200_pct", &c->kb.v200_swc_pct, 0, 20},
-                      {"salto_v200_pct", &c->kb.v200_jump_pct, 1, 50}};
+                      {"salto_v200_pct", &c->kb.v200_jump_pct, 1, 50}, {"vc1_fraccion_cerca", &c->kb.vc1_near_fraction, 0.5, 1}};
       for (const auto& d : kd) {
         if (!k.has(d.k)) continue;
         const json::Value& x = k[d.k];
@@ -838,9 +841,10 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     if (k.type == json::Value::BOOL) P.enabled = k.b;
     else if (k.type == json::Value::OBJ) {
       P.enabled = k["activa"].boolean(true);
+      P.warmup_intensity_filter = k["filtrar_intensidad_calentamiento"].boolean(false);
       const D kd[] = {{"tau_subida_pct", &P.tau_rise_pct, 1, 500}, {"thr100_subida_pct", &P.thr100_rise_pct, 1, 500},
                       {"tramo_fijo_subida_lpm", &P.fw_hr_rise_bpm, 1, 60}, {"tramo_fijo_dif_v_m_s", &P.fw_speed_match_m_s, 0.05, 3},
-                      {"calentamiento_dif_pct", &P.warmup_match_pct, 0, 200}};
+                      {"calentamiento_dif_pct", &P.warmup_match_pct, 0, 200}, {"calentamiento_dif_intensidad_pct", &P.warmup_intensity_pct, 1, 200}};
       for (const auto& d : kd) {
         if (!k.has(d.k)) continue;
         const json::Value& x = k[d.k];

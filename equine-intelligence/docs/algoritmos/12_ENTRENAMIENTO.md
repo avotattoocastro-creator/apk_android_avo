@@ -200,6 +200,9 @@ ejemplo: ficha 14, §3 septies. Sin calibrar; no cambia el estado.
 calentamiento (FW1) de la última sesión con ECG frente a la mediana de ≥ 3 comparables anteriores (misma superficie y
 franja; τ y THR100 con la misma vuelta a la calma y calentamiento ±20 %, WU3; FW1 a la misma velocidad ±0,3 m/s).
 Marcas INFO con +25 % (τ, THR100) o +8 lpm (FW1), **sin calibrar**, nunca suben el estado. WU3 filtra también A9.
+**Training 1.26.0 (motor 2.0.0-dev67): WU3B**, intensidad del calentamiento (velocidad media ±20 % [I] frente a la mediana
+de las comparables) en `ultima.calentamiento_intensidad`, marca INFO y recuento de comparables con intensidad distinta;
+filtro opcional (`filtrar_intensidad_calentamiento`).
 Opción `cinetica_fc`. Detalle en la ficha 15, §7 ter.
 
 ## 5 sexies. Comparables por condiciones: temperatura, calor, peso y going (TRAINING 1.7.0, motor 2.0.0-dev41)

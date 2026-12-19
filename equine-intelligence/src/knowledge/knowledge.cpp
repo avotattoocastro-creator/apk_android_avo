@@ -169,6 +169,35 @@ KbStatus kb_evaluate(const std::vector<KbDay>& sessions, long at_day, long first
       snprintf(b, sizeof(b), "%.1f km de galope rápido en 30 días (más de %.0f km)", gallop_km, c.gallop_30d_limit_km);
       st.flags.push_back({"A2_GALOPE_30D", "VIGILAR", "LIMITAR", b, "Verheyen 2006: > 6 km de galope (> 14 m/s) en 30 días, más fracturas [E]"});
     }
+    // VC1–VC4 en SOMBRA (KB 1.55.0): regla combinada de Verheyen. Se calcula lo que propondrían VC1 (combinada LIMITAR),
+    // VC2 (A1 aislada solo AVISO) y VC3 (A2 aislada INFO) junto a la acción vigente; no cambia A1 ni A2.
+    if (c.vc1_shadow) {
+      auto& V = st.vc1;
+      V.evaluated = true;
+      V.canter_km = canter_km; V.gallop_km = gallop_km;
+      V.canter_frac = c.canter_30d_limit_km > 0 ? canter_km / c.canter_30d_limit_km : NAN;
+      V.gallop_frac = c.gallop_30d_limit_km > 0 ? gallop_km / c.gallop_30d_limit_km : NAN;
+      bool c_over = canter_km > c.canter_30d_limit_km, g_over = gallop_km > c.gallop_30d_limit_km;
+      V.a1_now = c_over ? "LIMITAR" : canter_km > c.canter_30d_watch_km ? "AVISO" : "";
+      V.a2_now = g_over ? "LIMITAR" : "";
+      if (c_over && g_over) V.state = "AMBOS_SUPERAN";
+      else if (c_over) V.state = "SOLO_CANTER";
+      else if (g_over) V.state = "SOLO_GALOPE";
+      else if (V.canter_frac >= c.vc1_near_fraction && V.gallop_frac >= c.vc1_near_fraction) V.state = "CERCA_AMBOS";
+      else V.state = "DENTRO";
+      V.vc1_vc = (c_over && g_over) ? "LIMITAR" : "";
+      V.a1_vc = canter_km > c.canter_30d_watch_km ? "AVISO" : "";
+      V.a2_vc = g_over ? "INFO" : "";
+      if (c_over && g_over) {
+        snprintf(b, sizeof(b), "%.1f km de canter y %.1f km de galope rápido en los mismos 30 días (los dos por encima de %.0f y %.0f km): "
+                 "patrón asociado a más riesgo en una cohorte del Reino Unido; regla combinada NO VALIDADA, solo informativa "
+                 "(no cambia A1 ni A2 ni el estado del caballo)", canter_km, gallop_km, c.canter_30d_limit_km, c.gallop_30d_limit_km);
+        st.flags.push_back({"VC1_COMBINADA_30D", "INFO", "AVISO", b,
+                            "Verheyen 2006 (Bone 39:1322, resumen [E-r]): interacción canter (≤ 14 m/s) > 44 km × galope (> 14 m/s) > 6 km por "
+                            "mes, descrita en Morrice-West 2020 y Rosanowski 2018 (texto completo [E-r]); OR por categoría [NV]; forma de la regla y "
+                            "propuesta VC1–VC4 [I], en sombra hasta la aprobación del usuario"});
+      }
+    }
     // A3 aumento brusco: 30 días frente a los 30 anteriores (solo con 60 días de historia)
     if (first_day <= at_day - 59 && st.w30.gallop_m >= c.ramp_min_m && st.prev30.gallop_m > 0) {
       double ratio = st.w30.gallop_m / st.prev30.gallop_m;
@@ -302,6 +331,18 @@ std::string kb_status_json(const KbStatus& s) {
           << ",\"ventana_cubierta\":" << (k.covered ? "true" : "false") << ",\"aviso\":" << (k.flagged ? "true" : "false") << "}";
       }
       o << "]";
+    }
+    o << ",\"verheyen_combinada\":";
+    if (!s.vc1.evaluated) o << "null";
+    else {
+      const auto& V = s.vc1;
+      auto act = [](const std::string& a) { return a.empty() ? std::string("null") : "\"" + a + "\""; };
+      o << "{\"regla\":\"VC1\",\"modo\":\"SOMBRA\",\"validado\":false,\"canter_km\":" << num(V.canter_km) << ",\"galope_km\":" << num(V.gallop_km)
+        << ",\"fraccion_canter\":" << num(V.canter_frac) << ",\"fraccion_galope\":" << num(V.gallop_frac) << ",\"estado\":\"" << V.state << "\""
+        << ",\"accion_vigente\":{\"A1\":" << act(V.a1_now) << ",\"A2\":" << act(V.a2_now) << "}"
+        << ",\"accion_propuesta\":{\"VC1\":" << act(V.vc1_vc) << ",\"A1\":" << act(V.a1_vc) << ",\"A2\":" << act(V.a2_vc) << "}"
+        << ",\"etiquetas\":{\"umbrales\":\"E-r\",\"interaccion\":\"NV\",\"cerca\":\"I\",\"propuesta\":\"I\"}"
+        << ",\"nota\":\"regla combinada en sombra: muestra lo que propondrían VC1–VC3 sin aplicarlo; no es una predicción de lesiones\"}";
     }
     o << ",\"vuelta_descanso\":";
     if (s.return_day < 0) o << "null";

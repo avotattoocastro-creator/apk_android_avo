@@ -124,4 +124,37 @@ final class ScientificBaseTests: XCTestCase {
         // historia sin bloque KB: no presente
         XCTAssertFalse(KbHistoryStatus(nil).present)
     }
+
+    /// VC1 en sombra (motor 2.0.0-dev67): valores de la prueba del motor `vc1.verheyen_combined_missing_and_json`
+    /// (1600 m/d de canter y 250 m/d de galope durante 30 d).
+    func testVerheyenCombinedShadow() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"base":"AVO_KB_1","version":"1.55.0","disponible":true,"verheyen_combinada":{"regla":"VC1","modo":"SOMBRA","validado":false,
+            "canter_km":48,"galope_km":7.5,"fraccion_canter":1.090909,"fraccion_galope":1.25,"estado":"AMBOS_SUPERAN",
+            "accion_vigente":{"A1":"LIMITAR","A2":"LIMITAR"},"accion_propuesta":{"VC1":"LIMITAR","A1":"AVISO","A2":"INFO"}},
+            "reglas":[{"regla":"VC1_COMBINADA_30D","nivel":"INFO","accion":"AVISO","texto":"no validada","evidencia":"Verheyen 2006"}]}
+            """#)
+        let kb = KbHistoryStatus(o)
+        let vc = try XCTUnwrap(kb.verheyenCombined)
+        XCTAssertEqual(vc.state, "AMBOS_SUPERAN")
+        XCTAssertEqual(vc.canterKm ?? 0, 48, accuracy: 1e-9)
+        XCTAssertEqual(vc.a1Now, "LIMITAR")
+        XCTAssertEqual(vc.a2Proposed, "INFO")
+        XCTAssertEqual(vc.title, "Los dos por encima")
+        XCTAssertEqual(vc.caption, "48,0 km de canter (109 %) · 7,5 km de galope (125 %)")
+        XCTAssertTrue(vc.proposalText.contains("A2 info"))
+        XCTAssertEqual(kb.rule("VC1_COMBINADA_30D")?.title, "Canter y galope altos a la vez (no validada)")
+        XCTAssertFalse(kb.rule("VC1_COMBINADA_30D")?.isLimit ?? true)
+        // dentro, sin acciones: null
+        let d: [String: Any] = try EngineJSON.root(#"""
+            {"canter_km":30,"galope_km":3,"fraccion_canter":0.6818,"fraccion_galope":0.5,"estado":"DENTRO",
+            "accion_vigente":{"A1":null,"A2":null},"accion_propuesta":{"VC1":null,"A1":null,"A2":null}}
+            """#)
+        let vd = try XCTUnwrap(KbVerheyenCombined(d))
+        XCTAssertNil(vd.a1Now)
+        XCTAssertNil(vd.vc1Proposed)
+        XCTAssertTrue(vd.proposalText.hasPrefix("Vigente: A1 nada"))
+        // motor anterior o sin contadores de Verheyen: nil
+        XCTAssertNil(KbHistoryStatus(try EngineJSON.root(#"{"disponible":true,"verheyen_combinada":null}"#)).verheyenCombined)
+    }
 }

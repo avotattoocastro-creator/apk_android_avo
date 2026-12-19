@@ -20,7 +20,7 @@
 
 namespace avoeq {
 
-static const char* const KNOWLEDGE_VERSION = "1.54.0";
+static const char* const KNOWLEDGE_VERSION = "1.55.0";
 static const char* const KNOWLEDGE_ID = "AVO_KB_1";
 static const char* const BONE_MODEL_ALGORITHM = "SBFL_MORRICE_WEST_2022";
 
@@ -114,6 +114,12 @@ struct KbRuleConfig {
   double v200_swc_pct = 0.0;
   double v200_jump_pct = 5.0;
   int v200_jump_days = 31;
+  // VC1–VC4 en SOMBRA (KB 1.55.0, motor 2.0.0-dev67): regla combinada de Verheyen 2006 (canter > 44 km Y galope > 6 km en
+  // los mismos 30 d; interacción descrita por 3 secundarios en texto completo [E-r], OR [NV]). Se evalúa y se informa con
+  // la acción que PROPONDRÍAN VC1–VC3, pero NO cambia la severidad de A1 ni de A2 (eso requiere la aprobación del
+  // usuario). Marca INFO «no validada» cuando los dos superan su umbral. Cerca = ambos ≥ 90 % de su umbral [I].
+  bool vc1_shadow = true;
+  double vc1_near_fraction = 0.90;
 };
 
 struct KbDay {
@@ -151,6 +157,15 @@ struct KbStatus {
   int gallop_days_60_last = -1;        // A6C: días de galope en los 60 d que acaban en el último trabajo rápido (-1: sin datos)
   int gallop_days_90_last = -1;        // A6C: ídem en 90 d
   double gallop_ratio = NAN;           // A6C: (g60/g90) + 1, entre 1 y 2 (NAN si no se puede calcular)
+  // VC1 en sombra (KB 1.55.0): solo con contadores de Verheyen (raza con v_carrera) y vc1_shadow
+  struct Vc1 {
+    bool evaluated = false;
+    double canter_km = NAN, gallop_km = NAN;       // ventana de 30 d que acaba en la fecha evaluada
+    double canter_frac = NAN, gallop_frac = NAN;   // fracción de su umbral de límite (44 km y 6 km por defecto)
+    std::string state;                             // DENTRO | CERCA_AMBOS | SOLO_CANTER | SOLO_GALOPE | AMBOS_SUPERAN
+    std::string a1_now, a2_now;                    // acción vigente de A1 y A2 ("" si no salta): AVISO | LIMITAR
+    std::string a1_vc, a2_vc, vc1_vc;              // acción que propondrían VC2, VC3 y VC1 ("" si no salta): INFO | AVISO | LIMITAR
+  } vc1;
   std::vector<KbFlag> flags;
 };
 
