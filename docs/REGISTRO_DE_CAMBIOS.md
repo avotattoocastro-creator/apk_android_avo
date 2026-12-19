@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-19 — Motor 2.0.0-dev67 (KB-1 1.55.0, training 1.26.0) · iPad — VC1–VC4 de Verheyen en sombra y WU3B, intensidad del calentamiento
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-19` (desde `develop` `661ea77`, sin PR de motor abiertos) · **Commits:** `f965fce` · **CI:** pendiente al escribir (ver PR)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-19` (desde `develop` `661ea77`, sin PR de motor abiertos) · **Commits:** `f965fce`, `39585cc` (PR #172) · **CI:** `build-equine-engine.yml` run 145 ✅ (`39585cc`: linux, windows y android ×3)
 **Qué cambia:** `src/knowledge/knowledge.cpp` → bloque `base_cientifica.verheyen_combinada` (regla VC1 en SOMBRA): canter y
 galope de 30 d, fracción de sus umbrales (44 y 6 km), estado DENTRO | CERCA_AMBOS (≥ 90 % [I]) | SOLO_CANTER | SOLO_GALOPE |
 AMBOS_SUPERAN, acción vigente de A1/A2 y acción que propondrían VC1 (LIMITAR), VC2 (A1 aislada AVISO) y VC3 (A2 aislada INFO);
