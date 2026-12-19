@@ -105,6 +105,19 @@ error 5). La historia añade `estado.peso.error_tipico` {`regla` PE4, `activo`, 
 {`dias_ventana`, `max_dias_par`, `min_pares`, `z`}, `etiquetas`, `evidencia`}, PE4 en `estado.peso.reglas` y marcas PE4;
 opciones `peso_corporal.error_tipico`, `te_dias_ventana`, `te_max_dias_par` y `te_min_pares`.
 
+**KB 1.55.0 / Training 1.26.0 (motor 2.0.0-dev67, VC1 en sombra y WU3B) — fichas 14 y 15:** `base_cientifica` (por
+sesión y en `estado`) añade `verheyen_combinada` (`null` sin contadores de Verheyen o con `vc1_combinada: false`):
+`regla` VC1, `modo` SOMBRA, `validado` false, `canter_km`, `galope_km`, `fraccion_canter`, `fraccion_galope`, `estado`
+(DENTRO | CERCA_AMBOS | SOLO_CANTER | SOLO_GALOPE | AMBOS_SUPERAN), `accion_vigente` {`A1`, `A2`} y `accion_propuesta`
+{`VC1`, `A1`, `A2`} (INFO | AVISO | LIMITAR o `null`), `etiquetas` {`umbrales` E-r, `interaccion` NV, `cerca` I,
+`propuesta` I} y `nota`; regla nueva `VC1_COMBINADA_30D` (INFO, AVISO). Opciones `base_cientifica.vc1_combinada` y
+`vc1_fraccion_cerca`. El resumen añade `cardio.cinetica.calentamiento_v_m_s`. `estado.cinetica_fc` añade WU3B a
+`reglas`; `parametros` añade `calentamiento_dif_intensidad_pct`, `filtrar_intensidad_calentamiento` y las etiquetas
+`calentamiento_dif_intensidad` (I) e `intensidad_direccion` (E-r); `ultima` añade `calentamiento_intensidad` {`regla`
+WU3B, `validado` false, `velocidad_media_m_s`, `fc_media_lpm`, `mediana_comparables_m_s`, `n`, `cambio_pct`, `estado`
+PARECIDA | MAS_INTENSA | MENOS_INTENSA | SIN_BASE | SIN_DATO}; cada `metricas[]` añade
+`comparables_intensidad_distinta` y `excluidas_intensidad`; marcas nuevas `WU3B` (INFO).
+
 **Perfil aceleración–velocidad 1.0.0 (motor 2.0.0-dev66, KB 1.54.0, PA1) — ficha 13:** bloque nuevo `perfil_aceleracion`
 en el análisis, siempre presente: `presente`, `version`, `regla` PA1, `fuente` TRAYECTORIA_GNSS, `parametros` (`v_min_m_s`,
 `v_min_etiqueta` I-raza, `banda_m_s`, `puntos_por_banda`, `puntos_por_banda_etiqueta` I-raza, `separacion_min_s`,

@@ -194,8 +194,64 @@ struct KbRule: Identifiable, Equatable {
         case "A8_CAIDA_VELOCIDAD_FINAL": return "Velocidad final más baja que su línea base"
         case "KB_SIN_RAPIDO_30D": return "Sin trabajo rápido en 30 días"
         case "KB_FATIGA_OSEA_7D": return "Fatiga ósea de 7 días"
+        case "VC1_COMBINADA_30D": return "Canter y galope altos a la vez (no validada)"
         default: return r
         }
+    }
+}
+
+/// VC1–VC4 en sombra (motor 2.0.0-dev67, KB-1 1.55.0): regla combinada de Verheyen (canter > 44 km Y galope > 6 km en los
+/// mismos 30 d). Solo informa lo que propondría junto a lo vigente; no cambia A1 ni A2. Sin contadores de Verheyen = nil.
+struct KbVerheyenCombined: Equatable {
+    var canterKm: Double?
+    var gallopKm: Double?
+    var canterFraction: Double?
+    var gallopFraction: Double?
+    /// DENTRO | CERCA_AMBOS | SOLO_CANTER | SOLO_GALOPE | AMBOS_SUPERAN
+    var state: String
+    var a1Now: String?
+    var a2Now: String?
+    var vc1Proposed: String?
+    var a1Proposed: String?
+    var a2Proposed: String?
+
+    init?(_ o: [String: Any]?) {
+        guard let o = o else { return nil }
+        canterKm = KbText.finite(KJ.num(o, "canter_km"))
+        gallopKm = KbText.finite(KJ.num(o, "galope_km"))
+        canterFraction = KbText.finite(KJ.num(o, "fraccion_canter"))
+        gallopFraction = KbText.finite(KJ.num(o, "fraccion_galope"))
+        state = KJ.str(o, "estado")
+        let now = KJ.obj(o, "accion_vigente"), prop = KJ.obj(o, "accion_propuesta")
+        func a(_ d: [String: Any]?, _ k: String) -> String? { let s = KJ.str(d, k); return s.isEmpty ? nil : s }
+        a1Now = a(now, "A1"); a2Now = a(now, "A2")
+        vc1Proposed = a(prop, "VC1"); a1Proposed = a(prop, "A1"); a2Proposed = a(prop, "A2")
+    }
+
+    var title: String {
+        switch state {
+        case "AMBOS_SUPERAN": return "Los dos por encima"
+        case "CERCA_AMBOS": return "Los dos cerca del límite"
+        case "SOLO_CANTER": return "Solo el canter por encima"
+        case "SOLO_GALOPE": return "Solo el galope por encima"
+        case "DENTRO": return "Dentro"
+        default: return KbText.noData
+        }
+    }
+
+    /// «48 % … » → «48,0 km de canter (109 %) · 7,5 km de galope (125 %)».
+    var caption: String {
+        func part(_ km: Double?, _ f: Double?, _ what: String) -> String {
+            guard let k = km else { return KbText.noData }
+            return AvoFormat.f(k, 1) + " km de " + what + (f.map { " (" + AvoFormat.f($0 * 100, 0) + " %)" } ?? "")
+        }
+        return part(canterKm, canterFraction, "canter") + " · " + part(gallopKm, gallopFraction, "galope")
+    }
+
+    /// Lo que cambiaría si se aplicara la propuesta (VC2/VC3), en una línea.
+    var proposalText: String {
+        func t(_ s: String?) -> String { s.map { $0.lowercased() } ?? "nada" }
+        return "Vigente: A1 \(t(a1Now)), A2 \(t(a2Now)) · propuesta sin aplicar: combinada \(t(vc1Proposed)), A1 \(t(a1Proposed)), A2 \(t(a2Proposed))"
     }
 }
 
@@ -218,6 +274,8 @@ struct KbHistoryStatus: Equatable {
     var gallopRatioDays90: Int? = nil
     var returnDay: Int? = nil
     var returnRestDays: Int? = nil
+    /// VC1 en sombra (motor 2.0.0-dev67); nil con motores anteriores o sin contadores de Verheyen
+    var verheyenCombined: KbVerheyenCombined? = nil
     var rules: [KbRule] = []
     var note: String = ""
 
@@ -246,6 +304,7 @@ struct KbHistoryStatus: Equatable {
             returnDay = KJ.num(v, "dia").map { KJ.int($0) }
             returnRestDays = KJ.num(v, "dias_sin_rapido_antes").map { KJ.int($0) }
         }
+        verheyenCombined = KbVerheyenCombined(KJ.obj(o, "verheyen_combinada"))
         var i: Int = 0
         for r in KJ.objs(o, "reglas") {
             guard let r = r else { continue }

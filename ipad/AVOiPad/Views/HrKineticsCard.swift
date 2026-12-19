@@ -18,6 +18,9 @@ struct HrKineticsCard: View {
                     }
                     AvoMetric(label: "Vuelta a la calma", value: TrainingHrKinetics.cooldownTitle(kin.cooldown),
                               caption: "Calentamiento " + KbText.distance(kin.warmupM))
+                    if kin.intensity.present {
+                        AvoMetric(label: "Intensidad del calentamiento", value: kin.intensity.title, caption: kin.intensity.caption)
+                    }
                 }
                 if !kin.marks.isEmpty {
                     Divider().overlay(Avo.line)
@@ -32,7 +35,7 @@ struct HrKineticsCard: View {
                 ForEach(Array(kin.notes.enumerated()), id: \.offset) { (n: (offset: Int, element: String)) in
                     Text(KbText.sentence(n.element)).font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Solo se compara con sesiones de la misma superficie, vuelta a la calma y calentamiento parecido. Umbrales sin calibrar; no cambia el estado del caballo.")
+                Text("Solo se compara con sesiones de la misma superficie, vuelta a la calma y calentamiento parecido (distancia; la intensidad solo se informa). Umbrales sin calibrar; no cambia el estado del caballo.")
                     .font(.caption2).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
             }
         }

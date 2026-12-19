@@ -54,8 +54,41 @@ final class HrKineticsTests: XCTestCase {
         XCTAssertEqual(k.metrics[0].changeText, "Sin dato en la última sesión")
         XCTAssertEqual(k.metrics[1].changeText, "Pocas sesiones comparables (1)")
         XCTAssertEqual(TrainingHrKinetics.cooldownTitle(k.cooldown), KbText.noData)
+        XCTAssertFalse(k.intensity.present)   // motor anterior a 2.0.0-dev67
         let none = TrainingHrKinetics(nil)
         XCTAssertFalse(none.present || none.available)
         XCTAssertTrue(none.metrics.isEmpty)
+    }
+
+    /// WU3B (motor 2.0.0-dev67): valores de la prueba del motor `wu3b.warmup_intensity_json_options_roundtrip`
+    /// (base 3,0 · 3,2 · 3,4 · 3,2 m/s, última 4,1 m/s → +28,1 %).
+    func testWarmupIntensity() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"reglas":["CF2","RC1","FW1","WU3","WU3B"],"disponible":true,"nivel":"INFO","validado":false,"motivo":null,"sesiones_ecg":5,
+            "ultima":{"id":"W4","fecha":"2026-10-05","vuelta_calma":"PASO","calentamiento_m":2100,"calentamiento_s":null,
+            "calentamiento_intensidad":{"regla":"WU3B","validado":false,"velocidad_media_m_s":4.1,"fc_media_lpm":110,
+            "mediana_comparables_m_s":3.2,"n":4,"cambio_pct":28.1,"estado":"MAS_INTENSA"},
+            "metricas":[{"metrica":"TAU_RECUPERACION","regla":"CF2","unidad":"s","valor":90,"mediana":90,"mad":0,"n":4,
+            "cambio":0,"cambio_unidad":"%","comparables":"x","comparables_intensidad_distinta":3,"excluidas_intensidad":0,"marcada":false}]},
+            "marcas":[{"fecha":"2026-10-05","id":"W4","regla":"WU3B","nivel":"INFO","texto":"calentamiento más intenso; no validado","evidencia":"Mukai 2010"}],
+            "notas":[]}
+            """#)
+        let k = TrainingHrKinetics(o)
+        XCTAssertTrue(k.intensity.present)
+        XCTAssertEqual(k.intensity.state, "MAS_INTENSA")
+        XCTAssertEqual(k.intensity.speed ?? 0, 4.1, accuracy: 1e-9)
+        XCTAssertEqual(k.intensity.median ?? 0, 3.2, accuracy: 1e-9)
+        XCTAssertEqual(k.intensity.n, 4)
+        XCTAssertEqual(k.intensity.title, "Más intensa que la habitual")
+        XCTAssertTrue(k.intensity.caption.contains("+28 %"))
+        XCTAssertTrue(k.marks.contains { $0.rule == "WU3B" })
+        let nodata = WarmupIntensity(try EngineJSON.root(#"{"velocidad_media_m_s":null,"mediana_comparables_m_s":null,"n":0,"cambio_pct":null,"estado":"SIN_DATO"}"#))
+        XCTAssertTrue(nodata.present)
+        XCTAssertNil(nodata.speed)
+        XCTAssertEqual(nodata.title, KbText.noData)
+        XCTAssertEqual(nodata.caption, "Sin velocidad del calentamiento")
+        let nobase = WarmupIntensity(try EngineJSON.root(#"{"velocidad_media_m_s":3.3,"n":2,"cambio_pct":null,"estado":"SIN_BASE"}"#))
+        XCTAssertEqual(nobase.title, "Pocas sesiones comparables")
+        XCTAssertEqual(nobase.caption, AvoFormat.f(3.3, 2) + " m/s")
     }
 }

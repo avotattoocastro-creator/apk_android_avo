@@ -55,6 +55,51 @@ struct HrKineticsMetric: Identifiable, Equatable {
     }
 }
 
+/// WU3B (motor 2.0.0-dev67, TRAINING 1.26.0, KB-1 1.55.0): intensidad del calentamiento de la última sesión (velocidad
+/// media) frente a la mediana de sus comparables con distancia parecida; ±20 % sin calibrar (Mukai 2010 da la dirección).
+struct WarmupIntensity: Equatable {
+    var present: Bool
+    var speed: Double?
+    var hr: Double?
+    var median: Double?
+    var n: Int
+    var changePct: Double?
+    /// PARECIDA | MAS_INTENSA | MENOS_INTENSA | SIN_BASE | SIN_DATO
+    var state: String
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        present = o != nil
+        speed = KbText.finite(J.num(o, "velocidad_media_m_s"))
+        hr = KbText.finite(J.num(o, "fc_media_lpm"))
+        median = KbText.finite(J.num(o, "mediana_comparables_m_s"))
+        n = J.int(J.num(o, "n") ?? 0)
+        changePct = KbText.finite(J.num(o, "cambio_pct"))
+        state = J.str(o, "estado")
+    }
+
+    var title: String {
+        switch state {
+        case "PARECIDA": return "Parecida a la habitual"
+        case "MAS_INTENSA": return "Más intensa que la habitual"
+        case "MENOS_INTENSA": return "Más suave que la habitual"
+        case "SIN_BASE": return "Pocas sesiones comparables"
+        default: return KbText.noData
+        }
+    }
+
+    /// «4,10 m/s · +28 % sobre 3,20 m/s (4 ses.)» o «3,30 m/s».
+    var caption: String {
+        guard let v = speed else { return "Sin velocidad del calentamiento" }
+        var t = AvoFormat.f(v, 2) + " m/s"
+        if let c = changePct, let m = median {
+            let sign = c > 0 ? "+" : c < 0 ? "−" : ""
+            t += " · " + sign + AvoFormat.f(abs(c), 0) + " % sobre " + AvoFormat.f(m, 2) + " m/s (\(n) ses.)"
+        }
+        return t
+    }
+}
+
 struct HrKineticsMark: Identifiable, Equatable {
     var date: String
     var sessionId: String
@@ -77,6 +122,8 @@ struct TrainingHrKinetics: Equatable {
     var warmupM: Double?
     var warmupS: Double?
     var metrics: [HrKineticsMetric]
+    /// WU3B (motor 2.0.0-dev67); `present == false` con motores anteriores
+    var intensity: WarmupIntensity
     var marks: [HrKineticsMark]
     var notes: [String]
 
@@ -96,6 +143,7 @@ struct TrainingHrKinetics: Equatable {
         warmupM = KbText.finite(J.num(u, "calentamiento_m"))
         warmupS = KbText.finite(J.num(u, "calentamiento_s"))
         metrics = J.objs(u, "metricas").map { HrKineticsMetric($0) }
+        intensity = WarmupIntensity(J.obj(u, "calentamiento_intensidad"))
         marks = J.objs(o, "marcas").map {
             HrKineticsMark(date: J.str($0, "fecha"), sessionId: J.str($0, "id"), rule: J.str($0, "regla"),
                            text: J.str($0, "texto"), evidence: J.str($0, "evidencia"))

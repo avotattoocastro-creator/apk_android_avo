@@ -269,6 +269,11 @@ struct KbHistoryCard: View {
                       accent: (status.gallopRatio ?? 2) <= 1.6 ? Avo.warn : Avo.text)
             AvoMetric(label: "Días de galope en 60 d", value: status.gallopDays60d.map { String($0) } ?? KbText.noData,
                       caption: "Días con sesión rápida · aviso con 2 o menos (A6B)")
+            if let vc = status.verheyenCombined {
+                AvoMetric(label: "Canter + galope en 30 d (sin validar)", value: vc.title,
+                          caption: vc.caption + " · " + vc.proposalText,
+                          accent: vc.state == "AMBOS_SUPERAN" ? Avo.warn : Avo.text)
+            }
             AvoMetric(label: "Fatiga ósea 7 d / semana habitual", value: KbText.ratio(status.boneRatio7d),
                       caption: status.boneWeeklyMedianPct.map { "Mediana semanal \(KbText.percent($0)) · aviso > 1,5" } ?? "Hacen falta 4 semanas de historia",
                       accent: (status.boneRatio7d ?? 0) > 1.5 ? Avo.warn : Avo.text)
