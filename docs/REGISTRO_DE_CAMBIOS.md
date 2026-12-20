@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-20 — Motor 2.0.0-dev68 (KB-1 1.56.0, training 1.27.0) — ZF1–ZF2, fatiga ósea con la zancada medida por la cincha (en sombra) y auditoría dominical
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-20` (desde `develop` `045ecdb`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-20` (desde `develop` `045ecdb`, sin PR de motor abiertos) · **Commits:** `2865774` (PR #173) · **CI:** `build-equine-engine.yml` run 148 ✅ (`2865774`)
 **Qué cambia:** `src/knowledge/knowledge.cpp` → `kb_measured_strides` y bloque `trabajo_pista.base_cientifica.fatiga_osea.zancada_medida`
 (regla ZF1): en las zancadas de galope de la cincha (STRIDE_V2) con v ≥ 12,57 m/s, razón de ciclos medidas / modelo de Witte
 en el mismo tiempo, razón de daño, cobertura y %SBFL con zancada medida (lo no cubierto sigue con el modelo); válida con ≥ 20
@@ -47,7 +47,7 @@ usa datos que el PROTOTIPO ya graba (cincha + RTK).
 `docs/FORMATO_RESULTADOS.md`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, fixtures `core/src/test/resources/equine/*_analysis.json`
 (solo versiones, hash de parámetros y el bloque nuevo), tabla de estado y `README.md`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
-**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 290 casos, 0 fallos; Release: fixtures) · **NO VERIFICADO** con caballos reales.
+**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 290 casos, 0 fallos; Release: fixtures) · CI del motor ✅ (run 148) · iPad sin compilar en esta rama (prueba XCTest nueva pendiente del CI del iPad) · **NO VERIFICADO** con caballos reales.
 **Pendiente:** validar STRIDE_V2 con vídeo ≥ 120 fps en galope rápido; calibrar con ≥ 6 sesiones rápidas por caballo; decidir
 con el usuario si el factor corrige el índice oficial; mostrarlo en iPad, Android y Windows.
 
