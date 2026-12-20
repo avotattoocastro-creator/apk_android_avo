@@ -662,6 +662,55 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
 - Sin fuentes nuevas: la evidencia ya estaba auditada (Verheyen 2006 por resumen y 3 secundarios en texto completo;
   Mukai 2010 por resumen). Estudio `2026-12-19_motor_verheyen_sombra_vc1_wu3b.md`.
 
+## 3 sexvicies. Fatiga ósea con la zancada medida ZF1–ZF2 y auditoría dominical (KB-1 1.56.0, motor 2.0.0-dev68)
+Regla nueva `FATIGA_OSEA_ZANCADA_MEDIDA_ZF1_ZF2` (**PARCIAL, EN SOMBRA, INFO sin calibrar**). Cierra el `pendiente` del
+parámetro `frecuencia_zancada_modelo` («sustituir por la duración de zancada medida por la cincha») sin tocar el índice
+oficial: A3, A5, el planificador y el estado siguen con la frecuencia del modelo.
+
+**ZF1 (por sesión, `trabajo_pista.base_cientifica.fatiga_osea.zancada_medida`).** En las zancadas de galope que detecta la
+cincha (STRIDE_V2) con velocidad en el rango validado del hueso (12,57–25 m/s):
+
+```
+n_med = nº de zancadas medidas            n_mod = Σ f(v_i)·dur_i        f(v) = 1,7052 + 0,0305·v + 0,0004·v² [E, Witte 2006]
+D_med = Σ 1/Nf(v_i)                        D_mod = Σ f(v_i)·dur_i·1/Nf(v_i)
+razon_ciclos = n_med / n_mod     razon_dano = D_med / D_mod     cobertura = Σ dur_i / tiempo validado de la sesión
+pct_zancada_medida = 100·(SBFL_modelo − D_mod + D_med)            (lo no cubierto por la cincha sigue con el modelo)
+```
+
+| Parámetro (opción `zancada_medida_osea`) | Valor | Etiqueta |
+|---|---|---|
+| `min_zancadas` | 20 | [I] |
+| `cobertura_min` | 0,30 | [I] |
+| `aviso_pct` (COMO_EL_MODELO si \|razón − 1\| < aviso) | 5 % ≈ 2 DE entre caballos (2,8 %, Morrice-West 2020 EVJ) | [E] contexto, [I] corte |
+
+Estados: `DESACTIVADO`, `SIN_ZANCADAS`, `POCAS_ZANCADAS`, `COBERTURA_BAJA`, `COMO_EL_MODELO`, `MAS_CICLOS`, `MENOS_CICLOS`.
+**Ejemplo** (prueba `bone_cadence.zf1_reference_by_hand`): 60 s a 15 m/s (f_modelo 2,2527 Hz) y 100 zancadas medidas a
+2,4 Hz → cubren 41,667 s (cobertura 0,694); el modelo pondría 93,86 zancadas → razón 1,0654 (+6,5 %, `MAS_CICLOS`);
+índice con zancada medida +4,54 % sobre el oficial. En la sesión sintética de `pista.zf1_measured_strides_end_to_end`
+(f = 1,75 + 0,04·v) la razón sale 1,0405 → `COMO_EL_MODELO`.
+
+**ZF2 (historia, `estado.cadencia_osea`).** Factor propio = mediana de `razon_ciclos` de las ≤ 10 sesiones válidas de ZF1
+en 120 d (≥ 3) [I]; DE entre sesiones en puntos %; `DISPERSO` si la DE > 6 [I] (≈ caída de la frecuencia por fatiga,
+5–6 %, Takahashi 2021 [E-r]); si no, `COMO_EL_MODELO` / `MAS_CICLOS` / `MENOS_CICLOS` con el mismo 5 %. Con factor se
+informa la fatiga ósea de 7 d «con zancada propia» = Σ7d %SBFL oficial × factor. Opción `cadencia_osea` (`aviso_pct`,
+`dispersion_max_pct`, `dias_ventana`, `min_sesiones`, `max_sesiones`). **Ejemplo** (`bone_cadence.zf2_reference_by_hand`):
+razones 1,04 / 1,08 / 1,06 / 1,07 → factor 1,065 (+6,5 %, `MAS_CICLOS`), DE 1,71 puntos; índice de 7 d 0,9 % → 0,9585 %.
+
+Hallazgo de la noche: con los coeficientes impresos de Witte 2006 (fig. 5) el modelo da 2,339 Hz a 17 m/s, mientras el
+texto da 2,41 Hz (≈ 3 % menos ciclos a ritmo de carrera; probable redondeo de b2). Es otra razón para comparar con la
+zancada medida; el índice oficial no cambia sin aprobación del usuario.
+
+Calibración pendiente (PROTOTIPO): validar STRIDE_V2 frente a vídeo ≥ 120 fps en galope rápido (no hay validación
+publicada de IMU en el tronco a galope de carrera [NV]; a canter el error es < 1 %, Nankervis 2008 [E-r, I-raza]) y
+≥ 6 sesiones rápidas (≥ 12,57 m/s) por caballo con cincha bien colocada.
+
+**Auditoría dominical (7 fuentes, sin cambios de umbral).** `TAKAHASHI_2017_PESO_ESTACIONAL` pasa a texto completo:
+amplitud estacional del peso 7 kg (machos), 8 (castrados) y 6 (hembras) y meses de pico corregidos (tabla 2); PE2 (2 %)
+queda por encima de esa amplitud. `LUNGU_2026` corregido: con 48 h también hay efecto acumulado en caballos acondicionados
+(la excepción de 48 h de RT1 queda sin apoyo; el motor ya no la aplicaba). `WILLIAMS_2017_EWMA` (fórmula de Hunter 1986),
+`SOBCZYNSKA_2010`, `MUKAI_2007_JES`, `HIRAGA_1995_PENDIENTE` y `MORRICE_WEST_2025` (solo agregador; no se usa) revisadas.
+Estudio `2026-12-20_motor_zancada_medida_fatiga_osea_zf1_zf2.md`.
+
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se
    guarda en `knowledge/estudios/AAAA-MM-DD_<tema>.md` con fuentes y etiquetas [E]/[I]/[NV].
@@ -678,4 +727,4 @@ del 18,6 %, que es sobre el total). INFO, nunca cambia el estado ni es un riesgo
 - **IMPLEMENTADO** y probado con datos sintéticos con ASan/UBSan: valores de referencia del modelo óseo, bandas,
   contadores, reglas, ida y vuelta por JSON, opciones y cadena análisis → resumen → historia.
 - **NO VERIFICADO** con caballos reales. Los umbrales son de partida y se ajustan con la cuadra.
-- La frecuencia de zancada es la del modelo. Usar la medida por la cincha queda pendiente.
+- La frecuencia de zancada del índice oficial es la del modelo. La medida por la cincha se calcula en sombra (ZF1–ZF2, §3 sexvicies).

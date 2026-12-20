@@ -105,6 +105,24 @@ error 5). La historia añade `estado.peso.error_tipico` {`regla` PE4, `activo`, 
 {`dias_ventana`, `max_dias_par`, `min_pares`, `z`}, `etiquetas`, `evidencia`}, PE4 en `estado.peso.reglas` y marcas PE4;
 opciones `peso_corporal.error_tipico`, `te_dias_ventana`, `te_max_dias_par` y `te_min_pares`.
 
+**KB 1.56.0 / Training 1.27.0 (motor 2.0.0-dev68, ZF1–ZF2 en sombra) — ficha 14 §3 sexvicies:**
+`trabajo_pista.base_cientifica.fatiga_osea` añade `zancada_medida`, siempre presente: `regla` ZF1, `activa`, `estado`
+(DESACTIVADO | SIN_ZANCADAS | POCAS_ZANCADAS | COBERTURA_BAJA | COMO_EL_MODELO | MAS_CICLOS | MENOS_CICLOS), `valido`,
+`nivel` INFO, `en_sombra` true, `cambia_estado` false, `validado` false, `zancadas_medidas`, `zancadas_modelo_mismo_tiempo`,
+`tiempo_cubierto_s`, `tiempo_validado_s`, `cobertura`, `frecuencia_medida_mediana_hz`, `frecuencia_modelo_mediana_hz`,
+`razon_ciclos`, `razon_dano`, `pct_modelo` (= `pct`), `pct_zancada_medida` y `diferencia_pct` (null si no es válida),
+`parametros` {`min_zancadas`, `cobertura_min`, `aviso_pct`, `etiqueta` I, `calibrado` false}, `evidencia`, `texto`, `nota`.
+`fatiga_osea.pct` no cambia. Opción nueva de `avo_eq_analyse_ex`: `zancada_medida_osea` (true/false u objeto con
+`activa`, `min_zancadas` 5–500, `cobertura_min` 0–1, `aviso_pct` 1–30; fuera de rango = error 5). El resumen de sesión
+(`avo-training-session`) añade en `trabajo_pista.base_cientifica` `zancada_medida` [razón de ciclos, cobertura,
+%SBFL con zancada medida, zancadas] solo si ZF1 es válida. La historia añade `estado.cadencia_osea` {`regla` ZF2, `activo`,
+`disponible`, `estado` SIN_DATOS | SIN_LINEA_BASE | COMO_EL_MODELO | MAS_CICLOS | MENOS_CICLOS | DISPERSO, `nivel` INFO,
+`en_sombra` true, `cambia_estado` false, `validado` false, `sesiones`, `factor_propio`, `desviacion_pct`,
+`dispersion_pct`, `fatiga_osea_7d_pct`, `fatiga_osea_7d_zancada_propia_pct`, `serie[]` (`id`, `dia`, `razon_ciclos`,
+`cobertura`, `zancadas_medidas`, `pct_modelo`, `pct_zancada_medida`, `usada`), `parametros` {`dias_ventana`,
+`min_sesiones`, `max_sesiones`, `aviso_pct`, `dispersion_max_pct`, `etiqueta` I, `calibrado` false}, `evidencia`, `texto`,
+`nota`}; opción de la historia `cadencia_osea`.
+
 **KB 1.55.0 / Training 1.26.0 (motor 2.0.0-dev67, VC1 en sombra y WU3B) — fichas 14 y 15:** `base_cientifica` (por
 sesión y en `estado`) añade `verheyen_combinada` (`null` sin contadores de Verheyen o con `vc1_combinada: false`):
 `regla` VC1, `modo` SOMBRA, `validado` false, `canter_km`, `galope_km`, `fraccion_canter`, `fraccion_galope`, `estado`

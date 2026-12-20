@@ -20,7 +20,7 @@
 
 namespace avoeq {
 
-static const char* const KNOWLEDGE_VERSION = "1.55.0";
+static const char* const KNOWLEDGE_VERSION = "1.56.0";
 static const char* const KNOWLEDGE_ID = "AVO_KB_1";
 static const char* const BONE_MODEL_ALGORITHM = "SBFL_MORRICE_WEST_2022";
 
@@ -69,8 +69,41 @@ struct KbSessionLoad {
   double strides_low = 0, bone_fl_low = 0;   // 4–12,57 m/s: extrapolado
   double cg_band_m[6] = {0, 0, 0, 0, 0, 0}, cg_band_s[6] = {0, 0, 0, 0, 0, 0};   // CG2 (KB 1.30.0)
   double hs_m = 0;                     // CG2: metros ≥ 13,3 m/s (PSI) o ≥ 13,3/16,7·v_carrera (relativas)
+  double valid_s = 0;                  // ZF1 (KB 1.56.0): segundos en el rango validado del hueso (≥ v_min_validada)
   void add(double dt_s, double dd_m, double v, const SpeedBandConfig& b, const BoneModelConfig& m);
 };
+
+// ZF1 (KB 1.56.0, motor 2.0.0-dev68): fatiga ósea con las zancadas MEDIDAS por la cincha, EN SOMBRA.
+// El índice oficial cuenta los ciclos con la frecuencia del modelo de Witte 2006 (fig. 5, 9 PSI, 9–17 m/s [E]). Aquí,
+// en las zancadas de galope que detecta la cincha (STRIDE_V2) con velocidad RTK en el rango validado:
+//   n_med = nº de zancadas medidas;  n_mod = Σ f(v_i)·dur_i  (las que el modelo pondría en el mismo tiempo)
+//   D_med = Σ 1/Nf(v_i);              D_mod = Σ f(v_i)·dur_i·1/Nf(v_i)
+//   razón de ciclos = n_med / n_mod;  razón de daño = D_med / D_mod;  cobertura = Σ dur_i / tiempo validado de la sesión
+//   %SBFL con zancada medida = 100·(SBFL_modelo − D_mod + D_med)   (lo no cubierto sigue con el modelo)
+// Válido con ≥ min_zancadas [I] y cobertura ≥ cobertura_min [I]. Estado COMO_EL_MODELO si |razón − 1| < aviso_pct [I];
+// si no, MAS_CICLOS o MENOS_CICLOS. Contexto: DE entre caballos de la duración de zancada ≈ 2,8 % (Morrice-West, EVJ,
+// doi 10.1111/evj.13370, efecto aleatorio 0,012 s sobre 0,43 s [E, cálculo I]); caída de la frecuencia ≈ 5–6 % al final
+// de 2400 m (Takahashi 2021 [E-r]); error del sensor en el tronco < 1 % (Nankervis 2008, canter [E-r, I-raza]).
+// INFO y SIN CALIBRAR: nunca sustituye al índice oficial, no cambia A3/A5 ni el estado; no es un riesgo de lesión.
+struct MeasuredStrideConfig {
+  bool enabled = true;           // opción «zancada_medida_osea»
+  int min_strides = 20;          // [I] zancadas medidas mínimas en el rango validado
+  double min_coverage = 0.30;    // [I] fracción mínima del tiempo validado cubierta por zancadas medidas
+  double note_pct = 5.0;         // [I] |razón − 1| desde la que se anota MAS/MENOS_CICLOS (≈ 2 DE entre caballos)
+};
+struct KbStrideSample { double duration_s = NAN, speed = NAN; };
+struct MeasuredStrideLoad {
+  bool enabled = true, valid = false;
+  std::string state = "SIN_ZANCADAS";   // DESACTIVADO | SIN_ZANCADAS | POCAS_ZANCADAS | COBERTURA_BAJA | COMO_EL_MODELO | MAS_CICLOS | MENOS_CICLOS
+  int strides = 0;
+  double covered_s = 0, valid_s = 0, coverage = NAN, model_strides = NAN;
+  double ratio_cycles = NAN, ratio_damage = NAN, freq_median_hz = NAN, model_freq_median_hz = NAN;
+  double bone_pct_model = NAN, bone_pct_measured = NAN, diff_pct = NAN;
+  std::string text;
+};
+MeasuredStrideLoad kb_measured_strides(const std::vector<KbStrideSample>& strides, const KbSessionLoad& load,
+                                       const BoneModelConfig& m, const MeasuredStrideConfig& c);
+std::string kb_measured_strides_json(const MeasuredStrideLoad& z, const MeasuredStrideConfig& c);
 
 // ------------------------------------------------------------------ historia
 struct KbRuleConfig {

@@ -24,6 +24,35 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-20 — Motor 2.0.0-dev68 (KB-1 1.56.0, training 1.27.0) — ZF1–ZF2, fatiga ósea con la zancada medida por la cincha (en sombra) y auditoría dominical
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-20` (desde `develop` `045ecdb`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:** `src/knowledge/knowledge.cpp` → `kb_measured_strides` y bloque `trabajo_pista.base_cientifica.fatiga_osea.zancada_medida`
+(regla ZF1): en las zancadas de galope de la cincha (STRIDE_V2) con v ≥ 12,57 m/s, razón de ciclos medidas / modelo de Witte
+en el mismo tiempo, razón de daño, cobertura y %SBFL con zancada medida (lo no cubierto sigue con el modelo); válida con ≥ 20
+zancadas y cobertura ≥ 0,30; COMO_EL_MODELO si |razón − 1| < 5 %; opción `zancada_medida_osea`. `KbSessionLoad.valid_s`.
+`src/training/bone_cadence.cpp` → `estado.cadencia_osea` (ZF2): factor propio = mediana de ≤ 10 sesiones válidas en 120 d
+(≥ 3), DISPERSO con DE > 6 puntos, fatiga ósea de 7 d con zancada propia; opción `cadencia_osea`; el resumen de sesión lleva
+`zancada_medida` [razón, cobertura, %, zancadas]. Todo INFO, EN SOMBRA y sin calibrar: el índice oficial, A3/A5, el
+planificador y el estado no cambian. Base `FATIGA_OSEA_ZANCADA_MEDIDA_ZF1_ZF2` (PARCIAL), 5 parámetros, fuentes
+`NANKERVIS_2008_IMU` y `HUNTER_1986_EWMA`. Auditoría dominical de 7 fuentes: `TAKAHASHI_2017_PESO_ESTACIONAL` a texto completo
+(amplitud estacional 6–8 kg, meses corregidos), `LUNGU_2026` corregido (efecto acumulado con 48 h también en acondicionados),
+`WILLIAMS_2017_EWMA`, `SOBCZYNSKA_2010`, `MUKAI_2007_JES`, `HIRAGA_1995_PENDIENTE` y `MORRICE_WEST_2025`; ningún umbral cambia.
+Hallazgo: los coeficientes impresos de Witte 2006 dan 2,339 Hz a 17 m/s frente a 2,41 Hz del texto.
+**Por qué:** pendiente del parámetro `frecuencia_zancada_modelo` («sustituir por la duración de zancada medida por la cincha»);
+usa datos que el PROTOTIPO ya graba (cincha + RTK).
+**Archivos:** `equine-intelligence/include/avo_eq/{knowledge,racing,training,types}.h`, `src/knowledge/knowledge.cpp`,
+`src/racing/racing.cpp`, `src/training/{training,bone_cadence}.cpp`, `src/capi/capi.cpp`, `src/core/engine.cpp`,
+`tests/{test_bone_cadence,test_racing,test_knowledge}.cpp`, `knowledge/base_cientifica.json`,
+`knowledge/estudios/2026-12-20_motor_zancada_medida_fatiga_osea_zf1_zf2.md`, `docs/algoritmos/14_BASE_CIENTIFICA.md`,
+`docs/FORMATO_RESULTADOS.md`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, fixtures `core/src/test/resources/equine/*_analysis.json`
+(solo versiones, hash de parámetros y el bloque nuevo), tabla de estado y `README.md`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 290 casos, 0 fallos; Release: fixtures) · **NO VERIFICADO** con caballos reales.
+**Pendiente:** validar STRIDE_V2 con vídeo ≥ 120 fps en galope rápido; calibrar con ≥ 6 sesiones rápidas por caballo; decidir
+con el usuario si el factor corrige el índice oficial; mostrarlo en iPad, Android y Windows.
+
+---
+
 ## 2026-12-19 — Motor 2.0.0-dev67 (KB-1 1.55.0, training 1.26.0) · iPad — VC1–VC4 de Verheyen en sombra y WU3B, intensidad del calentamiento
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-19` (desde `develop` `661ea77`, sin PR de motor abiertos) · **Commits:** `f965fce`, `39585cc` (PR #172) · **CI:** `build-equine-engine.yml` run 145 ✅ (`39585cc`: linux, windows y android ×3)
 **Qué cambia:** `src/knowledge/knowledge.cpp` → bloque `base_cientifica.verheyen_combinada` (regla VC1 en SOMBRA): canter y

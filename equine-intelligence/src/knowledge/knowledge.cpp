@@ -91,8 +91,77 @@ void KbSessionLoad::add(double dt_s, double dd_m, double v, const SpeedBandConfi
   }
   if (v < m.low_min_speed || v > m.max_speed) return;
   double n = model_stride_frequency_hz(v) * dt_s, dmg = n * bone_stride_damage(v, m);
-  if (v >= m.valid_min_speed) { strides += n; bone_fl += dmg; }
+  if (v >= m.valid_min_speed) { strides += n; bone_fl += dmg; valid_s += dt_s; }
   else { strides_low += n; bone_fl_low += dmg; }
+}
+
+// ------------------------------------------------------------------ ZF1 (KB 1.56.0)
+MeasuredStrideLoad kb_measured_strides(const std::vector<KbStrideSample>& strides, const KbSessionLoad& load,
+                                       const BoneModelConfig& m, const MeasuredStrideConfig& c) {
+  MeasuredStrideLoad z;
+  z.enabled = c.enabled;
+  z.valid_s = load.valid_s;
+  z.bone_pct_model = 100.0 * load.bone_fl;
+  if (!c.enabled) { z.state = "DESACTIVADO"; z.text = "Desactivado por opción."; return z; }
+  double n_mod = 0, d_med = 0, d_mod = 0;
+  std::vector<double> fm, fmod;
+  for (const auto& s : strides) {
+    if (!(s.duration_s > 0) || std::isnan(s.speed) || s.speed < m.valid_min_speed || s.speed > m.max_speed) continue;
+    double f = model_stride_frequency_hz(s.speed), dmg = bone_stride_damage(s.speed, m);
+    z.strides++; z.covered_s += s.duration_s;
+    n_mod += f * s.duration_s; d_med += dmg; d_mod += f * s.duration_s * dmg;
+    fm.push_back(1.0 / s.duration_s); fmod.push_back(f);
+  }
+  if (z.strides == 0) {
+    char t[160]; snprintf(t, sizeof(t), "Sin zancadas de la cincha en el rango validado del hueso (≥ %.2f m/s con velocidad GNSS).", m.valid_min_speed);
+    z.text = t; return z;
+  }
+  z.model_strides = n_mod;
+  z.ratio_cycles = n_mod > 0 ? z.strides / n_mod : kNaN;
+  z.ratio_damage = d_mod > 0 ? d_med / d_mod : kNaN;
+  z.freq_median_hz = median_of(fm); z.model_freq_median_hz = median_of(fmod);
+  z.coverage = load.valid_s > 0 ? std::min(1.0, z.covered_s / load.valid_s) : kNaN;
+  char b[320];
+  if (z.strides < c.min_strides) {
+    z.state = "POCAS_ZANCADAS";
+    snprintf(b, sizeof(b), "%d zancadas medidas en el rango validado (mínimo %d): el índice sigue solo con el modelo.", z.strides, c.min_strides);
+    z.text = b; return z;
+  }
+  if (!(z.coverage >= c.min_coverage)) {
+    z.state = "COBERTURA_BAJA";
+    snprintf(b, sizeof(b), "Las zancadas medidas cubren el %.0f %% del tiempo rápido (mínimo %.0f %%): el índice sigue solo con el modelo.",
+             std::isnan(z.coverage) ? 0.0 : 100.0 * z.coverage, 100.0 * c.min_coverage);
+    z.text = b; return z;
+  }
+  z.valid = true;
+  z.bone_pct_measured = std::max(0.0, 100.0 * (load.bone_fl - d_mod + d_med));
+  z.diff_pct = z.bone_pct_model > 0 ? (z.bone_pct_measured - z.bone_pct_model) / z.bone_pct_model * 100.0 : kNaN;
+  double dev = (z.ratio_cycles - 1.0) * 100.0;
+  z.state = std::fabs(dev) < c.note_pct ? "COMO_EL_MODELO" : dev > 0 ? "MAS_CICLOS" : "MENOS_CICLOS";
+  snprintf(b, sizeof(b), "Cadencia medida %.2f Hz frente a %.2f Hz del modelo (%+.1f %% de ciclos en %d zancadas, %.0f %% del tiempo rápido): "
+           "índice óseo %.3g %% con zancada medida frente a %.3g %% oficial. Sin calibrar, solo informativo.",
+           z.freq_median_hz, z.model_freq_median_hz, dev, z.strides, 100.0 * z.coverage, z.bone_pct_measured, z.bone_pct_model);
+  z.text = b;
+  return z;
+}
+
+std::string kb_measured_strides_json(const MeasuredStrideLoad& z, const MeasuredStrideConfig& c) {
+  std::ostringstream o;
+  o << "{\"regla\":\"ZF1\",\"activa\":" << (z.enabled ? "true" : "false") << ",\"estado\":" << q(z.state) << ",\"valido\":" << (z.valid ? "true" : "false")
+    << ",\"nivel\":\"INFO\",\"en_sombra\":true,\"cambia_estado\":false,\"validado\":false"
+    << ",\"zancadas_medidas\":" << z.strides << ",\"zancadas_modelo_mismo_tiempo\":" << num(z.model_strides)
+    << ",\"tiempo_cubierto_s\":" << num(z.covered_s) << ",\"tiempo_validado_s\":" << num(z.valid_s) << ",\"cobertura\":" << num(z.coverage)
+    << ",\"frecuencia_medida_mediana_hz\":" << num(z.freq_median_hz) << ",\"frecuencia_modelo_mediana_hz\":" << num(z.model_freq_median_hz)
+    << ",\"razon_ciclos\":" << num(z.ratio_cycles) << ",\"razon_dano\":" << num(z.ratio_damage)
+    << ",\"pct_modelo\":" << num(z.bone_pct_model) << ",\"pct_zancada_medida\":" << num(z.bone_pct_measured) << ",\"diferencia_pct\":" << num(z.diff_pct)
+    << ",\"parametros\":{\"min_zancadas\":" << c.min_strides << ",\"cobertura_min\":" << num(c.min_coverage) << ",\"aviso_pct\":" << num(c.note_pct)
+    << ",\"etiqueta\":\"I\",\"calibrado\":false}"
+    << ",\"evidencia\":" << q("Modelo de frecuencia de Witte 2006 (J Exp Biol 209:4389, fig. 5, 9 PSI, 9–17 m/s) [E]; DE entre caballos de la duración de "
+                               "zancada ≈ 2,8 % (Morrice-West, EVJ, doi 10.1111/evj.13370) [E]; caída ≈ 5–6 % al final de 2400 m (Takahashi 2021) [E-r]; "
+                               "sensor en el tronco < 1 % de error a canter (Nankervis 2008) [E-r, I-raza]; cortes [I] sin calibrar")
+    << ",\"texto\":" << q(z.text)
+    << ",\"nota\":\"en sombra: el indice oficial sigue con la frecuencia del modelo; no es una probabilidad de lesion\"}";
+  return o.str();
 }
 
 // ------------------------------------------------------------------ historia

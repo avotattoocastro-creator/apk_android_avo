@@ -623,3 +623,37 @@ EQ_TEST(pista, sat1_without_girth_and_option) {
   CHECK(v["cincha"]["saturacion_galope"]["picos_galope_fiables"].type == json::Value::NUL);
   CHECK(v["cincha"]["saturacion_galope"]["saturadas_galope_pct"].type == json::Value::NUL);
 }
+
+// ZF1 (KB 1.56.0): la sesión sintética galopa con f = 1,75 + 0,04·v (2,35 Hz a 15 m/s y 2,43 a 17), un 3,9–4,3 % por
+// encima del modelo de Witte (2,2527 y 2,3393 Hz): la razón de ciclos medida por la cincha debe salir ≈ 1,04 y llegar al
+// resumen de entrenamiento; sin cincha, SIN_ZANCADAS.
+EQ_TEST(pista, zf1_measured_strides_end_to_end) {
+  Session s = race_session(140, 1);
+  EngineConfig c = psi();
+  Analysis a = analyse(s, c);
+  const MeasuredStrideLoad& z = a.racing.zf1;
+  REPORT("ZF1: %d zancadas, cobertura %.2f, razón %.4f, %s\n", z.strides, z.coverage, z.ratio_cycles, z.state.c_str());
+  CHECK(z.valid && z.strides >= 20);
+  CHECK(z.coverage > 0.5 && z.coverage <= 1.0);
+  CHECK(z.ratio_cycles > 1.02 && z.ratio_cycles < 1.06);
+  CHECK(z.state == "COMO_EL_MODELO");   // +4 % < 5 %
+  CHECK_NEAR(z.bone_pct_model, 100 * a.racing.kb.bone_fl, 1e-12);
+  CHECK(z.bone_pct_measured > z.bone_pct_model);
+  std::string js = to_json(a, s, c, true);
+  json::Value v; std::string err;
+  CHECK(json::parse(js, &v, &err));
+  const json::Value& j = v["trabajo_pista"]["base_cientifica"]["fatiga_osea"]["zancada_medida"];
+  CHECK(j["regla"].str() == "ZF1" && j["valido"].boolean(false));
+  CHECK_NEAR(j["razon_ciclos"].num(), z.ratio_cycles, 1e-5);
+  SessionSummary sum; TrainingConfig tc;
+  CHECK(training_summary_from_analysis(v, tc, &sum, &err));
+  CHECK_NEAR(sum.race.kb_zf_ratio, z.ratio_cycles, 1e-5);
+  CHECK(sum.race.kb_zf_strides == z.strides);
+  // opción del análisis: desactivada
+  EngineConfig off = psi(); off.racing.zf1.enabled = false;
+  CHECK(analyse(s, off).racing.zf1.state == "DESACTIVADO");
+  CHECK(params_hash(off) != params_hash(c));
+  // sin cincha
+  Session g = s; g.imu.clear();
+  CHECK(analyse(g, c).racing.zf1.state == "SIN_ZANCADAS");
+}

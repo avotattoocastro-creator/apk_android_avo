@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.55.0",
-  "fecha": "2026-12-19",
+  "version": "1.56.0",
+  "fecha": "2026-12-20",
   "razas": [
     "PSI",
     "ARABE"
@@ -287,6 +287,11 @@
       "fecha": "2026-12-19",
       "titulo": "Motor nocturno 19/12: Verheyen combinada en sombra (VC1–VC4) e intensidad del calentamiento (WU3B)",
       "archivo": "estudios/2026-12-19_motor_verheyen_sombra_vc1_wu3b.md"
+    },
+    {
+      "fecha": "2026-12-20",
+      "titulo": "Motor nocturno 20/12: fatiga ósea con la zancada medida por la cincha (ZF1–ZF2, en sombra) y auditoría dominical de 7 fuentes",
+      "archivo": "estudios/2026-12-20_motor_zancada_medida_fatiga_osea_zf1_zf2.md"
     }
   ],
   "fuentes": [
@@ -352,7 +357,8 @@
       "pmid": "41271082",
       "nota": "HR de Cox, no OR: 3,37 (1,01–11,22) una salida, 1,80 (1,53–2,11) carrera deportiva; ×2,89 (baja) y ×8,51 (alta) = fatiga ósea acumulada en las 4 salidas previas (< 0,25 / 0,25–0,75 / ≥ 0,75), no recuento de trabajos rápidos · KB 1.25.0 (auditoría 21/11): resumen del agregador releído: 71 primeras lesiones. CORRECCIÓN de redacción: HR 1,80 (1,53–2,11) corresponde a la ventana «carrera completa» (whole career), no «por carrera»; en la ventana de 4 salidas la categoría MEDIA (0,25–0,75) es la referencia: baja ×2,89 (p 0,005; RMST 760 d), media RMST 1.027 d, alta ×8,51 (RMST 405 d) → curva en U. Unidades de la tasa y licencia [NV]; sigue AGREGADOR.",
       "verificado_fecha": "2026-11-21",
-      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: Vet J 314:106502; 405 PSI, 3.168 salidas, 71 lesiones (Tasmania 2011–2016); los HR 3,37 y 1,80 son de la TASA DE FATIGA ÓSEA estimada; unidad del HR e IC de ×2,89/×8,51 [NV]; sin cambio de umbral"
+      "nota_auditoria_2026_11_29": "auditoría dominical 29/11: Vet J 314:106502; 405 PSI, 3.168 salidas, 71 lesiones (Tasmania 2011–2016); los HR 3,37 y 1,80 son de la TASA DE FATIGA ÓSEA estimada; unidad del HR e IC de ×2,89/×8,51 [NV]; sin cambio de umbral",
+      "auditoria_2026_12_20": "auditoría dominical 20/12: solo resumen de agregador (generado por IA según el propio sitio; ScienceDirect no respondió): Morrice-West, Wong, Hitchens, Whitton, Vet J 2025;314:106502, «The impact of cumulative bone fatigue on musculoskeletal injury risk in racing Thoroughbreds»: Cox, Tasmania 2011–2016, 405 caballos, 3.168 salidas, 71 lesiones; HR 3,37 (1,01–11,22) por la tasa de 1 salida y 1,80 (1,53–2,11) por la de toda la carrera; últimas 4 salidas con carga < 0,25 → 760 d y × 2,89, 0,25–0,75 referencia (1.027 d), ≥ 0,75 → 405 d y × 8,51 [NV hasta leer el original]. No se usa en ningún umbral: el índice óseo sigue sin ser una predicción de lesiones"
     },
     {
       "id": "ICRAV_2026_HK",
@@ -599,7 +605,8 @@
       "idioma": "en",
       "raza_fuente": "PSI",
       "nota": "figura 5: f = 1,7052 + 0,0305·v + 0,0004·v² (la fórmula es de Witte, no de Anwar); figura 7: fuerza máxima anterior b0 = −2,778, b1 2,1376, b2 −0,0535 (Morrice-West cambia el signo de b0); 9 PSI, velocidades 9–17 m/s (máx. 17,3): por encima de ~17 m/s es extrapolación",
-      "verificado_fecha": "2026-11-20"
+      "verificado_fecha": "2026-11-20",
+      "auditoria_2026_12_20": "KB 1.56.0 (20/12): los coeficientes impresos de la fig. 5 dan 2,012 Hz a 9 m/s y 2,339 Hz a 17 m/s, mientras el texto da 2,02 y 2,41 Hz: a 17 m/s el modelo queda ≈ 3 % por debajo del texto (probable redondeo de b2). Motivo añadido para ZF1/ZF2 (contar con la zancada medida en sombra); el índice oficial no cambia. La fig. 5 tiene barras de DE por caballo sin valores numéricos [NV]"
     },
     {
       "id": "PARSONS_2008",
@@ -1441,7 +1448,8 @@
       "idioma": "en",
       "raza_fuente": "PSI",
       "nota": "95 % de la FC pico en 12,4 ± 1,8 s · KB 1.28.0 (auditoría 22/11): resumen J-STAGE releído: cifras confirmadas; lactato 10 min tras la carrera; 194,0 ± 2,0 lpm en el medio galope a los cajones y 171,4 ± 5,3 en los cajones [E-r]; PDF bloqueado por robots · KB 1.29.0 (auditoría 23/11): resumen J-STAGE releído: los ± son ERROR ESTÁNDAR (n 23), no DE; FC pico 213,6 ± 1,7 (EE) ⇒ DE entre caballos ≈ 8,2 lpm [I, cálculo]; la FC sube en el pasillo y al montar sin esfuerzo [E-r]; PDF J-STAGE bloqueado por robots (_pdf, -char/en) y por permiso (-char/ja); ResearchGate con error; sigue en cola",
-      "verificado_fecha": "2026-11-23"
+      "verificado_fecha": "2026-12-20",
+      "auditoria_2026_12_20": "auditoría dominical 20/12: resumen J-STAGE («Heart Rates and Blood Lactate Response in Thoroughbred Horses during a Race», 1.200 m, n 23; media ± EE): 194,0 ± 2,0 lpm en el medio galope (91,1 ± 0,8 % de la FC máxima), 171,4 ± 5,3 en los cajones, pico 213,6 ± 1,7, 95 % del pico a los 12,4 ± 1,8 s; lactato a 10 min 22,5 ± 0,6 mmol/l; velocidad media 15,9 m/s. Confirmado sin cambios en ES3"
     },
     {
       "id": "HITCHENS_2018_BMMB",
@@ -2155,7 +2163,8 @@
       "idioma": "en",
       "raza_fuente": "PSI",
       "nota": "manuscrito aceptado en minerva-access; 2.678 caballos, 25.259 salidas; StrideMASTER por parciales de 200 m; 16,63 ± 1,04 m/s, 7,08 ± 0,39 m, 28,32 ± 1,56 zancadas/200 m; R² velocidad–nº zancadas en fase final 0,536; ICC caballo 0,658 (nº zancadas) y 0,655 (duración); sin DE intra-caballo del último parcial; KB 1.44.0 (08/12): tabla 3 (modelo multivariable de zancadas/200 m, referencia sintética) leída en el manuscrito de autor: Firm 2 −0,005 (IC −0,257 a 0,246), Good 4 +0,047 (0,013–0,081), Soft 5 +0,081 (0,045–0,117), Soft 7 +0,293 (0,236–0,349), Heavy 8 +0,442 (0,389–0,494), Heavy 10 +0,642 (0,510–0,774); velocidad −1,134 (−1,138 a −1,130) por m/s; base del prior de GO2 · KB 1.50.0 (14/12): filtro de limpieza leído en el manuscrito de autor (minerva-access): se excluyen velocidades < 12,57 o > 21 m/s, zancadas < 5,3 o > 9,2 m y duraciones < 0,37 o > 0,49 s; GPS a 5 Hz y acelerómetro a 800 Hz; usado como rango plausible de ZT1",
-      "verificado_fecha": "2026-12-08"
+      "verificado_fecha": "2026-12-08",
+      "nota_1_56_0": "KB 1.56.0 (20/12): duración de zancada 0,43 ± 0,02 s a 16,63 ± 1,04 m/s; DE del efecto aleatorio caballo sobre la duración 0,012 s (tabla 3), ICC 0,655 ⇒ ≈ 2,8 % entre caballos [E, cálculo I]; base del aviso de ZF1/ZF2 (5 % ≈ 2 DE)"
     },
     {
       "id": "LEGG_2025_NZ",
@@ -2178,7 +2187,8 @@
       "idioma": "en",
       "raza_fuente": "PSI",
       "nota": "≈ 20 m antes de meta, 2.400 m césped, 1.ª frente a 2.ª vuelta: 17,3 → 16,0 m/s, 2,34 → 2,21 zancadas/s, 7,42 → 7,25 m (P = 0,04); n NV",
-      "verificado_fecha": "2026-11-20"
+      "verificado_fecha": "2026-11-20",
+      "nota_1_56_0": "KB 1.56.0: la frecuencia cae ≈ 5,6 % (2,34 → 2,21 Hz) con la velocidad −7,5 % y sigue bajando a igual velocidad [E-r, cálculo I]: base de dispersion_max_pct 6 % de ZF2"
     },
     {
       "id": "HARGREAVES_1999_CALOR",
@@ -3101,7 +3111,7 @@
       "nota": "discrepante: glucógeno al nivel previo a 24 h (cinta)"
     },
     {
-      "verificado_fecha": "2026-11-20",
+      "verificado_fecha": "2026-12-20",
       "idioma": "en",
       "id": "LUNGU_2026",
       "cita": "Lungu GM et al. 2026, J Anim Sci 104:skag063",
@@ -3110,7 +3120,8 @@
       "acceso": "RESUMEN",
       "pais": "EE. UU.",
       "raza_fuente": "PSI",
-      "nota": "pruebas cada 48 h: efecto acumulado solo sin acondicionar"
+      "nota": "10 castrados PSI adultos; 3 pruebas en cinta hasta el agotamiento separadas 48 h, sin entrenar y tras 8 semanas de acondicionamiento moderado; biopsias del glúteo medio antes y a las 24 h (resumen de agregador y de la ASAS) [E-r]",
+      "auditoria_2026_12_20": "auditoría dominical 20/12: CORRECCIÓN de la nota anterior («efecto acumulado solo sin acondicionar»): el β-hidroxibutirato subió de forma acumulada en la 3.ª prueba con y sin entrenamiento, igual que leucina, isoleucina y valina; solo la caída del glucógeno muscular en las pruebas 2 y 3 se limitó a los caballos sin entrenar; lactato y CK vuelven a la basal en 6–24 h; cifras [NV] (texto de OUP no leído). RT1 no cambia: la separación ≥ 72 h es prudente también en caballos acondicionados (hay efecto acumulado con 48 h)"
     },
     {
       "verificado_fecha": "2026-11-20",
@@ -3806,7 +3817,8 @@
       "doi": "10.1294/jes.6.55",
       "nota": "5 PSI de 2 años en cinta 0/3/6/10 %: FC y gasto cardíaco suben con la pendiente, volumen sistólico igual [E-r]",
       "verificado_fecha": "2026-11-22",
-      "auditoria_2026_12_13": "auditoría dominical 13/12/2026: resumen del editor en J-STAGE. Confirma la dirección (VO₂ y FC lineales con velocidad y pendiente 0/3/6/10 %; volumen sistólico sin cambio; 5 PSI de 2 años); cifras [NV] (PDF libre no abierto en esta sesión)"
+      "auditoria_2026_12_13": "auditoría dominical 13/12/2026: resumen del editor en J-STAGE. Confirma la dirección (VO₂ y FC lineales con velocidad y pendiente 0/3/6/10 %; volumen sistólico sin cambio; 5 PSI de 2 años); cifras [NV] (PDF libre no abierto en esta sesión)",
+      "auditoria_2026_12_20": "auditoría dominical 20/12: resumen J-STAGE releído («The Effects of Incline on Cardiopulmonary Function during Exercise in the Horse»): 5 PSI de 2 años, pendientes 0/3/6/10 %, velocidades 1,5–10,4 m/s (4,0; 7,0; 8,0; 9,2; 10,4); VO2, FC y gasto cardíaco suben con la pendiente y el volumen sistólico no cambia; cifras por pendiente siguen [NV] (PDF no leído). PD1 sin cambios"
     },
     {
       "id": "MUKAI_2003_SEXO_FC",
@@ -4360,9 +4372,10 @@
       "pais": "Polonia",
       "idioma": "en",
       "raza_fuente": "PSI y árabe de carreras",
-      "verificado_fecha": "2026-11-23",
+      "verificado_fecha": "2026-12-20",
       "nota": "primer arranque PSI 933 días (≈ 2,6 años), árabes ≈ 1.199 días (≈ 3,3 años) [E-r] (KB 1.29.0)",
-      "doi": "10.5194/aab-53-639-2010"
+      "doi": "10.5194/aab-53-639-2010",
+      "auditoria_2026_12_20": "auditoría dominical 20/12: resumen del editor (Copernicus) releído: PSI 933,2 días en la primera temporada y 935,1 en toda la carrera; árabes ≈ 1.199 días en ambos; n 1.759 PSI y 1.026 árabes (primera temporada), 1.319 y 815 (toda la carrera); años [NV]; PDF no leído. Confirmado sin cambios en ES1"
     },
     {
       "id": "SANTOS_2023_ARABES_BR",
@@ -4454,7 +4467,8 @@
       "idioma": "en",
       "raza_fuente": "humanos (método) [I-raza]",
       "verificado_fecha": "2026-11-23",
-      "nota": "EWMA_hoy = carga·λ + (1 − λ)·EWMA_ayer, λ = 2/(N + 1), N 7 y 28 (λ 0,25 y ≈ 0,069) [fuente secundaria en texto completo]; original sin leer (KB 1.29.0)"
+      "nota": "EWMA_hoy = carga·λ + (1 − λ)·EWMA_ayer, λ = 2/(N + 1), N 7 y 28 (λ 0,25 y ≈ 0,069) [fuente secundaria en texto completo]; original sin leer (KB 1.29.0)",
+      "auditoria_2026_12_20": "auditoría dominical 20/12: fórmula confirmada en texto completo secundario (PMC6863659): EWMA_hoy = carga·λ + (1 − λ)·EWMA_ayer, λ = 2/(N + 1), N 7 y 28 (0,25 y 0,069); la fórmula es de Hunter 1986 (HUNTER_1986_EWMA) y Williams 2017 propone su uso en el ACWR. Original BJSM sin leer. Sin cambio en CG3"
     },
     {
       "id": "IMPELLIZZERI_2020_ACWR",
@@ -4592,13 +4606,14 @@
       "id": "TAKAHASHI_2017_PESO_ESTACIONAL",
       "cita": "Takahashi Y, Takahashi T 2017, BMC Vet Res 13:257",
       "doi": "10.1186/s12917-017-1184-3",
-      "url": "https://agris.fao.org/search/fr/records/65dffc994c5aef494fe75a84",
-      "acceso": "RESUMEN",
+      "url": "https://doi.org/10.1186/s12917-017-1184-3",
+      "acceso": "TEXTO_COMPLETO",
       "pais": "Japón",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "verificado_fecha": "2026-12-07",
-      "nota": "632.540 pesos de carrera JRA 2002–2014: ≈ 30 kg de ganancia en la vida deportiva, sobre todo hasta los 5 años; variación estacional (machos y castrados más pesados en otoño–invierno y más ligeros en verano); amplitud [NV]; el texto del editor no se abrió desde la nube"
+      "verificado_fecha": "2026-12-20",
+      "nota": "632.540 pesos de carrera JRA 2002–2014: ≈ 30 kg de ganancia en la vida deportiva, sobre todo hasta los 5 años; variación estacional (machos y castrados más pesados en otoño–invierno y más ligeros en verano); amplitud [NV]; el texto del editor no se abrió desde la nube",
+      "auditoria_2026_12_20": "auditoría dominical 20/12: texto completo (PDF de PMC5563038) leído. Confirmado: 632.540 pesos en el análisis STL de 640.431 medidos (JRA 2002–2014); ganancia 25–30 kg (Discusión), entre medias machos 461→493 kg, castrados 458→484, hembras 442→472; tendencia +20 kg al final de los 4 años y +25 kg a los 7 ⇒ «sobre todo hasta los 4–5 años». NUEVO: amplitud estacional 7 kg en machos, 8 en castrados y 6 en hembras (Resultados; «dentro de 8 kg» en la Discusión); por edad [NV]. CORRECCIÓN de los meses (tabla 2): machos pico en enero y mínimo en agosto, castrados pico en noviembre y mínimo en julio, hembras pico en octubre y mínimo en marzo. Sin cambio de umbral: PE2 (2 % ≈ 9–10 kg) queda por encima de la amplitud estacional; SO3 usa la tendencia propia"
     },
     {
       "id": "HILLCREST_BNO080_DATASHEET",
@@ -4695,6 +4710,28 @@
       "raza_fuente": "futbolistas de élite (personas), GPS 18 Hz",
       "verificado_fecha": "2026-12-18",
       "nota": "describe paso a paso el perfil in situ de Morin 2021 (3 m/s, 0,2 m/s, 2 puntos por banda, IC 95 %); sin CV ni CCI propios [NV]"
+    },
+    {
+      "id": "NANKERVIS_2008_IMU",
+      "cita": "Nankervis KJ, Hodgins D, Marlin DJ 2008, Comp Exerc Physiol (frecuencia de zancada con sensor en la cruz frente a captura óptica)",
+      "doi": "10.1017/S1478061508017027",
+      "url": "https://www.cambridge.org/core/product/69EADAEDBC33920974D3A984D64168B4",
+      "acceso": "RESUMEN",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "razas mezcladas (8 caballos) [I-raza]",
+      "verificado_fecha": "2026-12-20",
+      "nota": "sensor Pegasus en la cruz frente a ProReflex en cinta: diferencia media −0,002 Hz (IC95 −0,016 a 0,011), < 1 %, en paso, trote y canter a 7–8 m/s; frecuencia 1,92 ± 0,05 Hz a 7 m/s (CV ≈ 2,6 %, cálculo [I]); sin límites de acuerdo en el resumen; sin galope de carrera [E-r, I-raza]"
+    },
+    {
+      "id": "HUNTER_1986_EWMA",
+      "cita": "Hunter JS 1986, J Qual Technol 18:203–210 (media móvil exponencial ponderada), citado por la fuente secundaria PMC6863659",
+      "acceso": "NO_LEIDO",
+      "pais": "EE. UU.",
+      "idioma": "en",
+      "raza_fuente": "método estadístico",
+      "verificado_fecha": "2026-12-20",
+      "nota": "origen de EWMA_hoy = carga·λ + (1 − λ)·EWMA_ayer con λ = 2/(N + 1) según la fuente secundaria en texto completo; Williams 2017 propone usarla en el cociente agudo:crónico (auditoría dominical 20/12)"
     }
   ],
   "parametros": [
@@ -4755,8 +4792,8 @@
         "ANWAR_2026"
       ],
       "estado": "IMPLEMENTADO",
-      "pendiente": "sustituir por la duración de zancada medida por la cincha",
-      "nota": "Witte 2006: 2,02 Hz a 9 m/s y 2,41 Hz a 17 m/s en el texto; duty factor 0,18/0,22 a 17 m/s; Pfau 2024: 2,47 Hz a 16,5 m/s; KB 1.9.0: la fórmula es de Witte 2006 (fig. 5) [E], que Anwar reutiliza; rango 9–17 m/s"
+      "pendiente": "sustituir por la duración de zancada medida por la cincha · EN SOMBRA en 2.0.0-dev68 (KB 1.56.0): ZF1 por sesión y ZF2 factor propio en la historia; el índice oficial sigue con el modelo",
+      "nota": "Witte 2006: 2,02 Hz a 9 m/s y 2,41 Hz a 17 m/s en el texto; duty factor 0,18/0,22 a 17 m/s; Pfau 2024: 2,47 Hz a 16,5 m/s; KB 1.9.0: la fórmula es de Witte 2006 (fig. 5) [E], que Anwar reutiliza; rango 9–17 m/s · KB 1.56.0: con los coeficientes impresos el modelo da 2,339 Hz a 17 m/s (≈ 3 % por debajo del 2,41 del texto)"
     },
     {
       "id": "rango_validado_sbfl_m_s",
@@ -6624,6 +6661,55 @@
       "estado": "IMPLEMENTADO",
       "opcion": "cinetica_fc.calentamiento_dif_intensidad_pct",
       "nota": "WU3B: velocidad media del calentamiento ±20 % frente a la mediana de las comparables; Mukai 2010 [E-r] da la dirección (igual distancia al 30, 60 o 100 % del VO2max cambia la FC y el VO2 del sprint), no el corte; solo informa salvo cinetica_fc.filtrar_intensidad_calentamiento"
+    },
+    {
+      "id": "zf1_min_zancadas",
+      "valor": 20,
+      "evidencia": "I",
+      "fuentes": [],
+      "estado": "IMPLEMENTADO",
+      "opcion": "zancada_medida_osea.min_zancadas",
+      "nota": "zancadas de la cincha en el rango validado del hueso (≥ 12,57 m/s) para que ZF1 sea válida; sin calibrar"
+    },
+    {
+      "id": "zf1_cobertura_min",
+      "valor": 0.3,
+      "evidencia": "I",
+      "fuentes": [],
+      "estado": "IMPLEMENTADO",
+      "opcion": "zancada_medida_osea.cobertura_min",
+      "nota": "fracción del tiempo validado cubierta por zancadas medidas; sin calibrar"
+    },
+    {
+      "id": "zf_aviso_pct",
+      "valor": 5,
+      "evidencia": "I",
+      "fuentes": [
+        "MORRICE_WEST_2020_VARIACION"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "zancada_medida_osea.aviso_pct · cadencia_osea.aviso_pct",
+      "nota": "|razón de ciclos − 1| desde la que se anota MAS/MENOS_CICLOS ≈ 2 DE entre caballos (2,8 %, Morrice-West 2020 EVJ [E, cálculo I])"
+    },
+    {
+      "id": "zf2_dispersion_max_pct",
+      "valor": 6,
+      "evidencia": "I",
+      "fuentes": [
+        "TAKAHASHI_2021_FATIGA"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "cadencia_osea.dispersion_max_pct",
+      "nota": "DE entre sesiones de la razón de ciclos por encima de la cual no se fija factor propio (≈ caída de la frecuencia por fatiga, 5–6 %)"
+    },
+    {
+      "id": "zf2_ventana_sesiones",
+      "valor": "120 d, 3–10 sesiones",
+      "evidencia": "I",
+      "fuentes": [],
+      "estado": "IMPLEMENTADO",
+      "opcion": "cadencia_osea.dias_ventana · min_sesiones · max_sesiones",
+      "nota": "sin calibrar"
     }
   ],
   "reglas": [
@@ -6921,7 +7007,8 @@
       "estado": "IMPLEMENTADO",
       "nota": "estudio 20/11 20:08; cifras exactas de diseño [I]",
       "implementacion": "motor 2.0.0-dev27: RT1 (< 72 h entre los dos últimos días rápidos) y RT3 (vía P3, < 14 d entre carreras) como pautas informativas del planificador; RT2 sin implementar",
-      "implementacion_1_31_0": "motor 2.0.0-dev35 (TRAINING 1.3.0): capa 2 en estado.planificador.semana_siguiente (src/training/planner.cpp); propuesta de 7 días sin calibrar, nunca sube el estado: RT1 ≥ 3 días entre rápidos al colocar, RT2 día siguiente SUAVE (LIBRE tras carrera), RT3 sin rápido 3 días antes y 5 después de una carrera [I]"
+      "implementacion_1_31_0": "motor 2.0.0-dev35 (TRAINING 1.3.0): capa 2 en estado.planificador.semana_siguiente (src/training/planner.cpp); propuesta de 7 días sin calibrar, nunca sube el estado: RT1 ≥ 3 días entre rápidos al colocar, RT2 día siguiente SUAVE (LIBRE tras carrera), RT3 sin rápido 3 días antes y 5 después de una carrera [I]",
+      "auditoria_2026_12_20": "Lungu 2026 corregido (auditoría dominical): con 48 h también hay efecto acumulado (β-hidroxibutirato y aminoácidos ramificados) en caballos acondicionados; solo la caída del glucógeno se limitó a los no entrenados. El motor ya no aplica la excepción de 48 h (RT1 coloca siempre ≥ 3 días entre rápidos): sin cambio de código; la excepción de 48 h queda sin apoyo y no se implementará"
     },
     {
       "id": "PESO_PE1_PE3",
@@ -7425,6 +7512,23 @@
       "nota": "KB 1.54.0 (estudio 2026-12-18); INFO sin calibrar: descriptor de la sesión; una sesión sin arrancadas a fondo da un perfil bajo que no significa pérdida de capacidad; la aceleración GNSS está suavizada (Kalman + RTS); nunca cambia el estado del caballo ni es una predicción de lesiones",
       "implementacion": "motor 2.0.0-dev66: src/gnss/accel_profile.cpp → bloque perfil_aceleracion del análisis (candidatos, bandas, puntos de la envolvente y quitados por el IC 95 %, v y a máximas observadas, modelo lineal A0/S0/pendiente/R²/DE de residuos/extrapolación de S0, modelo de potencia p_envolvente y su velocidad, meseta de baja velocidad, avisos); opción perfil_aceleracion · training 1.25.0: src/training/accel_trend.cpp → estado.perfil_aceleracion de la historia (PA2: SIN_DATOS | SIN_LINEA_BASE | DENTRO_DEL_RUIDO | MAYOR | MENOR, cambio de potencia y de A0, CMD95, serie); opción perfil_aceleracion_tendencia",
       "falta": "calibrar con sesiones reales del PROTOTIPO con arrancadas a fondo (salidas de cajón o desde paso) y comparar con la aceleración de la cincha; TE propio entre sesiones (RB1) en lugar del 6 % por defecto de PA2; masa del caballo + jinete para pasar a W/kg del caballo; Android, Windows e iPad"
+    },
+    {
+      "id": "FATIGA_OSEA_ZANCADA_MEDIDA_ZF1_ZF2",
+      "umbral": "ZF1 (sesión): en las zancadas de galope de la cincha (STRIDE_V2) con velocidad en el rango validado del hueso, razón de ciclos = n medidas / Σ f_modelo(v)·duración; razón de daño = Σ 1/Nf / Σ f·dur·1/Nf; cobertura = Σ dur / tiempo validado; %SBFL con zancada medida = 100·(SBFL − D_mod + D_med); válida con ≥ 20 zancadas y cobertura ≥ 0,30; COMO_EL_MODELO si |razón − 1| < 5 %, si no MAS/MENOS_CICLOS · ZF2 (historia): factor propio = mediana de las razones de ≤ 10 sesiones válidas en 120 d (≥ 3); DISPERSO si la DE > 6 puntos; fatiga ósea de 7 d con zancada propia = Σ7d %SBFL × factor",
+      "evidencia": "E (modelo de frecuencia, Witte 2006; DE entre caballos ≈ 2,8 %, Morrice-West 2020 EVJ) / E-r (caída ≈ 5–6 % por fatiga, Takahashi 2021; sensor en el tronco < 1 %, Nankervis 2008 [I-raza]) / I (cortes, cobertura, sustitución parcial)",
+      "fuentes": [
+        "WITTE_2006",
+        "MORRICE_WEST_2020_VARIACION",
+        "TAKAHASHI_2021_FATIGA",
+        "NANKERVIS_2008_IMU",
+        "PARKES_2019_ANIMALS",
+        "PFAU_2024"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.56.0 (motor 2.0.0-dev68, training 1.27.0): EN SOMBRA e INFO; nunca sustituye al índice oficial, no cambia A3/A5 ni el estado; no es un riesgo de lesión",
+      "implementacion": "motor 2.0.0-dev68: base_cientifica.fatiga_osea.zancada_medida en el análisis (src/knowledge/knowledge.cpp, kb_measured_strides; opción zancada_medida_osea) y estado.cadencia_osea en la historia (src/training/bone_cadence.cpp; opción cadencia_osea)",
+      "falta": "validar la detección de zancadas de la cincha (STRIDE_V2) frente a vídeo ≥ 120 fps en galope rápido (no hay validación publicada de IMU en el tronco a galope de carrera [NV]); calibrar los cortes con ≥ 6 sesiones rápidas por caballo del PROTOTIPO; decidir con el usuario si el factor propio pasa a corregir el índice oficial; mostrarlo en las apps"
     }
   ],
   "pendiente_motor": [
@@ -7460,7 +7564,8 @@
     "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes",
     "ZT2 (estudio 2026-12-16, KB 1.52.0): tendencia propia de la longitud de zancada por tramos de ZT1 a la velocidad de la última sesión · HECHO PARCIAL en 2.0.0-dev64 (estado.zancada_tendencia, INFO sin calibrar); falta TE propio con sesiones reales del PROTOTIPO, pendiente de trote propia en pista y Android/Windows",
     "RI1 (estudio 2026-12-17, KB 1.53.0): relleno de cortes cortos (≤ 3 s) de la velocidad GNSS con la cadencia de la cincha y la longitud anclada en los bordes · HECHO PARCIAL en 2.0.0-dev65 (relleno_imu, INFO sin calibrar, nunca cambia la distancia); falta calibrar con cortes provocados en sesiones reales del PROTOTIPO, decidir con el usuario si se aplica a la distancia, llevarlo a la historia y a Android/Windows",
-    "PA1 (estudio 2026-12-18, KB 1.54.0): perfil aceleración–velocidad in situ por sesión (modelo lineal de Morin 2021 y de potencia de Williams 2009, ambos [I-raza]) · HECHO PARCIAL en 2.0.0-dev66 (perfil_aceleracion, INFO sin calibrar); y PA2 en la historia (estado.perfil_aceleracion, TE por defecto 6 %); falta el TE propio, calibrar con arrancadas reales del PROTOTIPO y las apps"
+    "PA1 (estudio 2026-12-18, KB 1.54.0): perfil aceleración–velocidad in situ por sesión (modelo lineal de Morin 2021 y de potencia de Williams 2009, ambos [I-raza]) · HECHO PARCIAL en 2.0.0-dev66 (perfil_aceleracion, INFO sin calibrar); y PA2 en la historia (estado.perfil_aceleracion, TE por defecto 6 %); falta el TE propio, calibrar con arrancadas reales del PROTOTIPO y las apps",
+    "ZF1–ZF2 (estudio 2026-12-20, KB 1.56.0): fatiga ósea con la zancada medida por la cincha en lugar de la frecuencia del modelo de Witte (pendiente del parámetro frecuencia_zancada_modelo) · HECHO PARCIAL en 2.0.0-dev68 (zancada_medida y estado.cadencia_osea, EN SOMBRA, INFO sin calibrar); falta validar STRIDE_V2 con vídeo, calibrar con sesiones rápidas del PROTOTIPO y decidir si corrige el índice oficial"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -7853,6 +7958,11 @@
       "version": "1.55.0",
       "fecha": "2026-12-19",
       "cambio": "A1A2_VERHEYEN_COMBINADO PROPUESTO → PARCIAL en SOMBRA (motor 2.0.0-dev67): VC1 evaluada e informada con las acciones que propondrían VC1–VC3 y el texto de VC4, sin cambiar A1/A2; CALENTAMIENTO_WU1_WU4: WU3B intensidad del calentamiento (TRAINING 1.26.0), informativa y con filtro opcional; parámetros vc1_fraccion_cerca y wu3b_intensidad_calentamiento_pct"
+    },
+    {
+      "version": "1.56.0",
+      "fecha": "2026-12-20",
+      "cambio": "nueva regla FATIGA_OSEA_ZANCADA_MEDIDA_ZF1_ZF2 PARCIAL en SOMBRA (motor 2.0.0-dev68, training 1.27.0): ZF1 razón de ciclos medida/modelo e índice óseo con zancada medida por sesión; ZF2 factor propio de cadencia e índice de 7 d con ese factor; parámetros zf1_min_zancadas, zf1_cobertura_min, zf_aviso_pct, zf2_dispersion_max_pct y zf2_ventana_sesiones; fuentes NANKERVIS_2008_IMU y HUNTER_1986_EWMA; auditoría dominical: TAKAHASHI_2017_PESO_ESTACIONAL a TEXTO_COMPLETO (amplitud 6–8 kg, meses corregidos), LUNGU_2026 corregido (efecto acumulado también en acondicionados), WILLIAMS_2017_EWMA, SOBCZYNSKA_2010, MUKAI_2007_JES, HIRAGA_1995_PENDIENTE y MORRICE_WEST_2025 revisadas; sin cambios de umbral"
     }
   ]
 }

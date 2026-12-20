@@ -357,6 +357,11 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
         for (int k = 0; k < KB_CG_BANDS; k++) R.kb_cg_band_m[k] = nnum(ce["bandas"][k]["distancia_m"]);
         R.kb_hs_m = nnum(ce["rapido_m"]); R.kb_cg_scale = ce["escala"].str();
       }
+      const json::Value& zf = kb["fatiga_osea"]["zancada_medida"];   // ZF1 (KB 1.56.0)
+      if (zf.type == json::Value::OBJ && zf["valido"].boolean(false)) {
+        R.kb_zf_ratio = nnum(zf["razon_ciclos"]); R.kb_zf_coverage = nnum(zf["cobertura"]);
+        R.kb_zf_bone_pct = nnum(zf["pct_zancada_medida"]); R.kb_zf_strides = (int)zf["zancadas_medidas"].num(0);
+      }
     }
     for (const auto& e : rc["eventos"].a) {
       std::string t = e["tipo"].str();
@@ -487,7 +492,9 @@ std::string training_summary_to_json(const SessionSummary& s) {
         << ",\"fatiga_osea_pct\":" << num(R.kb_bone_pct) << ",\"fatiga_osea_lenta_pct\":" << num(R.kb_bone_low_pct) << ",\"zancadas_estimadas\":" << num(R.kb_strides)
         << ",\"bandas_cg_m\":[" << num(R.kb_cg_band_m[0]) << "," << num(R.kb_cg_band_m[1]) << "," << num(R.kb_cg_band_m[2]) << "," << num(R.kb_cg_band_m[3])
         << "," << num(R.kb_cg_band_m[4]) << "," << num(R.kb_cg_band_m[5]) << "],\"rapido_m\":" << num(R.kb_hs_m)
-        << ",\"escala_cg\":" << (R.kb_cg_scale.empty() ? std::string("null") : q(R.kb_cg_scale)) << "}";
+        << ",\"escala_cg\":" << (R.kb_cg_scale.empty() ? std::string("null") : q(R.kb_cg_scale))
+        << (std::isfinite(R.kb_zf_ratio) ? ",\"zancada_medida\":[" + num(R.kb_zf_ratio) + "," + num(R.kb_zf_coverage) + "," + num(R.kb_zf_bone_pct) + "," +
+                                               std::to_string(R.kb_zf_strides) + "]" : std::string()) << "}";
     o << "}";
   }
   if (s.cardio.present) {
@@ -600,6 +607,10 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
       R.kb_bone_pct = nnum(kb["fatiga_osea_pct"]); R.kb_bone_low_pct = nnum(kb["fatiga_osea_lenta_pct"]); R.kb_strides = nnum(kb["zancadas_estimadas"]);
       for (int k = 0; k < KB_CG_BANDS; k++) R.kb_cg_band_m[k] = nnum(kb["bandas_cg_m"][k]);
       R.kb_hs_m = nnum(kb["rapido_m"]); R.kb_cg_scale = kb["escala_cg"].str();
+      if (kb["zancada_medida"].a.size() >= 4) {   // ZF1 (KB 1.56.0): [razón de ciclos, cobertura, %SBFL con zancada medida, zancadas]
+        const json::Value& z = kb["zancada_medida"];
+        R.kb_zf_ratio = nnum(z[0]); R.kb_zf_coverage = nnum(z[1]); R.kb_zf_bone_pct = nnum(z[2]); R.kb_zf_strides = (int)z[3].num(0);
+      }
     }
   }
   const json::Value& ca = v["cardio"];
@@ -1287,6 +1298,30 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       if (P.min_baseline > P.max_baseline) { if (err) *err = "zancada_tendencia: min_comparables no puede superar a max_comparables"; return false; }
     } else { if (err) *err = "«zancada_tendencia» debe ser true/false o un objeto"; return false; }
+  }
+  // ZF2 (TRAINING 1.27.0): «cadencia_osea»: true/false o un objeto.
+  if (v.has("cadencia_osea")) {
+    const json::Value& k = v["cadencia_osea"];
+    auto& P = c->zf;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"aviso_pct", &P.note_pct, 1, 30}, {"dispersion_max_pct", &P.max_spread_pct, 1, 50}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: cadencia_osea.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 14, 730}, {"min_sesiones", &P.min_sessions, 2, 30}, {"max_sesiones", &P.max_sessions, 2, 60}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: cadencia_osea.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.min_sessions > P.max_sessions) { if (err) *err = "cadencia_osea: min_sesiones no puede superar a max_sesiones"; return false; }
+    } else { if (err) *err = "«cadencia_osea» debe ser true/false o un objeto"; return false; }
   }
   // PA2 (TRAINING 1.25.0): «perfil_aceleracion_tendencia»: true/false o un objeto.
   if (v.has("perfil_aceleracion_tendencia")) {
@@ -2072,6 +2107,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
   r.zt = training_stride_trend(ok, r.reference_day, c);                  // ZT2 (TRAINING 1.24.0)
   r.pa = training_accel_trend(ok, r.reference_day, c);                   // PA2 (TRAINING 1.25.0)
+  r.zf = training_bone_cadence(ok, r.reference_day, c);                  // ZF2 (TRAINING 1.27.0)
   r.coef = training_own_coefficients(ok, r.reference_day, c);            // TC5 y PC4 (TRAINING 1.20.0)
   r.ect = training_ectopy_trend(ok, r.reference_day, c);                 // EC1 (TRAINING 1.21.0)
   if (c.cg.enabled) {
@@ -2222,6 +2258,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
   o << ",\"zancada_tendencia\":" << training_stride_trend_json(r.zt, c);
   o << ",\"perfil_aceleracion\":" << training_accel_trend_json(r.pa, c);
+  o << ",\"cadencia_osea\":" << training_bone_cadence_json(r.zf, c);
   o << ",\"coeficientes_propios\":" << training_own_coefficients_json(r.coef, c);
   o << ",\"ectopia\":" << training_ectopy_trend_json(r.ect, c);
   o << ",\"nota\":\"orientativo; no es un diagnóstico veterinario\"}";

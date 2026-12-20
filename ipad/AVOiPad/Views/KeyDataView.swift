@@ -93,6 +93,9 @@ struct KeyDataView: View {
         if let line = kk.accelProfile {   // PA1 (motor 2.0.0-dev66): perfil aceleración–velocidad de la sesión, informativo
             Text(line).font(.caption).foregroundStyle(Avo.textDim)
         }
+        if let line = kk.boneCadence {   // ZF1 (motor 2.0.0-dev68): carga ósea con la zancada medida, en sombra
+            Text(line).font(.caption).foregroundStyle(Avo.textDim)
+        }
         splitsCard(k)
         gaitsCard(k)
     }

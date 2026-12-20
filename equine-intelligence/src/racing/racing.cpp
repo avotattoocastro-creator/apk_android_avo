@@ -830,6 +830,12 @@ RacingResult analyse_racing(const GnssResult& g, const std::vector<ImuSeries>& i
     }
   }
   std::sort(r.events.begin(), r.events.end(), [](const RacingEvent& a, const RacingEvent& b) { return a.t < b.t; });
+  {  // ZF1 (KB 1.56.0): fatiga ósea con las zancadas medidas por la cincha, en sombra
+    std::vector<KbStrideSample> zs;
+    zs.reserve(r.strides.size());
+    for (const auto& s : r.strides) { KbStrideSample k; k.duration_s = s.duration_s; k.speed = s.speed; zs.push_back(k); }
+    r.zf1 = kb_measured_strides(zs, r.kb, c.bone, c.zf1);
+  }
   return r;
 }
 
@@ -972,7 +978,8 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
       << ",\"v_min_validada\":" << num(M.valid_min_speed) << ",\"pct\":" << num(100.0 * K.bone_fl) << ",\"zancadas_estimadas\":" << num(K.strides)
       << ",\"pct_extrapolado_lento\":" << num(100.0 * K.bone_fl_low) << ",\"zancadas_lentas_estimadas\":" << num(K.strides_low)
       << ",\"frecuencia_zancada\":\"MODELO_PAN_2025\",\"calibrado\":" << (b.name == "PSI" ? "true" : "false")
-      << ",\"nota\":\"indice relativo de carga osea (Morrice-West 2022); no es una probabilidad de lesion" << (b.name == "PSI" ? "" : "; parametros de PSI sin calibrar en esta raza") << "\"}";
+      << ",\"nota\":\"indice relativo de carga osea (Morrice-West 2022); no es una probabilidad de lesion" << (b.name == "PSI" ? "" : "; parametros de PSI sin calibrar en esta raza") << "\""
+      << ",\"zancada_medida\":" << kb_measured_strides_json(r.zf1, c.zf1) << "}";
     // CG2 (KB 1.30.0): bandas de velocidad de Morrice-West 2020 [E] (árabes escaladas por v_carrera [I-raza])
     bool rel = b.name == "ARABE" && rp;
     double e[KB_CG_BANDS - 1]; kb_cg_edges(rel, r.race_pace_used, e);
