@@ -275,6 +275,28 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       }
     } else { *err = "«sat1» debe ser true/false o un objeto"; return false; }
   }
+  // ZF1 (KB 1.56.0): "zancada_medida_osea": false | {"activa", "min_zancadas" (5–500), "cobertura_min" (0–1), "aviso_pct" (1–30)}. [I].
+  if (v.has("zancada_medida_osea")) {
+    const auto& k = v["zancada_medida_osea"];
+    auto& z = o->cfg.racing.zf1;
+    if (k.type == avoeq::json::Value::BOOL) z.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      z.enabled = k["activa"].boolean(true);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"cobertura_min", &z.min_coverage, 0, 1}, {"aviso_pct", &z.note_pct, 1, 30}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: zancada_medida_osea.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (k.has("min_zancadas")) {
+        const auto& x = k["min_zancadas"];
+        if (x.type != avoeq::json::Value::NUM || x.n != std::floor(x.n) || x.n < 5 || x.n > 500) { *err = "opción fuera de rango: zancada_medida_osea.min_zancadas"; return false; }
+        z.min_strides = (int)x.n;
+      }
+    } else { *err = "«zancada_medida_osea» debe ser true/false o un objeto"; return false; }
+  }
   // ZT1 (KB 1.50.0): "zancada_tramos": false | {"activa", "distancia_min_m", "hueco_max_s", "v_min_m_s", "error_velocidad_rel",
   // "rango_min_m", "rango_max_m", "rango_v_min_m_s", "incluir_reducida", "cobertura_marcas_min"}. distancia_min y errores [I]; rango plausible [E].
   if (v.has("zancada_tramos")) {

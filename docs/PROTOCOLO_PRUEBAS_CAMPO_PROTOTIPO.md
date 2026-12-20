@@ -415,6 +415,18 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   Con eso se ve cuánto cambian la V200, τ y THR100 por la intensidad del calentamiento y si el ±20 % debe filtrar.
 - **Interpretación:** INFO sin calibrar; nunca cambia el estado del caballo.
 
+## 6 septvicies. Fatiga ósea con la zancada medida por la cincha (ZF1–ZF2, en sombra), motor 2.0.0-dev68
+- **Qué se calibra:** el número de ciclos de carga del hueso con la zancada que mide la cincha frente al modelo de Witte
+  2006 (bloque `fatiga_osea.zancada_medida` y `estado.cadencia_osea`). El índice oficial no cambia.
+- **Validación de la zancada (obligatoria antes de usar el factor):** en ≥ 2 sesiones rápidas (≥ 12,57 m/s) por caballo,
+  vídeo lateral ≥ 120 fps de un tramo recto de 200 m con conos; contar a mano las zancadas del tramo y compararlas con las
+  de `trabajo_pista.zancadas.lista` en el mismo intervalo (objetivo: error ≤ 1 zancada por 200 m [I]).
+- **Factor propio:** ≥ 6 sesiones rápidas por caballo con la cincha bien colocada (misma posición del pogo) en 120 d;
+  anotar superficie, going y si el caballo terminó cansado (la frecuencia cae ≈ 5–6 % con fatiga, Takahashi 2021 [E-r]).
+- **Cortes a revisar con los datos:** `min_zancadas` 20, `cobertura_min` 0,30, `aviso_pct` 5 % y `dispersion_max_pct` 6
+  [I]. Si el factor de un caballo queda estable (DE < 3 puntos) y fuera de ±5 %, decidir con el usuario si corrige el
+  índice oficial.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

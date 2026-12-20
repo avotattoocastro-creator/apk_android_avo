@@ -92,6 +92,7 @@ struct RacingConfig {
   bool sat1 = true;                  // opción «sat1»
   double sat_axis_g = 7.9;           // |a| por eje (g) [I] (fondo de escala ±8 g [E])
   double sat_gallop_max_pct = 0.1;   // % de muestras saturadas en un tramo de galope por encima del cual sus picos no valen [I]
+  MeasuredStrideConfig zf1;          // ZF1 (KB 1.56.0): fatiga ósea con las zancadas medidas por la cincha, en sombra
   double walk_speed = 2.2;           // m/s: recuperación = hasta volver al paso (por debajo de esto)…
   double recovery_hold_s = 5.0;      // …y mantenerlo este tiempo
   double warmup_min_s = 600.0;       // aviso si el calentamiento antes del primer trabajo rápido es más corto
@@ -245,6 +246,7 @@ struct RacingResult {
   // H. base científica KB-1: distancias por banda, contadores de Verheyen y fatiga ósea por zancada
   double race_pace_used = NAN;
   KbSessionLoad kb;
+  MeasuredStrideLoad zf1;            // ZF1 (KB 1.56.0)
   std::vector<std::string> warnings;
 };
 

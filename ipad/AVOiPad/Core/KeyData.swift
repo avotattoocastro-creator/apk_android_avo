@@ -84,6 +84,9 @@ struct KeyData: Equatable {
     var gapFill: String? = nil
     /// PA1 (motor 2.0.0-dev66): línea «Aceleración» del bloque `perfil_aceleracion` (nil sin perfil válido o sin bloque).
     var accelProfile: String? = nil
+    /// ZF1 (motor 2.0.0-dev68): línea «Carga ósea con la zancada de la cincha» de
+    /// `trabajo_pista.base_cientifica.fatiga_osea.zancada_medida` (nil si no es válida o sin bloque). En sombra.
+    var boneCadence: String? = nil
 
     static let ecgCaption: String = "Llega con el ECG de la cincha"
     static let girthCaption: String = "Necesita la cincha montada"
@@ -93,6 +96,7 @@ struct KeyData: Equatable {
     static func == (a: KeyData, b: KeyData) -> Bool {
         a.tiles == b.tiles && a.gaits == b.gaits && a.efforts == b.efforts && a.fixShare == b.fixShare && a.qualityLabel == b.qualityLabel && a.hasEngine == b.hasEngine
             && a.strideSegments == b.strideSegments && a.gapFill == b.gapFill && a.accelProfile == b.accelProfile
+            && a.boneCadence == b.boneCadence
     }
 
     // ------------------------------------------------------------------ parsing (same rules as KeyData.cs)
@@ -201,6 +205,9 @@ struct KeyData: Equatable {
         k.strideSegments = strideSegmentsLine(root["zancada_tramos"] as? [String: Any])
         k.gapFill = gapFillLine(root["relleno_imu"] as? [String: Any])
         k.accelProfile = accelProfileLine(root["perfil_aceleracion"] as? [String: Any])
+        let kbSession: [String: Any]? = tp?["base_cientifica"] as? [String: Any]
+        let boneBlock: [String: Any]? = kbSession?["fatiga_osea"] as? [String: Any]
+        k.boneCadence = boneCadenceLine(boneBlock?["zancada_medida"] as? [String: Any])
 
         // efforts with their 200 m splits
         for e in efforts {
@@ -305,6 +312,25 @@ struct KeyData: Equatable {
         if let s0 = num(lin, "s0_m_s") { parts.append("S0 " + DotNetFormat.custom(s0 * 3.6, "0.0", spanish: true) + " km/h (extrapolada)") }
         if parts.isEmpty { return nil }
         return "Aceleración (envolvente de la sesión): " + parts.joined(separator: " · ") + " · sin calibrar"
+    }
+
+    /// ZF1: ciclos de carga del hueso con las zancadas medidas por la cincha frente al modelo (en sombra, sin calibrar).
+    static func boneCadenceLine(_ z: [String: Any]?) -> String? {
+        guard let z = z, (z["valido"] as? Bool) == true, let r = num(z, "razon_ciclos") else { return nil }
+        let dev: Double = (r - 1) * 100
+        let sign: String = dev < 0 ? "−" : "+"
+        let devText: String = DotNetFormat.custom(abs(dev), "0.0", spanish: true)
+        var s: String = "Carga ósea con la zancada de la cincha: " + sign + devText + " % de ciclos frente al modelo"
+        var info: [String] = []
+        if let n = num(z, "zancadas_medidas") { info.append("\(Int(n.rounded())) zancadas") }
+        if let c = num(z, "cobertura") { info.append(DotNetFormat.custom(c * 100, "0", spanish: true) + " % del tiempo rápido") }
+        if !info.isEmpty { s += " (" + info.joined(separator: ", ") + ")" }
+        if let m = num(z, "pct_zancada_medida"), let o = num(z, "pct_modelo") {
+            let mt: String = DotNetFormat.custom(m, "0.00", spanish: true)
+            let ot: String = DotNetFormat.custom(o, "0.00", spanish: true)
+            s += " · índice " + mt + " % frente a " + ot + " % oficial"
+        }
+        return s + " · en sombra, sin calibrar"
     }
 
     static func num(_ d: [String: Any]?, _ k: String) -> Double? {
