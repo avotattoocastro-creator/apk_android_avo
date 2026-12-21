@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-21 — Motor 2.0.0-dev69 (KB-1 1.57.0, training 1.28.0) · iPad — OB1–OB3, modelo óseo B con adaptación y reparación (en sombra)
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-21` (desde `develop` `91c25c5`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** en curso
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-21` (desde `develop` `91c25c5`, sin PR de motor abiertos) · **Commits:** `8222904` (PR #174) · **CI:** `build-equine-engine.yml` run 151 ✅ (`8222904`: linux, windows y android ×3) · iPad `build-avo-ipad.yml` run 339 (`8222904`, `testflight=false`): compilación y pruebas unitarias ✅; capturas en curso al cerrar la sesión
 **Qué cambia:** `src/knowledge/bone_b.cpp` nuevo → integrador del modelo óseo de Pan 2025 / Anwar 2026 (fracción ósea e índice
 de daño del modelo) y OB1: `trabajo_pista.base_cientifica.fatiga_osea.modelo_b` (daño base y velocidad de estímulo de los
 100 m más rápidos). `src/training/bone_b_trend.cpp` nuevo → `estado.modelo_oseo_b` (OB2): integra las sesiones reales desde
@@ -46,7 +46,7 @@ fixtures `core/src/test/resources/equine/*_analysis.json` (versiones, hash de pa
 `ipad/AVOiPadTests/{BoneModelTests.swift, Fixtures/bone_training_history_psi.json}`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`
 §6 octovicies, tabla de estado y `README.md`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
-**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 297 casos, 0 fallos; Release: fixtures) · iPad: compilación en curso · **NO VERIFICADO** con caballos reales.
+**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 297 casos, 0 fallos; Release: fixtures) · iPad: compilación y pruebas unitarias ✅ (run 339) · **NO VERIFICADO** con caballos reales.
 **Pendiente:** grabar todas las salidas ≥ 12 semanas por caballo y anotar los descansos; comparar con el código de Zenodo;
 decidir con el usuario si entra en el planificador; Android y Windows.
 
