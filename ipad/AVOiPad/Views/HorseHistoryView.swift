@@ -101,6 +101,9 @@ struct HorseHistoryView: View {
         if r.zancadaTendencia.available {
             StrideTrendCard(trend: r.zancadaTendencia)
         }
+        if r.modeloOseoB.available {
+            BoneModelCard(bone: r.modeloOseoB)
+        }
         if r.ectopia.available {
             EctopyCard(ect: r.ectopia)
         }

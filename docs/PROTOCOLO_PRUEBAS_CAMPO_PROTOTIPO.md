@@ -427,6 +427,16 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   [I]. Si el factor de un caballo queda estable (DE < 3 puntos) y fuera de ±5 %, decidir con el usuario si corrige el
   índice oficial.
 
+## 6 octovicies. Modelo óseo con reparación (OB1–OB3, en sombra), motor 2.0.0-dev69
+- **Qué se calibra:** el equilibrio entre lo acumulado y lo reparado (`estado.modelo_oseo_b`). El índice oficial no cambia.
+- **Grabar todas las salidas** con la espalda del PROTOTIPO, también el canter suave, durante ≥ 12 semanas por caballo: un
+  día sin grabar cuenta como descanso y baja el índice.
+- **Punto de partida:** anotar en la ficha la fecha y la duración del último descanso y cuántas semanas llevaba en
+  entrenamiento el primer día grabado; con eso se fijan `fraccion_osea_inicial` e `indice_inicial`.
+- **Descansos:** anotar inicio, fin y tipo (box, paddock, paso) de cada descanso ≥ 7 días para comparar con la proyección.
+- **Cortes a revisar:** 100 m, 7 d de estímulo, ±10 % y 0,25 [I]. No hay medida directa del daño en campo: solo se valida la
+  coherencia (tendencia firme, descansos que reparan) y, si el veterinario hace imagen, se anota aparte sin sacar conclusiones.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

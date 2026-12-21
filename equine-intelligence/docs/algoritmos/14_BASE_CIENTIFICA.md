@@ -1,4 +1,4 @@
-# 14 · Base científica de la cuadra (KB-1) 1.30.0
+# 14 · Base científica de la cuadra (KB-1) 1.57.0
 
 Código: `include/avo_eq/knowledge.h`, `src/knowledge/knowledge.cpp`. Se calcula en Track Work (`src/racing/racing.cpp`,
 bloque `trabajo_pista.base_cientifica`) y se evalúa en Training Analytics (`src/training/training.cpp`, bloques
@@ -710,6 +710,63 @@ queda por encima de esa amplitud. `LUNGU_2026` corregido: con 48 h también hay 
 (la excepción de 48 h de RT1 queda sin apoyo; el motor ya no la aplicaba). `WILLIAMS_2017_EWMA` (fórmula de Hunter 1986),
 `SOBCZYNSKA_2010`, `MUKAI_2007_JES`, `HIRAGA_1995_PENDIENTE` y `MORRICE_WEST_2025` (solo agregador; no se usa) revisadas.
 Estudio `2026-12-20_motor_zancada_medida_fatiga_osea_zf1_zf2.md`.
+
+## 3 septvicies. Modelo óseo B con adaptación y reparación OB1–OB3 (KB-1 1.57.0, motor 2.0.0-dev69)
+Regla nueva `MODELO_OSEO_B_OB1_OB3` (**PARCIAL, EN SOMBRA, INFO sin calibrar**). El índice oficial (modelo A, §1) solo suma
+fatiga. El modelo de Pan 2025 / Anwar 2026 añade que el hueso **se adapta** al trabajo y **se repara**, sobre todo en
+descanso, y por eso sirve para comparar opciones de trabajo y descanso. A3, A5, el planificador y el estado no cambian.
+
+**OB1 (sesión, `trabajo_pista.base_cientifica.fatiga_osea.modelo_b`).** Dos números por sesión, con las épocas GNSS de
+4–25 m/s: `dano_base` = Σ 10^((σ(v) − 139)/14,1)·f(v)·dt y `v_estimulo_m_s`, la velocidad que se supera durante los 100 m
+más rápidos (histograma de 0,5 m/s, interpolado). Una sesión solo al paso da 0; sin GNSS, `null`.
+
+**OB2 (historia, `estado.modelo_oseo_b`).** Dos estados con el tiempo en días (código: `src/knowledge/bone_b.cpp`):
+
+```
+df/dt = (A_OBL − A_OCL)·α·S_v            dD/dt = (E_nom/E)·daño_base − [A_OBL + (F_s − 1)·A_OCL]·α·S_v·D/f
+E = E0·ε̇^0,06·f³     ψ = σ²/(2E)     S_v = 11,42·√(1 − f)·[1 + 0,02·(1 − f)]     σ = 90·F(v)/24,13
+A_OBL = 0,001094 + (0,00603 − 0,001094)·ψ/(7 + ψ)        A_OCL = 0,001 + (0,00358 − 0,001)/(1 + ψ²)
+```
+
+El daño entra el día de la sesión; σ y ε̇ salen de la mayor velocidad de estímulo de los últimos 7 días (reposo: 30 MPa).
+Como el punto de partida del caballo no se conoce, se integra desde tres y se da el central con su intervalo.
+
+| Parámetro (opción `modelo_oseo_b`) | Valor | Etiqueta |
+|---|---|---|
+| constantes del modelo, `sigma0_mpa` 139, `sigma_max_mpa` 90, `sigma_reposo_mpa` 30 | tabla 9 de Anwar; Pan 2025 | [E]; árabes [I-raza] |
+| punto de partida (f / D): SIN_ENTRENAR 0,61 / 0 · TRAS_DESCANSO 0,864 / 0,460 (central) · EN_FORMA 0,931 / 0,913 | simulaciones publicadas | [E]; su uso, [I] |
+| `metros_estimulo` (análisis) · `dias_estimulo` | 100 m · 7 d | [I] |
+| `dias_tendencia` · `margen_equilibrio` · `margen_arranque` | 28 d · ±10 % · 0,25 | [I] |
+| `canter_m_dia` · `canter_m_s` | 2000 m · 7,5 m/s | [E], cálculo [I] |
+| `pasos_dia` | 10 | [I], convergencia comprobada |
+
+Estados: `SIN_DATOS`, `INICIANDO` (< 28 d), `ACUMULA` (formado/reparado > 1,10), `EQUILIBRIO`, `REPARA` (< 0,90) y
+`DESACTIVADO`. `tendencia_firme` = los tres puntos de partida dan la misma tendencia. Acumular durante una preparación es
+**lo esperable** en el modelo (0,46 → 0,91 en el programa moderado publicado).
+
+**OB3 (proyección).** Desde hoy: `SEGUIR_IGUAL` (repite 28 d), `SOLO_CANTER` 28 d y `DESCANSO` de 14, 28 y 42 d, con el
+índice final y el cambio en %. Compara opciones; no dice cuál es segura.
+
+**El paso de integración no publicado ya no bloquea:** con 1, 10 y 100 pasos/día el índice máximo cambia < 1 %.
+Reproducción de lo publicado, con el calendario reconstruido (canter 2000 m/día, 21 o 28 d de base, reparto a partes iguales
+entre 13,8 y 16,0 m/s [I]):
+
+| Caso | Publicado (D* máx) | Motor |
+|---|---|---|
+| Tabla 4: ligero / moderado / alto volumen | 0,813 / 0,913 / 1,016 | 0,838 / 0,915 / 1,040 |
+| Carrera a 1733 / 2667 / 3787 / 4720 m por semana | 0,753 / 0,893 / 1,077 / 1,196 | 0,735 / 0,881 / 1,058 / 1,204 |
+| Descansos de 4 / 6 / 8 semanas | 0,992 / 0,833 / 0,713 | 1,028 / 0,881 / 0,771 |
+| Fin de la primera preparación (Pan): f / D | ≈ 0,85 / ≈ 0,90 | 0,845 / 0,932 |
+| Tabla 7: 1 / 2 / 3 descansos al año (**peor ajuste**, calendario incompleto) | 1,543 / 0,911 / 0,799 | 1,746 / 0,974 / 0,976 |
+
+**Ejemplo** (`ipad/AVOiPadTests/Fixtures/bone_training_history_psi.json`): 12 semanas con canter 4 días y 900 m a 16 m/s dos
+días por semana → índice 0,84 (0,84–1,14), en 28 d formado 0,229 y reparado 0,128 → `ACUMULA`; seguir igual +10 %, solo
+canter −15 %, descanso de 28 d −24 % y de 42 d −37 %. A mano, un día desde f 0,8 y D 0,5 con 2000 m a 7,5 m/s y 600 m a
+16 m/s: ψ 3,125, formado 0,0260 y reparado 0,0046 (`bone_b.one_step_by_hand`).
+
+Límites: los días sin sesión grabada cuentan como descanso; el índice arrastra durante meses el punto de partida
+(`arranque_olvidado`); el daño del modelo no se ha validado con medidas directas en caballos vivos (Pan 2025).
+Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 
 ## 4. Ciclo semanal de mejora (durante las pruebas de campo del PROTOTIPO)
 1. **Estudio de la semana:** revisión de la `cola_investigacion` de `base_cientifica.json` y de estudios nuevos. Se

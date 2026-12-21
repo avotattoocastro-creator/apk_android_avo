@@ -136,6 +136,7 @@ std::string params_hash(const EngineConfig& c) {
              q.fast_fraction, q.straight_max_fraction, q.curve_min_fraction, q.plateau_low_fraction, q.exclude_v200_plateaus ? 1 : 0); all += x; }
   { const MeasuredStrideConfig& z = c.racing.zf1; char x[96];
     snprintf(x, sizeof(x), "|ZF1|%d|%d|%g|%g", z.enabled ? 1 : 0, z.min_strides, z.min_coverage, z.note_pct); all += x; }
+  { char x[64]; snprintf(x, sizeof(x), "|OB1|%d|%g", c.racing.ob1.enabled ? 1 : 0, c.racing.ob1.stim_min_m); all += x; }
   { const StrideSegmentConfig& z = c.stride_segments; char x[160];
     snprintf(x, sizeof(x), "|ZT1|%d|%g|%g|%g|%g|%g|%g|%g|%d|%g", z.enabled ? 1 : 0, z.min_distance_m, z.max_gap_s, z.min_speed_m_s, z.speed_rel_error,
              z.plaus_min_m, z.plaus_max_m, z.plaus_min_speed_m_s, z.include_reduced ? 1 : 0, z.marks_min_coverage); all += x; }

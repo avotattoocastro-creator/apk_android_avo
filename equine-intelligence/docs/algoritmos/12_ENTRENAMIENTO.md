@@ -567,6 +567,10 @@ decidir con el usuario si los cortes de PE2 pasan a múltiplos del CMD propio. *
 de la última sesión. Fórmula, parámetros, etiquetas y ejemplo en la ficha 13 («Tendencia propia de la zancada por tramos
 ZT2»). INFO sin calibrar; opción `zancada_tendencia`.
 
+## Modelo óseo B con reparación OB2–OB3 (TRAINING 1.28.0, KB-1 1.57.0)
+`estado.modelo_oseo_b`: lo acumulado frente a lo reparado en 28 días y proyección de seguir igual, solo canter o descansar.
+En sombra, INFO y sin calibrar. Fórmulas, parámetros y ejemplo en la ficha 14 §3 septvicies.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

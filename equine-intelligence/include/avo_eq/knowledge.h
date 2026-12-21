@@ -17,10 +17,11 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include "avo_eq/bone_b.h"
 
 namespace avoeq {
 
-static const char* const KNOWLEDGE_VERSION = "1.56.0";
+static const char* const KNOWLEDGE_VERSION = "1.57.0";
 static const char* const KNOWLEDGE_ID = "AVO_KB_1";
 static const char* const BONE_MODEL_ALGORITHM = "SBFL_MORRICE_WEST_2022";
 
@@ -70,6 +71,7 @@ struct KbSessionLoad {
   double cg_band_m[6] = {0, 0, 0, 0, 0, 0}, cg_band_s[6] = {0, 0, 0, 0, 0, 0};   // CG2 (KB 1.30.0)
   double hs_m = 0;                     // CG2: metros ≥ 13,3 m/s (PSI) o ≥ 13,3/16,7·v_carrera (relativas)
   double valid_s = 0;                  // ZF1 (KB 1.56.0): segundos en el rango validado del hueso (≥ v_min_validada)
+  BoneBSession bone_b;                 // OB1 (KB 1.57.0): entrada del modelo óseo B (4–25 m/s)
   void add(double dt_s, double dd_m, double v, const SpeedBandConfig& b, const BoneModelConfig& m);
 };
 
