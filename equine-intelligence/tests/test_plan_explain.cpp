@@ -150,7 +150,8 @@ EQ_TEST(plan_explain, projection_near_and_over) {
   CHECK(!n.week.limited && n.week.fast_planned == 2);
   CHECK_NEAR(g->projected_m, 5600, 1e-9);
   CHECK(g->state == "CERCA" && has_note(n.week, "PLANIFICADOR_EX1"));
-  TrainingResult o = analyse_training(history(1100), training_day_text(E0 + 40), cfg(""));
+  // A2 de siempre (VC3 apagada): con VC activas, el galope aislado es INFO y no limita la semana
+  TrainingResult o = analyse_training(history(1100), training_day_text(E0 + 40), cfg("{\"base_cientifica\":{\"vc_aplicar\":false}}"));
   const PlanProjection* g2 = proj(o.week.ex, "A2_GALOPE_30D");
   CHECK(o.week.limited && o.week.fast_planned == 1);
   CHECK_NEAR(g2->done_m, 6600, 1e-9); CHECK_NEAR(g2->planned_m, 1100, 1e-9); CHECK_NEAR(g2->projected_m, 7700, 1e-9);
@@ -160,7 +161,7 @@ EQ_TEST(plan_explain, projection_near_and_over) {
     if (x.rule == "PLANIFICADOR_EX1" && x.text.find("7.7 km") != std::string::npos && x.text.find("A2") != std::string::npos) txt = true;
   CHECK(txt);
   // la explicación nunca cambia el estado
-  CHECK(o.level == analyse_training(history(1100), training_day_text(E0 + 40), cfg("{\"planificador\":{\"explicacion\":false}}")).level);
+  CHECK(o.level == analyse_training(history(1100), training_day_text(E0 + 40), cfg("{\"planificador\":{\"explicacion\":false},\"base_cientifica\":{\"vc_aplicar\":false}}")).level);
 }
 
 // EX3: V200 10,0 / 10,2 / 9,9 m/s en E0+10, +20, +30 y 10,6 en E0+38 → mediana 10,0, +6 % > 3 % → SUBE y pauta EX3.

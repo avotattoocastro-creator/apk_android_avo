@@ -24,6 +24,24 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-22 — Motor 2.0.0-dev70 e iPad — Activadas VC1–VC3 (Verheyen combinada), ZF2 (índice óseo con la zancada medida) y OB2 (modelo óseo B en el estado)
+**Autor:** Claude (decisión del usuario: «Activa todo») · **Rama:** `claude/activar-vc1-zf-ob`
+**Qué cambia:**
+- **VC1–VC3:** canter > 44 km Y galope > 6 km en 30 d → `VC1_COMBINADA_30D` VIGILAR + LIMITAR; A1 aislado solo AVISO; A2
+  aislado INFO. El JSON marca `modo: "ACTIVA"`. Opción `base_cientifica.vc_aplicar` (false = como antes).
+- **ZF2:** la fatiga ósea oficial (7 d y semana habitual) usa el factor propio de cadencia cuando es fiable; el cociente de
+  `KB_FATIGA_OSEA_7D` no cambia. `cadencia_osea.aplicado_indice_oficial`. Opción `cadencia_osea.indice_oficial`.
+- **OB2:** `ACUMULA` con tendencia firme → `OB2_ACUMULA` VIGILAR + AVISO (nunca LIMITAR). Opción `modelo_oseo_b.estado`.
+- iPad: textos sin «en sombra»/«no cambia el estado»; la tarjeta de Verheyen dice «Aplicada».
+- Pruebas: nueva `vc1.verheyen_combined_active`; las de sombra siguen probando el comportamiento anterior con la opción
+  apagada. 298 casos con ASan, 0 fallos. Referencias de `core` regeneradas (solo versión).
+**Consecuencia:** con un solo contador de Verheyen por encima, el planificador ya no recorta la semana; solo limita si los dos
+superan a la vez. Ninguna de las tres reglas está calibrada con caballos propios.
+**No se ha tocado:** firmware, contratos, workflows, `Info.plist`, número de build.
+**Validación:** pruebas del motor en local y CI; NO VERIFICADO con caballos.
+
+---
+
 ## 2026-12-21 — Motor 2.0.0-dev69 (KB-1 1.57.0, training 1.28.0) · iPad — OB1–OB3, modelo óseo B con adaptación y reparación (en sombra)
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-21` (desde `develop` `91c25c5`, sin PR de motor abiertos) · **Commits:** `8222904` (PR #174) · **CI:** `build-equine-engine.yml` run 151 ✅ (`8222904`: linux, windows y android ×3) · iPad `build-avo-ipad.yml` run 339 (`8222904`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:** `src/knowledge/bone_b.cpp` nuevo → integrador del modelo óseo de Pan 2025 / Anwar 2026 (fracción ósea e índice

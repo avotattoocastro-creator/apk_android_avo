@@ -91,6 +91,7 @@ EQ_TEST(kb, speed_bands_and_verheyen_counters) {
 
 EQ_TEST(kb, rules_canter_gallop_and_ramp) {
   KbRuleConfig c;
+  c.vc_apply = false;   // reglas de siempre (VC1–VC3 apagadas); con VC activas, ver vc1.verheyen_combined_active
   std::vector<KbDay> h;
   // 60 días: 30 anteriores con 1,5 km de canter y 200 m rápidos cada 3 días; 30 últimos con 1,6 km diarios y 600 m rápidos cada 3 días
   for (long d = 0; d < 60; d++) {

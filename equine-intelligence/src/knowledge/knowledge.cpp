@@ -228,17 +228,22 @@ KbStatus kb_evaluate(const std::vector<KbDay>& sessions, long at_day, long first
   if (verheyen) {
     // A1 canter acumulado en 30 días
     double canter_km = st.w30.canter_m / 1000.0;
+    double gallop_km = st.w30.gallop_m / 1000.0;
+    bool vc_on = c.vc1_shadow && c.vc_apply;   // VC1–VC3 activadas por el usuario (22/12/2026)
     if (canter_km > c.canter_30d_watch_km) {
       bool lim = canter_km > c.canter_30d_limit_km;
       snprintf(b, sizeof(b), "%.1f km de canter en 30 días (umbral de aviso %.0f km, de límite %.0f km)", canter_km, c.canter_30d_watch_km, c.canter_30d_limit_km);
-      st.flags.push_back({"A1_CANTER_30D", "VIGILAR", lim ? "LIMITAR" : "AVISO", b,
-                          "Verheyen 2006 (Bone, 1178 caballos): > 44 km de canter (≤ 14 m/s) en 30 días, más fracturas [E]; aviso al 90 % [I]"});
+      // VC2: con la regla combinada activa, el canter aislado solo avisa (la limitación la da VC1 si el galope también supera)
+      st.flags.push_back({"A1_CANTER_30D", "VIGILAR", (lim && !vc_on) ? "LIMITAR" : "AVISO", b,
+                          "Verheyen 2006 (Bone, 1178 caballos): > 44 km de canter (≤ 14 m/s) en 30 días, más fracturas [E]; aviso al 90 % [I]"
+                          + std::string(vc_on && lim ? "; VC2 activa: aislado solo AVISO" : "")});
     }
     // A2 galope rápido acumulado en 30 días
-    double gallop_km = st.w30.gallop_m / 1000.0;
     if (gallop_km > c.gallop_30d_limit_km) {
       snprintf(b, sizeof(b), "%.1f km de galope rápido en 30 días (más de %.0f km)", gallop_km, c.gallop_30d_limit_km);
-      st.flags.push_back({"A2_GALOPE_30D", "VIGILAR", "LIMITAR", b, "Verheyen 2006: > 6 km de galope (> 14 m/s) en 30 días, más fracturas [E]"});
+      // VC3: con la regla combinada activa, el galope aislado es INFO (si el canter también supera, lo recoge VC1)
+      st.flags.push_back({"A2_GALOPE_30D", vc_on ? "INFO" : "VIGILAR", vc_on ? "AVISO" : "LIMITAR", b,
+                          "Verheyen 2006: > 6 km de galope (> 14 m/s) en 30 días, más fracturas [E]" + std::string(vc_on ? "; VC3 activa: aislado INFO" : "")});
     }
     // VC1–VC4 en SOMBRA (KB 1.55.0): regla combinada de Verheyen. Se calcula lo que propondrían VC1 (combinada LIMITAR),
     // VC2 (A1 aislada solo AVISO) y VC3 (A2 aislada INFO) junto a la acción vigente; no cambia A1 ni A2.
@@ -259,7 +264,14 @@ KbStatus kb_evaluate(const std::vector<KbDay>& sessions, long at_day, long first
       V.vc1_vc = (c_over && g_over) ? "LIMITAR" : "";
       V.a1_vc = canter_km > c.canter_30d_watch_km ? "AVISO" : "";
       V.a2_vc = g_over ? "INFO" : "";
-      if (c_over && g_over) {
+      V.applied = c.vc_apply;
+      if (c_over && g_over && c.vc_apply) {
+        snprintf(b, sizeof(b), "%.1f km de canter y %.1f km de galope rápido en los mismos 30 días (los dos por encima de %.0f y %.0f km): "
+                 "patrón asociado a más riesgo en una cohorte del Reino Unido; regla combinada ACTIVADA por el usuario, sin validar "
+                 "con caballos propios", canter_km, gallop_km, c.canter_30d_limit_km, c.gallop_30d_limit_km);
+        st.flags.push_back({"VC1_COMBINADA_30D", "VIGILAR", "LIMITAR", b,
+                            "Verheyen 2006 (Bone 39:1322, resumen [E-r]); Morrice-West 2020 y Rosanowski 2018 [E-r]; activada por el usuario el 22/12/2026 [I]"});
+      } else if (c_over && g_over) {
         snprintf(b, sizeof(b), "%.1f km de canter y %.1f km de galope rápido en los mismos 30 días (los dos por encima de %.0f y %.0f km): "
                  "patrón asociado a más riesgo en una cohorte del Reino Unido; regla combinada NO VALIDADA, solo informativa "
                  "(no cambia A1 ni A2 ni el estado del caballo)", canter_km, gallop_km, c.canter_30d_limit_km, c.gallop_30d_limit_km);
@@ -408,7 +420,7 @@ std::string kb_status_json(const KbStatus& s) {
     else {
       const auto& V = s.vc1;
       auto act = [](const std::string& a) { return a.empty() ? std::string("null") : "\"" + a + "\""; };
-      o << "{\"regla\":\"VC1\",\"modo\":\"SOMBRA\",\"validado\":false,\"canter_km\":" << num(V.canter_km) << ",\"galope_km\":" << num(V.gallop_km)
+      o << "{\"regla\":\"VC1\",\"modo\":\"" << (V.applied ? "ACTIVA" : "SOMBRA") << "\",\"validado\":false,\"canter_km\":" << num(V.canter_km) << ",\"galope_km\":" << num(V.gallop_km)
         << ",\"fraccion_canter\":" << num(V.canter_frac) << ",\"fraccion_galope\":" << num(V.gallop_frac) << ",\"estado\":\"" << V.state << "\""
         << ",\"accion_vigente\":{\"A1\":" << act(V.a1_now) << ",\"A2\":" << act(V.a2_now) << "}"
         << ",\"accion_propuesta\":{\"VC1\":" << act(V.vc1_vc) << ",\"A1\":" << act(V.a1_vc) << ",\"A2\":" << act(V.a2_vc) << "}"

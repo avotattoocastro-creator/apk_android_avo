@@ -148,7 +148,7 @@ EQ_TEST(bone_cadence, zf2_reference_by_hand) {
   CHECK(json::parse(training_to_json(r, TrainingConfig()), &v, &err));
   const json::Value& z = v["estado"]["cadencia_osea"];
   CHECK(z["regla"].str() == "ZF2" && z["estado"].str() == "MAS_CICLOS" && z["nivel"].str() == "INFO");
-  CHECK(z["en_sombra"].boolean(false) && !z["cambia_estado"].boolean(true) && !z["parametros"]["calibrado"].boolean(true));
+  CHECK(!z["en_sombra"].boolean(true) && z["activado"].boolean(false) && !z["cambia_estado"].boolean(true) && !z["parametros"]["calibrado"].boolean(true));
   CHECK_NEAR(z["factor_propio"].num(), 1.065, 1e-9);
   CHECK(z["serie"].a.size() == 4);
 }

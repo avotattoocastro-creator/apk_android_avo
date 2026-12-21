@@ -399,6 +399,10 @@ struct TrainingConfig {
     int max_sessions = 10;             // [I]
     double note_pct = 5.0;             // [I] ≈ 2 DE entre caballos de la duración de zancada (2,8 %, Morrice-West EVJ [E])
     double max_spread_pct = 6.0;       // [I] DE entre sesiones por encima: DISPERSO (≈ la caída por fatiga de 5–6 %, Takahashi 2021 [E-r])
+    // ACTIVADO por el usuario (22/12/2026): la fatiga ósea oficial (7 d y semana habitual) se expresa con el factor propio
+    // de cadencia del caballo cuando ZF2 es fiable. El cociente frente a su semana habitual (KB_FATIGA_OSEA_7D) no cambia,
+    // porque el factor escala todas las semanas por igual. Opción zancada_medida_oficial.
+    bool apply_official = true;
   } zf;
   // OB2–OB3 (TRAINING 1.28.0, KB 1.57.0): modelo óseo B (Pan 2025 / Anwar 2026) con adaptación y reparación, EN SOMBRA.
   // Constantes del modelo [E] en BoneBConfig; el resto, [I] sin calibrar. Ver src/training/bone_b_trend.cpp.
@@ -413,6 +417,9 @@ struct TrainingConfig {
     double start_f = NAN, start_damage = NAN;   // punto de partida central; NaN: TRAS_DESCANSO (0,864 / 0,460)
     double canter_m = 2000.0, canter_speed = 7.5;   // SOLO_CANTER: 7,5 m/s [E]; 2000 m/día [E, cálculo I desde la tabla 4]
     int max_weeks = 26;                // [I] puntos de la serie semanal
+    // ACTIVADO por el usuario (22/12/2026): con la tendencia firme, ACUMULA pone al caballo en VIGILAR (AVISO, nunca
+    // LIMITAR). Opción modelo_oseo_b_estado.
+    bool apply_status = true;
   } ob;
   struct AccelTrendCfg {
     bool enabled = true;
@@ -1093,6 +1100,7 @@ struct BoneCadenceStatus {
   int sessions = 0;
   double factor = NAN, sd_pct = NAN, deviation_pct = NAN;
   double bone_7d_pct = NAN, bone_7d_own_pct = NAN;
+  bool applied = false;                // el índice oficial usa el factor propio (apply_official)
   std::vector<ZfPoint> series;
   std::string text;
 };
@@ -1107,6 +1115,7 @@ struct BoneBPoint { long day = 0; double index = NAN, bone_fraction = NAN; };
 struct BoneBScenario { std::string name; int days = 0; double index = NAN, change_pct = NAN, bone_fraction = NAN; };
 struct BoneBStatus {
   bool enabled = true, available = false, start_forgotten = false, trend_firm = false;
+  bool applied = false;                // ACUMULA firme puso al caballo en VIGILAR (apply_status)
   std::string state = "SIN_DATOS";     // DESACTIVADO | SIN_DATOS | INICIANDO | ACUMULA | EQUILIBRIO | REPARA
   std::string breed, text;
   int sessions = 0, sessions_without = 0, days = 0, session_days = 0;

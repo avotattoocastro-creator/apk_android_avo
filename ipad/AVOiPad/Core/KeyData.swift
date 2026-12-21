@@ -330,7 +330,7 @@ struct KeyData: Equatable {
             let ot: String = DotNetFormat.custom(o, "0.00", spanish: true)
             s += " · índice " + mt + " % frente a " + ot + " % oficial"
         }
-        return s + " · en sombra, sin calibrar"
+        return s + " · sin calibrar"
     }
 
     static func num(_ d: [String: Any]?, _ k: String) -> Double? {

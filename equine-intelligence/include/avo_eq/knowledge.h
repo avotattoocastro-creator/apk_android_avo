@@ -155,6 +155,9 @@ struct KbRuleConfig {
   // usuario). Marca INFO «no validada» cuando los dos superan su umbral. Cerca = ambos ≥ 90 % de su umbral [I].
   bool vc1_shadow = true;
   double vc1_near_fraction = 0.90;
+  // ACTIVADO por el usuario (22/12/2026, «Activa todo»): VC1 combinada LIMITAR; VC2 A1 aislada solo AVISO; VC3 A2 aislada
+  // INFO. Opción base_cientifica.vc_aplicar (false = vuelve a A1/A2 de siempre y VC en sombra).
+  bool vc_apply = true;
 };
 
 struct KbDay {
@@ -199,7 +202,8 @@ struct KbStatus {
     double canter_frac = NAN, gallop_frac = NAN;   // fracción de su umbral de límite (44 km y 6 km por defecto)
     std::string state;                             // DENTRO | CERCA_AMBOS | SOLO_CANTER | SOLO_GALOPE | AMBOS_SUPERAN
     std::string a1_now, a2_now;                    // acción vigente de A1 y A2 ("" si no salta): AVISO | LIMITAR
-    std::string a1_vc, a2_vc, vc1_vc;              // acción que propondrían VC2, VC3 y VC1 ("" si no salta): INFO | AVISO | LIMITAR
+    std::string a1_vc, a2_vc, vc1_vc;
+    bool applied = false;                          // VC1–VC3 aplicadas (vc_apply)              // acción que propondrían VC2, VC3 y VC1 ("" si no salta): INFO | AVISO | LIMITAR
   } vc1;
   std::vector<KbFlag> flags;
 };

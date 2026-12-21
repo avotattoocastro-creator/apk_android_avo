@@ -194,7 +194,7 @@ struct KbRule: Identifiable, Equatable {
         case "A8_CAIDA_VELOCIDAD_FINAL": return "Velocidad final más baja que su línea base"
         case "KB_SIN_RAPIDO_30D": return "Sin trabajo rápido en 30 días"
         case "KB_FATIGA_OSEA_7D": return "Fatiga ósea de 7 días"
-        case "VC1_COMBINADA_30D": return "Canter y galope altos a la vez (no validada)"
+        case "VC1_COMBINADA_30D": return "Canter y galope altos a la vez"
         default: return r
         }
     }
@@ -214,9 +214,12 @@ struct KbVerheyenCombined: Equatable {
     var vc1Proposed: String?
     var a1Proposed: String?
     var a2Proposed: String?
+    /// «ACTIVA» desde el motor 2.0.0-dev70 (activada por el usuario el 22/12/2026); «SOMBRA» antes.
+    var active: Bool = false
 
     init?(_ o: [String: Any]?) {
         guard let o = o else { return nil }
+        active = KJ.str(o, "modo") == "ACTIVA"
         canterKm = KbText.finite(KJ.num(o, "canter_km"))
         gallopKm = KbText.finite(KJ.num(o, "galope_km"))
         canterFraction = KbText.finite(KJ.num(o, "fraccion_canter"))
@@ -251,6 +254,7 @@ struct KbVerheyenCombined: Equatable {
     /// Lo que cambiaría si se aplicara la propuesta (VC2/VC3), en una línea.
     var proposalText: String {
         func t(_ s: String?) -> String { s.map { $0.lowercased() } ?? "nada" }
+        if active { return "Aplicada: combinada \(t(vc1Proposed)), A1 \(t(a1Proposed)), A2 \(t(a2Proposed))" }
         return "Vigente: A1 \(t(a1Now)), A2 \(t(a2Now)) · propuesta sin aplicar: combinada \(t(vc1Proposed)), A1 \(t(a1Proposed)), A2 \(t(a2Proposed))"
     }
 }

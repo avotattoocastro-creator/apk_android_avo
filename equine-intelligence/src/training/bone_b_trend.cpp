@@ -152,7 +152,8 @@ std::string training_bone_b_json(const BoneBStatus& t, const TrainingConfig& c) 
   const auto& P = c.ob;
   std::ostringstream o;
   o << "{\"regla\":\"OB2\",\"algoritmo\":\"" << BONE_B_ALGORITHM << "\",\"activo\":" << (t.enabled ? "true" : "false") << ",\"disponible\":" << (t.available ? "true" : "false")
-    << ",\"estado\":" << q(t.state) << ",\"nivel\":\"INFO\",\"en_sombra\":true,\"cambia_estado\":false,\"validado\":false"
+    << ",\"estado\":" << q(t.state) << ",\"nivel\":" << (t.applied ? "\"VIGILAR\"" : "\"INFO\"") << ",\"en_sombra\":" << (c.ob.apply_status ? "false" : "true")
+    << ",\"cambia_estado\":" << (t.applied ? "true" : "false") << ",\"activado\":" << (c.ob.apply_status ? "true" : "false") << ",\"validado\":false"
     << ",\"raza\":" << q(t.breed) << ",\"sesiones\":" << t.sessions << ",\"sesiones_sin_entrada\":" << t.sessions_without
     << ",\"desde\":" << (t.available ? q(training_day_text(t.first_day)) : std::string("null")) << ",\"dias\":" << t.days
     << ",\"indice\":" << num(t.index) << ",\"indice_min\":" << num(t.index_min) << ",\"indice_max\":" << num(t.index_max)
