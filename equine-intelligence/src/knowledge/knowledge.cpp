@@ -76,6 +76,7 @@ int kb_speed_band(double v, const SpeedBandConfig& c) {
 
 void KbSessionLoad::add(double dt_s, double dd_m, double v, const SpeedBandConfig& b, const BoneModelConfig& m) {
   if (std::isnan(v) || std::isnan(dt_s) || !(dt_s > 0)) return;
+  bone_b.observed_s += dt_s;   // OB1 (KB 1.57.0)
   double dd = std::isnan(dd_m) ? 0 : std::max(0.0, dd_m);
   int k = kb_speed_band(v, b);
   if (k >= 0) { band_m[k] += dd; band_s[k] += dt_s; }
@@ -93,6 +94,7 @@ void KbSessionLoad::add(double dt_s, double dd_m, double v, const SpeedBandConfi
   double n = model_stride_frequency_hz(v) * dt_s, dmg = n * bone_stride_damage(v, m);
   if (v >= m.valid_min_speed) { strides += n; bone_fl += dmg; valid_s += dt_s; }
   else { strides_low += n; bone_fl_low += dmg; }
+  bone_b.add(dt_s, dd_m, v, m.sigma_max_mpa);   // OB1 (KB 1.57.0)
 }
 
 // ------------------------------------------------------------------ ZF1 (KB 1.56.0)

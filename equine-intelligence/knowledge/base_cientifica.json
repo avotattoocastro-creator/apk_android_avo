@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.56.0",
-  "fecha": "2026-12-20",
+  "version": "1.57.0",
+  "fecha": "2026-12-21",
   "razas": [
     "PSI",
     "ARABE"
@@ -292,6 +292,11 @@
       "fecha": "2026-12-20",
       "titulo": "Motor nocturno 20/12: fatiga ósea con la zancada medida por la cincha (ZF1–ZF2, en sombra) y auditoría dominical de 7 fuentes",
       "archivo": "estudios/2026-12-20_motor_zancada_medida_fatiga_osea_zf1_zf2.md"
+    },
+    {
+      "fecha": "2026-12-21",
+      "titulo": "Motor nocturno 21/12: modelo óseo B con adaptación y reparación (OB1–OB3, en sombra)",
+      "archivo": "estudios/2026-12-21_motor_modelo_oseo_b_ob1_ob3.md"
     }
   ],
   "fuentes": [
@@ -560,7 +565,7 @@
       "pais": "Australia (Victoria)",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "nota": "texto completo: simulaciones desde f_BM = 0,61 y D* = 0 (sensibilidad desde 0,7); tasas en mm/día, tiempo en días; sin solver ni código citado; 18:09: el bioRxiv escribe b = 0,02 sin signo (Anwar tabla 9: −0,02); ecuaciones como imagen, tabla 1 vacía en el PDF",
+      "nota": "texto completo: simulaciones desde f_BM = 0,61 y D* = 0 (sensibilidad desde 0,7); tasas en mm/día, tiempo en días; sin solver ni código citado; 18:09: el bioRxiv escribe b = 0,02 sin signo (Anwar tabla 9: −0,02); ecuaciones como imagen, tabla 1 vacía en el PDF · KB 1.57.0 (21/12): 30 MPa como aproximación del reposo; preparación final con 243,8 km de canter; el daño no se validó con medidas directas (calibrado con fracción ósea y mediana de tiempo hasta fractura, 133 d)",
       "verificado_fecha": "2026-11-20"
     },
     {
@@ -762,7 +767,7 @@
       "pais": "Australia (Victoria)",
       "idioma": "en",
       "raza_fuente": "PSI",
-      "nota": "texto completo: sin dt ni solver; carga v_n en ciclos/día; tabla 4 (D* máx ≈0,81/0,91/1,02) y tabla 7 (D* máx ≈1,54/0,91/0,80); la Discusión da 0,852 para 2 descansos frente a 0,911 en tabla 7 y §3.4; código en Zenodo 19173866 (licencia NV); 18:09: tabla 4 exacta leída (ver parámetro modelo_b_tabla4_anwar_preprint); 0,852 solo en la Discusión, 0,911 en tablas 7–8 y §3.4",
+      "nota": "texto completo: sin dt ni solver; carga v_n en ciclos/día; tabla 4 (D* máx ≈0,81/0,91/1,02) y tabla 7 (D* máx ≈1,54/0,91/0,80); la Discusión da 0,852 para 2 descansos frente a 0,911 en tabla 7 y §3.4; código en Zenodo 19173866 (licencia NV); 18:09: tabla 4 exacta leída (ver parámetro modelo_b_tabla4_anwar_preprint); 0,852 solo en la Discusión, 0,911 en tablas 7–8 y §3.4 · KB 1.57.0 (21/12): releídas las tablas 1–4, 7 y 8 y el calendario (extracto automático): progresivas de 63/69/73 d; carrera 1733/2667/3787/4720 m/semana con 800 m a 16,7 m/s; ajuste suave con 2000 m/día a 6 y 7,5 m/s; no define la carga en reposo",
       "verificado_fecha": "2026-11-20"
     },
     {
@@ -4912,9 +4917,10 @@
         "ANWAR_2026_ARXIV_V1",
         "HITCHENS_2018_BMMB"
       ],
-      "estado": "PENDIENTE",
-      "falta": "paso y método de integración (no publicados; código en Zenodo 19173866 bloqueado) y reproducción de la tabla 4 de Anwar (f_BM máx. 0,926/0,931/0,935; D* máx. 0,813/0,913/1,016); pruebas de tendencia de Pan: f_BM ≈ 0,85 tras la primera preparación, +0,053 por 100 d de entrenamiento y −0,131 por 100 d de descanso",
-      "nota": "Hill: A_OBL = min + (max−min)·ψ^γB/(δB^γB+ψ^γB); A_OCL = min + (max−min)·δC^γC/(δC^γC+ψ^γC); ψ = σ²/(2E); S_v = a·√(1−f)·[1 − b(1−f)] con b = −0,02 (corrección KB 1.8.0: antes +0,02; el preprint de Pan escribe 0,02 con otro corchete, diferencia 1,6 % en S_v con f = 0,61); f_BM(0) = 0,61 sin entrenar (Pan), 0,8–0,9 en entrenamiento (Hitchens) [I]"
+      "estado": "IMPLEMENTADO",
+      "falta": "código de Zenodo 19173866 y versión de RSOS sin leer; sin calibrar con caballos propios",
+      "nota": "Hill: A_OBL = min + (max−min)·ψ^γB/(δB^γB+ψ^γB); A_OCL = min + (max−min)·δC^γC/(δC^γC+ψ^γC); ψ = σ²/(2E); S_v = a·√(1−f)·[1 − b(1−f)] con b = −0,02 (corrección KB 1.8.0: antes +0,02; el preprint de Pan escribe 0,02 con otro corchete, diferencia 1,6 % en S_v con f = 0,61); f_BM(0) = 0,61 sin entrenar (Pan), 0,8–0,9 en entrenamiento (Hitchens) [I] · KB 1.57.0: IMPLEMENTADO EN SOMBRA (OB2). El paso no publicado no bloquea: con 1, 10 y 100 pasos/día D* máx cambia < 1 %",
+      "opcion": "modelo_oseo_b (historia): sigma0_mpa, sigma_max_mpa, sigma_reposo_mpa, pasos_dia"
     },
     {
       "id": "rango_acelerometro_cincha",
@@ -5611,7 +5617,7 @@
         "ANWAR_2026_ARXIV_V1"
       ],
       "estado": "VALIDACION",
-      "nota": "vectores de referencia para reproducir el modelo B cuando se conozca el dt; preparación final de tres programas progresivos; preprint v1 (la versión RSOS no se ha comparado). Fatiga ósea: nunca predicción de lesiones"
+      "nota": "vectores de referencia para reproducir el modelo B cuando se conozca el dt; preparación final de tres programas progresivos; preprint v1 (la versión RSOS no se ha comparado). Fatiga ósea: nunca predicción de lesiones · KB 1.57.0: con el calendario reconstruido (21 d de base, 2000 m/día de canter, reparto 13,8/16,0 m/s a partes iguales [I]) el motor da D* máx 0,838 / 0,915 / 1,040 (+3,1 / +0,2 / +2,4 %), D* mín 0,394 / 0,437 / 0,499 y f_BM máx 0,917 / 0,918 / 0,918"
     },
     {
       "id": "dmd_hr_km_rapido_acumulado_crawford",
@@ -6710,6 +6716,75 @@
       "estado": "IMPLEMENTADO",
       "opcion": "cadencia_osea.dias_ventana · min_sesiones · max_sesiones",
       "nota": "sin calibrar"
+    },
+    {
+      "id": "ob1_metros_estimulo",
+      "valor": 100,
+      "evidencia": "I",
+      "fuentes": [],
+      "estado": "IMPLEMENTADO",
+      "opcion": "modelo_oseo_b.metros_estimulo (análisis)",
+      "nota": "metros más rápidos que fijan la velocidad de estímulo; un pico GNSS no cuenta; sin calibrar"
+    },
+    {
+      "id": "ob2_dias_estimulo",
+      "valor": 7,
+      "evidencia": "I",
+      "fuentes": [
+        "ANWAR_2026_ARXIV_V1"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "modelo_oseo_b.dias_estimulo",
+      "nota": "Anwar toma la velocidad más rápida «que se entrena en ese momento» con distancias semanales repartidas por día [E]; la ventana de 7 d es la traducción a sesiones reales; sin calibrar"
+    },
+    {
+      "id": "ob2_tendencia",
+      "valor": "28 d, ±10 %",
+      "evidencia": "I",
+      "fuentes": [],
+      "estado": "IMPLEMENTADO",
+      "opcion": "modelo_oseo_b.dias_tendencia · margen_equilibrio",
+      "nota": "formado frente a reparado; sin calibrar"
+    },
+    {
+      "id": "ob2_punto_partida",
+      "valor": {
+        "SIN_ENTRENAR": [
+          0.61,
+          0
+        ],
+        "TRAS_DESCANSO": [
+          0.864,
+          0.46
+        ],
+        "EN_FORMA": [
+          0.931,
+          0.913
+        ],
+        "margen_arranque": 0.25
+      },
+      "evidencia": "E (simulaciones publicadas) / I (uso como intervalo y margen)",
+      "fuentes": [
+        "PAN_2025_PREPRINT",
+        "ANWAR_2026_ARXIV_V1"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "modelo_oseo_b.fraccion_osea_inicial · indice_inicial · margen_arranque",
+      "nota": "[f_BM, D*]; central TRAS_DESCANSO"
+    },
+    {
+      "id": "ob3_canter",
+      "valor": {
+        "m_dia": 2000,
+        "m_s": 7.5
+      },
+      "evidencia": "E (7,5 m/s) / E, cálculo I (2000 m/día = 126/138/146 km en 63/69/73 d, tabla 4)",
+      "fuentes": [
+        "ANWAR_2026_ARXIV_V1"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "modelo_oseo_b.canter_m_dia · canter_m_s",
+      "nota": "escenario SOLO_CANTER"
     }
   ],
   "reglas": [
@@ -7529,10 +7604,26 @@
       "nota": "KB 1.56.0 (motor 2.0.0-dev68, training 1.27.0): EN SOMBRA e INFO; nunca sustituye al índice oficial, no cambia A3/A5 ni el estado; no es un riesgo de lesión",
       "implementacion": "motor 2.0.0-dev68: base_cientifica.fatiga_osea.zancada_medida en el análisis (src/knowledge/knowledge.cpp, kb_measured_strides; opción zancada_medida_osea) y estado.cadencia_osea en la historia (src/training/bone_cadence.cpp; opción cadencia_osea)",
       "falta": "validar la detección de zancadas de la cincha (STRIDE_V2) frente a vídeo ≥ 120 fps en galope rápido (no hay validación publicada de IMU en el tronco a galope de carrera [NV]); calibrar los cortes con ≥ 6 sesiones rápidas por caballo del PROTOTIPO; decidir con el usuario si el factor propio pasa a corregir el índice oficial; mostrarlo en las apps"
+    },
+    {
+      "id": "MODELO_OSEO_B_OB1_OB3",
+      "umbral": "OB1 (sesión): daño base Σ 10^((σ(v) − 139)/14,1)·zancadas (4–25 m/s) y velocidad de estímulo (la que se supera durante los 100 m más rápidos) · OB2 (historia): integra f_BM y D* día a día (Euler, 10 pasos/día), estímulo = la mayor velocidad de los últimos 7 d, reposo 30 MPa; tres puntos de partida (0,61/0; 0,864/0,460; 0,931/0,913); en 28 d ACUMULA si formado/reparado > 1,10, REPARA si < 0,90, si no EQUILIBRIO; arranque olvidado si el intervalo del índice ≤ 0,25 · OB3 (proyección): seguir igual 28 d, solo canter 28 d (2000 m/día a 7,5 m/s) y descanso de 14, 28 y 42 d",
+      "evidencia": "E (ecuaciones y constantes, simulación calibrada en PSI de Victoria; preprints) / I (ventana de estímulo, 100 m, 28 d, ±10 %, 0,25, elección del punto de partida) / I-raza (árabes)",
+      "fuentes": [
+        "ANWAR_2026_ARXIV_V1",
+        "PAN_2025_PREPRINT",
+        "HITCHENS_2018_BMMB",
+        "MARTIG_2013",
+        "WITTE_2006"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.57.0 (motor 2.0.0-dev69, training 1.28.0): EN SOMBRA e INFO; no sustituye al índice oficial (modelo A), no cambia A3/A5, el planificador ni el estado; nunca es una predicción de lesiones. Acumular durante una preparación es lo esperable en el modelo",
+      "implementacion": "motor 2.0.0-dev69: include/avo_eq/bone_b.h, src/knowledge/bone_b.cpp (integrador y OB1: base_cientifica.fatiga_osea.modelo_b, opción modelo_oseo_b.metros_estimulo) y src/training/bone_b_trend.cpp (estado.modelo_oseo_b, opción modelo_oseo_b)",
+      "falta": "historia completa del PROTOTIPO (todas las salidas grabadas, también el canter, ≥ 12 semanas por caballo) y fecha y duración de los descansos anteriores para fijar el punto de partida; comparar con el código de Zenodo 19173866 y con la versión de RSOS; constantes para árabes [NV]; decidir con el usuario si entra en el planificador (descansos); factor propio de cadencia ZF2 sin aplicar aquí; Android y Windows"
     }
   ],
   "pendiente_motor": [
-    "Modelo óseo B (Pan/Anwar) con adaptación y reparación: constantes completas con b = −0,02 y f_BM(0) = 0,61 (KB 1.8.0, extra 5); faltan el paso de integración (no publicado) y reproducir la tabla 4 de Anwar (código en Zenodo 19173866); KB 1.10.0: dt y solver no aparecen en los preprints en texto completo (diario [I]); condiciones iniciales f_BM 0,61 y D* 0 [E]; validar con tablas 4 y 7 del preprint (usar 0,911 de la tabla, no 0,852 de la Discusión); KB 1.20.0: tabla 4 exacta guardada como vector de validación (modelo_b_tabla4_anwar_preprint); signo de b por confirmar en el código (bioRxiv 0,02 sin signo)",
+    "Modelo óseo B (Pan/Anwar) con adaptación y reparación: constantes completas con b = −0,02 y f_BM(0) = 0,61 (KB 1.8.0, extra 5); faltan el paso de integración (no publicado) y reproducir la tabla 4 de Anwar (código en Zenodo 19173866); KB 1.10.0: dt y solver no aparecen en los preprints en texto completo (diario [I]); condiciones iniciales f_BM 0,61 y D* 0 [E]; validar con tablas 4 y 7 del preprint (usar 0,911 de la tabla, no 0,852 de la Discusión); KB 1.20.0: tabla 4 exacta guardada como vector de validación (modelo_b_tabla4_anwar_preprint); signo de b por confirmar en el código (bioRxiv 0,02 sin signo) · HECHO PARCIAL EN SOMBRA en 2.0.0-dev69 (KB 1.57.0, OB1–OB3): el paso no publicado no condiciona el resultado (< 1 % entre 1 y 100 pasos/día) y la tabla 4 se reproduce con ≤ 3,1 % en D* máx; falta calibrar, comparar con el código de Zenodo y decidir su uso en el planificador",
     "V200/VHRmax por regresión FC–velocidad (medias de 5 s, trote + galope [E]); mesetas ≥ 30 s descartando 20–30 s [I], R² ≥ 0,90 [I], sin extrapolar; recuperación a 1, 2, 4, 5, 10 y 15 min solo informativa; extra 4: TE propio por caballo (no hay TE publicado legible en PSI/árabe); misma superficie y nunca cinta con pista; KB 1.11.0: sin referencia publicada para árabes de llano; VHRmax < 14,5 m/s (Gramkow [E-r]) solo como texto informativo, nunca umbral · HECHO en 2.0.0-dev27 (REGRESION_FC_VELOCIDAD aparte del CRUCE_200_10S principal; recuperación 1, 2, 4, 5, 10 y 15 min)",
     "ECG por fase (≥ 250 SPS con interpolación del pico, preferible 500): detector anclado en S con rechazo de T y sin ceguera tras artefacto; prematuro ≥ 6 % frente a la mediana de 8 RR con FC > 100 lpm; pareja, triplete, racha ≥ 4, FA; puerta > 10 % no interpretable por fase; validar con galope real anotado a mano (objetivo VPP ≥ 99 %, S ≥ 98 %) (estudio extra 3); KB 1.11.0: con FC < 100 lpm usar 10 % (60–100) y 20 % (< 60) solo INFO (Flethøj 2016 [E] en árabes de raid [I-raza]) y FC pico como media de los 5 RR más cortos sin prematuros (Navas de Solis 2026 [E]) · HECHO en 2.0.0-dev27 salvo FA, multiformes y la validación con galope real anotado (pruebas sintéticas)",
     "Conectar las líneas base a A9 (V200) cuando el análisis traiga el ECG; A7 y A8 conectadas en 2.0.0-dev7 (KB 1.5.0) con superficie como criterio de comparables; falta el TE propio por métrica y la playa por franja · HECHO en 2.0.0-dev27 (KB 1.25.0): A9 conectada con kb_change_threshold + kb_drift_down sobre la V200 del ECG; falta el TE propio · KB 1.37.0 (dev46): TE propio por métrica HECHO (estado.error_tipico); A7/A8 informan si su umbral fijo queda dentro del ruido propio",
@@ -7963,6 +8054,11 @@
       "version": "1.56.0",
       "fecha": "2026-12-20",
       "cambio": "nueva regla FATIGA_OSEA_ZANCADA_MEDIDA_ZF1_ZF2 PARCIAL en SOMBRA (motor 2.0.0-dev68, training 1.27.0): ZF1 razón de ciclos medida/modelo e índice óseo con zancada medida por sesión; ZF2 factor propio de cadencia e índice de 7 d con ese factor; parámetros zf1_min_zancadas, zf1_cobertura_min, zf_aviso_pct, zf2_dispersion_max_pct y zf2_ventana_sesiones; fuentes NANKERVIS_2008_IMU y HUNTER_1986_EWMA; auditoría dominical: TAKAHASHI_2017_PESO_ESTACIONAL a TEXTO_COMPLETO (amplitud 6–8 kg, meses corregidos), LUNGU_2026 corregido (efecto acumulado también en acondicionados), WILLIAMS_2017_EWMA, SOBCZYNSKA_2010, MUKAI_2007_JES, HIRAGA_1995_PENDIENTE y MORRICE_WEST_2025 revisadas; sin cambios de umbral"
+    },
+    {
+      "version": "1.57.0",
+      "fecha": "2026-12-21",
+      "cambio": "nueva regla MODELO_OSEO_B_OB1_OB3 PARCIAL en SOMBRA (motor 2.0.0-dev69, training 1.28.0): integrador del modelo óseo de Pan 2025 / Anwar 2026 sobre las sesiones reales, tendencia de 28 d y proyección de trabajo y descanso; modelo_B_constantes pasa a IMPLEMENTADO; tabla 4 de Anwar reproducida con ≤ 3,1 % en D* máx con el calendario reconstruido; parámetros ob1_metros_estimulo, ob2_dias_estimulo, ob2_tendencia, ob2_punto_partida y ob3_canter; sin cambios en el índice oficial ni en los umbrales"
     }
   ]
 }

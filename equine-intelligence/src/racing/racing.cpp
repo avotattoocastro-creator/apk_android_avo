@@ -979,7 +979,8 @@ std::string racing_json(const RacingResult& r, const RacingConfig& c) {
       << ",\"pct_extrapolado_lento\":" << num(100.0 * K.bone_fl_low) << ",\"zancadas_lentas_estimadas\":" << num(K.strides_low)
       << ",\"frecuencia_zancada\":\"MODELO_PAN_2025\",\"calibrado\":" << (b.name == "PSI" ? "true" : "false")
       << ",\"nota\":\"indice relativo de carga osea (Morrice-West 2022); no es una probabilidad de lesion" << (b.name == "PSI" ? "" : "; parametros de PSI sin calibrar en esta raza") << "\""
-      << ",\"zancada_medida\":" << kb_measured_strides_json(r.zf1, c.zf1) << "}";
+      << ",\"zancada_medida\":" << kb_measured_strides_json(r.zf1, c.zf1)
+      << ",\"modelo_b\":" << bone_b_session_json(K.bone_b, M.sigma_max_mpa, c.ob1, b.name == "PSI") << "}";
     // CG2 (KB 1.30.0): bandas de velocidad de Morrice-West 2020 [E] (árabes escaladas por v_carrera [I-raza])
     bool rel = b.name == "ARABE" && rp;
     double e[KB_CG_BANDS - 1]; kb_cg_edges(rel, r.race_pace_used, e);

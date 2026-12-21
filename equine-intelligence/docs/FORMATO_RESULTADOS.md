@@ -105,6 +105,24 @@ error 5). La historia añade `estado.peso.error_tipico` {`regla` PE4, `activo`, 
 {`dias_ventana`, `max_dias_par`, `min_pares`, `z`}, `etiquetas`, `evidencia`}, PE4 en `estado.peso.reglas` y marcas PE4;
 opciones `peso_corporal.error_tipico`, `te_dias_ventana`, `te_max_dias_par` y `te_min_pares`.
 
+**KB 1.57.0 / Training 1.28.0 (motor 2.0.0-dev69, OB1–OB3 en sombra) — ficha 14 §3 septvicies:**
+`trabajo_pista.base_cientifica.fatiga_osea` añade `modelo_b`, siempre presente: `regla` OB1, `algoritmo` OSEO_B_PAN_2025,
+`activo`, `nivel` INFO, `en_sombra` true, `cambia_estado` false, `validado` false, `dano_base` (0 si solo hubo paso; null sin
+GNSS), `v_estimulo_m_s` (null con < 100 m a ≥ 4 m/s), `tension_estimulo_mpa`, `distancia_m`, `parametros` {`sigma0_mpa`,
+`sigma1_mpa`, `sigma_max_mpa`, `etiqueta_constantes`, `metros_estimulo`, `etiqueta_metros`, `calibrado` false}, `nota`.
+`fatiga_osea.pct` no cambia. Opción nueva de `avo_eq_analyse_ex`: `modelo_oseo_b` (true/false u objeto con `activo` y
+`metros_estimulo` 20–1000; fuera de rango = error 5). El resumen de sesión añade en `trabajo_pista.base_cientifica`
+`modelo_b` [dano_base, v_estimulo_m_s]. La historia añade `estado.modelo_oseo_b` {`regla` OB2, `algoritmo`, `activo`,
+`disponible`, `estado` DESACTIVADO | SIN_DATOS | INICIANDO | ACUMULA | EQUILIBRIO | REPARA, `nivel` INFO, `en_sombra` true,
+`cambia_estado` false, `validado` false, `raza`, `sesiones`, `sesiones_sin_entrada`, `desde`, `dias`, `indice`,
+`indice_min`, `indice_max`, `arranque_olvidado`, `fraccion_osea`, `ventana` {`dias`, `dias_con_sesion`, `formado`, `reparado`,
+`razon`, `tendencia_firme`}, `proyeccion` {`regla` OB3, `escenarios[]` {`escenario` SEGUIR_IGUAL | SOLO_CANTER | DESCANSO,
+`dias`, `indice`, `cambio_pct`, `fraccion_osea`}}, `serie_semanal[]` {`fecha`, `indice`, `fraccion_osea`}, `parametros`,
+`notas[]`, `evidencia`, `texto`, `nota`}. Opción de la historia `modelo_oseo_b` (true/false u objeto con `activo`,
+`sigma0_mpa` 100–180, `sigma_max_mpa` 54–110, `sigma_reposo_mpa` 5–60, `margen_equilibrio` 0–0,9, `margen_arranque` 0,01–1,
+`fraccion_osea_inicial` 0,4–0,98, `indice_inicial` 0–2, `canter_m_dia` 0–10000, `canter_m_s` 4–14, `dias_ventana` 28–1825,
+`dias_estimulo` 1–28, `dias_tendencia` 7–90, `max_semanas` 1–104, `pasos_dia` 1–100).
+
 **KB 1.56.0 / Training 1.27.0 (motor 2.0.0-dev68, ZF1–ZF2 en sombra) — ficha 14 §3 sexvicies:**
 `trabajo_pista.base_cientifica.fatiga_osea` añade `zancada_medida`, siempre presente: `regla` ZF1, `activa`, `estado`
 (DESACTIVADO | SIN_ZANCADAS | POCAS_ZANCADAS | COBERTURA_BAJA | COMO_EL_MODELO | MAS_CICLOS | MENOS_CICLOS), `valido`,

@@ -24,6 +24,34 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-21 — Motor 2.0.0-dev69 (KB-1 1.57.0, training 1.28.0) · iPad — OB1–OB3, modelo óseo B con adaptación y reparación (en sombra)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-21` (desde `develop` `91c25c5`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** en curso
+**Qué cambia:** `src/knowledge/bone_b.cpp` nuevo → integrador del modelo óseo de Pan 2025 / Anwar 2026 (fracción ósea e índice
+de daño del modelo) y OB1: `trabajo_pista.base_cientifica.fatiga_osea.modelo_b` (daño base y velocidad de estímulo de los
+100 m más rápidos). `src/training/bone_b_trend.cpp` nuevo → `estado.modelo_oseo_b` (OB2): integra las sesiones reales desde
+tres puntos de partida, compara lo formado y lo reparado en 28 d (ACUMULA / EQUILIBRIO / REPARA) y proyecta seguir igual,
+solo canter o descansar 14, 28 y 42 d (OB3). Opción `modelo_oseo_b` en el análisis y en la historia. iPad: tarjeta «Hueso:
+carga y reparación». Todo INFO, EN SOMBRA y sin calibrar: el índice oficial, A3/A5, el planificador y el estado no cambian.
+**Por qué:** era el pendiente más antiguo (`pendiente_motor` n.º 1), parado porque el paso de integración no está publicado.
+Con 1, 10 y 100 pasos/día el resultado cambia < 1 %, así que no bloqueaba. Usa solo el GNSS que ya graba el PROTOTIPO.
+**Evidencia:** Anwar 2026 (arXiv 2603.22680v1) y Pan 2025 (bioRxiv), preprints [E, simulación]; se reproducen la tabla 4
+(+3,1 / +0,2 / +2,4 % en el máximo), el volumen semanal (≤ 2,4 %) y los descansos de 4–8 semanas (≤ 8,2 %) con un calendario
+reconstruido [I]; la tabla 7 (descansos al año) se aparta hasta un 22 %. Sin leer: RSOS, PMC12483640 y Zenodo [NV].
+**Archivos:** `equine-intelligence/include/avo_eq/{bone_b,knowledge,racing,training,types}.h`, `src/knowledge/{bone_b,knowledge}.cpp`,
+`src/training/{bone_b_trend,training}.cpp`, `src/racing/racing.cpp`, `src/capi/capi.cpp`, `src/core/engine.cpp`,
+`tests/{test_bone_b,test_racing,test_knowledge}.cpp`, `knowledge/base_cientifica.json`,
+`knowledge/estudios/2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`, `docs/FORMATO_RESULTADOS.md`, `docs/algoritmos/{12,14}_*.md`,
+fixtures `core/src/test/resources/equine/*_analysis.json` (versiones, hash de parámetros y el bloque nuevo),
+`ipad/AVOiPad/{Core/TrainingBoneModel.swift, Core/TrainingAnalytics.swift, Views/BoneModelCard.swift, Views/HorseHistoryView.swift}`,
+`ipad/AVOiPadTests/{BoneModelTests.swift, Fixtures/bone_training_history_psi.json}`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`
+§6 octovicies, tabla de estado y `README.md`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO · pruebas locales ✅ (ASan/UBSan, 297 casos, 0 fallos; Release: fixtures) · iPad: compilación en curso · **NO VERIFICADO** con caballos reales.
+**Pendiente:** grabar todas las salidas ≥ 12 semanas por caballo y anotar los descansos; comparar con el código de Zenodo;
+decidir con el usuario si entra en el planificador; Android y Windows.
+
+---
+
 ## 2026-12-20 — Motor 2.0.0-dev68 (KB-1 1.56.0, training 1.27.0) — ZF1–ZF2, fatiga ósea con la zancada medida por la cincha (en sombra) y auditoría dominical
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-20` (desde `develop` `045ecdb`, sin PR de motor abiertos) · **Commits:** `2865774` (PR #173) · **CI:** `build-equine-engine.yml` run 148 ✅ (`2865774`)
 **Qué cambia:** `src/knowledge/knowledge.cpp` → `kb_measured_strides` y bloque `trabajo_pista.base_cientifica.fatiga_osea.zancada_medida`

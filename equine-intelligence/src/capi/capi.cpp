@@ -297,6 +297,20 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       }
     } else { *err = "«zancada_medida_osea» debe ser true/false o un objeto"; return false; }
   }
+  // OB1 (KB 1.57.0): "modelo_oseo_b": false | {"activo", "metros_estimulo" (20–1000)}. [I].
+  if (v.has("modelo_oseo_b")) {
+    const auto& k = v["modelo_oseo_b"];
+    auto& z = o->cfg.racing.ob1;
+    if (k.type == avoeq::json::Value::BOOL) z.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      z.enabled = k["activo"].boolean(true);
+      if (k.has("metros_estimulo")) {
+        const auto& x = k["metros_estimulo"];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= 20 && x.n <= 1000)) { *err = "opción fuera de rango: modelo_oseo_b.metros_estimulo"; return false; }
+        z.stim_min_m = x.n;
+      }
+    } else { *err = "«modelo_oseo_b» debe ser true/false o un objeto"; return false; }
+  }
   // ZT1 (KB 1.50.0): "zancada_tramos": false | {"activa", "distancia_min_m", "hueco_max_s", "v_min_m_s", "error_velocidad_rel",
   // "rango_min_m", "rango_max_m", "rango_v_min_m_s", "incluir_reducida", "cobertura_marcas_min"}. distancia_min y errores [I]; rango plausible [E].
   if (v.has("zancada_tramos")) {

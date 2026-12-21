@@ -93,6 +93,7 @@ struct RacingConfig {
   double sat_axis_g = 7.9;           // |a| por eje (g) [I] (fondo de escala ±8 g [E])
   double sat_gallop_max_pct = 0.1;   // % de muestras saturadas en un tramo de galope por encima del cual sus picos no valen [I]
   MeasuredStrideConfig zf1;          // ZF1 (KB 1.56.0): fatiga ósea con las zancadas medidas por la cincha, en sombra
+  BoneBSessionConfig ob1;            // OB1 (KB 1.57.0): entrada de la sesión para el modelo óseo B, en sombra
   double walk_speed = 2.2;           // m/s: recuperación = hasta volver al paso (por debajo de esto)…
   double recovery_hold_s = 5.0;      // …y mantenerlo este tiempo
   double warmup_min_s = 600.0;       // aviso si el calentamiento antes del primer trabajo rápido es más corto

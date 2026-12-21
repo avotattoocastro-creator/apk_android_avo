@@ -643,6 +643,9 @@ EQ_TEST(pista, zf1_measured_strides_end_to_end) {
   json::Value v; std::string err;
   CHECK(json::parse(js, &v, &err));
   const json::Value& j = v["trabajo_pista"]["base_cientifica"]["fatiga_osea"]["zancada_medida"];
+  // OB1 (KB 1.57.0): la misma sesión da la entrada del modelo óseo B (100 m más rápidos entre 15 y 18 m/s)
+  const json::Value& ob = v["trabajo_pista"]["base_cientifica"]["fatiga_osea"]["modelo_b"];
+  CHECK(ob["regla"].str() == "OB1" && ob["dano_base"].num() > 0 && ob["v_estimulo_m_s"].num() > 15 && ob["v_estimulo_m_s"].num() < 18);
   CHECK(j["regla"].str() == "ZF1" && j["valido"].boolean(false));
   CHECK_NEAR(j["razon_ciclos"].num(), z.ratio_cycles, 1e-5);
   SessionSummary sum; TrainingConfig tc;

@@ -841,6 +841,8 @@ struct TrainingAnalysisResult: Equatable {
     var costeCardiaco: TrainingCardiacCost
     /// «estado.zancada_tendencia» (ZT2; motor 2.0.0-dev64): zancada por tramos a la misma velocidad frente a lo habitual, sin calibrar.
     var zancadaTendencia: TrainingStrideTrend
+    /// OB2–OB3 (motor 2.0.0-dev69): carga y reparación del hueso del modelo, en sombra
+    var modeloOseoB: TrainingBoneModel
     /// «estado.coeficientes_propios» (TC5 y PC4; motor 2.0.0-dev57): efecto propio del calor y del peso del jinete, sin calibrar.
     var coeficientesPropios: TrainingOwnCoefficients
     /// «estado.ectopia» (EC1; motor 2.0.0-dev58): latidos adelantados tras el trabajo frente a lo habitual, sin calibrar.
@@ -894,6 +896,7 @@ struct TrainingAnalysisResult: Equatable {
         manoGalope = TrainingLead(TJ.obj(e, "mano_galope"))
         costeCardiaco = TrainingCardiacCost(TJ.obj(e, "coste_cardiaco"))
         zancadaTendencia = TrainingStrideTrend(TJ.obj(e, "zancada_tendencia"))
+        modeloOseoB = TrainingBoneModel(TJ.obj(e, "modelo_oseo_b"))
         coeficientesPropios = TrainingOwnCoefficients(TJ.obj(e, "coeficientes_propios"))
         ectopia = TrainingEctopy(TJ.obj(e, "ectopia"))
         nota = TJ.str(e, "nota")
