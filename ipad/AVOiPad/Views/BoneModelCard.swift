@@ -8,7 +8,7 @@ struct BoneModelCard: View {
 
     var body: some View {
         AvoCard(title: "Hueso: carga y reparación",
-                subtitle: "Modelo publicado en PSI · sin calibrar, informativo") {
+                subtitle: "Modelo publicado en PSI · sin calibrar") {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 10)], alignment: .leading, spacing: 10) {
                 AvoMetric(label: "Últimos \(bone.windowDays) días", value: bone.stateTitle, caption: bone.balanceText)
                 AvoMetric(label: "Índice del modelo", value: KbText.ratio(bone.index), caption: bone.rangeText)
@@ -27,7 +27,7 @@ struct BoneModelCard: View {
             ForEach(Array(bone.notes.enumerated()), id: \.offset) { (n: (offset: Int, element: String)) in
                 Text(KbText.sentence(n.element)).font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
             }
-            Text("Sirve para comparar opciones de trabajo y descanso. No cambia el estado del caballo ni predice lesiones.")
+            Text("Sirve para comparar opciones de trabajo y descanso. Si acumula daño de forma firme, el caballo pasa a VIGILAR. No predice lesiones.")
                 .font(.caption2).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityIdentifier("history.bonemodel")

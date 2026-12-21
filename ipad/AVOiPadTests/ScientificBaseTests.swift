@@ -143,7 +143,7 @@ final class ScientificBaseTests: XCTestCase {
         XCTAssertEqual(vc.title, "Los dos por encima")
         XCTAssertEqual(vc.caption, "48,0 km de canter (109 %) · 7,5 km de galope (125 %)")
         XCTAssertTrue(vc.proposalText.contains("A2 info"))
-        XCTAssertEqual(kb.rule("VC1_COMBINADA_30D")?.title, "Canter y galope altos a la vez (no validada)")
+        XCTAssertEqual(kb.rule("VC1_COMBINADA_30D")?.title, "Canter y galope altos a la vez")
         XCTAssertFalse(kb.rule("VC1_COMBINADA_30D")?.isLimit ?? true)
         // dentro, sin acciones: null
         let d: [String: Any] = try EngineJSON.root(#"""

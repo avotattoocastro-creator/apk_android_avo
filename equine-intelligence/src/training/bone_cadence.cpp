@@ -103,7 +103,8 @@ std::string training_bone_cadence_json(const BoneCadenceStatus& t, const Trainin
   const auto& P = c.zf;
   std::ostringstream o;
   o << "{\"regla\":\"ZF2\",\"activo\":" << (t.enabled ? "true" : "false") << ",\"disponible\":" << (t.available ? "true" : "false")
-    << ",\"estado\":" << q(t.state) << ",\"nivel\":\"INFO\",\"en_sombra\":true,\"cambia_estado\":false,\"validado\":false"
+    << ",\"estado\":" << q(t.state) << ",\"nivel\":\"INFO\",\"en_sombra\":" << (c.zf.apply_official ? "false" : "true")
+    << ",\"cambia_estado\":false,\"activado\":" << (c.zf.apply_official ? "true" : "false") << ",\"aplicado_indice_oficial\":" << (t.applied ? "true" : "false") << ",\"validado\":false"
     << ",\"sesiones\":" << t.sessions << ",\"factor_propio\":" << num(t.factor) << ",\"desviacion_pct\":" << num(t.deviation_pct, 2)
     << ",\"dispersion_pct\":" << num(t.sd_pct, 2) << ",\"fatiga_osea_7d_pct\":" << num(t.bone_7d_pct) << ",\"fatiga_osea_7d_zancada_propia_pct\":" << num(t.bone_7d_own_pct)
     << ",\"serie\":[";

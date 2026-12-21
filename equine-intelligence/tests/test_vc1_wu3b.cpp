@@ -40,6 +40,7 @@ SessionSummary warm(int i, double v_warm, double warm_m, double tau) {
 // VC1 en sombra: los cinco estados, acción vigente frente a propuesta y la marca INFO.
 EQ_TEST(vc1, verheyen_combined_shadow_states) {
   KbRuleConfig c;
+  c.vc_apply = false;   // sombra (como antes del 22/12/2026)
   // AMBOS_SUPERAN: 1600 m/d de canter = 48 km (48/44 = 1,0909) y 250 m/d de galope = 7,5 km (7,5/6 = 1,25)
   KbStatus s = kb_evaluate(month(1600, 250), 29, 0, c);
   CHECK(s.vc1.evaluated && s.vc1.state == "AMBOS_SUPERAN");
@@ -98,7 +99,7 @@ EQ_TEST(vc1, verheyen_combined_missing_and_json) {
   KbStatus sa = kb_evaluate(month(1600, 250), 29, 0, c);
   json::Value va; CHECK(json::parse(kb_status_json(sa), &va, &err));
   const json::Value& b = va["verheyen_combinada"];
-  CHECK(b["regla"].str() == "VC1" && b["modo"].str() == "SOMBRA" && !b["validado"].boolean(true));
+  CHECK(b["regla"].str() == "VC1" && b["modo"].str() == "ACTIVA" && !b["validado"].boolean(true));
   CHECK(b["estado"].str() == "AMBOS_SUPERAN");
   CHECK_NEAR(b["canter_km"].num(), 48, 1e-9);
   CHECK(b["accion_vigente"]["A1"].str() == "LIMITAR" && b["accion_propuesta"]["A2"].str() == "INFO");
@@ -199,4 +200,24 @@ EQ_TEST(wu3b, warmup_intensity_json_options_roundtrip) {
   json::Value back; CHECK(json::parse(training_summary_to_json(h[4]), &back, &err));
   SessionSummary s2; CHECK(training_summary_from_json(back, &s2, &err));
   CHECK_NEAR(s2.cardio.warmup_speed, 4.1, 1e-9);
+}
+
+// VC1–VC3 ACTIVADAS (22/12/2026, decisión del usuario): combinada LIMITAR; A1 aislada solo AVISO; A2 aislada INFO.
+EQ_TEST(vc1, verheyen_combined_active) {
+  KbRuleConfig c;   // por defecto vc_apply = true
+  KbStatus both = kb_evaluate(month(1600, 250), 29, 0, c);
+  const KbFlag* v = flag(both, "VC1_COMBINADA_30D");
+  CHECK(both.vc1.applied && v && v->level == "VIGILAR" && v->action == "LIMITAR");
+  const KbFlag* a1 = flag(both, "A1_CANTER_30D"); const KbFlag* a2 = flag(both, "A2_GALOPE_30D");
+  CHECK(a1 && a1->level == "VIGILAR" && a1->action == "AVISO");
+  CHECK(a2 && a2->level == "INFO" && a2->action == "AVISO");
+  // solo canter por encima: A1 avisa, nada limita
+  KbStatus sc = kb_evaluate(month(1600, 0), 29, 0, c);
+  const KbFlag* a1c = flag(sc, "A1_CANTER_30D");
+  CHECK(a1c && a1c->action == "AVISO" && !flag(sc, "VC1_COMBINADA_30D"));
+  // solo galope por encima: A2 INFO, nada limita
+  KbStatus sg = kb_evaluate(month(0, 250), 29, 0, c);
+  const KbFlag* a2g = flag(sg, "A2_GALOPE_30D");
+  CHECK(a2g && a2g->level == "INFO" && a2g->action == "AVISO" && !flag(sg, "VC1_COMBINADA_30D"));
+  for (const auto& f : sg.flags) CHECK(f.action != "LIMITAR" || f.rule == "A3_RAMPA");
 }

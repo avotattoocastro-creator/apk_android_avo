@@ -195,9 +195,18 @@ EQ_TEST(bone_b, history_trend_and_projection) {
   auto rest = season(84, 700); rest.push_back(sess(999, 125, {{7.5, 500}}));
   CHECK(analyse_training(rest, "", TrainingConfig()).ob.state == "REPARA");
   // en sombra: el estado del caballo es el mismo con y sin el modelo
+  // con el estado en sombra (apply_status = false), el estado del caballo es el mismo con y sin el modelo
+  TrainingConfig sh; sh.ob.apply_status = false;
+  TrainingResult rs = analyse_training(season(84, 2100), "", sh);
   TrainingConfig off; off.ob.enabled = false;
   TrainingResult ro = analyse_training(season(84, 2100), "", off);
-  CHECK(ro.level == hard.level && ro.reasons == hard.reasons && ro.ob.state == "DESACTIVADO" && !ro.ob.available);
+  CHECK(ro.level == rs.level && ro.reasons == rs.reasons && ro.ob.state == "DESACTIVADO" && !ro.ob.available);
+  // ACTIVADO (22/12/2026): ACUMULA con tendencia firme pone VIGILAR (AVISO) y añade el motivo
+  if (hard.ob.state == "ACUMULA" && hard.ob.trend_firm) {
+    CHECK(hard.ob.applied && hard.level != "NORMAL");
+    bool f = false; for (const auto& x : hard.kb.flags) if (x.rule == "OB2_ACUMULA" && x.level == "VIGILAR" && x.action == "AVISO") f = true;
+    CHECK(f);
+  } else CHECK(!hard.ob.applied);
 }
 
 EQ_TEST(bone_b, history_no_data_json_and_options) {
@@ -213,7 +222,7 @@ EQ_TEST(bone_b, history_no_data_json_and_options) {
   CHECK(b.ob.state == "INICIANDO" && std::isnan(b.ob.ratio) && b.ob.scenarios.size() == 4 && !b.ob.start_forgotten);
   CHECK(json::parse(training_to_json(b, TrainingConfig()), &v, &err));
   const json::Value& j = v["estado"]["modelo_oseo_b"];
-  CHECK(j["regla"].str() == "OB2" && j["nivel"].str() == "INFO" && j["en_sombra"].boolean(false) && !j["cambia_estado"].boolean(true) && !j["validado"].boolean(true));
+  CHECK(j["regla"].str() == "OB2" && j["nivel"].str() == "INFO" && !j["en_sombra"].boolean(true) && j["activado"].boolean(false) && !j["cambia_estado"].boolean(true) && !j["validado"].boolean(true));
   CHECK(j["parametros"]["etiqueta_constantes"].str() == "I-raza" && j["ventana"]["razon"].type == json::Value::NUL);
   CHECK(j["proyeccion"]["escenarios"].a.size() == 4 && j["texto"].str().find("28") != std::string::npos);
   // dos sesiones el mismo día: suman daño y manda la más rápida

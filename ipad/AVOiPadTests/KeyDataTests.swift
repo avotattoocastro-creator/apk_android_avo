@@ -198,9 +198,9 @@ final class KeyDataTests: XCTestCase {
     func testBoneCadenceLine() {   // ZF1 (motor 2.0.0-dev68)
         let z: [String: Any] = ["regla": "ZF1", "valido": true, "razon_ciclos": 1.065388, "zancadas_medidas": 100, "cobertura": 0.694444,
                                 "pct_modelo": 0.912, "pct_zancada_medida": 0.9534]
-        XCTAssertEqual(KeyData.boneCadenceLine(z), "Carga ósea con la zancada de la cincha: +6,5 % de ciclos frente al modelo (100 zancadas, 69 % del tiempo rápido) · índice 0,95 % frente a 0,91 % oficial · en sombra, sin calibrar")
+        XCTAssertEqual(KeyData.boneCadenceLine(z), "Carga ósea con la zancada de la cincha: +6,5 % de ciclos frente al modelo (100 zancadas, 69 % del tiempo rápido) · índice 0,95 % frente a 0,91 % oficial · sin calibrar")
         let low: [String: Any] = ["valido": true, "razon_ciclos": 0.97, "pct_modelo": NSNull(), "pct_zancada_medida": NSNull()]
-        XCTAssertEqual(KeyData.boneCadenceLine(low), "Carga ósea con la zancada de la cincha: −3,0 % de ciclos frente al modelo · en sombra, sin calibrar")
+        XCTAssertEqual(KeyData.boneCadenceLine(low), "Carga ósea con la zancada de la cincha: −3,0 % de ciclos frente al modelo · sin calibrar")
         XCTAssertNil(KeyData.boneCadenceLine(["valido": false, "estado": "POCAS_ZANCADAS", "razon_ciclos": 1.1]))
         XCTAssertNil(KeyData.boneCadenceLine(["valido": true, "razon_ciclos": NSNull()]))
         XCTAssertNil(KeyData.boneCadenceLine(nil))

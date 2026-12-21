@@ -757,6 +757,7 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       c->kb.enabled = k["activa"].boolean(true);
       c->kb.drift_rules = k["reglas_linea_base"].boolean(true);
       c->kb.vc1_shadow = k["vc1_combinada"].boolean(true);
+      c->kb.vc_apply = k["vc_aplicar"].boolean(true);                 // VC1–VC3 activadas (22/12/2026)
       const D kd[] = {{"canter_30d_aviso_km", &c->kb.canter_30d_watch_km, 1, 500}, {"canter_30d_limite_km", &c->kb.canter_30d_limit_km, 1, 500},
                       {"galope_30d_limite_km", &c->kb.gallop_30d_limit_km, 0.1, 100}, {"rampa_ratio", &c->kb.ramp_ratio, 1, 10},
                       {"rampa_min_m", &c->kb.ramp_min_m, 0, 100000}, {"galope_sesion_min_m", &c->kb.gallop_session_min_m, 0, 10000},
@@ -1310,6 +1311,7 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     if (k.type == json::Value::BOOL) P.enabled = k.b;
     else if (k.type == json::Value::OBJ) {
       P.enabled = k["activo"].boolean(true);
+      P.apply_official = k["indice_oficial"].boolean(true);             // ZF2 en el índice óseo oficial (22/12/2026)
       const D kd[] = {{"aviso_pct", &P.note_pct, 1, 30}, {"dispersion_max_pct", &P.max_spread_pct, 1, 50}};
       for (const auto& d : kd) {
         if (!k.has(d.k)) continue;
@@ -1334,6 +1336,7 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     if (k.type == json::Value::BOOL) P.enabled = k.b;
     else if (k.type == json::Value::OBJ) {
       P.enabled = k["activo"].boolean(true);
+      P.apply_status = k["estado"].boolean(true);                       // OB2 en el estado (22/12/2026)
       const D kd[] = {{"sigma0_mpa", &P.model.sigma0_mpa, 100, 180}, {"sigma_max_mpa", &P.model.sigma_max_mpa, 54, 110}, {"sigma_reposo_mpa", &P.model.sigma_rest_mpa, 5, 60},
                       {"margen_equilibrio", &P.balance_margin, 0, 0.9}, {"margen_arranque", &P.start_margin, 0.01, 1}, {"fraccion_osea_inicial", &P.start_f, 0.4, 0.98},
                       {"indice_inicial", &P.start_damage, 0, 2}, {"canter_m_dia", &P.canter_m, 0, 10000}, {"canter_m_s", &P.canter_speed, 4, 14}};
@@ -2139,6 +2142,23 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.pa = training_accel_trend(ok, r.reference_day, c);                   // PA2 (TRAINING 1.25.0)
   r.zf = training_bone_cadence(ok, r.reference_day, c);                  // ZF2 (TRAINING 1.27.0)
   r.ob = training_bone_b(ok, r.reference_day, c);                        // OB2–OB3 (TRAINING 1.28.0)
+  // Activado por el usuario (22/12/2026): ZF2 en el índice óseo oficial y OB2 en el estado del caballo.
+  if (c.zf.apply_official && std::isfinite(r.zf.factor) && r.zf.factor > 0 &&
+      (r.zf.state == "COMO_EL_MODELO" || r.zf.state == "MAS_CICLOS" || r.zf.state == "MENOS_CICLOS")) {
+    if (std::isfinite(r.kb.w7.bone_pct)) r.kb.w7.bone_pct *= r.zf.factor;
+    if (std::isfinite(r.kb.bone_weekly_median)) r.kb.bone_weekly_median *= r.zf.factor;
+    r.zf.applied = true;
+  }
+  if (c.ob.apply_status && r.ob.available && r.ob.trend_firm && r.ob.state == "ACUMULA") {
+    char ob_b[320];
+    snprintf(ob_b, sizeof(ob_b), "modelo del hueso: en los últimos %d días se forma más daño del que se repara (tendencia firme); "
+             "valorar más días suaves o descanso", c.ob.trend_days);
+    r.kb.flags.push_back({"OB2_ACUMULA", "VIGILAR", "AVISO", ob_b,
+                          "Pan 2025; Anwar 2026 (preprint) [E]; activado por el usuario el 22/12/2026, sin calibrar con caballos propios [I]"});
+    raise(&r.level, "VIGILAR");
+    r.reasons.push_back(ob_b);
+    r.ob.applied = true;
+  }
   r.coef = training_own_coefficients(ok, r.reference_day, c);            // TC5 y PC4 (TRAINING 1.20.0)
   r.ect = training_ectopy_trend(ok, r.reference_day, c);                 // EC1 (TRAINING 1.21.0)
   if (c.cg.enabled) {

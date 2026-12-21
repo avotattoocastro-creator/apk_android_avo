@@ -785,3 +785,16 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
   contadores, reglas, ida y vuelta por JSON, opciones y cadena análisis → resumen → historia.
 - **NO VERIFICADO** con caballos reales. Los umbrales son de partida y se ajustan con la cuadra.
 - La frecuencia de zancada del índice oficial es la del modelo. La medida por la cincha se calcula en sombra (ZF1–ZF2, §3 sexvicies).
+
+
+## Activación de VC1–VC3, ZF2 y OB2 (motor 2.0.0-dev70, 22/12/2026)
+Decisión del usuario («Activa todo») sobre las tres reglas que estaban en sombra. Todas siguen **sin calibrar con caballos
+propios** y se pueden volver a apagar con su opción.
+| Regla | Qué cambia | Opción para apagarla |
+|---|---|---|
+| VC1–VC3 (Verheyen combinada) | Canter > 44 km **y** galope > 6 km en 30 d → `VC1_COMBINADA_30D` VIGILAR + LIMITAR. A1 aislado → solo AVISO (antes LIMITAR por encima de 44 km). A2 aislado → INFO + AVISO (antes VIGILAR + LIMITAR). | `base_cientifica.vc_aplicar: false` |
+| ZF2 (zancada medida) | La fatiga ósea oficial de 7 d y la semana habitual se expresan con el factor propio de cadencia cuando ZF2 es fiable (`COMO_EL_MODELO`, `MAS_CICLOS`, `MENOS_CICLOS`). El cociente de `KB_FATIGA_OSEA_7D` no cambia (el factor escala todas las semanas por igual). | `cadencia_osea.indice_oficial: false` |
+| OB2 (modelo óseo B) | `ACUMULA` con tendencia firme → `OB2_ACUMULA` VIGILAR + AVISO y motivo en el estado. Nunca LIMITAR. | `modelo_oseo_b.estado: false` |
+
+**Consecuencia práctica de VC2/VC3:** con un solo contador por encima del límite, el planificador ya no recorta la semana
+(antes A1 o A2 en LIMITAR la dejaban en un solo rápido). Solo limita cuando los dos superan a la vez.
