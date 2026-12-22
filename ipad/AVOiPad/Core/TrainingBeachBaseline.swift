@@ -31,6 +31,9 @@ struct BeachBandStatus: Identifiable, Equatable {
     var strideAdjusted: Double?
     var strideEffect: Double?
     var freqEffect: Double?
+    /// PL4B (motor 2.0.0-dev71): pico vertical de la cincha a la velocidad común (g) y efecto frente a la referencia
+    var peakG: BeachStatValue
+    var peakEffect: Double?
     var id: String { band }
 
     init(_ o: [String: Any]?) {
@@ -50,6 +53,16 @@ struct BeachBandStatus: Identifiable, Equatable {
         strideAdjusted = KbText.finite(J.num(o, "zancada_ajustada_m"))
         strideEffect = KbText.finite(J.num(o, "efecto_zancada_m"))
         freqEffect = KbText.finite(J.num(o, "efecto_frecuencia_hz"))
+        peakG = BeachStatValue(J.obj(o, "pico_vertical_g"))
+        peakEffect = KbText.finite(J.num(o, "efecto_pico_vertical_g"))
+    }
+
+    /// «1,73 g (−0,25)» o «sin datos».
+    var peakText: String {
+        guard let m = peakG.median else { return KbText.noData }
+        var t = AvoFormat.f(m, 2) + " g"
+        if let e = peakEffect, e != 0 { t += " (" + (e > 0 ? "+" : "−") + AvoFormat.f(abs(e), 2) + ")" }
+        return t
     }
 
     /// «−0,35 m» frente a la franja de referencia; «sin datos» si la franja no es utilizable.
@@ -88,6 +101,14 @@ struct TrainingBeachBaseline: Equatable {
     var fastFirm7d: Int
     var marks: [BeachMarkStatus]
     var notes: [String]
+    /// PL4B (motor 2.0.0-dev71): pico vertical de la cincha a velocidad común. PROPIA_ZANCADAS | SIN_PENDIENTE | ""
+    var peakSlopeOrigin: String
+    var peakSlope: Double?
+    var peakCommonSpeed: Double?
+    /// COMPARADA | SIN_LINEA_BASE | VELOCIDAD_DISTINTA | SIN_PICOS | ""
+    var lastPeakStatus: String
+    var lastPeakG: Double?
+    var lastPeakChangePct: Double?
 
     init(_ o: [String: Any]?) {
         typealias J = EngineJSON
@@ -115,6 +136,31 @@ struct TrainingBeachBaseline: Equatable {
                             text: J.str($0, "texto"), evidence: J.str($0, "evidencia"))
         }
         notes = J.arr(o, "notas").compactMap { $0 as? String }
+        let q = J.obj(o, "pl4b")
+        peakSlopeOrigin = J.str(q, "origen_pendiente")
+        peakSlope = KbText.finite(J.num(q, "pendiente_g_por_m_s"))
+        peakCommonSpeed = KbText.finite(J.num(q, "velocidad_comun_m_s"))
+        let lp = J.obj(u, "pico_vertical")
+        lastPeakStatus = J.str(lp, "estado")
+        lastPeakG = KbText.finite(J.num(lp, "g"))
+        lastPeakChangePct = KbText.finite(J.num(lp, "cambio_pct"))
+    }
+
+    /// Pico de la última sesión frente a su franja: «2,13 g · +25 % de su franja».
+    var lastPeakText: String {
+        guard let g = lastPeakG else { return KbText.noData }
+        return AvoFormat.f(g, 2) + " g"
+    }
+
+    var lastPeakCaption: String {
+        switch lastPeakStatus {
+        case "COMPARADA":
+            guard let c = lastPeakChangePct else { return "Frente a su franja" }
+            return (c > 0 ? "+" : c < 0 ? "−" : "") + AvoFormat.f(abs(c), 0) + " % frente a su franja"
+        case "SIN_LINEA_BASE": return "Pocas sesiones en su franja"
+        case "VELOCIDAD_DISTINTA": return "Velocidad distinta de sus comparables"
+        default: return "Sin zancadas de galope suficientes"
+        }
     }
 
     static func bandTitle(_ code: String) -> String {
@@ -136,9 +182,11 @@ struct TrainingBeachBaseline: Equatable {
         }
     }
 
-    /// Pendiente de la zancada con su origen: «0,35 m por m/s (propia)» o «0,359 m por m/s (Pfau 2024)».
+    /// Pendiente de la zancada con su origen: «0,38 m por m/s (propia, por zancada)», «0,35 m por m/s (propia)» o
+    /// «0,359 m por m/s (Pfau 2024)».
     var slopeText: String {
         guard let s = slopeStride else { return KbText.noData }
-        return AvoFormat.f(s, 3) + " m por m/s" + (slopeOrigin == "PROPIA" ? " (propia)" : " (Pfau 2024)")
+        let origin = slopeOrigin == "PROPIA_ZANCADAS" ? " (propia, por zancada)" : slopeOrigin == "PROPIA" ? " (propia)" : " (Pfau 2024)"
+        return AvoFormat.f(s, 3) + " m por m/s" + origin
     }
 }

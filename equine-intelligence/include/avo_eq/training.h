@@ -17,7 +17,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.28.0";  // 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.29.0";  // 1.29.0: PL3B, pendiente zancada~velocidad con las zancadas de la cincha (intra-sesión), y PL4B, pico vertical de la cincha a velocidad común por franja de playa, sin calibrar (KB 1.58.0); 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -67,6 +67,21 @@ struct TrainingConfig {
     int band_change_days = 7;          // PL6: rápido en otra franja que el anterior de ≤ 7 días [I]
     double rain_recent_mm = 5;         // PL2: lluvia ≥ 5 mm en 48 h = suelo distinto del de sus comparables [I]
     int marks_days = 14;               // marcas PL2/PL6 de las sesiones de los últimos 14 días [I]
+    // PL3B (TRAINING 1.29.0, KB 1.58.0): pendiente zancada~velocidad con las ZANCADAS de la cincha (pares v, l de cada
+    // zancada de galope ≥ v_trabajo), intra-sesión (efecto fijo de la sesión). Manda sobre la de los pares de referencia.
+    bool stride_slope = true;          // opción «pl3_zancadas»
+    int min_strides_own_slope = 60;    // zancadas en total (≥ 2 sesiones) para usarla [I]
+    double min_stride_speed_sd = 0.5;  // DE de la velocidad intra-sesión mínima (m/s) [I]
+    // PL4B (TRAINING 1.29.0, KB 1.58.0): pico vertical de la cincha (g) a una velocidad común, por franja. No hay pendiente
+    // publicada del pico del tronco frente a la velocidad en galope [NV]: solo la propia (intra-sesión) o ninguna.
+    bool impact_g = true;              // opción «pl4_pico_g»
+    int min_strides_session_peak = 20; // zancadas con pico fiable para el pico de la sesión [I]
+    double peak_outlier_k = 6.0;       // fuera picos > mediana + k·1,4826·MAD de la sesión (igual que IMPACTO_ATIPICO) [I]
+    int min_strides_peak_slope = 60;   // zancadas en total (≥ 2 sesiones) para la pendiente propia del pico [I]
+    double peak_slope_abs_max = 1.0;   // |pendiente propia| plausible (g por m/s); fuera de rango no se usa [I]
+    double peak_max_dv_no_slope = 1.0; // sin pendiente: |v de la sesión − v común| máxima para comparar (m/s) [I]
+    double impact_g_change_pct = 15;   // marca INFO si la última se aparta ≥ 15 % de la mediana de su franja… [I]
+    double impact_g_z = 2.0;           // …y ≥ 2 MAD robustas (si la MAD > 0) [I]
   } beach;
   // Cinética de la FC en la historia (TRAINING 1.6.0, KB 1.33.0): τ de recuperación (CF2), THR100 (RC1) y FC del tramo
   // fijo del calentamiento (FW1) frente a la línea base propia en sesiones comparables (WU3). SIN CALIBRAR: marcas INFO,
@@ -544,6 +559,14 @@ struct StrideSegSummary {
 };
 const char* stride_trend_gait_name(int k);
 
+// PL3B / PL4B (TRAINING 1.29.0): estadísticos suficientes de las zancadas de galope de la sesión (v ≥ v_trabajo), centrados
+// en la sesión: n, medias y sumas de productos cruzados. Permiten la regresión intra-sesión agrupada sin guardar la lista.
+struct StridePairStats { int n = 0; double v_mean = NAN, l_mean = NAN, f_mean = NAN, sxx = 0, sxl = 0, sxf = 0; };
+struct StridePeakStats { int n = 0, excluded = 0; double v_mean = NAN, p_mean = NAN, sxx = 0, sxp = 0; };
+struct StrideSample { double v = NAN, l = NAN, f = NAN, peak_g = NAN; bool clipped = false; };
+// Calcula los estadísticos de PL3B (v, l, f válidos) y PL4B (picos no recortados y sin atípicos > mediana + k·1,4826·MAD).
+void training_stride_stats(const std::vector<StrideSample>& z, double v_min, double outlier_k, StridePairStats* pl3, StridePeakStats* pl4);
+
 struct SessionSummary {
   std::string id, horse, rider, date_utc;       // date_utc ISO-8601 (AAAA-MM-DD[THH:MM:SSZ])
   long day = 0;                                 // días desde 1970-01-01 (calculado)
@@ -594,6 +617,8 @@ struct SessionSummary {
   StrideSegSummary zt[ZT_GAITS];      // ZT2 (TRAINING 1.24.0): longitud de zancada por tramos de ZT1
   // PA2 (TRAINING 1.25.0): perfil aceleración–velocidad válido de la sesión (PA1); NaN = sin perfil válido
   double pa_a0 = NAN, pa_s0 = NAN, pa_power = NAN, pa_vmax = NAN;
+  StridePairStats zpairs;             // PL3B (TRAINING 1.29.0): pares (v, l, f) de las zancadas de galope
+  StridePeakStats zpeak;              // PL4B (TRAINING 1.29.0): pico vertical de la cincha frente a la velocidad
   std::vector<std::string> warnings;
 };
 
@@ -652,6 +677,9 @@ struct BeachBandBaseline {
   long last_day = -1;
   bool usable = false;                 // PL5: sesiones ≥ min_sessions_band
   BeachStat stride, freq, v600, v200, impacts_km, soil;   // zancada y frecuencia a la 1.ª v de referencia, últimos 600 m, V200, impactos/km, humedad
+  BeachStat peak_g;                    // PL4B: pico vertical de la cincha a la velocidad común (g), una por sesión
+  double peak_g_effect = NAN;          // PL4B: mediana de la franja − mediana de la franja de referencia (g)
+  int stride_n = 0;                    // PL3B: zancadas de la franja usadas en la pendiente
   int pairs = 0;
   double v_mean = NAN, sl_mean = NAN, sf_mean = NAN;   // medias de los pares (v, zancada, frecuencia)
   double sl_adj = NAN, sf_adj = NAN;   // PL3: zancada y frecuencia ajustadas a la velocidad común
@@ -671,6 +699,16 @@ struct BeachBaseline {
   std::string last_id, last_band, last_soil_class;
   long last_day = -1;
   double last_impacts_km = NAN, last_impacts_rel = NAN;   // PL4: impactos/km y relativo a la mediana de su franja
+  // PL3B: pendiente con las zancadas (intra-sesión)
+  int stride_n = 0, stride_sessions = 0;
+  double stride_speed_sd = NAN, stride_slope_sl = NAN, stride_slope_sf = NAN;
+  // PL4B: pico vertical de la cincha a velocidad común
+  std::string peak_slope_origin;       // PROPIA_ZANCADAS | SIN_PENDIENTE
+  std::string peak_ref_band;
+  int peak_n = 0, peak_sessions = 0;
+  double peak_slope = NAN, peak_speed_sd = NAN, peak_v_common = NAN;
+  double last_peak_g = NAN, last_peak_v = NAN, last_peak_change_pct = NAN, last_peak_z = NAN;
+  std::string last_peak_status;        // COMPARADA | SIN_LINEA_BASE | VELOCIDAD_DISTINTA | SIN_PICOS
   int fast_firm_7d = 0;                // PL6: rápidos en orilla firme en los 7 días hasta la referencia
   std::vector<BeachMark> marks;
   std::vector<std::string> notes;

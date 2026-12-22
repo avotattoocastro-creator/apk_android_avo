@@ -23,6 +23,10 @@ struct BeachBaselineCard: View {
                               caption: beach.lastImpactsRelative.map { "× " + AvoFormat.f($0, 2) + " de su franja" } ?? "Sin línea base de su franja")
                     AvoMetric(label: "Humedad del suelo", value: TrainingBeachBaseline.soilTitle(beach.lastSoilClass),
                               caption: "Sonda TDR en la ficha de campo")
+                    if !beach.lastPeakStatus.isEmpty {
+                        AvoMetric(label: "Golpe en la cincha (última)", value: beach.lastPeakText,
+                                  caption: beach.lastPeakCaption + " · " + KbText.ms(beach.peakCommonSpeed, 1))
+                    }
                 }
                 Divider().overlay(Avo.line)
                 bandsTable
@@ -39,7 +43,7 @@ struct BeachBaselineCard: View {
                 ForEach(Array(beach.notes.enumerated()), id: \.offset) { (n: (offset: Int, element: String)) in
                     Text(KbText.sentence(n.element)).font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Cada franja se compara solo consigo misma. Umbrales sin calibrar; no cambia el estado del caballo.")
+                Text("Cada franja se compara solo consigo misma. «Golpe» es el pico vertical de la cincha a la misma velocidad: describe el suelo, no la carga de las patas. Umbrales sin calibrar; no cambia el estado del caballo.")
                     .font(.caption2).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -61,6 +65,9 @@ struct BeachBaselineCard: View {
                     Text("Zancada " + (b.stride.median.map { AvoFormat.f($0, 2) + " m" } ?? KbText.noData)).frame(width: 130, alignment: .leading)
                     Text("Efecto " + b.strideEffectText).frame(width: 120, alignment: .leading)
                     Text("V200 " + KbText.ms(b.v200.median, 2)).frame(width: 120, alignment: .leading)
+                    if b.peakG.n > 0 {
+                        Text("Golpe " + b.peakText).frame(width: 140, alignment: .leading)
+                    }
                 }
                 .font(.footnote.monospacedDigit()).foregroundStyle(b.usable ? Avo.text : Avo.textDim).lineLimit(1)
             }

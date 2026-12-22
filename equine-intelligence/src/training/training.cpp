@@ -303,6 +303,16 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     R.lead_sign = rc["mano"]["signo"].num(0); R.lead_agreement = nnum(rc["mano"]["acuerdo_curvas"]);
     read_ml1(rc["mano"]["ml1"], &R);   // ML1 (TRAINING 1.18.0)
     R.vert_disp_m = nnum(rc["zancadas"]["desplazamiento_vertical_mediano_m"]);
+    {   // PL3B / PL4B (TRAINING 1.29.0): zancadas de galope de la cincha a v ≥ v_trabajo
+      std::vector<StrideSample> zs;
+      for (const auto& z : rc["zancadas"]["lista"].a) {
+        StrideSample x; x.v = nnum(z["v"]); x.l = nnum(z["l_m"]); x.f = nnum(z["f_hz"]); x.peak_g = nnum(z["pico_v_g"]);
+        x.clipped = z["pico_recortado"].boolean(false);
+        zs.push_back(x);
+      }
+      double vw = nnum(rc["perfil"]["v_trabajo"]);
+      if (!zs.empty() && std::isfinite(vw)) training_stride_stats(zs, vw, c.beach.peak_outlier_k, &s.zpairs, &s.zpeak);
+    }
     const json::Value& tr = rc["trabajos"];
     R.vmax = nnum(tr["v_max"]); R.best_200_s = nnum(tr["mejor_200m_s"]);
     R.dist_fast_m = tr["distancia_rapida_m"].num(0); R.dist_work_m = tr["distancia_galope_trabajo_m"].num(0);
@@ -534,6 +544,14 @@ std::string training_summary_to_json(const SessionSummary& s) {
   }
   if (std::isfinite(s.pa_power) || std::isfinite(s.pa_a0))   // PA2: [A0 m/s², S0 m/s, p W/kg, v máxima observada m/s]
     o << ",\"perfil_aceleracion\":[" << num(s.pa_a0) << "," << num(s.pa_s0) << "," << num(s.pa_power) << "," << num(s.pa_vmax) << "]";
+  if (s.zpairs.n > 0) {   // PL3B: [n, v media, l media, f media, Sxx, Sxl, Sxf] de las zancadas de galope (centradas en la sesión)
+    const StridePairStats& Z = s.zpairs;
+    o << ",\"zancadas_pares\":[" << Z.n << "," << num(Z.v_mean) << "," << num(Z.l_mean) << "," << num(Z.f_mean) << "," << num(Z.sxx) << "," << num(Z.sxl) << "," << num(Z.sxf) << "]";
+  }
+  if (s.zpeak.n > 0) {    // PL4B: [n, v media, pico medio g, Sxx, Sxp, excluidas]
+    const StridePeakStats& Z = s.zpeak;
+    o << ",\"zancadas_pico\":[" << Z.n << "," << num(Z.v_mean) << "," << num(Z.p_mean) << "," << num(Z.sxx) << "," << num(Z.sxp) << "," << Z.excluded << "]";
+  }
   o << ",\"avisos\":[";
   for (size_t i = 0; i < s.warnings.size(); i++) o << (i ? "," : "") << q(s.warnings[i]);
   o << "]}";
@@ -655,6 +673,16 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
   }
   { const json::Value& z = v["perfil_aceleracion"];   // PA2
     if (z.a.size() >= 4) { s.pa_a0 = nnum(z[0]); s.pa_s0 = nnum(z[1]); s.pa_power = nnum(z[2]); s.pa_vmax = nnum(z[3]); } }
+  { const json::Value& z = v["zancadas_pares"];   // PL3B
+    if (z.a.size() >= 7 && z[0].num(0) > 0) {
+      StridePairStats& Z = s.zpairs;
+      Z.n = (int)z[0].num(0); Z.v_mean = nnum(z[1]); Z.l_mean = nnum(z[2]); Z.f_mean = nnum(z[3]); Z.sxx = z[4].num(0); Z.sxl = z[5].num(0); Z.sxf = z[6].num(0);
+    } }
+  { const json::Value& z = v["zancadas_pico"];    // PL4B
+    if (z.a.size() >= 6 && z[0].num(0) > 0) {
+      StridePeakStats& Z = s.zpeak;
+      Z.n = (int)z[0].num(0); Z.v_mean = nnum(z[1]); Z.p_mean = nnum(z[2]); Z.sxx = z[3].num(0); Z.sxp = z[4].num(0); Z.excluded = (int)z[5].num(0);
+    } }
   for (const auto& w : v["avisos"].a) s.warnings.push_back(w.str());
   *out = s;
   return true;
@@ -828,10 +856,17 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     if (k.type == json::Value::BOOL) P.enabled = k.b;
     else if (k.type == json::Value::OBJ) {
       P.enabled = k["activa"].boolean(true);
+      for (const char* key : {"pl3_zancadas", "pl4_pico_g"})
+        if (k.has(key) && k[key].type != json::Value::BOOL) { if (err) *err = std::string("playa.") + key + " debe ser true/false"; return false; }
+      P.stride_slope = k["pl3_zancadas"].boolean(P.stride_slope);
+      P.impact_g = k["pl4_pico_g"].boolean(P.impact_g);
       const D kd[] = {{"pendiente_zancada_previa_m_por_m_s", &P.slope_sl_prior, 0, 1}, {"pendiente_frecuencia_previa_hz_por_m_s", &P.slope_sf_prior, -0.1, 0.2},
                       {"dispersion_v_min_m_s", &P.min_speed_sd, 0, 5}, {"humedad_seca_max_pct", &P.soil_dry_max_pct, 0, 60},
                       {"humedad_humeda_min_pct", &P.soil_wet_min_pct, 0, 60}, {"humedad_compacta_max_pct", &P.compact_soil_max_pct, 0, 60},
-                      {"franja_dominante_min_pct", &P.band_pct_min, 0, 100}, {"lluvia_reciente_mm", &P.rain_recent_mm, 0, 500}};
+                      {"franja_dominante_min_pct", &P.band_pct_min, 0, 100}, {"lluvia_reciente_mm", &P.rain_recent_mm, 0, 500},
+                      {"dispersion_v_zancadas_min_m_s", &P.min_stride_speed_sd, 0, 5}, {"pico_atipico_k", &P.peak_outlier_k, 2, 20},
+                      {"pico_pendiente_max_g_por_m_s", &P.peak_slope_abs_max, 0, 5}, {"pico_dv_max_sin_pendiente_m_s", &P.peak_max_dv_no_slope, 0, 5},
+                      {"pico_cambio_pct", &P.impact_g_change_pct, 1, 100}, {"pico_z", &P.impact_g_z, 0, 10}};
       for (const auto& d : kd) {
         if (!k.has(d.k)) continue;
         const json::Value& x = k[d.k];
@@ -840,7 +875,8 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       const I ki[] = {{"dias_ventana", &P.window_days, 14, 730}, {"min_sesiones_franja", &P.min_sessions_band, 2, 30},
                       {"min_pares_pendiente_propia", &P.min_pairs_own_slope, 3, 200}, {"dias_cambio_franja", &P.band_change_days, 1, 60},
-                      {"dias_marcas", &P.marks_days, 1, 120}};
+                      {"dias_marcas", &P.marks_days, 1, 120}, {"min_zancadas_pendiente_propia", &P.min_strides_own_slope, 10, 100000},
+                      {"min_zancadas_pico_sesion", &P.min_strides_session_peak, 5, 10000}, {"min_zancadas_pendiente_pico", &P.min_strides_peak_slope, 10, 100000}};
       for (const auto& d : ki) {
         if (!k.has(d.k)) continue;
         const json::Value& x = k[d.k];

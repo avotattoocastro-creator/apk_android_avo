@@ -113,6 +113,12 @@ es una superficie distinta**.
   `humedad_suelo_pct` (3–5 lecturas con sonda TDR en la franja del trabajo, mismo operador), `lluvia_48h_mm` (AEMET
   Treto o pluviómetro de la cuadra) y `nota_suelo` del jinete. Con esos datos se ajustan los cortes de humedad (13/19 %),
   el de orilla compacta, el 70 % de franja dominante y el efecto de cada franja frente a la orilla firme.
+- **Motor 2.0.0-dev71 (PL3B y PL4B):** la cincha bien apretada y en el **mismo sitio** en todas las sesiones (marcar la
+  posición; el pico vertical cambia con la colocación). Por franja, al menos un tramo con **dos o tres velocidades
+  distintas** (p. ej. canter, galope medio y rápido) para la pendiente propia (≥ 60 zancadas en ≥ 2 sesiones, DE de v
+  ≥ 0,5 m/s dentro de la sesión) y ≥ 20 zancadas de galope sin saturación (SAT1) por sesión. Para el TE del pico: 3
+  sesiones seguidas en la misma franja, velocidad y marea. Grabar en vídeo (≥ 120 fps) una de cada franja para ver si
+  el cambio del pico viene del suelo. Con eso se ajustan el 15 %/2 MAD de la marca y el 1 m/s sin pendiente.
 
 ## 5. Cómo se usan los datos para calibrar A7, A8 y A9
 

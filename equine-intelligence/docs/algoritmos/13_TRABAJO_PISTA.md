@@ -205,7 +205,8 @@ La historia incluye:
 ## Playa por franjas (motor 2.0.0-dev39)
 La historia usa la franja de cada sesión (anotada o automática) para una línea base propia por franja: zancada y
 frecuencia ajustadas a una velocidad común, impactos atípicos por km relativos a la franja y marcas de suelo
-(`estado.playa`, PL2–PL6). Detalle: ficha 14, §3 septies.
+(`estado.playa`, PL2–PL6; PL3B y PL4B con las zancadas y el pico vertical de cada zancada de `zancadas.lista`, motor
+2.0.0-dev71). Detalle: ficha 14, §3 septies y septies B.
 
 ## Velocidad final relativa VF1–VF3 (motor 2.0.0-dev45, TRAINING 1.9.0, KB-1 1.36.0)
 En la **historia** (ficha 12), no en el análisis de una sesión. Del análisis se toma el **trabajo rápido de referencia**:

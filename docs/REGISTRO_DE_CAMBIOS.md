@@ -24,6 +24,28 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-22 — Motor 2.0.0-dev71 (KB-1 1.58.0, training 1.29.0) · iPad — PL3B y PL4B, playa por franjas con las zancadas y el pico vertical de la cincha
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-22` (desde `develop` `6659950`, sin PR de motor abiertos) · **Commits:** `d035b9c` (PR #176) · **CI:** `build-equine-engine.yml` run 156 ✅ (`d035b9c`) · iPad `build-avo-ipad.yml` run 344 (`d035b9c`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
+**Qué cambia:**
+- **Resumen de sesión:** `zancadas_pares` y `zancadas_pico` con los estadísticos suficientes de las zancadas de galope de
+  la cincha a v ≥ v_trabajo (n, medias, Sxx, Sxl, Sxf, Sxp); sin picos recortados (SAT1) ni atípicos (mediana + 6 MAD).
+- **PL3B:** la pendiente zancada~velocidad de PL3 se calcula intra-sesión con cada zancada (ΣSxl/ΣSxx) cuando hay ≥ 60
+  zancadas en ≥ 2 sesiones y DE de v ≥ 0,5 m/s (`origen_pendiente: PROPIA_ZANCADAS`); si no, como antes.
+- **PL4B:** pico vertical de la cincha a una velocidad común por franja (mediana y MAD), efecto frente a ORILLA_FIRME y
+  última sesión frente a su franja; marca INFO `PL4B_PICO_VERTICAL_FRANJA` (≥ 15 % y ≥ 2 MAD). Pendiente del pico solo
+  propia: no hay una publicada para el tronco al galope [NV]; sin ella solo se comparan sesiones a ≤ 1 m/s.
+- Opciones nuevas en `playa` (ficha 14, §3 septies B); `docs/FORMATO_RESULTADOS.md`, fichas 12–14, protocolo de campo §4.
+- iPad: «Golpe en la cincha (última)» y «Golpe» por franja en la tarjeta «Playa por franjas»; prueba `testPl3bPl4bBlock`.
+- Pruebas del motor: `tests/test_beach_pl4b.cpp` (4 casos, valores a mano, sin datos y opciones).
+- KB: `PLAYA_LINEA_BASE_PL1_PL6` sigue PARCIAL; fuente nueva `HORAN_2022_ANIMALS`; parámetros `pl3b_zancadas` y
+  `pl4b_pico_vertical`; estudio `knowledge/estudios/2026-12-22_motor_playa_zancadas_pico_pl3b_pl4b.md`.
+**Por qué:** prioridad (a) de la noche (playa por franjas); cierra dos pendientes de PL3/PL4 con datos que ya graba el PROTOTIPO.
+**No se ha tocado:** firmware, contratos binarios, workflows, firmas, `Info.plist`, número de build.
+**Validación:** pruebas del motor en local (ASan/UBSan) y CI; NO VERIFICADO con caballos reales. Nunca cambia el estado.
+**Pendiente:** calibrar en Laredo (TE del pico por franja, pendiente propia, vídeo); Android y Windows no muestran `estado.playa`.
+
+---
+
 ## 2026-12-22 — Motor 2.0.0-dev70 e iPad — Activadas VC1–VC3 (Verheyen combinada), ZF2 (índice óseo con la zancada medida) y OB2 (modelo óseo B en el estado)
 **Autor:** Claude (decisión del usuario: «Activa todo») · **Rama:** `claude/activar-vc1-zf-ob`
 **Qué cambia:**

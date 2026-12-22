@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.57.0",
-  "fecha": "2026-12-21",
+  "version": "1.58.0",
+  "fecha": "2026-12-22",
   "razas": [
     "PSI",
     "ARABE"
@@ -297,6 +297,11 @@
       "fecha": "2026-12-21",
       "titulo": "Motor nocturno 21/12: modelo óseo B con adaptación y reparación (OB1–OB3, en sombra)",
       "archivo": "estudios/2026-12-21_motor_modelo_oseo_b_ob1_ob3.md"
+    },
+    {
+      "fecha": "2026-12-22",
+      "titulo": "Motor nocturno 22/12: playa por franjas con las zancadas de la cincha (PL3B) y el pico vertical en g por franja (PL4B)",
+      "archivo": "estudios/2026-12-22_motor_playa_zancadas_pico_pl3b_pl4b.md"
     }
   ],
   "fuentes": [
@@ -4737,6 +4742,18 @@
       "raza_fuente": "método estadístico",
       "verificado_fecha": "2026-12-20",
       "nota": "origen de EWMA_hoy = carga·λ + (1 − λ)·EWMA_ayer con λ = 2/(N + 1) según la fuente secundaria en texto completo; Williams 2017 propone usarla en el cociente agudo:crónico (auditoría dominical 20/12)"
+    },
+    {
+      "id": "HORAN_2022_ANIMALS",
+      "cita": "Horan K et al. 2022, Animals 12(17):2161 (aceleraciones del casco en el impacto y el despegue de PSI al galope en ocho combinaciones de herraje y superficie)",
+      "doi": "10.3390/ani12172161",
+      "url": "https://doi.org/10.3390/ani12172161",
+      "acceso": "TEXTO_COMPLETO_PARCIAL",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "PSI retirados (n 13)",
+      "verificado_fecha": "2026-12-22",
+      "nota": "acelerómetros de ±500 g en los cascos; el impacto en hierba es 1,4–1,9 veces el de la pista artificial en los anteriores; no da la pendiente frente a la velocidad ni la aceleración del tronco; contexto de PL4B"
     }
   ],
   "parametros": [
@@ -6785,6 +6802,42 @@
       "estado": "IMPLEMENTADO",
       "opcion": "modelo_oseo_b.canter_m_dia · canter_m_s",
       "nota": "escenario SOLO_CANTER"
+    },
+    {
+      "id": "pl3b_zancadas",
+      "valor": {
+        "min_zancadas": 60,
+        "dispersion_v_intra_m_s": 0.5
+      },
+      "evidencia": "I (mínimos); la pendiente se estima con los datos propios",
+      "fuentes": [
+        "PFAU_2024"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "playa.pl3_zancadas · min_zancadas_pendiente_propia · dispersion_v_zancadas_min_m_s",
+      "nota": "manda sobre la pendiente de los pares de referencia; la de Pfau 2024 [E] queda como previa"
+    },
+    {
+      "id": "pl4b_pico_vertical",
+      "valor": {
+        "min_zancadas_sesion": 20,
+        "atipico_k": 6,
+        "min_zancadas_pendiente": 60,
+        "pendiente_max_g_por_m_s": 1.0,
+        "dv_max_sin_pendiente_m_s": 1.0,
+        "cambio_pct": 15,
+        "z": 2.0
+      },
+      "evidencia": "I; pendiente publicada del pico del tronco frente a la velocidad NV",
+      "fuentes": [
+        "CHATEAU_2011",
+        "WITTE_2006",
+        "PFAU_2006_COM_GALOPE",
+        "HORAN_2022_ANIMALS"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "playa.pl4_pico_g · min_zancadas_pico_sesion · pico_atipico_k · min_zancadas_pendiente_pico · pico_pendiente_max_g_por_m_s · pico_dv_max_sin_pendiente_m_s · pico_cambio_pct · pico_z",
+      "nota": "INFO no validado; nunca cambia el estado"
     }
   ],
   "reglas": [
@@ -7007,11 +7060,14 @@
         "PFAU_2024",
         "CHATEAU_2011",
         "CREVIER_DENOIX_2011",
-        "WHITE_PAPER_SUPERFICIES_2012"
+        "WHITE_PAPER_SUPERFICIES_2012",
+        "WITTE_2006",
+        "PFAU_2006_COM_GALOPE",
+        "HORAN_2022_ANIMALS"
       ],
       "estado": "PARCIAL",
-      "falta": "calibrar con datos de campo del PROTOTIPO en Laredo (≥ 4 sesiones por franja y caballo, humedad TDR); PL2 penetrómetro; PL3 con la velocidad del par de cada zancada (hoy las 2 velocidades de referencia); PL4 con picos de impacto de la cincha en g (hoy recuento de impactos atípicos); registro propio de incidencias por franja (PL6); TE propio por franja",
-      "implementacion": "motor 2.0.0-dev27: campo pista.franja y hora/tipo de marea en el resumen; PL1 aplicado a A7/A8 (comparables de la misma superficie y franja cuando la franja está anotada); motor 2.0.0-dev39 (KB 1.32.0, training 1.5.0): bloque estado.playa con PL2 (ficha pista.humedad_suelo_pct, lluvia_48h_mm y nota_suelo; clase SECA ≤ 13 % / MEDIA / HUMEDA > 19 %), PL3 (pendiente común dentro de franja, efecto fijo de la franja frente a ORILLA_FIRME a una velocidad común; sin ≥ 8 pares con DE de v ≥ 0,5 m/s, pendiente de Pfau 2024 +0,359 m y +0,018 Hz por m/s), PL4 (impactos atípicos de la cincha por km relativos a la mediana de su franja), PL5 (línea base por franja utilizable con ≥ 4 sesiones; A9 compara la V200 solo con la misma franja) y PL6 (marcas INFO: rápido en orilla muy compactada, cambio de franja en el galope y entre rápidos de ≤ 7 días, lluvia ≥ 5 mm); todo INFO, sin calibrar, nunca sube el estado",
+      "falta": "calibrar con datos de campo del PROTOTIPO en Laredo (≥ 4 sesiones por franja y caballo, humedad TDR); PL2 penetrómetro; PL4B: TE propio del pico de la cincha por franja y comprobar con vídeo que el pico sube o baja con el suelo y no con la colocación de la cincha (no hay pendiente publicada del pico del tronco frente a la velocidad [NV]); registro propio de incidencias por franja (PL6); TE propio por franja",
+      "implementacion": "motor 2.0.0-dev27: campo pista.franja y hora/tipo de marea en el resumen; PL1 aplicado a A7/A8 (comparables de la misma superficie y franja cuando la franja está anotada); motor 2.0.0-dev39 (KB 1.32.0, training 1.5.0): bloque estado.playa con PL2 (ficha pista.humedad_suelo_pct, lluvia_48h_mm y nota_suelo; clase SECA ≤ 13 % / MEDIA / HUMEDA > 19 %), PL3 (pendiente común dentro de franja, efecto fijo de la franja frente a ORILLA_FIRME a una velocidad común; sin ≥ 8 pares con DE de v ≥ 0,5 m/s, pendiente de Pfau 2024 +0,359 m y +0,018 Hz por m/s), PL4 (impactos atípicos de la cincha por km relativos a la mediana de su franja), PL5 (línea base por franja utilizable con ≥ 4 sesiones; A9 compara la V200 solo con la misma franja) y PL6 (marcas INFO: rápido en orilla muy compactada, cambio de franja en el galope y entre rápidos de ≤ 7 días, lluvia ≥ 5 mm); todo INFO, sin calibrar, nunca sube el estado · motor 2.0.0-dev71 (KB 1.58.0, training 1.29.0): PL3B, pendiente zancada~velocidad con cada zancada de galope de la cincha (v ≥ v_trabajo), intra-sesión (b = ΣSxl/ΣSxx, efecto fijo de la sesión), usada en PL3 con ≥ 60 zancadas en ≥ 2 sesiones y DE de v intra-sesión ≥ 0,5 m/s (origen PROPIA_ZANCADAS); PL4B, pico vertical de la cincha (g, sin picos recortados SAT1 ni atípicos > mediana + 6·1,4826·MAD) llevado a una velocidad común con la pendiente propia (≥ 60 zancadas; sin ella, solo sesiones a ≤ 1 m/s de la velocidad común), mediana y MAD por franja, efecto de la franja frente a ORILLA_FIRME y última sesión frente a su franja (marca INFO PL4B_PICO_VERTICAL_FRANJA con ≥ 15 % y ≥ 2 MAD); todo INFO, no validado, nunca cambia el estado",
       "umbral_valores": {
         "min_sesiones_franja": "4 [I]",
         "pendiente_zancada_m_por_m_s": "0,359 [E] Pfau 2024",
@@ -7020,7 +7076,14 @@
         "humedad_compacta_max_pct": "13 [I]",
         "franja_dominante_min_pct": "70 [I]",
         "dias_cambio_franja": "7 [I]",
-        "lluvia_reciente_mm": "5 [I]"
+        "lluvia_reciente_mm": "5 [I]",
+        "pl3b_min_zancadas": "60 en ≥ 2 sesiones [I]",
+        "pl3b_dispersion_v_intra_m_s": "0,5 [I]",
+        "pl4b_pendiente_pico": "solo propia (≥ 60 zancadas, |b| ≤ 1 g por m/s) [NV publicada]",
+        "pl4b_min_zancadas_sesion": "20 [I]",
+        "pl4b_atipico_k": "6 (igual que IMPACTO_ATIPICO) [I]",
+        "pl4b_dv_sin_pendiente_m_s": "1,0 [I]",
+        "pl4b_cambio": "≥ 15 % y ≥ 2 MAD [I]"
       }
     },
     {
@@ -7630,7 +7693,7 @@
     "Velocidad final relativa propia de AVO (France Galop no publica ningún IDF; estudio extra 2 2026-11-19): v(últimos 600/400 m)/v media con par propio por pista y superficie, al estilo de la Finishing Speed % de Timeform; importador de los PDF de tracking por 200 m solo informativo; KB 1.10.0: FS % de Timeform = v final/v media frente al par de pista y distancia, sin umbrales; Wong 2023 usa v200 absoluta y longitudinal; ninguna fuente da umbral de riesgo: solo métrica descriptiva con par propio · HECHO en 2.0.0-dev45 (KB 1.36.0): estado.velocidad_final con FS % del último 200 m y de los últimos 600 m frente al par propio (VF1–VF2); falta el importador de los PDF de tracking y el par por pista concreta",
     "Índice tendinoso heurístico por bandas cualitativas (prioritario en árabes de 3–4 años): sin exponente de carga; faltan en la app la lesión previa, la CSA ecográfica y la firmeza del suelo (estudio extra 2026-11-19); extra 4: sin OR de árabes (Golfo, Turquía, Polonia); edad 3–4 años con 3 fuentes; no añadir término de carga (Çalışkan 2020b, Perkins 2005); CSA árabe de referencia 62–94 mm²; KB 1.12.0: OR de Takahashi 2004 y Lam 2007 AJVR siguen [NV] (AVMA 403); entradas cualitativas propuestas [I]: lesión o exploración tendinosa previa (Lam 2007) y peso en carrera alto para la cuadra (Takahashi 2004, Ikeda 2019) · PARCIAL en 2.0.0-dev50 (KB 1.41.0): estado.indice_tendinoso con 7 componentes y bandas por recuento; antecedente y ecografías por opción; falta la ficha en las apps y calibrar",
     "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar · capa 3 HECHA (PARCIAL) en 2.0.0-dev59 (KB 1.49.0): explicación por día con evidencia, confianza EX2, proyección de A1/A2 EX1 y guarda de la V200 EX3; falta calibrar y proyectar 60 d",
-    "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4",
+    "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4 · PL3 con la velocidad de cada zancada (PL3B) y PL4 con picos en g (PL4B) HECHOS (PARCIAL) en 2.0.0-dev71 (KB 1.58.0): estado.playa.pl3.zancadas y estado.playa.pl4b, INFO sin calibrar; falta el penetrómetro, el TE propio del pico por franja y calibrar en Laredo",
     "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo · EN SOMBRA en 2.0.0-dev67 (KB 1.55.0): base_cientifica.verheyen_combinada y marca INFO VC1_COMBINADA_30D; sin cambiar A1/A2",
     "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10) · PARCIAL en 2.0.0-dev63 (KB 1.51.0): SAT1, trabajo_pista.cincha.saturacion_galope con 7,9 g por eje y 0,1 % por tramo de galope; picos de las zancadas del tramo marcados y fuera de la mediana y de los impactos atípicos; falta calibrar con datos de campo y llevarlo a la historia",
     "A1/A2 de Verheyen: el resumen da un umbral CONJUNTO (> 44 km de canter Y > 6 km de galope en 30 d) y galope acumulado protector en añojos; con el texto completo, decidir si A2 por separado se rebaja a INFO o se sustituye por la regla combinada (KB 1.9.0) · KB 1.55.0 (dev67): la propuesta (A1 aislada AVISO, A2 aislada INFO) se informa en accion_propuesta, sin aplicarla",
@@ -7767,7 +7830,8 @@
     "Hall 2026 (JAVMA, PMID 41689963) en el editor o PubMed desde un navegador: confirmar VPP 0,74 / OR 133 con 3 salidas y 53 frente a 54 caballos; Espil 2026 texto completo (OR); escala de conducta del sobreentreno (McGowan & Whitworth 2008)",
     "SO3: ganancia de peso de PSI y árabes de 2 años EN ENTRENAMIENTO (kg/semana, por estación) en fuente primaria; Takahashi 2017 (BMC Vet Res 13:257) en texto completo para la amplitud estacional; error típico de la báscula de la cuadra",
     "GO2–GO4: efecto del going en la zancada en arena y tierra (no césped) a igual velocidad en PSI o árabes; escala y error típico de los penetrómetros de cuadra; cifra de Good 3 (BUENO_FIRME) en Morrice-West; going efectivo deducido del rendimiento propio",
-    "CC1: coste cardíaco (latidos/m) o FC a velocidad fija antes y después del entrenamiento en PSI y árabes de llano, y su error típico; tabla del apéndice de Poinsard 2026 con el SEM; efecto de la temperatura en la FC submáxima en pista (no solo en cinta); Vermeulen & Evans 2006 en texto completo para la pendiente FC–velocidad individual (Wiley no accesible el 10/12)"
+    "CC1: coste cardíaco (latidos/m) o FC a velocidad fija antes y después del entrenamiento en PSI y árabes de llano, y su error típico; tabla del apéndice de Poinsard 2026 con el SEM; efecto de la temperatura en la FC submáxima en pista (no solo en cinta); Vermeulen & Evans 2006 en texto completo para la pendiente FC–velocidad individual (Wiley no accesible el 10/12)",
+    "PL4B: pendiente del pico vertical del tronco (cincha/esternón) frente a la velocidad al galope en PSI o árabes (leer las figuras de Pfau 2006 y Parsons 2008 o pedir los datos); efecto de la arena húmeda/seca en la aceleración del tronco al galope (solo hay casco y trote en trotones, Chateau 2011 [I-raza]); TE del pico de la cincha entre sesiones"
   ],
   "historial": [
     {
@@ -8059,6 +8123,11 @@
       "version": "1.57.0",
       "fecha": "2026-12-21",
       "cambio": "nueva regla MODELO_OSEO_B_OB1_OB3 PARCIAL en SOMBRA (motor 2.0.0-dev69, training 1.28.0): integrador del modelo óseo de Pan 2025 / Anwar 2026 sobre las sesiones reales, tendencia de 28 d y proyección de trabajo y descanso; modelo_B_constantes pasa a IMPLEMENTADO; tabla 4 de Anwar reproducida con ≤ 3,1 % en D* máx con el calendario reconstruido; parámetros ob1_metros_estimulo, ob2_dias_estimulo, ob2_tendencia, ob2_punto_partida y ob3_canter; sin cambios en el índice oficial ni en los umbrales"
+    },
+    {
+      "version": "1.58.0",
+      "fecha": "2026-12-22",
+      "cambio": "PLAYA_LINEA_BASE_PL1_PL6 sigue PARCIAL con PL3B (pendiente zancada~velocidad con las zancadas de la cincha, intra-sesión) y PL4B (pico vertical de la cincha a velocidad común por franja, sin pendiente publicada [NV]) implementados en el motor 2.0.0-dev71 (training 1.29.0); fuente nueva HORAN_2022_ANIMALS; parámetros pl3b_zancadas y pl4b_pico_vertical; sin cambios en el estado ni en otros umbrales"
     }
   ]
 }

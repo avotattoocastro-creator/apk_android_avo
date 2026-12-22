@@ -194,6 +194,9 @@ velocidad de referencia, últimos 600 m, V200, impactos por km y humedad del sue
 zancada a una velocidad común (PL3), los impactos de la última sesión relativos a su franja (PL4) y marcas INFO de
 suelo (PL2/PL6). La V200 de A9 solo se compara dentro de la misma franja (PL5). Fórmulas, parámetros, etiquetas y
 ejemplo: ficha 14, §3 septies. Sin calibrar; no cambia el estado.
+TRAINING 1.29.0 (motor 2.0.0-dev71): PL3B usa la velocidad de cada zancada de galope de la cincha para la pendiente de
+PL3 (intra-sesión) y PL4B compara el pico vertical de la cincha (g) a una velocidad común entre franjas y la última
+sesión con su franja (`estado.playa.pl4b`, marca INFO `PL4B_PICO_VERTICAL_FRANJA`). Ficha 14, §3 septies B.
 
 ## 5 quinquies. Cinética de la FC en la historia (TRAINING 1.6.0, motor 2.0.0-dev40)
 `estado.cinetica_fc` (`src/training/hr_kinetics.cpp`): τ de recuperación (CF2), THR100 (RC1) y FC del tramo fijo del
