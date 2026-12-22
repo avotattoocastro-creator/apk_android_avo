@@ -59,7 +59,7 @@ assert "static PowerKey s_pwr(3000);" in c
 
 # Identidad y contratos
 v = (L / "avo_version.h").read_text()
-assert '"AVO-CASCO"' in v and '"5.0.0"' in v and "0x050000" in v
+assert '"AVO-CASCO"' in v and '"5.0.1"' in v and "0x050001" in v
 assert re.fullmatch(r"\d+\.\d+\.\d+", re.search(r'AVO_FW_VERSION "([^"]+)"', v).group(1)), "versión X.Y.Z sin sufijos"
 o = src["ota.cpp"]
 assert '"AVO_CASCO_V5_ESP32S3"' in o and "AVOCHEST-IMG" not in o
@@ -83,4 +83,10 @@ bc = (L / "avo_back_core.cpp").read_text() + (L / "avo_back_core.h").read_text()
 assert "s.pps_state = pps_state_;" in bc and "g.pps_locked = pps_state_ == 2" in bc and "bool send_extra(" in bc
 assert "CAP_PPS | CAP_TIME_SYNC | CAP_IMU" in bc
 assert 'boot_log("imu", casco_imu::init())' in src["app_main.cpp"]
-print("PASS: casco 5.0.0 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
+# 5.0.1: toque, reposo del ZED al cargar, medidor y modo banco
+assert "#if AVO_CASCO\n    bool bench_new" in c and "s.power.bench = true" in c and "if (ok && !p.vbus) s.power.bench = false" in c
+assert "casco_back::charge_hold(want);" in u and "(usb && !bench)" in u
+assert "s_park_req" not in cb and "s_unpark_req" not in cb and "if (!s_final_off)" in cb
+assert pof.index("s_final_off = true") < pof.index("zed_power_off"), "el ZED no puede volver a encenderse durante el apagado"
+assert hal.count("gauge_probe(&ver)") == 2
+print("PASS: casco 5.0.1 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
