@@ -498,8 +498,35 @@ v_c = 14,5 m/s. Orilla: 6,95 + 0,35·(−0,5) = 6,775 m; seca: 6,25 + 0,35·0,5 
 1,5; 2; 3 /km → mediana 1,5; la última (3/km) es × 2,0 de su franja.
 
 Lo que falta calibrar (protocolo de campo, §4): ≥ 4 sesiones por franja y caballo en Laredo, humedad con sonda TDR,
-el TE propio por franja; el penetrómetro (PL2), la velocidad por zancada en PL3 y los picos de impacto en g (PL4).
+el TE propio por franja y el penetrómetro (PL2). La velocidad por zancada en PL3 (PL3B) y los picos en g (PL4B) están
+en el §3 septies B (motor 2.0.0-dev71).
 Detalle: `knowledge/estudios/2026-11-26_motor_playa_franjas_pl2_pl6.md`.
+
+### 3 septies B. PL3B y PL4B: zancadas y pico vertical de la cincha por franja (KB-1 1.58.0, motor 2.0.0-dev71, TRAINING 1.29.0)
+Cierra dos de los pendientes de PL3 y PL4 con datos que ya graba el PROTOTIPO (cincha XIAO + BNO085 y GNSS RTK de la
+espalda). Por sesión, el resumen guarda los estadísticos suficientes de las zancadas de galope a v ≥ v_trabajo
+(`training_stride_stats`, `src/training/beach_baseline.cpp`): n, medias y Sxx = Σ(v − v̄_s)², Sxl, Sxf, Sxp.
+
+| Regla | Cálculo | Parámetro (por defecto) | Etiqueta |
+|---|---|---|---|
+| PL3B | Pendiente intra-sesión agrupada b = Σ_s Sxl_s / Σ_s Sxx_s (efecto fijo de la sesión; la sesión queda dentro de su franja). Sustituye a la de los pares en PL3 si hay ≥ 60 zancadas en ≥ 2 sesiones, DE de v intra-sesión √(ΣSxx / (N − S)) ≥ 0,5 m/s y 0 ≤ b ≤ 1 m por m/s (frecuencia −0,1…0,2 Hz por m/s). Origen `PROPIA_ZANCADAS` | `playa.pl3_zancadas` true, `min_zancadas_pendiente_propia` 60, `dispersion_v_zancadas_min_m_s` 0,5 | mínimos [I]; previa Pfau 2024 +0,359 m/s⁻¹ [E] |
+| PL4B | Pico de la sesión p̄_s = media de los picos verticales no recortados (SAT1) y sin atípicos (> mediana + 6·1,4826·MAD, como IMPACTO_ATIPICO), con ≥ 20 zancadas. Pendiente propia b_p = ΣSxp / ΣSxx (≥ 60 zancadas, ≥ 2 sesiones, DE ≥ 0,5 m/s, \|b_p\| ≤ 1 g por m/s); sin ella b_p = 0 y solo sesiones con \|v̄_s − v_c\| ≤ 1 m/s. p*_s = p̄_s + b_p·(v_c − v̄_s), v_c = mediana de las v̄_s. Por franja mediana y MAD; efecto = mediana − la de ORILLA_FIRME (o la franja con más sesiones). Última sesión frente a su franja sin ella misma (≥ 4): marca INFO `PL4B_PICO_VERTICAL_FRANJA` con \|cambio\| ≥ 15 % y \|z\| ≥ 2 (z con 1,4826·MAD) | `pl4_pico_g` true, `min_zancadas_pico_sesion` 20, `pico_atipico_k` 6, `min_zancadas_pendiente_pico` 60, `pico_pendiente_max_g_por_m_s` 1, `pico_dv_max_sin_pendiente_m_s` 1, `pico_cambio_pct` 15, `pico_z` 2 | pendiente publicada **[NV]** (solo propia); cortes [I]; dirección del efecto del suelo [I-raza] Chateau 2011 (casco, trotones al trote) |
+
+**Por qué no hay pendiente publicada del pico.** Ninguna fuente primaria leída da el pico vertical del tronco al galope
+frente a la velocidad: Witte 2006 [E] estima que la fuerza máxima del miembro sube con la velocidad (tabla 1), pero
+Parsons 2008 y Pfau 2006 [E] ven que el desplazamiento vertical de la cruz baja; el signo no se puede suponer. Por eso
+la pendiente es solo la propia y, sin ella, solo se comparan sesiones a velocidades parecidas.
+
+**Ejemplo (prueba `playa_pl4b.pl3b_pl4b_baseline_by_hand`).** 5 sesiones en orilla firme (v̄ 14 m/s; picos 2,00 2,10
+2,05 1,95 2,00 g) y 5 en húmeda profunda (v̄ 13; 1,60 1,70 1,65 1,70 2,10 g), 40 zancadas cada una con Sxx 40 y
+pendientes 0,38 m y 0,05 g por m/s. PL3B: b = 0,38 (400 zancadas, DE √(400/390) = 1,01 m/s). PL4B: v_c = 13,5;
+orilla −0,025 g → mediana 1,975 g; húmeda +0,025 g → 1,725 g; efecto de la húmeda −0,25 g. La última (2,125 g) frente a
+1,70 g (MAD 0,025) = +25 %, z = 11,5 → marca INFO.
+
+Lo que falta calibrar: TE propio del pico por franja (≥ 3 sesiones seguidas en la misma franja y velocidad), la
+pendiente propia del pico con arrancadas a varias velocidades, y comprobar con vídeo que los cambios vienen del suelo y
+no de la colocación de la cincha. Nunca cambia el estado ni es una medida de carga del miembro.
+Detalle: `knowledge/estudios/2026-12-22_motor_playa_zancadas_pico_pl3b_pl4b.md`.
 
 ## 3 octies. Cinética de la FC: CF1, CF2, WU1–WU4, FW1 y RC1 (KB-1 1.33.0, motor 2.0.0-dev40, cardio 1.2.0, TRAINING 1.6.0)
 Regla nueva `CINETICA_FC_CF1_CF2` (IMPLEMENTADO); `RECUPERACION_RC1` pasa a IMPLEMENTADO; `CALENTAMIENTO_WU1_WU4` y

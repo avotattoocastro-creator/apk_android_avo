@@ -476,6 +476,20 @@ añade `estado.playa` (PL2–PL6, `nivel` INFO, `validado: false`): `reglas`, `d
 `rapidos_orilla_firme_7d`, `marcas[]` (`fecha`, `id`, `regla`, `nivel`, `texto`, `evidencia`), `notas` y `nota`. Opción
 `playa` (true/false u objeto; ficha 14, §3 septies). A9 compara solo la misma franja.
 
+**Training 1.29.0 (motor 2.0.0-dev71, KB-1 1.58.0):** el resumen de sesión añade `zancadas_pares` (PL3B: `[n, v media,
+l media, f media, Sxx, Sxl, Sxf]` de las zancadas de galope a ≥ v_trabajo, centradas en la sesión) y `zancadas_pico` (PL4B:
+`[n, v media, pico medio g, Sxx, Sxp, excluidas]` sin picos recortados ni atípicos); ninguno sale sin zancadas.
+`estado.playa` añade `PL3B` y `PL4B` a `reglas`; `pl3.origen_pendiente` puede ser `PROPIA_ZANCADAS` y `pl3.zancadas`
+(`regla`, `activa`, `zancadas`, `sesiones`, `dispersion_v_intra_m_s`, `pendiente_zancada_m_por_m_s`,
+`pendiente_frecuencia_hz_por_m_s`, `usada`); bloque `pl4b` (`regla`, `activa`, `nivel` INFO, `validado: false`,
+`sesiones`, `zancadas`, `origen_pendiente` PROPIA_ZANCADAS | SIN_PENDIENTE | `null`, `pendiente_g_por_m_s`,
+`dispersion_v_intra_m_s`, `velocidad_comun_m_s`, `franja_referencia`, `nota`); en cada franja `zancadas_pl3b`,
+`pico_vertical_g` (`{mediana, mad, n}`) y `efecto_pico_vertical_g`; en `ultima_sesion.pico_vertical` (`estado`
+COMPARADA | SIN_LINEA_BASE | VELOCIDAD_DISTINTA | SIN_PICOS, `g`, `v_media_m_s`, `cambio_pct`, `z`); marca nueva
+`PL4B_PICO_VERTICAL_FRANJA` (INFO). Opciones nuevas en `playa`: `pl3_zancadas`, `pl4_pico_g`,
+`min_zancadas_pendiente_propia`, `dispersion_v_zancadas_min_m_s`, `min_zancadas_pico_sesion`, `pico_atipico_k`,
+`min_zancadas_pendiente_pico`, `pico_pendiente_max_g_por_m_s`, `pico_dv_max_sin_pendiente_m_s`, `pico_cambio_pct`, `pico_z`.
+
 **Training 1.22.0 (motor 2.0.0-dev59):** `semana_siguiente` añade `explicacion` (capa 3): `disponible`, `confianza` y
 `confianza_datos` (`ALTA` | `MEDIA` | `BAJA`), `limitada_por` (`SEMANAS_CON_DATOS`, `COBERTURA_CARGA`, `EDAD`,
 `RAZA_EXTRAPOLADA`, `SIN_CALIBRAR`), `texto`, `semanas_ventana`, `semanas_con_datos`, `sesiones_28d`,

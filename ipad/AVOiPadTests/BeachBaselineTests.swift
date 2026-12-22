@@ -57,4 +57,35 @@ final class BeachBaselineTests: XCTestCase {
         XCTAssertFalse(none.present || none.available)
         XCTAssertTrue(none.bands.isEmpty)
     }
+
+    /// PL3B y PL4B (motor 2.0.0-dev71): valores de la prueba del motor «playa_pl4b.pl3b_pl4b_baseline_by_hand».
+    func testPl3bPl4bBlock() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"disponible":true,"nivel":"INFO","validado":false,"sesiones_playa":10,"franja_referencia":"ORILLA_FIRME",
+            "pl3":{"pendiente_zancada_m_por_m_s":0.38,"origen_pendiente":"PROPIA_ZANCADAS","pares":20,"velocidad_comun_m_s":14.5,
+            "zancadas":{"regla":"PL3B","activa":true,"zancadas":400,"sesiones":10,"usada":true}},
+            "pl4b":{"regla":"PL4B","activa":true,"nivel":"INFO","validado":false,"sesiones":10,"zancadas":400,
+            "origen_pendiente":"PROPIA_ZANCADAS","pendiente_g_por_m_s":0.05,"velocidad_comun_m_s":13.5,"franja_referencia":"ORILLA_FIRME"},
+            "franjas":[{"franja":"ORILLA_FIRME","sesiones":5,"linea_base_utilizable":true,"pico_vertical_g":{"mediana":1.975,"mad":0.05,"n":5},"efecto_pico_vertical_g":0},
+            {"franja":"HUMEDA_PROFUNDA","sesiones":5,"linea_base_utilizable":true,"pico_vertical_g":{"mediana":1.725,"mad":0.05,"n":5},"efecto_pico_vertical_g":-0.25}],
+            "ultima_sesion":{"id":"H4","franja":"HUMEDA_PROFUNDA","pico_vertical":{"estado":"COMPARADA","g":2.125,"v_media_m_s":13,"cambio_pct":25,"z":11.47}},
+            "rapidos_orilla_firme_7d":0,"marcas":[],"notas":[]}
+            """#)
+        let p = TrainingBeachBaseline(o)
+        XCTAssertTrue(p.slopeText.hasSuffix("(propia, por zancada)"))
+        XCTAssertEqual(p.peakSlopeOrigin, "PROPIA_ZANCADAS")
+        XCTAssertEqual(p.peakSlope ?? 0, 0.05, accuracy: 1e-12)
+        XCTAssertEqual(p.peakCommonSpeed ?? 0, 13.5, accuracy: 1e-12)
+        XCTAssertEqual(p.bands[1].peakG.median ?? 0, 1.725, accuracy: 1e-12)
+        XCTAssertEqual(p.bands[1].peakEffect ?? 0, -0.25, accuracy: 1e-12)
+        XCTAssertTrue(p.bands[1].peakText.contains("−"))
+        XCTAssertEqual(p.lastPeakStatus, "COMPARADA")
+        XCTAssertEqual(p.lastPeakG ?? 0, 2.125, accuracy: 1e-12)
+        XCTAssertTrue(p.lastPeakCaption.hasPrefix("+25"))
+        // motor anterior: sin bloque pl4b ni pico
+        let old = TrainingBeachBaseline(["disponible": true, "franjas": [["franja": "ORILLA_FIRME"]]])
+        XCTAssertTrue(old.lastPeakStatus.isEmpty && old.peakSlope == nil)
+        XCTAssertEqual(old.bands[0].peakG.n, 0)
+        XCTAssertEqual(old.bands[0].peakText, KbText.noData)
+    }
 }
