@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-22 — AVO Update 2.4.0 (vc 29) — instalación completa del casco BACK V5 desde el móvil
-**Autor:** Claude · **Rama:** `claude/avo-update-casco-v5` (desde `develop` `2c4131b`) · **CI:** `build-usb-updater.yml` lanzado a mano en la rama (resultado en el PR)
+**Autor:** Claude · **Rama:** `claude/avo-update-casco-v5` (desde `develop` `2c4131b`) · **CI:** `build-usb-updater.yml` run 64 (51077154863) ✅ sobre `0f31120` (PR #177)
 **Qué cambia:** AVO Update acepta la imagen completa `AVO_CASCO_V5_*_merged_0x0.bin` y programa un casco nuevo (flash
 vacía) o lo reinstala: aplicación, otadata, tabla de particiones y bootloader, con MD5 de cada zona y sin tocar la NVS.
 Rechaza el pecho (flash de 32 MB), la espalda Heltec (puente USB-UART) y cualquier equipo con AVO-CHEST o AVO-BACK.
