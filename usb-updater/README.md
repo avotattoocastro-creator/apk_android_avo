@@ -5,7 +5,7 @@ App Android **independiente** de AVO Performance Horse para instalar `firmware.b
 ESP32-S3: pecho (USB nativo) y espalda Heltec Wireless Stick Lite V3 (puente CP2102).
 
 - applicationId permanente: `org.avoperformance.horse.update`
-- Versión actual: **2.1.0** (versionCode 22) — instala también en la espalda (CP2102) — falta la prueba física (pecho y espalda).
+- Versión actual: **2.4.0** (versionCode 29) — pecho, espalda, cincha y **casco BACK V5** (también con el chip vacío). Casco: NO VERIFICADO en la placa.
 - Rama: `develop/avo-performance-horse` · CI: `.github/workflows/build-usb-updater.yml`
 
 ## Manual breve
@@ -26,6 +26,23 @@ ESP32-S3: pecho (USB nativo) y espalda Heltec Wireless Stick Lite V3 (puente CP2
    reiniciando → comprobando arranque.
 5. **Resultado.** «Instalación completada» solo aparece si el arranque se confirma (otadata en estado VALID
    o el firmware anuncia su versión por USB). Si no, la app dice exactamente qué no se pudo confirmar.
+
+## Casco BACK V5 (V2.4) — imagen completa, también en placas nuevas
+
+Una placa nueva tiene la flash vacía: el ESP32-S3 se reinicia sin parar y el USB se conecta y desconecta.
+
+1. Seleccionar `AVO_CASCO_V5_*_merged_0x0.bin` (no la aplicación suelta: la app la rechaza).
+2. Con el USB desconectado, unir **TP2 (BOOT)** con **GND**, conectar el USB, esperar 2 s y **quitar el puente**.
+   Solo hace falta la primera vez o tras una instalación cortada.
+3. *INSTALAR FIRMWARE POR USB*. Se escriben aplicación, otadata, tabla de particiones y bootloader (este, el último),
+   cada zona comprobada con el MD5 del chip. La NVS nunca se escribe.
+4. «Casco programado» solo aparece si el firmware se anuncia por USB (`AVO-CASCO <versión> ready`). Se muestra la MAC.
+5. Para el siguiente casco: cambiar la placa y repetir desde el paso 2; el archivo sigue seleccionado.
+
+Protecciones (no se escribe nada si falla una): USB nativo (no Heltec), chip ESP32-S3 sin Secure Boot ni cifrado,
+**flash de 16 MB** (el pecho Waveshare lleva 32 MB) y ningún firmware AVO-CHEST / AVO-BACK en los slots. Al revés, la
+instalación normal rechaza un equipo que ya tenga AVO-CASCO. Si se entró con BOOT, el reinicio se hace por vigilante
+(`watchdog_reset` de esptool), que vuelve a leer los pines de arranque.
 
 ## Lectura y copia de seguridad (V2.0) — solo lectura
 

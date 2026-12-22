@@ -48,6 +48,9 @@ internal class FakeEsp32S3(val clock: FakeClock = FakeClock()) {
     var dropEveryNthReply = 0
     var fragmentReplies = true
     var ignoreSync = false
+    /** BOOT (GPIO0) was bridged at power-up: an RTS reset does not sample the pins again, a watchdog reset does. */
+    var bootStrapLow = false
+    var watchdogResets = 0
 
     // observation
     val erasedRegions = mutableListOf<LongRange>()
@@ -140,7 +143,7 @@ internal class FakeEsp32S3(val clock: FakeClock = FakeClock()) {
         spiAttached = false
         watchdogsDisabled = false
         presentAt = clock.now + 300
-        if (next == Mode.ROM) { mode = Mode.ROM; return }
+        if (next == Mode.ROM || bootStrapLow) { mode = Mode.ROM; return }
         if ((regs[EspRom.RTC_CNTL_OPTION1_REG] ?: 0L) and 1L != 0L) { mode = Mode.ROM; return }
         bootloader()
     }
@@ -213,7 +216,8 @@ internal class FakeEsp32S3(val clock: FakeClock = FakeClock()) {
         }
         if (!appStarted && clock.now - appBootTime > 500) {
             appStarted = true
-            if (appPrintsVersion) link?.push("\r\n${info.label} arrancado\r\n".toByteArray())
+            val casco = AppImage.describeHead(flash.copyOfRange(apps[slot].offset.toInt(), apps[slot].offset.toInt() + 0x400))?.takeIf { it.startsWith("AVO-CASCO") }
+            if (appPrintsVersion) link?.push((casco?.let { "[AVO] $it ready (boot #1)\r\n" } ?: "\r\n${info.label} arrancado\r\n").toByteArray())
             if (rollbackEnabled && appConfirms) {
                 val e = otadataEntries(pendingConfirmBase)
                 val a = OtaData.activeIndex(e)
@@ -238,6 +242,9 @@ internal class FakeEsp32S3(val clock: FakeClock = FakeClock()) {
 
     private fun readReg(a: Long): Long = when (a) {
         EspRom.UARTDEV_BUF_NO -> 4L
+        EspRom.GPIO_STRAP_REG -> if (bootStrapLow) 0L else 8L
+        EspRom.EFUSE_BLOCK1_ADDR -> 0x06CD24A1L
+        EspRom.EFUSE_BLOCK1_ADDR + 4 -> 0xFFFF_ACA7L and 0xFFFFL
         EspRom.EFUSE_SPI_BOOT_CRYPT_CNT_REG -> (efuseCryptCnt.toLong() and 7L) shl 18
         EspRom.EFUSE_SECURE_BOOT_EN_REG -> if (efuseSecureBoot) 1L shl 20 else 0L
         EspRom.EFUSE_BLOCK1_ADDR + 12 -> 2L shl 18          // minor revision 2
@@ -250,6 +257,7 @@ internal class FakeEsp32S3(val clock: FakeClock = FakeClock()) {
         val old = regs[a] ?: 0L
         regs[a] = (old and mask.inv()) or (v and mask) and 0xFFFF_FFFFL
         if (a == EspRom.RTC_CNTL_WDTCONFIG0_REG && v == 0L) watchdogsDisabled = true
+        if (a == EspRom.RTC_CNTL_WDTCONFIG0_REG && v and (1L shl 31) != 0L) { watchdogResets++; bootStrapLow = false; chipReset(Mode.APP); return }
         if (a == EspRom.SPI_CMD_REG && v and EspRom.SPI_CMD_USR != 0L) { spiExecute(); regs[a] = 0L }
     }
 
@@ -399,7 +407,8 @@ internal class FakeEsp32S3(val clock: FakeClock = FakeClock()) {
 internal object TestImages {
     /** Builds a valid ESP32-S3 application image with esp_app_desc_t and appended SHA-256. */
     fun build(version: String, project: String = "AVO-CHEST", approxSize: Int = 200_000, seed: Int = 1,
-              arduinoStyle: Boolean = false, backMarker: Boolean = false): ByteArray {
+              arduinoStyle: Boolean = false, backMarker: Boolean = false,
+              cascoMarker: Boolean = false): ByteArray {
         val rnd = java.util.Random(seed.toLong())
         val desc = ByteArray(256)
         le32(AppImage.APP_DESC_MAGIC).copyInto(desc, 0)
@@ -418,6 +427,8 @@ internal object TestImages {
             val tag = ByteArray(1) + "$version\u0000AVO-BACK\u0000".toByteArray()
             tag.copyInto(seg1, 0x300)
         }
+        if (cascoMarker)    // helmet firmware 5.0.0: version + AVO-CASCO at 0x29D, board marker further on
+            (ByteArray(1) + "$version\u0000AVO-CASCO\u0000AVOCASCO-IMG-V1:BACK-V5\u0000".toByteArray()).copyInto(seg1, 0x27C)
         val rest = maxOf(4, (approxSize - 4096 - 64) / 4 * 4)
         val seg2 = ByteArray(rest).also { rnd.nextBytes(it) }
         val out = java.io.ByteArrayOutputStream()

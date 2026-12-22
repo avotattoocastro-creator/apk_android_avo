@@ -16,7 +16,9 @@ internal object FirmwareImage {
         val info: AppImage.Info? = null,
         val image: ByteArray? = null,
         /** Full image of the girth unit (ESP32-C6): installed by [GirthInstaller], never by the S3 path. */
-        val girth: GirthImage.Info? = null
+        val girth: GirthImage.Info? = null,
+        /** Full image of the helmet BACK V5 (ESP32-S3): installed by [CascoInstaller], never by the app-slot path. */
+        val casco: CascoImage.Info? = null
     )
 
     fun inspect(input: InputStream): Result {
@@ -43,6 +45,13 @@ internal object FirmwareImage {
             Result(total, sha, true, chipId, "Imagen completa AVO GIRTH ${g.version} para la cincha (ESP32-C6): " +
                 g.regions.joinToString(", ") { it.name } + ". La NVS (emparejamiento) no se toca.", g.app, null, g)
         } catch (e: UpdateException) { Result(total, sha, false, chipId, e.message ?: "Imagen de la cincha inválida") }
+        if (CascoImage.looksLikeCascoFull(bytes)) return try {
+            val c = CascoImage.parse(bytes)
+            Result(total, sha, true, chipId, "Imagen completa ${c.label} para el casco BACK V5: " +
+                c.regions.joinToString(", ") { it.name } + ". La NVS (ajustes) no se toca.", c.app, null, null, c)
+        } catch (e: UpdateException) { Result(total, sha, false, chipId, e.message ?: "Imagen del casco inválida") }
+        if (chipId == AppImage.CHIP_ID_ESP32S3 && CascoImage.hasBoardMarker(bytes))
+            return Result(total, sha, false, chipId, "Es la aplicación suelta del casco. Selecciona la imagen completa (…_merged_0x0.bin).")
         return try {
             val info = AppImage.parse(bytes)
             if (bytes.size >= 0x8000 && looksLikeMergedFlashImage(bytes))

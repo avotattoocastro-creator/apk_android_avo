@@ -76,6 +76,7 @@ class MainActivity : Activity() {
     private var planError: String? = null
     private var lastInfo: FlashReader.Info? = null
     private var lastReport: String? = null
+    private var cascosDone = 0
     private var pendingSave: Pair<File, String>? = null
 
     // views
@@ -298,7 +299,7 @@ class MainActivity : Activity() {
         backupButton = secondary(rd, "Copia completa de la flash") { fullBackup() }
         reportButton = secondary(rd, "Guardar informe (.txt)") { saveReport() }
 
-        val fw = card(col, "Firmware (pecho o espalda)")
+        val fw = card(col, "Firmware (pecho, espalda, cincha o casco)")
         selectButton = secondary(fw, "Seleccionar firmware BIN") { choose("*/*", selectFirmware) }
         firmwareState = row(fw, 14f).apply { setTextIsSelectable(true); text = "Ningún archivo seleccionado." }
         readButton = secondary(fw, "Comprobar módulo para instalar") { readWatch() }
@@ -330,7 +331,7 @@ class MainActivity : Activity() {
 
         val app = card(col, "Aplicación")
         secondary(app, "Actualizar esta aplicación desde APK") { choose("application/vnd.android.package-archive", selectUpdate) }
-        row(app, 12f, cDim).text = "Instalación: solo el slot OTA de destino y una copia de otadata. Lectura: nunca escribe ni borra."
+        row(app, 12f, cDim).text = "Pecho y espalda: solo el slot OTA de destino y una copia de otadata. Cincha y casco: imagen completa, sin tocar la NVS. Lectura: nunca escribe ni borra."
         return ScrollView(this).apply { setBackgroundColor(cBg); addView(col) }
     }
 
@@ -388,7 +389,7 @@ class MainActivity : Activity() {
         val s = snapshot
         val info = firmware?.info
         planText = null; planError = null
-        if (s != null && info != null && firmware?.girth == null) {
+        if (s != null && info != null && firmware?.girth == null && firmware?.casco == null) {
             try { planText = InstallPlanner.plan(s, info).summary().joinToString("\n") }
             catch (e: UpdateException) { planError = e.userMessage }
         }
@@ -397,6 +398,9 @@ class MainActivity : Activity() {
             planText != null -> planText
             firmware?.validHeader != true -> "Selecciona un firmware válido."
             firmware?.girth != null -> "Cincha (ESP32-C6): conecta el módulo por USB y pulsa INSTALAR. No hace falta comprobar particiones."
+            firmware?.casco != null -> "Casco BACK V5: conecta la placa y pulsa INSTALAR. Si es nueva (el USB se conecta y desconecta), " +
+                "une antes TP2 (BOOT) con GND, conecta el USB, espera 2 segundos y quita el puente." +
+                (if (cascosDone > 0) "\nCascos programados en esta sesión: $cascosDone" else "")
             s == null -> "Pulsa COMPROBAR MÓDULO PARA INSTALAR (particiones, slot activo y seguridad)."
             else -> ""
         }
@@ -410,8 +414,8 @@ class MainActivity : Activity() {
         monitorResetButton.enable(idle && any)
         monitorSaveButton.enable(idle)
         selectButton.enable(idle)
-        val girth = firmware?.girth != null
-        installButton.enable(idle && firmware?.validHeader == true && any && (girth || planText != null))
+        val full = firmware?.girth != null || firmware?.casco != null
+        installButton.enable(idle && firmware?.validHeader == true && any && (full || planText != null))
         infoButton.enable(idle && any)
         readFwButton.enable(idle && any)
         readPartButton.enable(idle && any && lastInfo?.partitions?.isNotEmpty() == true)
@@ -468,6 +472,15 @@ class MainActivity : Activity() {
             }
             return@runExclusive
         }
+        firmware?.casco?.let { c ->   // helmet BACK V5: may be empty, so there is no partition table to check
+            try {
+                val lines = CascoInstaller(port(), listener(), cancel).probe(c, auto).report()
+                ui { lines.forEach(::appendLog); stepState.text = lines.joinToString("\n") + "\nPulsa INSTALAR FIRMWARE POR USB."; progress.visibility = View.GONE }
+            } catch (e: Exception) {
+                ui { stepState.text = "✖ " + message(e); progress.visibility = View.GONE; appendLog("Error: ${message(e)}") }
+            }
+            return@runExclusive
+        }
         try {
             val snap = Installer(port(), listener(), cancel).probe(auto)
             ui {
@@ -494,6 +507,16 @@ class MainActivity : Activity() {
                 .show()
             return
         }
+        f.casco?.let { c ->
+            AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("¿Instalar ${c.label} en el casco?")
+                .setMessage("Solo para la placa del casco BACK V5.\n\nSe escriben: " + c.regions.joinToString(", ") { "${it.name} (${(it.length + 1023) / 1024} KB)" } +
+                    ".\nNo se toca la NVS (ajustes).\n\nSi usaste el puente BOOT–GND, quítalo ya. No desconectes el casco hasta que termine.")
+                .setPositiveButton("INSTALAR") { _, _ -> installCasco(c) }
+                .setNegativeButton("Cancelar", null)
+                .show()
+            return
+        }
         val plan = planText ?: return
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("¿Instalar ${f.info?.label ?: firmwareName}?")
@@ -516,6 +539,35 @@ class MainActivity : Activity() {
                     if (out.usbText.isNotBlank()) appendLog("Salida USB de la cincha:\n" + out.usbText.takeLast(1500))
                 }
                 monitorLoop(false, "[tras instalar: ${out.message}]\n")
+            } catch (e: Exception) {
+                ui {
+                    resultState.setTextColor(cBad)
+                    resultState.text = "✖ " + message(e)
+                    stepState.text = "Instalación no completada"
+                    appendLog("Error: ${message(e)}")
+                }
+            } finally {
+                ui { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            }
+        }
+    }
+
+    /** Helmet BACK V5 (ESP32-S3): full image, own installer. The file stays selected to program the next board. */
+    private fun installCasco(c: CascoImage.Info) {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val auto = autoBoot.isChecked
+        runExclusive {
+            try {
+                val out = CascoInstaller(port(), listener(), cancel).install(c, auto)
+                ui {
+                    cascosDone++
+                    resultState.setTextColor(if (out.confirmed) cOk else cWarn)
+                    resultState.text = (if (out.confirmed) "✔ " else "⚠ ") + out.message
+                    if (!out.confirmed) stepState.text = "Arranque no confirmado"
+                    appendLog(out.message)
+                    if (out.usbText.isNotBlank()) appendLog("Salida USB del casco:\n" + out.usbText.takeLast(1500))
+                    snapshot = null; updatePlan()
+                }
             } catch (e: Exception) {
                 ui {
                     resultState.setTextColor(cBad)

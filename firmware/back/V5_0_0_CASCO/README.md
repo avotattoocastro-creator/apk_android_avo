@@ -83,7 +83,8 @@ antes de cortarla. 4. Encendido escalonado (microSD → ZED a 1,5 s → anillo a
 ## Instalar (primera vez)
 Placa fuera de la cápsula, USB-C J16, `esptool.py --chip esp32s3 write_flash 0x0 AVO_CASCO_V5_0_0_merged_0x0.bin`
 (artefacto del CI). Después, OTA firmada con `target` `AVO_CASCO_V5_ESP32S3`: una OTA del pecho no entra en el casco ni
-al revés (marca de imagen `AVOCASCO-IMG-V1:BACK-V5`). AVO Update todavía no conoce `AVO-CASCO`.
+al revés (marca de imagen `AVOCASCO-IMG-V1:BACK-V5`). Desde el móvil: AVO Update ≥ 2.4.0 con la
+misma imagen completa (`usb-updater/README.md`).
 
 ## Lo que falta o queda pendiente
 - **Probarlo en la placa** (pruebas M1–M10 de la revisión y la de recepción): encendido y enclavamiento en reinicios y
@@ -91,6 +92,6 @@ al revés (marca de imagen `AVOCASCO-IMG-V1:BACK-V5`). AVO Update todavía no co
 - IMU de la cabeza: se registra (120 Hz, fmt 3) pero ninguna app la muestra todavía; despertar por movimiento y detección
   de caídas, sin hacer.
 - PPS: falta comprobar en la placa la polaridad y el ancho del pulso del ZED (TP1 por defecto) y el emparejamiento con el NAV-PVT.
-- AVO Update y las apps: reconocer «AVO-CASCO» (el USB AVO1 sigue diciendo `"name":"AVO-CHEST"` y añade
+- Las apps (AVO Update ya lo hace desde la 2.4.0): reconocer «AVO-CASCO» (el USB AVO1 sigue diciendo `"name":"AVO-CHEST"` y añade
   `"model":"CASCO-V5"`, para no romper las apps).
 - Potencia de radio adaptativa de la espalda (`avo_tx_power`): no se aplica; la radio solo habla con las cinchas.

@@ -24,6 +24,22 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-22 — AVO Update 2.4.0 (vc 29) — instalación completa del casco BACK V5 desde el móvil
+**Autor:** Claude · **Rama:** `claude/avo-update-casco-v5` (desde `develop` `2c4131b`) · **CI:** `build-usb-updater.yml` lanzado a mano en la rama (resultado en el PR)
+**Qué cambia:** AVO Update acepta la imagen completa `AVO_CASCO_V5_*_merged_0x0.bin` y programa un casco nuevo (flash
+vacía) o lo reinstala: aplicación, otadata, tabla de particiones y bootloader, con MD5 de cada zona y sin tocar la NVS.
+Rechaza el pecho (flash de 32 MB), la espalda Heltec (puente USB-UART) y cualquier equipo con AVO-CHEST o AVO-BACK.
+La ruta normal rechaza la aplicación suelta del casco y los equipos que ya son un casco. Reinicio por vigilante cuando
+se entró con el puente BOOT. Muestra la MAC y cuenta los cascos programados en la sesión.
+**Por qué:** el usuario tiene ya las PCB del PROTOTIPO A y va a programar varias; con el chip vacío el USB se conecta y
+desconecta y la app exigía bootloader y particiones.
+**Archivos:** `usb-updater/` (`CascoImage.kt`, `CascoInstaller.kt`, `EspRom.kt`, `AppImage.kt`, `FirmwareImage.kt`,
+`Installer.kt`, `MainActivity.kt`, `CascoInstallTest.kt`, `FakeEsp32S3.kt`) y documentación.
+**No se ha tocado:** workflows, firmas, instalación de pecho, espalda y cincha, contratos binarios, firmware del casco.
+**Validación:** IMPLEMENTADO · 77 pruebas en local con ESP32-S3 simulado, incluida la imagen real 5.0.0 (SHA-256
+`06de1be1…1abf`, compilada desde `2c4131b`) · **NO VERIFICADO** en la placa.
+**Pendiente:** primera grabación real; el workflow del firmware del casco sigue pendiente de permiso del usuario.
+
 ## 2026-12-22 — Motor 2.0.0-dev71 (KB-1 1.58.0, training 1.29.0) · iPad — PL3B y PL4B, playa por franjas con las zancadas y el pico vertical de la cincha
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-22` (desde `develop` `6659950`, sin PR de motor abiertos) · **Commits:** `d035b9c` (PR #176) · **CI:** `build-equine-engine.yml` run 156 ✅ (`d035b9c`) · iPad `build-avo-ipad.yml` run 344 (`d035b9c`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**
