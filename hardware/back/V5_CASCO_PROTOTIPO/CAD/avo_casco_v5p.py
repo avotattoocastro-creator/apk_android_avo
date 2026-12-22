@@ -340,3 +340,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # 22/12/2026: variante con el SR2636 (K801S) entre la batería y la PCB → out/sr/ (mismo workflow)
+    import runpy
+    runpy.run_path(os.path.join(HERE, "avo_casco_v5p_sr.py"), run_name="__main__")
