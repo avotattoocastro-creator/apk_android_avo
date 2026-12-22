@@ -30,6 +30,8 @@ void on_air(const uint8_t mac[6], int8_t rssi, const uint8_t* d, int n);
 // Resultado del envío real por radio (callback de ESP-NOW).
 void on_air_sent(bool ok);
 void set_battery_mv(uint16_t mv);
+// 5.0.1: true = cargando por USB sin grabar y sin modo banco → ZED apagado. La tarea lo aplica en su siguiente vuelta.
+void charge_hold(bool on);
 // IMU de la cabeza (casco_imu.cpp): lote IMU_SAMPLE ya codificado; sale por la cola de la espalda como las cinchas.
 bool push_head_imu(const uint8_t* payload, size_t n);
 // PPS del ZED (GPIO7): 0 sin pulsos, 1 pulsos, 2 enganchado (pulso emparejado con el NAV-PVT del segundo entero).

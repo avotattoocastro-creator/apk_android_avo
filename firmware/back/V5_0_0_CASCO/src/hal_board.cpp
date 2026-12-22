@@ -80,6 +80,12 @@ static uint16_t adc_batt_mv() {
   return (uint16_t)(acc / 8 * 2);   // divisor 1:2 (R32/R33 1 MΩ)
 }
 
+// 5.0.1: el MAX17048 vive de la batería; sin ella (o al conectarla después) puede no responder al arrancar.
+static bool gauge_probe(uint16_t* ver) {
+  *ver = 0;
+  return reg_read16(I2C_ADDR_MAX17048, 0x08, ver) == 0 && (*ver & 0xFFF0) == 0x0010;   // VERSION 0x001x
+}
+
 bool pmu_init() {
   s_boot_ms = millis();
   pinMode(PIN_VBUS_DET, INPUT);
@@ -94,7 +100,7 @@ bool pmu_init() {
   s_pon = (uint8_t)((touch ? 0x01 : 0) | (vbus ? 0x04 : 0));   // mismos bits que el registro 0x20 del AXP2101
   if (!i2c_lock(200)) return false;
   uint16_t ver = 0;
-  s_gauge = reg_read16(I2C_ADDR_MAX17048, 0x08, &ver) == 0 && (ver & 0xFFF0) == 0x0010;   // VERSION 0x001x
+  s_gauge = gauge_probe(&ver);
   i2c_unlock();
   Serial.printf("[AVO CASCO] medidor MAX17048 %s (VERSION 0x%04X), encendido por %s\n", s_gauge ? "OK" : "NO RESPONDE",
                 (unsigned)ver, s_by_usb ? "USB/pogo (solo carga)" : "tactil");
@@ -109,6 +115,17 @@ bool pmu_read(PmuStatus* s) {
   p.vbus = digitalRead(PIN_VBUS_DET) == HIGH;
   p.charging = digitalRead(PIN_CHG_STAT) == LOW;
   p.charger_state = (uint8_t)((digitalRead(PIN_CHG_PG) == LOW ? 1 : 0) | (p.charging ? 2 : 0));
+  static uint32_t last_probe = 0;
+  if (!s_gauge && millis() - last_probe >= 5000 && i2c_lock(50)) {
+    last_probe = millis();
+    uint16_t ver = 0;
+    s_gauge = gauge_probe(&ver);
+    i2c_unlock();
+    if (s_gauge) {
+      s_boot_ms = millis();   // regla 7: otra vez 3 s antes de leerlo
+      Serial.printf("[AVO CASCO] medidor MAX17048 encontrado (VERSION 0x%04X)\n", (unsigned)ver);
+    }
+  }
   uint16_t vcell = 0, soc = 0;
   bool ok = false;
   // Regla 7: el MAX17048 recalcula el % por tensión al encender; se lee a partir de 3 s.

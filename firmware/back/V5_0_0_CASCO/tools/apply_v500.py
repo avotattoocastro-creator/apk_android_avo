@@ -50,8 +50,8 @@ for name in ("avo_payloads.h", "avo_payloads.cpp", "avo_espnow_link.h", "avo_esp
     "// AVO CASCO BACK V5 firmware identity (pecho 3.7.11 + espalda 3.15.0 en un solo ESP32-S3). Bumped for every release.\n"
     "#pragma once\n"
     '#define AVO_FW_NAME "AVO-CASCO"\n'
-    '#define AVO_FW_VERSION "5.0.0"\n'
-    "#define AVO_FW_VERSION_NUM 0x050000\n"
+    '#define AVO_FW_VERSION "5.0.1"\n'
+    "#define AVO_FW_VERSION_NUM 0x050001\n"
     '#define AVO_HW_TARGET "AVO CASCO BACK V5 (ESP32-S3-WROOM-1U-N16R8, PROTOTIPO A / REV B)"\n')
 
 # ------------------------------------------------------------------ 1b. ganchos del casco en BackCore (solo en este árbol)
@@ -182,6 +182,35 @@ patch(C, """    case BootButton::DOUBLE:
 patch(C, "  esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_BOOT_BTN, 0);\n",
       "  esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_BOOT_BTN, 1);   // AVO CASCO: el táctil despierta en ALTO\n")
 
+# 5.0.1: el táctil hace de BOOT y de PWR a la vez. En el pecho, soltar PWR invierte la pantalla; aquí cada toque la
+# encendía (ui::wake) y al soltar la apagaba. En el casco un toque deja el anillo encendido y, con el USB puesto,
+# activa el modo banco (casco despierto y ZED encendido hasta desenchufar).
+patch(C, """    appstate::update([&](AppSnapshot& s) { s.sys.display_on = !s.sys.display_on; });
+""", """#if AVO_CASCO
+    bool bench_new = false;
+    appstate::update([&](AppSnapshot& s) {
+      s.sys.display_on = true;
+      bench_new = s.power.pmu.vbus && !s.power.bench;
+      if (s.power.pmu.vbus) s.power.bench = true;
+    });
+    if (bench_new) Serial.println("[AVO CASCO] modo banco: despierto con el USB puesto, ZED encendido hasta desenchufar");
+#else
+    appstate::update([&](AppSnapshot& s) { s.sys.display_on = !s.sys.display_on; });
+#endif
+""")
+patch(C, "  appstate::update([&](AppSnapshot& s) { s.power.pmu = p; s.power.level = lvl; });\n",
+      "  appstate::update([&](AppSnapshot& s) {\n"
+      "    s.power.pmu = p; s.power.level = lvl;\n"
+      "    if (ok && !p.vbus) s.power.bench = false;   // AVO CASCO 5.0.1: el modo banco acaba al desenchufar\n"
+      "  });\n")
+patch("AVO_CHEST_V3_5_0/src/app_state.h", "  bool charge_boot = false;", "  bool bench = false;         // AVO CASCO 5.0.1: modo banco (toque con el USB puesto)\n  bool charge_boot = false;")
+patch(U, "      const bool want = (usb || cboot || !pmu_known) && !rec;",
+      "      bool bench;   // AVO CASCO 5.0.1: modo banco, no se duerme aunque haya USB\n"
+      "      appstate::lock(); bench = appstate::raw().power.bench; appstate::unlock();\n"
+      "      const bool want = ((usb && !bench) || cboot || !pmu_known) && !rec;\n"
+      "      casco_back::charge_hold(want);\n"
+      "      //")
+
 # ------------------------------------------------------------------ 3c. arranque
 A = "AVO_CHEST_V3_5_0/src/app_main.cpp"
 patch(A, '#include "build_info.h"\n', '#include "build_info.h"\n#include "casco_back.h"   // AVO CASCO 5.0.0\n#include "casco_imu.h"\n')
@@ -211,7 +240,11 @@ O = "AVO_CHEST_V3_5_0/src/ota.cpp"
 patch(O, 'eq("target","AVO_CHEST_WAVESHARE_ESP32S3")', 'eq("target","AVO_CASCO_V5_ESP32S3")')
 patch(O, '"AVOCHEST-IMG-V1:WS-AMOLED-2.06"', '"AVOCASCO-IMG-V1:BACK-V5"', count=2)
 patch("AVO_CHEST_V3_5_0/src/ble_service.cpp", '"AVO-CHEST %s %s"', '"AVO-CASCO %s %s"')
+patch("AVO_CHEST_V3_5_0/src/ble_service.cpp", "  NimBLEDevice::startAdvertising();\n\n  storage::set_file_callback",
+      "  // AVO CASCO 5.0.1: el resultado real, no solo la intención\n"
+      "  Serial.printf(\"[AVO BLE] anuncio %s (antena externa obligatoria en el modulo WROOM-1U)\\n\", NimBLEDevice::startAdvertising() ? \"ACTIVO\" : \"FALLO\");\n\n"
+      "  storage::set_file_callback")
 # USB AVO1: el nombre que buscan las apps no cambia (contrato); se añade el modelo
 patch("AVO_CHEST_V3_5_0/src/usb_sync.cpp", '\\"name\\":\\"AVO-CHEST\\",', '\\"name\\":\\"AVO-CHEST\\",\\"model\\":\\"CASCO-V5\\",')
 
-print("AVO CASCO 5.0.0 aplicado sobre el pecho 3.7.11")
+print("AVO CASCO 5.0.1 aplicado sobre el pecho 3.7.11")

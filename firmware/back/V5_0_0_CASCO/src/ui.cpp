@@ -93,7 +93,7 @@ static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
     for (int i = 0; i < n && i < LED_COUNT; i++) px[i] = scale(WHITE, 0.7f);
     return;
   }
-  if (!s.sys.display_on) return;   // un toque corto apaga o enciende el anillo (la tecla PWR del pecho)
+  if (!s.sys.display_on) return;   // 5.0.1: ningún toque lo apaga; solo lo enciende
   if (s.ble.ota_active) {
     for (int i = 0; i < 3; i++) px[(spin + i) % LED_COUNT] = scale(BLUE, 1.0f - i * 0.3f);
     return;

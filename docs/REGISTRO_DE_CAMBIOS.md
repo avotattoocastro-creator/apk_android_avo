@@ -24,6 +24,19 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-22 — Casco BACK V5 firmware 5.0.1 — toque, reposo del ZED al cargar, medidor y modo banco
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-1` (desde `develop` `2c4131b`) · **CI:** sin workflow (pendiente del permiso del usuario)
+**Qué cambia:** (1) un toque ya no deja el anillo apagado; (2) con USB y sin grabar el ZED queda apagado de verdad: ahora
+es un estado (`casco_back::charge_hold`), no una orden que se perdía si llegaba antes de encenderlo; tampoco puede volver a
+encenderse durante el apagado; (3) el MAX17048 se busca cada 5 s si no respondió al arrancar; (4) modo banco: un toque con
+el USB puesto deja el casco despierto y el ZED encendido hasta desenchufar; (5) el monitor dice si el anuncio BLE arrancó.
+**Por qué:** primer arranque de la 5.0.0 en una placa real del PROTOTIPO A (tres capturas del monitor serie, 22/12).
+**No se ha tocado:** contratos binarios, OTA, pecho, espalda Heltec, cincha, workflows.
+**Validación:** 5.0.0 PROBADA FÍSICAMENTE solo en arranque por USB (placa 84C7BB615C78, sin batería ni URTK1.2): PSRAM, I²C,
+IMU, MAX17048 y microSD responden, 90 s sin reinicios. 5.0.1: compilada en local (1 398 543 B), comprobaciones estáticas y
+8 casos del enlace interno correctos · **NO VERIFICADA** en la placa. Imagen completa SHA-256 `a9424f9a…fcde4`.
+**Pendiente:** táctil (necesita batería), BLE con antena de 2,4 GHz, carga, ZED/PPS/RTK, cinchas, grabación en microSD.
+
 ## 2026-12-22 — Motor 2.0.0-dev71 (KB-1 1.58.0, training 1.29.0) · iPad — PL3B y PL4B, playa por franjas con las zancadas y el pico vertical de la cincha
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-22` (desde `develop` `6659950`, sin PR de motor abiertos) · **Commits:** `d035b9c` (PR #176) · **CI:** `build-equine-engine.yml` run 156 ✅ (`d035b9c`) · iPad `build-avo-ipad.yml` run 344 (`d035b9c`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**

@@ -1,8 +1,8 @@
-# AVO CASCO BACK V5 — firmware 5.0.0 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.1 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
-CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · **NO VERIFICADO en la placa** (las PCB del PROTOTIPO A están en fabricación, pedido
-W2026112308485306).
+CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
+real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
 
 ## Qué es
 El casco hace lo que hoy hacen el pecho (Waveshare) y la espalda (Heltec + ZED-F9P) juntos, con un solo ESP32-S3:
@@ -53,7 +53,7 @@ ven un pecho con su espalda conectada. La radio ESP-NOW queda solo para las cinc
 ## Uso
 | Táctil | Acción |
 |---|---|
-| 1 toque | Autorizar el móvil que lo pide (anillo morado parpadeando) · confirmar la parada de una sesión · encender/apagar el anillo |
+| 1 toque | Autorizar el móvil que lo pide (anillo morado parpadeando) · confirmar la parada de una sesión · encender el anillo (nunca lo apaga) · **con el USB puesto: modo banco** |
 | 2 toques | Empezar una sesión manual · con una sesión en marcha: pedir confirmación para pararla (1 toque en 5 s la para) |
 | 3 toques | Modo «conectar un móvil» (2 min) |
 | Mantener 3 s | Apagar (el anillo se llena de blanco y luego se apaga en rojo) |
@@ -74,6 +74,10 @@ ven un pecho con su espalda conectada. La radio ESP-NOW queda solo para las cinc
 | Morado girando / parpadeando | Conectar un móvil / el móvil espera confirmación |
 | Azul girando | Actualización OTA |
 | Naranja (tantos LED como %) / verde fijo | Cargando / cargado (modo solo carga) |
+
+**Modo banco (5.0.1):** un toque con el USB puesto deja el casco despierto y el ZED encendido hasta desenchufar. Sin ese
+toque, con USB y sin grabar el ZED se apaga. **El táctil se alimenta de la batería** (+3V3_AON desde VBAT): sin batería no
+funciona. **El módulo WROOM-1U no tiene antena propia:** sin la antena de 2,4 GHz en su conector, el Bluetooth casi no llega.
 
 ## Reglas de la revisión de la placa que cumple (comprobadas por `tests_test_casco_v500.py`)
 1. PWR_HOLD a 1 lo primero y retenido. 2. TX hacia el ZED a 0 antes de bajar ZED_EN. 3. Líneas de la microSD en entrada
