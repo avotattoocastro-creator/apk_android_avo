@@ -150,6 +150,9 @@ internal class Installer(
             if (!link.kind.isUart && info.isAvoBack)
                 fail(Failure.INCOMPATIBLE, "es un firmware de la ESPALDA y el dispositivo conectado es el PECHO (USB nativo)")
 
+            if (device.slots.any { it.description?.startsWith(CascoImage.MARKER) == true })
+                fail(Failure.INCOMPATIBLE, "el equipo conectado es el CASCO: usa su imagen completa (…_merged_0x0.bin)")
+
             step(Step.PARTITIONS)
             val plan = InstallPlanner.plan(device, info)
             plan.summary().forEach(::log)

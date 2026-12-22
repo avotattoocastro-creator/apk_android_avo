@@ -92,6 +92,21 @@ internal object AppImage {
         return -1
     }
 
+    fun contains(image: ByteArray, text: String): Boolean = indexOf(image, text.toByteArray(Charsets.US_ASCII)) >= 0
+
+    /** Length of the image that starts at [at] (segments + checksum + SHA-256), for images inside a full flash file. */
+    fun imageLength(b: ByteArray, at: Int): Int {
+        if (at + 24 > b.size || (b[at].toInt() and 255) != MAGIC) bad("no hay una imagen ESP en 0x%X".format(at))
+        var pos = 24L
+        repeat(b[at + 1].toInt() and 255) {
+            if (at + pos + 8 > b.size) bad("imagen truncada en 0x%X".format(at))
+            pos += 8 + u32le(b, at + pos.toInt() + 4)
+        }
+        val end = pos + (15 - pos % 16) + 1 + (if (b[at + 23].toInt() == 1) 32 else 0)
+        if (at + end > b.size) bad("imagen truncada en 0x%X".format(at))
+        return end.toInt()
+    }
+
     private fun bad(detail: String): Nothing = fail(Failure.INCOMPATIBLE, detail)
 
     private fun cString(b: ByteArray, p: Int, max: Int): String {
@@ -109,6 +124,7 @@ internal object AppImage {
     /** Reads the firmware label from the first bytes of a slot (header, app desc, AVO version string). */
     fun describeHead(head: ByteArray): String? {
         if (!headerLooksValid(head)) return null
+        findAvoVersion(head, head.size, CascoImage.MARKER)?.let { return "${CascoImage.MARKER} $it" }
         findAvoVersion(head, head.size)?.let { return "AVO-CHEST $it" }
         findAvoVersion(head, head.size, "AVO-BACK")?.let { return "AVO-BACK $it" }
         if (head.size < 32 + 256 || u32le(head, 32) != APP_DESC_MAGIC) return null

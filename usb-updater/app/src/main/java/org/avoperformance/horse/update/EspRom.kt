@@ -211,6 +211,28 @@ internal class EspRom(
         runCatching { writeReg(RTC_CNTL_OPTION1_REG, 0, RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK) }
     }
 
+    /** True if GPIO0 (BOOT) was low at the last power-up or full reset (esptool ESP32S3ROM.hard_reset()). */
+    fun bootPinWasLow(): Boolean = readReg(GPIO_STRAP_REG) and GPIO_STRAP_SPI_BOOT_MASK == 0L
+
+    /** esptool ESP32S3ROM.watchdog_reset(): RTC reset, so the boot pins are sampled again. The last replies may be lost. */
+    fun watchdogReset() {
+        writeReg(RTC_CNTL_WDTWPROTECT_REG, RTC_CNTL_WDT_WKEY)
+        writeReg(RTC_CNTL_WDTCONFIG1_REG, 2000)
+        runCatching {
+            command(FlashCommands.WRITE_REG, FlashCommands.writeRegPayload(RTC_CNTL_WDTCONFIG0_REG,
+                (1L shl 31) or (5L shl 28) or (1L shl 8) or 2L, 0xFFFF_FFFFL), timeoutMs = 300)
+            command(FlashCommands.WRITE_REG, FlashCommands.writeRegPayload(RTC_CNTL_WDTWPROTECT_REG, 0, 0xFFFF_FFFFL), timeoutMs = 300)
+        }
+    }
+
+    /** Factory MAC (esptool read_mac): identifies each board. */
+    fun macAddress(): String {
+        val low = readReg(EFUSE_BLOCK1_ADDR)
+        val high = readReg(EFUSE_BLOCK1_ADDR + 4)
+        val mac = ((high and 0xFFFFL) shl 32) or low
+        return (5 downTo 0).joinToString(":") { "%02X".format((mac ushr (8 * it)) and 0xFF) }
+    }
+
     // ---------------------------------------------------------------- SPI flash access
 
     /**
@@ -314,6 +336,9 @@ internal class EspRom(
 
         const val RTCCNTL_BASE = 0x60008000L
         const val RTC_CNTL_WDTCONFIG0_REG = RTCCNTL_BASE + 0x98
+        const val RTC_CNTL_WDTCONFIG1_REG = RTCCNTL_BASE + 0x9C
+        const val GPIO_STRAP_REG = 0x60004038L
+        const val GPIO_STRAP_SPI_BOOT_MASK = 1L shl 3
         const val RTC_CNTL_WDTWPROTECT_REG = RTCCNTL_BASE + 0xB0
         const val RTC_CNTL_WDT_WKEY = 0x50D83AA1L
         const val RTC_CNTL_SWD_CONF_REG = RTCCNTL_BASE + 0xB4
