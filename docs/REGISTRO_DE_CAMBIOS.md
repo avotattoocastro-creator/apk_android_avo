@@ -24,6 +24,23 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-22 — CAD casco V5 PROTOTIPO — variante SR2636 (K801S): base y anillo-cuña
+**Autor:** Claude · **Rama:** `claude/casco-v5p-sr2636` (desde `claude/v5p-60mm` `584a29d`) · **CI:** `build-back-v5p-cad.yml` run 51166502188 ✅
+**Qué cambia:** nuevo `CAD/avo_casco_v5p_sr.py` (se lanza al final de `avo_casco_v5p.py`, mismo workflow; salida en
+`CAD/out/sr/`). Apilado: batería → placa-cuña (z 10,1–11,1) → SR2636 26 × 36 × 4,3 centrado (z 11,1–15,4) → PCB 60 × 60
+(cara F a z 18,9; el WROOM de 3,2 queda sobre el SR) → antena sobre la PCB, que hace de plano de masa. El anillo de luz
+es una sola pieza con 4 patas por dentro de la pared, la placa-cuña (muescas para hilos del pogo, batería y táctil;
+huecos para las columnas) y un marco que centra el SR2636 (abierto en los extremos cortos). Base 5,4 mm más alta.
+1 sólido por pieza y 0 interferencias. La tapa queda PROVISIONAL (antena de referencia 35 × 35 × 12,4).
+**Por qué:** petición del usuario (22/12): GPS entre batería y PCB y aprovechar el plano de masa de la PCB; primero con el
+SR2636, el ZED después.
+**No se ha tocado:** PCB, firmware, la cápsula del ZED (`out/` sigue igual), workflows.
+**Validación:** IMPLEMENTADO · CI ✅ (CadQuery) · NO VERIFICADO impreso. Medidas del SR2636 de su hoja de datos (E).
+**Pendiente:** medir el SR2636 real; antena L1/L5 y tapa; ranura del cable de la antena; firmware del casco para el
+K801S (NMEA + RTCM a la microSD).
+
+---
+
 ## 2026-11-24 — Casco V5 PROTOTIPO A — PCB 60 × 60 sin vías en pads: PUERTA SUPERADA
 **Autor:** Claude · **Rama:** `claude/v5p-60mm` (incluye `claude/v5p-vias-fuera-de-pad`) · **CI PCB:** 45333668680,
 45334131803, 45334551187 (**puerta superada**) · **CI CAD:** 45334134646 (éxito, 0 interferencias)
