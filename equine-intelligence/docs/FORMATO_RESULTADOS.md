@@ -490,6 +490,16 @@ COMPARADA | SIN_LINEA_BASE | VELOCIDAD_DISTINTA | SIN_PICOS, `g`, `v_media_m_s`,
 `min_zancadas_pendiente_propia`, `dispersion_v_zancadas_min_m_s`, `min_zancadas_pico_sesion`, `pico_atipico_k`,
 `min_zancadas_pendiente_pico`, `pico_pendiente_max_g_por_m_s`, `pico_dv_max_sin_pendiente_m_s`, `pico_cambio_pct`, `pico_z`.
 
+**Training 1.30.0 (motor 2.0.0-dev72):** `semana_siguiente.explicacion` añade `proyeccion_60d` (lista; `null` con
+`planificador.explicacion.proyeccion_60d: false`) con `regla` A3_RAMPA | PLANIFICADOR_P5 | A6C_COCIENTE_GALOPE |
+A5A6_VUELTA, `desde`, `hasta`, `realizado_m`, `propuesto_m`, `proyectado_m`, `anterior_30d_m` (A3),
+`media_fuera_ultimo_mes_m_dia` (P5), `valor`, `umbral`, `cerca`, `unidad` (COCIENTE | M_DIA | DIAS), `margen_m` (A3, P5),
+`dias_galope_60d` y `dias_galope_90d` (A6C), `primer_rapido` (A5A6), `estado` (DENTRO | CERCA | SUPERA | SIN_DATOS),
+`etiqueta`, `motivo` y `texto`; además `carreras_con_distancia` y `carreras_galope_m`, y en `parametros`
+`proyeccion_60d`, `a6c_margen_cerca` y `carrera_fraccion_galope` con sus etiquetas. Pautas nuevas `PLANIFICADOR_EX4`,
+`PLANIFICADOR_EX5` y `PLANIFICADOR_EX6`. La opción `carreras_previstas` admite objetos `{fecha, distancia_m}`. Campos sin
+dato: `null`.
+
 **Training 1.22.0 (motor 2.0.0-dev59):** `semana_siguiente` añade `explicacion` (capa 3): `disponible`, `confianza` y
 `confianza_datos` (`ALTA` | `MEDIA` | `BAJA`), `limitada_por` (`SEMANAS_CON_DATOS`, `COBERTURA_CARGA`, `EDAD`,
 `RAZA_EXTRAPOLADA`, `SIN_CALIBRAR`), `texto`, `semanas_ventana`, `semanas_con_datos`, `sesiones_28d`,

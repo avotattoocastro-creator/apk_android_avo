@@ -33,6 +33,10 @@ struct WeekPlanCard: View {
                             AvoMetric(label: p.title, value: p.valueText, caption: p.stateText,
                                       accent: p.flagged ? Avo.warn : Avo.text)
                         }
+                        ForEach(plan.explanation.longProjections.filter { $0.state != "SIN_DATOS" }) { (p: WeekPlanLongProjection) in
+                            AvoMetric(label: p.title, value: p.valueText, caption: p.caption,
+                                      accent: p.flagged ? Avo.warn : Avo.text)
+                        }
                     }
                 }
                 Divider().overlay(Avo.line)

@@ -180,13 +180,35 @@ lento → semana sin rápidos y tope de 450 m (75 % de 600).
 - **EX3, V200** [I]: última V200 de 30 d frente a la mediana de las del mismo método en los 60 d anteriores (≥ 3).
   SUBE si el cambio > TE de V200 (3 %, VT1): pauta `PLANIFICADOR_EX3` («no autoriza por sí sola subir la carga de alta
   velocidad»; el corazón se adapta en semanas, el hueso y el tendón en meses). `autoriza_subir_carga` siempre false.
+- **EX4–EX6, proyección de 60 d** (TRAINING 1.30.0, KB 1.59.0, motor 2.0.0-dev72) [umbrales E/E-r de las reglas
+  vigentes / I proyección]: lista `proyeccion_60d`, con `hasta` = último día de la semana y galope propuesto = días RAPIDO
+  × (tope o mediana propia de 60 d) + carreras con distancia.
+  | Regla | Valor | Estados | Umbral |
+  |---|---|---|---|
+  | `A3_RAMPA` (EX4) | (hecho + propuesto en `hasta−29…hasta`) / hecho en `hasta−59…hasta−30`; `margen_m` = 1,4·anterior − hecho (≥ 0) | SUPERA > 1,4; CERCA ≥ 0,9·1,4; DENTRO (también sin galope anterior o < 1000 m, con motivo); SIN_DATOS con < 60 d de historia o distancia propuesta desconocida | Estberg 1996 [E]; ventanas y 90 % [I] |
+  | `PLANIFICADOR_P5` (EX5) | media diaria de 60 d con lo propuesto frente al P75 propio; `media_fuera_ultimo_mes_m_dia`; `margen_m` = P75·60 − hecho | SUPERA si media > P75 y fuera del último mes > P75; CERCA si solo el último mes o ≥ 0,9·P75; SIN_DATOS sin P75 (< 180 d) | Estberg 1998 [E-r]; Hitchens 2018 [E]; P75 propio [I] |
+  | `A6C_COCIENTE_GALOPE` (EX6) | al último rápido propuesto L: g60/g90 + 1 con días de galope reales (≥ 100 m) y propuestos | SUPERA ≤ 1,6; CERCA ≤ 1,6 + `a6c_margen_cerca` (0,05); SIN_DATOS sin rápidos propuestos o < 90 d | Choi & Parkin 2025 [E]; margen [I] |
+  | `A5A6_VUELTA` (EX6) | días entre el último galope real (o la primera sesión con carga) y el primer rápido propuesto | SUPERA ≥ 90 (A6); CERCA ≥ 60 (A5); DENTRO | Carrier 1998 [E]; Choi & Parkin 2025 [E] |
+  Pautas `PLANIFICADOR_EX4` (A3 SUPERA, con los metros que caben), `PLANIFICADOR_EX5` (P5 SUPERA) y `PLANIFICADOR_EX6`
+  (A6C SUPERA; A5/A6 CERCA o SUPERA, con ecografía de los flexores antes si ≥ 90 d). Informativo, nunca cambia la
+  propuesta ni el estado.
+- **EX7, carreras previstas con distancia** [E-r / I]: `carreras_previstas` admite `"AAAA-MM-DD"` o
+  `{"fecha":"AAAA-MM-DD","distancia_m":1600}` (400–7000 m). La distancia × `carrera_fraccion_galope` (1,0 [I]; Estberg
+  1996 sumaba carreras y trabajos oficiales [E-r]) entra como galope en EX1, EX4 y EX5 (`carreras_con_distancia`,
+  `carreras_galope_m`); sin distancia, `carreras_sin_distancia` true y A3/P5 salen SIN_DATOS.
 - **Opción** `planificador.explicacion`: `false` o `{semanas, semanas_alta, semanas_media, cobertura_alta,
-  cobertura_media, tope (ALTA|MEDIA|BAJA), cerca_fraccion, v200_dias}`.
+  cobertura_media, tope (ALTA|MEDIA|BAJA), cerca_fraccion, v200_dias, proyeccion_60d (bool), a6c_margen_cerca (0–0,4),
+  carrera_fraccion_galope (0,5–1)}`.
 
 **Ejemplo (prueba `plan_explain.projection_near_and_over`):** maduro con 700 m rápidos cada 4 días y 1000 m de canter
 diarios, referencia día 40 → galope de 30 d: 6 × 700 = 4200 hechos + 2 × 700 propuestos = 5600 m ≥ 5400 → CERCA;
 canter 23 000 + 4 000 = 27 000 m → DENTRO; 6 de 8 semanas con datos y cobertura 1,0 → datos ALTA, confianza MEDIA
 (sin edad, o `SIN_CALIBRAR` con edad). Con 1100 m: A2 ya limita, un solo rápido → 6600 + 1100 = 7700 m → SUPERA.
+
+**Ejemplo EX4–EX6 (prueba `plan_projection.ramp_p5_ratio_return`):** rápido cada 4 días, 500 m hasta el día 66 y 800 m
+después; referencia día 89 y rápidos propuestos de 800 m los días 91 y 94. A3: (6 × 800 + 1600) / (7 × 500) = 6400 /
+3500 = 1,83 > 1,4 → SUPERA, caben 1,4 × 3500 − 4800 = 100 m. P5 con P75 60 m/día: 9900 / 60 = 165 m/día y 116,7 fuera
+del último mes → SUPERA (con P75 150: CERCA). A6C al día 94: 16/23 + 1 = 1,70 → DENTRO. A5/A6: 3 días → DENTRO.
 
 ## 5 quater. Playa por franjas: línea base PL2–PL6 (TRAINING 1.5.0, motor 2.0.0-dev39)
 `estado.playa` resume las sesiones de playa con franja por franja (mediana y MAD de zancada y frecuencia a la 1.ª

@@ -1138,6 +1138,17 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
             if (y.type != json::Value::NUM || !(y.n >= d.lo && y.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: planificador.explicacion.") + d.k; return false; }
             *d.p = y.n;
           }
+          if (x.has("proyeccion_60d")) {   // EX4–EX6 (TRAINING 1.30.0)
+            if (x["proyeccion_60d"].type != json::Value::BOOL) { if (err) *err = "planificador.explicacion.proyeccion_60d debe ser true/false"; return false; }
+            P.ex_long = x["proyeccion_60d"].b;
+          }
+          const D xl[] = {{"a6c_margen_cerca", &P.ex_a6c_watch_margin, 0, 0.4}, {"carrera_fraccion_galope", &P.race_gallop_fraction, 0.5, 1}};
+          for (const auto& d : xl) {
+            if (!x.has(d.k)) continue;
+            const json::Value& y = x[d.k];
+            if (y.type != json::Value::NUM || !(y.n >= d.lo && y.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: planificador.explicacion.") + d.k; return false; }
+            *d.p = y.n;
+          }
           if (x.has("tope")) {
             std::string t = x["tope"].str();
             if (t != "ALTA" && t != "MEDIA" && t != "BAJA") { if (err) *err = "planificador.explicacion.tope debe ser ALTA, MEDIA o BAJA"; return false; }
@@ -1560,9 +1571,20 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
   if (v.has("carreras_previstas")) {
     const json::Value& l = v["carreras_previstas"];
     if (l.type != json::Value::ARR) { if (err) *err = "«carreras_previstas» debe ser una lista de fechas"; return false; }
+    // EX7 (TRAINING 1.30.0): cada elemento es "AAAA-MM-DD" o {"fecha":"AAAA-MM-DD","distancia_m":1600}
+    c->planner.race_distance_m.clear();
     for (const auto& e : l.a) {
       long d = 0;
-      if (e.type != json::Value::STR || !training_parse_day(e.s, &d)) { if (err) *err = "fecha de «carreras_previstas» no válida"; return false; }
+      if (e.type == json::Value::OBJ) {
+        if (e["fecha"].type != json::Value::STR || !training_parse_day(e["fecha"].s, &d)) { if (err) *err = "fecha de «carreras_previstas» no válida"; return false; }
+        if (e.has("distancia_m") && !e["distancia_m"].is_null()) {
+          const json::Value& m = e["distancia_m"];
+          if (m.type != json::Value::NUM || !(m.n >= 400 && m.n <= 7000)) { if (err) *err = "«carreras_previstas»: distancia_m fuera de rango (400–7000)"; return false; }
+          bool dup = false;
+          for (auto& r : c->planner.race_distance_m) if (r.first == d) { r.second = m.n; dup = true; }
+          if (!dup) c->planner.race_distance_m.push_back({d, m.n});
+        }
+      } else if (e.type != json::Value::STR || !training_parse_day(e.s, &d)) { if (err) *err = "fecha de «carreras_previstas» no válida"; return false; }
       c->kb.planned_race_days.push_back(d);
     }
     std::sort(c->kb.planned_race_days.begin(), c->kb.planned_race_days.end());
