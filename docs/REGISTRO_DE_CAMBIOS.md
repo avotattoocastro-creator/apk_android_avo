@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-23 — Motor 2.0.0-dev72 (KB-1 1.59.0, training 1.30.0) · iPad — EX4–EX7, proyección de 60 d de la semana propuesta y carreras previstas con distancia
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-23` (desde `develop` `2c4131b`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR (motor e iPad con `testflight=false`)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-23` (desde `develop` `2c4131b`, sin PR de motor abiertos) · **Commits:** `5a12dbe`, `c946b84` (PR #179) · **CI:** `build-equine-engine.yml` run 159 ✅ (`c946b84`; run 158 en `5a12dbe` falló solo en las fixtures por un objeto local sin recompilar, corregido en `c946b84`; dos intentos de 159 cortados por apagado del runner, el 3.º ✅) · iPad `build-avo-ipad.yml` run 346 (`5a12dbe`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**
 - **EX4 (A3 proyectada):** galope rápido de los 30 d que acaban el último día de la semana (hecho + propuesto) frente a
   los 30 d anteriores; SUPERA > 1,4 (Estberg 1996 [E]), CERCA ≥ 1,26 [I]; `margen_m` = metros que aún caben.
@@ -52,7 +52,7 @@ el entrenador ve antes de dar la semana si los rápidos propuestos harían salta
 `ipad/AVOiPad/Core/WeekPlan.swift`, `ipad/AVOiPad/Core/AvoRelease.swift`, `ipad/AVOiPad/Views/WeekPlanCard.swift`,
 `ipad/AVOiPadTests/PlanExplanationTests.swift`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 307 casos; Release: 307 casos y fixtures); CI en el PR;
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 307 casos; Release: 307 casos y fixtures); CI ✅ (motor run 159, iPad run 346);
 NO VERIFICADO con caballos reales.
 **Pendiente:** calibrar con ≥ 8 semanas por caballo (propuesto frente a hecho) y la distancia > 14 m/s real de carreras y
 trials; Android y Windows; meter la distancia de la carrera en la ficha de carreras previstas de las apps.
