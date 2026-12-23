@@ -8,6 +8,8 @@ real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
 - **2 toques rápidos:** brillo 25 → 50 → 75 → 100 % del máximo seguro (`LED_MAX_BRIGHT` = 30 %: 7,5 / 15 / 22,5 / 30 %
   real). El anillo muestra el nivel 1,2 s en blanco (2/4/6/8 LED) y lo guarda en NVS (`avo_ui/lvl`).
 - **Ya no se empieza ni se para la sesión con toques:** la grabación la llevan la geocerca y la app (decisión del usuario).
+- **Apagado con toque largo:** el casco se volvía a encender si el dedo seguía en el táctil al terminar (el TTP223
+  mantiene la alimentación y el sueño profundo despertaba al instante con el táctil). Ahora espera a que se suelte.
 - Sin cambios: 1 toque (anillo, autorizar móvil, modo banco con USB), 3 toques (conectar móvil), mantener = apagar.
 - **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
 

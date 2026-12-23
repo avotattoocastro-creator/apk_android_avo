@@ -99,4 +99,7 @@ for name, t in src.items():   # pines que solo se configuran con gpio_set_direct
 _d = c[c.index("case BootButton::DOUBLE:"):c.index("case BootButton::LONG:")]
 assert "ui::casco_next_brightness();" in _d and "SessionCmd::START" not in _d.split("#endif")[0]
 assert "(s_level + 1) / 4.0f * LED_MAX_BRIGHT" in ui and "#define LED_MAX_BRIGHT 77" in pins
+# 5.0.3: el apagado espera a que se suelte el táctil antes del sueño profundo (si no, se volvía a encender)
+_po = hal[hal.index("void pmu_power_off()"):]
+assert _po.index("gpio_set_level((gpio_num_t)PIN_PWR_HOLD, 0)") < _po.index("while (digitalRead(PIN_TOUCH) == HIGH")
 print("PASS: casco 5.0.3 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")

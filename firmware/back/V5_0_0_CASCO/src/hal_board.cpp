@@ -160,6 +160,16 @@ void pmu_power_off() {
   gpio_hold_en((gpio_num_t)PIN_PWR_HOLD);   // también a 0 durante el sueño profundo si el VBUS mantiene la placa
   Serial.println("[AVO CASCO] PWR_HOLD a 0: apagado");
   Serial.flush();
+  // 5.0.3: mientras el dedo sigue en el táctil, el TTP223 mantiene EN_3V3 (OR de diodos) y la placa sigue viva. Antes se
+  // pasaba al sueño profundo con despertar por el táctil: con el dedo todavía puesto despertaba al instante, el arranque
+  // volvía a poner PWR_HOLD a 1 y el casco se quedaba encendido. Ahora se espera a que se suelte (máx. 15 s) y luego
+  // ≈ 1,5 s a que C28/R14 dejen caer EN. Con batería sola el casco se apaga aquí; con USB o DOCK (VBUS) sigue el sueño.
+  pinMode(PIN_TOUCH, INPUT);
+  const uint32_t t0 = millis();
+  while (digitalRead(PIN_TOUCH) == HIGH && millis() - t0 < 15000) delay(20);
+  delay(1500);
+  Serial.println("[AVO CASCO] sigo con alimentacion tras soltar el tactil (VBUS o toque mantenido): sueño profundo");
+  Serial.flush();
 }
 
 // ---------------------------------------------------------------- RTC y pantalla táctil: no existen en el casco

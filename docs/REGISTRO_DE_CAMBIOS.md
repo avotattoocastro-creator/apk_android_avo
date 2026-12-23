@@ -28,8 +28,11 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 **Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
 **Qué cambia:** 2 toques cambian el brillo del anillo en 4 niveles (25/50/75/100 % del máximo seguro de 30 %), con
 aviso de 1,2 s y guardado en NVS. Los 2 toques ya no empiezan ni paran la sesión: la grabación va por geocerca y app.
+Además, el apagado con toque largo ya no vuelve a encender el casco: `pmu_power_off()` espera a que se suelte el
+táctil antes del sueño profundo (antes despertaba al instante con el dedo puesto y PWR_HOLD volvía a 1).
 Versión 5.0.3 (0x050003).
-**Por qué:** petición del usuario (23/12).
+**Por qué:** petición del usuario (23/12) y fallo observado por el usuario (18:01: «el toque largo hace las luces
+blancas pero se queda encendido otra vez»).
 **Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa. **La 5.0.2 ya está verificada en la
 placa en lo que corrige:** la URTK1.2 recibe 3,3 V y el anillo pasa a ámbar (UART con el ZED correcta).
 
