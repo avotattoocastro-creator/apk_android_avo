@@ -57,6 +57,43 @@ final class PlanExplanationTests: XCTestCase {
         XCTAssertEqual(w.days[6].why, "día libre 1 de 1 de la semana (P2)")
     }
 
+    /// EX4–EX6 (motor 2.0.0-dev72, TRAINING 1.30.0): «proyeccion_60d». Valores de la prueba del motor
+    /// plan_projection.ramp_p5_ratio_return: A3 6400 / 3500 = 1,83 > 1,4 → SUPERA, caben 1,4 × 3500 − 4800 = 100 m;
+    /// P5 165 m/día frente al P75 de 60; A6C 16/23 + 1 = 1,70 → DENTRO; A5/A6 sin rápido propuesto → SIN_DATOS.
+    func testLongProjection() throws {
+        let js: String = """
+        {"disponible":true,"confianza":"MEDIA","proyeccion_30d":[],"carreras_con_distancia":1,"proyeccion_60d":[
+         {"regla":"A3_RAMPA","desde":"2026-04-24","hasta":"2026-05-23","valor":1.828571,"umbral":1.4,"cerca":1.26,"unidad":"COCIENTE","margen_m":100,"estado":"SUPERA","motivo":null,"texto":"galope"},
+         {"regla":"PLANIFICADOR_P5","valor":165,"umbral":60,"cerca":54,"unidad":"M_DIA","margen_m":0,"estado":"SUPERA"},
+         {"regla":"A6C_COCIENTE_GALOPE","valor":1.695652,"umbral":1.6,"cerca":1.65,"unidad":"COCIENTE","margen_m":null,"estado":"DENTRO"},
+         {"regla":"A5A6_VUELTA","valor":null,"umbral":90,"cerca":60,"unidad":"DIAS","estado":"SIN_DATOS","motivo":"sin rápidos ni carreras propuestos en la semana"}]}
+        """
+        let o = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(js.utf8)) as? [String: Any])
+        let e = WeekPlanExplanation(o)
+        XCTAssertEqual(e.longProjections.count, 4)
+        XCTAssertEqual(e.racesWithDistance, 1)
+        let a3: WeekPlanLongProjection = e.longProjections[0]
+        XCTAssertEqual(a3.rule, "A3_RAMPA")
+        XCTAssertEqual(a3.value ?? 0, 1.828571, accuracy: 1e-9)
+        XCTAssertEqual(a3.valueText, "1,83 (límite 1,4)")
+        XCTAssertEqual(a3.caption, "La regla se activaría · caben 100 m más")
+        XCTAssertTrue(a3.flagged)
+        XCTAssertEqual(e.longProjections[1].valueText, "165 m/día (P75 60)")
+        let r: WeekPlanLongProjection = e.longProjections[2]
+        XCTAssertEqual(r.valueText, "1,70 (aviso ≤ 1,6)")
+        XCTAssertEqual(r.caption, "Dentro de la pauta")
+        XCTAssertFalse(r.flagged)
+        let v: WeekPlanLongProjection = e.longProjections[3]
+        XCTAssertNil(v.value)
+        XCTAssertEqual(v.valueText, "sin datos")
+        XCTAssertEqual(v.stateText, "Sin datos para proyectar")
+        XCTAssertEqual(RuleText.friendly("PLANIFICADOR_EX4"), "El plan subiría el rápido de golpe")
+        // fixture de un motor anterior (sin «proyeccion_60d»): lista vacía
+        let old: TrainingAnalysisResult = try TrainingAnalysisResult.parse(try fixture("explain_training_history_psi"))
+        XCTAssertTrue(old.semanaSiguiente.explanation.longProjections.isEmpty)
+        XCTAssertEqual(old.semanaSiguiente.explanation.racesWithDistance, 0)
+    }
+
     func testMissingExplanation() throws {
         let e = WeekPlanExplanation(nil)
         XCTAssertFalse(e.present || e.available)

@@ -24,6 +24,41 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-23 — Motor 2.0.0-dev72 (KB-1 1.59.0, training 1.30.0) · iPad — EX4–EX7, proyección de 60 d de la semana propuesta y carreras previstas con distancia
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-23` (desde `develop` `2c4131b`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR (motor e iPad con `testflight=false`)
+**Qué cambia:**
+- **EX4 (A3 proyectada):** galope rápido de los 30 d que acaban el último día de la semana (hecho + propuesto) frente a
+  los 30 d anteriores; SUPERA > 1,4 (Estberg 1996 [E]), CERCA ≥ 1,26 [I]; `margen_m` = metros que aún caben.
+- **EX5 (P5 proyectada):** media de 60 d con la semana propuesta frente al P75 propio; SUPERA solo si también fuera del
+  último mes (Estberg 1998 [E-r], Hitchens 2018 [E]).
+- **EX6:** A6C al último rápido propuesto ((g60/g90) + 1 ≤ 1,6, Choi & Parkin 2025 [E]; CERCA ≤ 1,65 [I]) y A5/A6, días
+  sin rápido hasta el primer rápido propuesto (≥ 60 CERCA, ≥ 90 SUPERA; Carrier 1998, Choi & Parkin 2025 [E]).
+- **EX7:** `carreras_previstas` admite `{fecha, distancia_m}`; la distancia entra como galope (fracción 1,0 [I]) en EX1,
+  EX4 y EX5. Sin distancia, como antes (`carreras_sin_distancia`).
+- Salida `estado.planificador.semana_siguiente.explicacion.proyeccion_60d`, `carreras_con_distancia`,
+  `carreras_galope_m`; pautas `PLANIFICADOR_EX4`, `EX5`, `EX6`; opciones `planificador.explicacion.proyeccion_60d`,
+  `a6c_margen_cerca`, `carrera_fraccion_galope`. Informativo: no cambia la propuesta ni el estado.
+- iPad: métricas de la proyección de 60 d en la tarjeta del plan semanal (`WeekPlanLongProjection`) y nombres de las
+  pautas EX4–EX6 para el modo entrenador; prueba `testLongProjection`.
+- Pruebas del motor: `tests/test_plan_projection.cpp` (5 casos con valores a mano, sin datos, opciones y JSON).
+- KB: `PLANIFICADOR_EXPLICACION_EX1_EX3` sigue PARCIAL (EX1–EX7); parámetro `planificador_explicacion_ex1_ex3`
+  ampliado; estudio `2026-12-23_motor_planificador_proyeccion_60d_ex4_ex7.md`. Fixtures de Android regeneradas (solo
+  versiones).
+**Por qué:** pendiente de la regla EX1–EX3 («proyección de 60 d (A3, P5) y de A6; distancia de las carreras previstas»):
+el entrenador ve antes de dar la semana si los rápidos propuestos harían saltar A3, P5, A6C o una ventana de vuelta.
+**Archivos:** `equine-intelligence/src/training/plan_explain.cpp`, `training.cpp`, `include/avo_eq/training.h`,
+`knowledge.h`, `types.h`, `tests/test_plan_projection.cpp`, `tests/test_knowledge.cpp`, `knowledge/base_cientifica.json`,
+`knowledge/estudios/2026-12-23_*.md`, fichas 12 y 14, `docs/FORMATO_RESULTADOS.md`, `core/src/test/resources/equine/*.json`,
+`ipad/AVOiPad/Core/WeekPlan.swift`, `ipad/AVOiPad/Core/AvoRelease.swift`, `ipad/AVOiPad/Views/WeekPlanCard.swift`,
+`ipad/AVOiPadTests/PlanExplanationTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 307 casos; Release: 307 casos y fixtures); CI en el PR;
+NO VERIFICADO con caballos reales.
+**Pendiente:** calibrar con ≥ 8 semanas por caballo (propuesto frente a hecho) y la distancia > 14 m/s real de carreras y
+trials; Android y Windows; meter la distancia de la carrera en la ficha de carreras previstas de las apps.
+
+---
+
 ## 2026-12-22 — Motor 2.0.0-dev71 (KB-1 1.58.0, training 1.29.0) · iPad — PL3B y PL4B, playa por franjas con las zancadas y el pico vertical de la cincha
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-22` (desde `develop` `6659950`, sin PR de motor abiertos) · **Commits:** `d035b9c` (PR #176) · **CI:** `build-equine-engine.yml` run 156 ✅ (`d035b9c`) · iPad `build-avo-ipad.yml` run 344 (`d035b9c`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**

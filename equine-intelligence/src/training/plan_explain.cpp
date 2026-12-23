@@ -9,6 +9,15 @@
 //       como mucho MEDIA, y tope MEDIA mientras las pautas no estén calibradas con datos propios. Todo [I].
 //  EX3  V200 de los últimos 30 d frente a la mediana de las de los 60 d anteriores (mismo método): si sube más que su
 //       ruido (TE 3 %, VT1), se dice expresamente que el plan no sube por ello la carga de alta velocidad.
+//  EX4  (TRAINING 1.30.0, KB 1.59.0) A3 proyectada: galope rápido de los 30 d que acaban el último día de la semana
+//       (hecho + propuesto) frente a los 30 d anteriores; SUPERA si el cociente > 1,4 (Estberg 1996 [E]), CERCA desde
+//       el 90 % [I]; margen_m = metros que aún caben sin pasar de 1,4.
+//  EX5  P5 proyectada: media diaria de galope rápido de 60 d con la semana propuesta frente al P75 propio (Estberg 1998
+//       [E-r]); SUPERA solo si también la parte fuera del último mes supera el P75 (Hitchens 2018 [E]), como P5.
+//  EX6  A6C proyectada al último rápido propuesto: (días de galope 60 d / 90 d) + 1 ≤ 1,6 (Choi & Parkin 2025 [E]);
+//       y A5/A6: días sin rápido hasta el primer rápido propuesto (≥ 60 d A5, Carrier 1998 [E]; ≥ 90 d A6 [E]).
+//  EX7  carreras previstas con distancia (opción «carreras_previstas» con objetos {fecha, distancia_m}): su distancia
+//       entra como galope > 14 m/s en EX1, EX4 y EX5 (fracción 1,0 [I]); sin distancia se avisa como hasta ahora.
 // Todo SIN CALIBRAR e informativo: no cambia la propuesta ni el estado del caballo; no predice lesiones.
 #include <algorithm>
 #include <cmath>
@@ -52,6 +61,179 @@ const char* rule_label(const std::string& r) {
 }
 
 }  // namespace
+
+double training_plan_race_distance(const TrainingConfig& c, long day) {
+  for (const auto& r : c.planner.race_distance_m) if (r.first == day) return r.second;
+  return kNaN;
+}
+
+// EX4–EX6. daily: día (≤ at) → (galope rápido, canter) de las sesiones con bloque de carga.
+void training_plan_project_long(WeekPlan* wp, const std::map<long, std::pair<double, double>>& daily, long at, long first_day,
+                                const TrainingConfig& c) {
+  WeekPlan& w = *wp;
+  PlanExplanation& e = w.ex;
+  const auto& P = c.planner;
+  const auto& kc = c.kb;
+  char b[600];
+  const long to = w.to_day;
+  const double fast_m = !std::isnan(w.fast_max_m) ? w.fast_max_m : w.fast_ref_m;
+  // Días propuestos con galope: RAPIDO (distancia propia) y CARRERA (distancia de la opción, si la hay).
+  std::map<long, double> plan;      // día → metros (NaN: desconocidos)
+  for (const auto& x : w.days) {
+    if (x.done || x.day <= at) continue;
+    if (x.type == "RAPIDO") plan[x.day] = fast_m;
+    else if (x.type == "CARRERA") { double rd = training_plan_race_distance(c, x.day); plan[x.day] = std::isnan(rd) ? kNaN : rd * P.race_gallop_fraction; }
+  }
+  auto done_sum = [&](long a, long z) {
+    double s = 0;
+    for (auto it = daily.lower_bound(a); it != daily.end() && it->first <= z; ++it) s += it->second.first;
+    return s;
+  };
+  auto plan_sum = [&](long a, long z, bool* unknown) {
+    double s = 0;
+    for (const auto& x : plan) if (x.first >= a && x.first <= z) { if (std::isnan(x.second)) *unknown = true; else s += x.second; }
+    return s;
+  };
+  bool has_load = !daily.empty();
+  const char* no_load = "sin sesiones con bloque de carga GNSS";
+
+  // ---- EX4: A3 rampa 30/30 d
+  {
+    PlanProjectionLong p;
+    p.rule = "A3_RAMPA"; p.unit = "COCIENTE"; p.from_day = to - 29; p.to_day = to;
+    p.limit = kc.ramp_ratio; p.watch = P.ex_watch_fraction * kc.ramp_ratio;
+    p.label = "umbral E (Estberg 1996: +40 % de trabajo rápido, OR 3,9) / ventanas 30/30 d, proyección y CERCA al 90 % I";
+    bool unk = false;
+    if (!has_load) { p.state = "SIN_DATOS"; p.reason = no_load; }
+    else if (first_day > to - 59) { p.state = "SIN_DATOS"; p.reason = "menos de 60 d de historia al final de la semana"; }
+    else {
+      p.done_m = done_sum(p.from_day, to);
+      p.planned_m = plan_sum(p.from_day, to, &unk);
+      p.prev_m = done_sum(to - 59, to - 30);
+      if (unk) { p.state = "SIN_DATOS"; p.reason = "distancia de un rápido o de una carrera propuestos desconocida"; p.planned_m = kNaN; }
+      else {
+        p.projected_m = p.done_m + p.planned_m;
+        if (p.prev_m <= 0) { p.state = "DENTRO"; p.reason = "sin galope rápido en los 30 d anteriores: A3 no aplica (lo cubren A5/A6)"; }
+        else {
+          p.value = p.projected_m / p.prev_m;
+          p.room_m = std::max(0.0, kc.ramp_ratio * p.prev_m - p.done_m);
+          if (p.projected_m < kc.ramp_min_m) { p.state = "DENTRO"; p.reason = "menos del mínimo de galope en 30 d para A3"; }
+          else p.state = p.value > kc.ramp_ratio ? "SUPERA" : p.value >= p.watch ? "CERCA" : "DENTRO";
+        }
+        snprintf(b, sizeof(b), "galope rápido de los 30 d del %s al %s: %.0f m (%.0f hechos + %.0f propuestos) frente a %.0f m en los 30 d anteriores%s",
+                 kb_day_text(p.from_day).c_str(), kb_day_text(to).c_str(), p.projected_m, p.done_m, p.planned_m, p.prev_m,
+                 std::isnan(p.value) ? "" : ("; cociente " + num(std::round(p.value * 100) / 100) + " (A3 con más de " + num(kc.ramp_ratio) + ")").c_str());
+        p.text = b;
+      }
+    }
+    e.proj_long.push_back(p);
+  }
+
+  // ---- EX5: P5 media diaria de 60 d frente al P75 propio
+  {
+    PlanProjectionLong p;
+    p.rule = "PLANIFICADOR_P5"; p.unit = "M_DIA"; p.from_day = to - (P.p5_window_days - 1); p.to_day = to;
+    p.limit = w.p5_p75_m; p.watch = std::isnan(w.p5_p75_m) ? kNaN : P.ex_watch_fraction * w.p5_p75_m;
+    p.label = "umbral E-r (Estberg 1998: 60 d > P75) y E (Hitchens 2018: el último mes no cuenta) / P75 propio y proyección I";
+    bool unk = false;
+    if (!has_load) { p.state = "SIN_DATOS"; p.reason = no_load; }
+    else if (std::isnan(w.p5_p75_m)) { p.state = "SIN_DATOS"; p.reason = "sin P75 propio (hacen falta " + std::to_string(P.p5_min_history_days) + " d de historia)"; }
+    else {
+      double days = (double)P.p5_window_days;
+      p.done_m = done_sum(p.from_day, to);
+      p.planned_m = plan_sum(p.from_day, to, &unk);
+      long old_to = to - 30;
+      p.older_mean_m = old_to >= p.from_day ? done_sum(p.from_day, old_to) / (double)(old_to - p.from_day + 1) : kNaN;
+      if (unk) { p.state = "SIN_DATOS"; p.reason = "distancia de un rápido o de una carrera propuestos desconocida"; p.planned_m = kNaN; }
+      else {
+        p.projected_m = p.done_m + p.planned_m;
+        p.value = p.projected_m / days;
+        p.room_m = std::max(0.0, w.p5_p75_m * days - p.done_m);
+        bool older_over = !std::isnan(p.older_mean_m) && p.older_mean_m > w.p5_p75_m;
+        if (p.value > w.p5_p75_m && older_over) p.state = "SUPERA";
+        else if (p.value > w.p5_p75_m) { p.state = "CERCA"; p.reason = "por encima del P75 solo por el último mes (no cuenta como acumulación sostenida)"; }
+        else p.state = p.value >= p.watch ? "CERCA" : "DENTRO";
+        snprintf(b, sizeof(b), "media de galope rápido de %d d con la semana propuesta: %.0f m/día frente a su P%.0f propio de %.0f m/día (fuera del último mes %.0f m/día)",
+                 P.p5_window_days, p.value, P.p5_percentile, w.p5_p75_m, p.older_mean_m);
+        p.text = b;
+      }
+    }
+    e.proj_long.push_back(p);
+  }
+
+  // Días de galope reales (≥ mínimo de sesión rápida) y propuestos.
+  std::vector<long> gdays;
+  for (const auto& x : daily) if (x.second.first >= kc.gallop_session_min_m) gdays.push_back(x.first);
+  long last_real = gdays.empty() ? -1 : gdays.back();
+  std::vector<long> pdays;
+  for (const auto& x : plan) if (std::isnan(x.second) || x.second >= kc.gallop_session_min_m) pdays.push_back(x.first);
+
+  // ---- EX6a: A6C cociente de galope al último rápido propuesto
+  {
+    PlanProjectionLong p;
+    p.rule = "A6C_COCIENTE_GALOPE"; p.unit = "COCIENTE";
+    p.limit = kc.gallop_ratio_max; p.watch = kc.gallop_ratio_max + P.ex_a6c_watch_margin;
+    p.label = "umbral E (Choi & Parkin 2025: (g60/g90) + 1 ≤ 1,6, OR 2,19) / proyección y margen de CERCA I (bajo es peor)";
+    if (!has_load) { p.state = "SIN_DATOS"; p.reason = no_load; }
+    else if (pdays.empty()) { p.state = "SIN_DATOS"; p.reason = "sin rápidos ni carreras propuestos en la semana"; }
+    else {
+      long last = pdays.back();
+      p.to_day = last; p.from_day = last - 89;
+      if (first_day > last - 89) { p.state = "SIN_DATOS"; p.reason = "menos de 90 d de historia antes del último rápido propuesto"; }
+      else {
+        std::set<long> all(gdays.begin(), gdays.end());
+        all.insert(pdays.begin(), pdays.end());
+        p.g60 = 0; p.g90 = 0;
+        for (long d : all) { if (d >= last - 59 && d <= last) p.g60++; if (d >= last - 89 && d <= last) p.g90++; }
+        p.value = (double)p.g60 / p.g90 + 1.0;
+        p.state = p.value <= p.limit + 1e-9 ? "SUPERA" : p.value <= p.watch + 1e-9 ? "CERCA" : "DENTRO";
+        snprintf(b, sizeof(b), "al último rápido propuesto (%s): %d días de galope en 60 d y %d en 90 d, cociente %.2f (A6C con %.1f o menos)",
+                 kb_day_text(last).c_str(), p.g60, p.g90, p.value, p.limit);
+        p.text = b;
+      }
+    }
+    e.proj_long.push_back(p);
+  }
+
+  // ---- EX6b: A5/A6 días sin rápido hasta el primer rápido propuesto
+  {
+    PlanProjectionLong p;
+    p.rule = "A5A6_VUELTA"; p.unit = "DIAS";
+    p.limit = kc.tendon_rest_days; p.watch = kc.return_rest_days;
+    p.label = "umbrales E (Carrier 1998: ≥ 60 d sin rápido; Choi & Parkin 2025: ≥ 90 d, OR 3,10) / proyección I";
+    if (!has_load) { p.state = "SIN_DATOS"; p.reason = no_load; }
+    else if (pdays.empty()) { p.state = "SIN_DATOS"; p.reason = "sin rápidos ni carreras propuestos en la semana"; }
+    else {
+      long f = pdays.front();
+      long ref = last_real >= 0 ? last_real : daily.begin()->first;
+      p.first_fast_day = f; p.from_day = ref; p.to_day = f;
+      p.value = (double)(f - ref);
+      p.state = p.value >= p.limit ? "SUPERA" : p.value >= p.watch ? "CERCA" : "DENTRO";
+      snprintf(b, sizeof(b), "el primer rápido propuesto (%s) llega tras %.0f días sin trabajo rápido%s", kb_day_text(f).c_str(), p.value,
+               last_real >= 0 ? "" : " (desde la primera sesión con carga)");
+      p.text = b;
+    }
+    e.proj_long.push_back(p);
+  }
+
+  // Pautas (solo lo que se activaría con la semana propuesta).
+  for (const auto& p : e.proj_long) {
+    if (p.state == "SUPERA" && p.rule == "A3_RAMPA") {
+      snprintf(b, sizeof(b), "con la semana propuesta, A3 se activaría: %s; caben %.0f m más de galope rápido en la ventana (proyección sin calibrar)", p.text.c_str(), p.room_m);
+      w.notes.push_back({"PLANIFICADOR_EX4", b, "Estberg 1996 (+40 % en 2 meses, OR 3,9) [E]; ventanas 30/30 d y proyección [I]"});
+    } else if (p.state == "SUPERA" && p.rule == "PLANIFICADOR_P5") {
+      snprintf(b, sizeof(b), "con la semana propuesta, P5 seguiría por encima del P75 propio: %s (proyección sin calibrar)", p.text.c_str());
+      w.notes.push_back({"PLANIFICADOR_EX5", b, "Estberg 1998 [E-r]; Hitchens 2018 [E]; P75 propio y proyección [I]"});
+    } else if (p.state == "SUPERA" && p.rule == "A6C_COCIENTE_GALOPE") {
+      snprintf(b, sizeof(b), "con la semana propuesta, el galope seguiría espaciado: %s; valorar repartir mejor los rápidos (proyección sin calibrar)", p.text.c_str());
+      w.notes.push_back({"PLANIFICADOR_EX6", b, "Choi & Parkin 2025 (Seúl) [E]; proyección [I]"});
+    } else if ((p.state == "SUPERA" || p.state == "CERCA") && p.rule == "A5A6_VUELTA") {
+      snprintf(b, sizeof(b), "%s: abre la ventana de vuelta de %s (subir la distancia rápida poco a poco%s; proyección sin calibrar)", p.text.c_str(),
+               p.state == "SUPERA" ? "A6" : "A5", p.state == "SUPERA" ? "; considerar ecografía de los tendones flexores antes" : "");
+      w.notes.push_back({"PLANIFICADOR_EX6", b, "Carrier 1998 [E]; Choi & Parkin 2025 [E]; proyección [I]"});
+    }
+  }
+}
 
 std::string training_plan_confidence(int weeks, double cov, const TrainingConfig& c) {
   const auto& P = c.planner;
@@ -187,7 +369,11 @@ void training_plan_explain(WeekPlan* wp, const std::vector<SessionSummary>& ok, 
         if (std::isnan(canter_fast)) c_ok = false; else plan_c += canter_fast;
       } else if (x.type == "LENTO") {
         if (std::isnan(canter_slow)) c_ok = false; else plan_c += canter_slow;
-      } else if (x.type == "CARRERA") e.races_without_distance = true;
+      } else if (x.type == "CARRERA") {
+        double rd = training_plan_race_distance(c, x.day);
+        if (std::isnan(rd)) e.races_without_distance = true;
+        else { plan_g += rd * P.race_gallop_fraction; e.races_with_distance++; e.races_planned_m += rd * P.race_gallop_fraction; }
+      }
     }
     auto make = [&](const char* rule, const char* metric, double done, double plan, bool okp, double limit, double watch,
                     const char* label, const char* why_missing) {
@@ -217,6 +403,9 @@ void training_plan_explain(WeekPlan* wp, const std::vector<SessionSummary>& ok, 
       w.notes.push_back({"PLANIFICADOR_EX1", b, "Verheyen 2006 [E-r]: > 44 km de canter y > 6 km de galope (> 14 m/s) en 30 d, umbrales dados juntos en el resumen; proyección y corte del 90 % [I]"});
     }
   }
+
+  // ---------------------------------------------------------------- EX4–EX6: proyección de 60 d
+  if (P.ex_long) training_plan_project_long(&w, daily, at, first_day, c);
 
   // ---------------------------------------------------------------- EX3: V200 y carga de alta velocidad
   {
@@ -263,14 +452,36 @@ std::string training_plan_explain_json(const PlanExplanation& e, const TrainingC
       << ",\"proyectado_m\":" << num(p.projected_m) << ",\"umbral_m\":" << num(p.limit_m) << ",\"cerca_m\":" << num(p.watch_m)
       << ",\"estado\":" << q(p.state) << ",\"etiqueta\":" << q(p.label) << ",\"motivo\":" << qn(p.reason) << "}";
   }
-  o << "],\"carreras_sin_distancia\":" << (e.races_without_distance ? "true" : "false")
+  o << "],\"proyeccion_60d\":";
+  if (!P.ex_long) o << "null";
+  else {
+    o << "[";
+    for (size_t i = 0; i < e.proj_long.size(); i++) {
+      const PlanProjectionLong& p = e.proj_long[i];
+      bool has_win = p.state != "SIN_DATOS" || p.to_day != 0;
+      o << (i ? "," : "") << "{\"regla\":" << q(p.rule) << ",\"desde\":" << (has_win ? q(kb_day_text(p.from_day)) : std::string("null"))
+        << ",\"hasta\":" << (has_win ? q(kb_day_text(p.to_day)) : std::string("null")) << ",\"realizado_m\":" << num(p.done_m)
+        << ",\"propuesto_m\":" << num(p.planned_m) << ",\"proyectado_m\":" << num(p.projected_m) << ",\"anterior_30d_m\":" << num(p.prev_m)
+        << ",\"media_fuera_ultimo_mes_m_dia\":" << num(p.older_mean_m) << ",\"valor\":" << num(p.value) << ",\"umbral\":" << num(p.limit)
+        << ",\"cerca\":" << num(p.watch) << ",\"unidad\":" << q(p.unit) << ",\"margen_m\":" << num(p.room_m)
+        << ",\"dias_galope_60d\":" << (p.g60 < 0 ? std::string("null") : std::to_string(p.g60))
+        << ",\"dias_galope_90d\":" << (p.g90 < 0 ? std::string("null") : std::to_string(p.g90))
+        << ",\"primer_rapido\":" << (p.first_fast_day < 0 ? std::string("null") : q(kb_day_text(p.first_fast_day)))
+        << ",\"estado\":" << q(p.state) << ",\"etiqueta\":" << q(p.label) << ",\"motivo\":" << qn(p.reason) << ",\"texto\":" << qn(p.text) << "}";
+    }
+    o << "]";
+  }
+  o << ",\"carreras_sin_distancia\":" << (e.races_without_distance ? "true" : "false")
+    << ",\"carreras_con_distancia\":" << e.races_with_distance << ",\"carreras_galope_m\":" << num(e.races_planned_m)
     << ",\"v200\":{\"estado\":" << q(e.v200_state) << ",\"ultima\":" << num(e.v200_last) << ",\"referencia\":" << num(e.v200_ref)
     << ",\"n_referencia\":" << e.v200_ref_n << ",\"cambio_pct\":" << num(e.v200_change_pct) << ",\"te_pct\":" << num(e.v200_te_pct)
     << ",\"autoriza_subir_carga\":false}"
     << ",\"parametros\":{\"semanas\":" << P.ex_weeks_window << ",\"semanas_alta\":" << P.ex_high_weeks << ",\"semanas_media\":" << P.ex_mid_weeks
     << ",\"cobertura_alta\":" << num(P.ex_high_coverage) << ",\"cobertura_media\":" << num(P.ex_mid_coverage) << ",\"tope\":" << q(P.ex_cap)
     << ",\"cerca_fraccion\":" << num(P.ex_watch_fraction) << ",\"v200_dias\":" << P.ex_v200_days
-    << ",\"etiquetas\":{\"confianza\":\"I\",\"tope\":\"I\",\"proyeccion\":\"E-r (umbrales A1/A2) / I\",\"cerca_fraccion\":\"I\",\"v200\":\"I / E-r (TE 3 %)\"}}"
+    << ",\"proyeccion_60d\":" << (P.ex_long ? "true" : "false") << ",\"a6c_margen_cerca\":" << num(P.ex_a6c_watch_margin)
+    << ",\"carrera_fraccion_galope\":" << num(P.race_gallop_fraction)
+    << ",\"etiquetas\":{\"confianza\":\"I\",\"tope\":\"I\",\"proyeccion\":\"E-r (umbrales A1/A2) / I\",\"cerca_fraccion\":\"I\",\"v200\":\"I / E-r (TE 3 %)\",\"proyeccion_60d\":\"E / E-r (umbrales A3, P5, A6C, A5/A6) / I (proyección)\",\"a6c_margen_cerca\":\"I\",\"carrera_fraccion_galope\":\"I\"}}"
     << ",\"validado\":false,\"nota\":\"explicación informativa sin calibrar: no cambia la propuesta ni el estado y no predice lesiones\"}";
   return o.str();
 }

@@ -219,6 +219,84 @@ struct WeekPlanProjection: Identifiable, Equatable {
     var flagged: Bool { state == "CERCA" || state == "SUPERA" }
 }
 
+/// Capa 3 ampliada (motor 2.0.0-dev72, TRAINING 1.30.0): proyección de 60 d con la semana propuesta (EX4 A3, EX5 P5,
+/// EX6 A6C y A5/A6). Informativa y sin calibrar: no cambia la propuesta ni el estado del caballo.
+struct WeekPlanLongProjection: Identifiable, Equatable {
+    /// A3_RAMPA | PLANIFICADOR_P5 | A6C_COCIENTE_GALOPE | A5A6_VUELTA
+    var rule: String
+    var from: String
+    var to: String
+    var value: Double?
+    var limit: Double?
+    var watch: Double?
+    /// COCIENTE | M_DIA | DIAS
+    var unit: String
+    var roomM: Double?
+    /// DENTRO | CERCA | SUPERA | SIN_DATOS
+    var state: String
+    var reason: String
+    var text: String
+    var id: String { rule }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        rule = J.str(o, "regla")
+        from = J.str(o, "desde")
+        to = J.str(o, "hasta")
+        value = KbText.finite(J.num(o, "valor"))
+        limit = KbText.finite(J.num(o, "umbral"))
+        watch = KbText.finite(J.num(o, "cerca"))
+        unit = J.str(o, "unidad")
+        roomM = KbText.finite(J.num(o, "margen_m"))
+        state = J.str(o, "estado")
+        reason = J.str(o, "motivo")
+        text = J.str(o, "texto")
+    }
+
+    var title: String {
+        switch rule {
+        case "A3_RAMPA": return "Subida del rápido (30 d) con el plan"
+        case "PLANIFICADOR_P5": return "Rápido acumulado en 60 d con el plan"
+        case "A6C_COCIENTE_GALOPE": return "Frecuencia del galope con el plan"
+        case "A5A6_VUELTA": return "Días sin rápido hasta el plan"
+        default: return WeekPlan.ruleTitle(rule)
+        }
+    }
+
+    /// «1,83 (límite 1,4)», «165 m/día (P75 60)», «1,70 (aviso ≤ 1,6)», «71 días» o «sin datos».
+    var valueText: String {
+        guard let v = value else { return KbText.noData }
+        switch unit {
+        case "COCIENTE":
+            guard let l = limit else { return AvoFormat.f(v, 2) }
+            return rule == "A6C_COCIENTE_GALOPE" ? "\(AvoFormat.f(v, 2)) (aviso ≤ \(AvoFormat.f(l, 1)))"
+                                                 : "\(AvoFormat.f(v, 2)) (límite \(AvoFormat.f(l, 1)))"
+        case "M_DIA":
+            guard let l = limit else { return "\(AvoFormat.f(v, 0)) m/día" }
+            return "\(AvoFormat.f(v, 0)) m/día (P75 \(AvoFormat.f(l, 0)))"
+        case "DIAS": return "\(AvoFormat.f(v, 0)) días"
+        default: return AvoFormat.f(v, 2)
+        }
+    }
+
+    var stateText: String {
+        switch state {
+        case "DENTRO": return "Dentro de la pauta"
+        case "CERCA": return rule == "A5A6_VUELTA" ? "Vuelta tras ≥ 60 días" : "Cerca del límite"
+        case "SUPERA": return rule == "A5A6_VUELTA" ? "Vuelta tras ≥ 90 días" : "La regla se activaría"
+        default: return "Sin datos para proyectar"
+        }
+    }
+
+    /// Caption: estado y, si hay, metros que aún caben («caben 100 m más»).
+    var caption: String {
+        guard let r = roomM, rule == "A3_RAMPA" || rule == "PLANIFICADOR_P5", state != "SIN_DATOS" else { return stateText }
+        return "\(stateText) · caben \(AvoFormat.f(r, 0)) m más"
+    }
+
+    var flagged: Bool { state == "CERCA" || state == "SUPERA" }
+}
+
 /// Capa 3: confianza de la propuesta (EX2) según las semanas con datos de carga y la cobertura GNSS de 28 d, con tope
 /// mientras las pautas no estén calibradas; y la V200 (EX3), que nunca autoriza por sí sola subir la carga.
 struct WeekPlanExplanation: Equatable {
@@ -233,6 +311,10 @@ struct WeekPlanExplanation: Equatable {
     var weeksWithData: Int
     var coverage: Double?
     var projections: [WeekPlanProjection]
+    /// EX4–EX6 (motor 2.0.0-dev72): vacía si el motor es anterior o la proyección de 60 d está apagada
+    var longProjections: [WeekPlanLongProjection]
+    /// EX7: carreras previstas de la semana con distancia (entran como galope)
+    var racesWithDistance: Int
     /// SUBE | ESTABLE | BAJA | SIN_DATOS
     var v200State: String
     var v200ChangePct: Double?
@@ -251,6 +333,8 @@ struct WeekPlanExplanation: Equatable {
         weeksWithData = J.int(J.num(o, "semanas_con_datos") ?? 0)
         coverage = KbText.finite(J.num(o, "cobertura_carga_28d"))
         projections = J.objs(o, "proyeccion_30d").map { WeekPlanProjection($0) }
+        longProjections = J.objs(o, "proyeccion_60d").map { WeekPlanLongProjection($0) }
+        racesWithDistance = J.int(J.num(o, "carreras_con_distancia") ?? 0)
         let v: [String: Any]? = J.obj(o, "v200")
         v200State = J.str(v, "estado")
         v200ChangePct = KbText.finite(J.num(v, "cambio_pct"))
