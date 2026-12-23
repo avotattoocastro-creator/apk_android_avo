@@ -26,9 +26,9 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ## 2026-12-23 — Casco BACK V5 firmware 5.0.5 — anillo mientras graba
 **Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
-**Qué cambia:** grabando, LED alternos verde / GPS (rojo sin fix, azul fix o float, verde RTK FIX) que se intercambian
-cada segundo; sin el LED azul del móvil mientras graba. Versión 5.0.5 (0x050005).
-**Por qué:** petición del usuario (23/12, 19:00–19:02).
+**Qué cambia:** anillo en LED alternos: pares verde, impares GPS (rojo sin fix, azul fix 3D o float, verde RTK FIX);
+grabando, se intercambian cada segundo. Sin el LED azul del móvil. Versión 5.0.5 (0x050005).
+**Por qué:** petición del usuario (23/12, 19:00–19:03).
 **Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa.
 
 ---

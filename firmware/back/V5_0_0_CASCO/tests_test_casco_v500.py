@@ -104,7 +104,6 @@ _po = hal[hal.index("void pmu_power_off()"):]
 assert _po.index("gpio_set_level((gpio_num_t)PIN_PWR_HOLD, 0)") < _po.index("while (digitalRead(PIN_TOUCH) == HIGH")
 # 5.0.4: animación de carga (barrido naranja cada 5 s; verde 0→100→0 % en 3 + 3 s al terminar)
 assert "now % 5000" in ui and "now % 6000" in ui and "LED_COUNT * 120" in ui
-# 5.0.5: grabando = alternos verde / GPS de 3 colores, intercambio cada segundo, sin el LED del móvil
-_r = ui[ui.index("if (rec) {"):ui.index("} else {", ui.index("if (rec) {"))]
-assert "now / 1000" in _r and "(i + phase) % 2" in _r and "BLUE, 0.8f" not in _r
+# 5.0.5: alternos verde / GPS de 3 colores; grabando se intercambian cada segundo; sin el LED azul del móvil
+assert "now / 1000" in ui and "(i + phase) % 2" in ui and "px[0] = scale(BLUE" not in ui
 print("PASS: casco 5.0.5 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")

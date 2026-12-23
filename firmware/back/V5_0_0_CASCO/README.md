@@ -4,10 +4,11 @@
 CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
 real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
 
-## 5.0.5 (23/12/2026) — anillo mientras graba
-- **Grabando (geocerca o app):** LED alternos **verde** (grabando) y **color del GPS**: rojo sin fix, azul fix 3D o RTK
-  float, verde RTK FIX. Cada segundo se intercambian. Sin el LED azul del móvil mientras graba.
-- Sin grabar: colores de siempre (rojo sin ZED · ámbar sin fix · amarillo 3D · cian float · verde FIX).
+## 5.0.5 (23/12/2026) — anillo: verde + GPS en LED alternos
+- **Estado normal:** pares **verde**, impares **color del GPS**: rojo sin fix (o sin ZED), azul fix 3D o RTK float,
+  verde RTK FIX. Fijo.
+- **Grabando (geocerca o app):** el mismo dibujo, pero se **intercambian cada segundo**.
+- Sin el LED azul del móvil (se confundía con el azul del GPS); la conexión se ve en la app.
 - La batería baja sigue marcándose con un LED rojo parpadeando (posición 4).
 - **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
 
