@@ -1,0 +1,70 @@
+name: Build AVO CASCO V5 firmware (pecho + espalda en un ESP32-S3)
+
+# Compila el firmware del casco BACK V5 (PROTOTIPO A): monta el pecho 3.7.11 con tools/prepare_chest_tree.py, aplica el
+# casco con tools/apply_v500.py, pasa las pruebas estáticas y compila con arduino-esp32 3.3.12. Solo se lanza a mano.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Montar el pecho 3.7.11 y aplicar el casco
+        run: |
+          set -euo pipefail
+          pip install pyyaml
+          D=$(python3 firmware/back/V5_0_0_CASCO/tools/prepare_chest_tree.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/casco" | tail -1)
+          echo "D=$D" >> "$GITHUB_ENV"
+          (cd "$D" && python3 "$GITHUB_WORKSPACE/firmware/back/V5_0_0_CASCO/tools/apply_v500.py" "$GITHUB_WORKSPACE")
+          (cd "$D" && python3 "$GITHUB_WORKSPACE/firmware/back/V5_0_0_CASCO/tests_test_casco_v500.py")
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Instalar ESP32 3.3.12
+        run: |
+          set -euo pipefail
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.3.12 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compilar
+        run: |
+          set -euo pipefail
+          cd "$D"
+          if ! FQBN_VENDOR=esp32 bash build_chest.sh "$GITHUB_WORKSPACE/firmware_out"; then
+            grep -E "error:|Error " "$GITHUB_WORKSPACE/firmware_out/build.log" | head -20 | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
+            exit 1
+          fi
+          grep -E "Sketch uses|Global variables" "$GITHUB_WORKSPACE/firmware_out/build.log" | while IFS= read -r l; do echo "::notice::$l"; done
+      - name: Comprobar la imagen y nombrarla
+        run: |
+          set -euo pipefail
+          cd firmware_out
+          V=$(grep -oP '#define AVO_FW_VERSION "\K[0-9]+\.[0-9]+\.[0-9]+' "$D/AVO_CHEST_V3_5_0/src/"*.h | head -1)
+          python3 - "$V" <<'PY'
+          import sys, pathlib
+          v = sys.argv[1]
+          app = pathlib.Path('AVO_CHEST_V3_5_0.ino.bin').read_bytes()
+          assert app[0] == 0xE9 and app[12] == 9, 'no es una imagen de ESP32-S3'
+          assert (v.encode() + b'\x00') in app, 'falta la versión ' + v
+          assert b'AVOCASCO-IMG-V1:BACK-V5' in app, 'falta la marca del casco'
+          assert b'ZED_EN pin' in app, 'falta el diagnóstico 5.0.2'
+          m = pathlib.Path('AVO_CHEST_V3_5_0.ino.merged.bin')
+          assert m.is_file() and m.read_bytes()[0] == 0xE9, 'falta la imagen completa'
+          PY
+          U=${V//./_}
+          mv AVO_CHEST_V3_5_0.ino.merged.bin "AVO_CASCO_V${U}_merged_0x0.bin"
+          mv AVO_CHEST_V3_5_0.ino.bin "AVO_CASCO_V${U}_app.bin"
+          printf 'AVO CASCO %s: compilado en CI, NO VERIFICADO en la placa.\nInstalar el _merged_0x0.bin con AVO Update 2.4.0 (TP2 BOOT a GND al conectar).\n' "$V" > NO_VERIFICADO.txt
+          sha256sum AVO_CASCO_V*.bin > SHA256SUMS.txt && cat SHA256SUMS.txt
+          echo "::notice::$(cat SHA256SUMS.txt | tr '\n' ' ')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AVO-CASCO-V5-FW-NO-VERIFICADO
+          path: firmware_out/
+          if-no-files-found: warn
