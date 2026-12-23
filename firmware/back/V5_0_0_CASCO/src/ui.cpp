@@ -5,7 +5,7 @@
 //   apagándose ............ rojo que se va apagando
 //   manteniendo el táctil . blanco que se llena (aviso de apagado a los 3 s)
 //   OTA ................... azul girando
-//   solo carga (USB/DOCK) . naranja: tantos LED como % de batería; verde fijo al terminar
+//   cargando (USB/DOCK) ... barrido naranja LED a LED cada 5 s · cargada: verde de 0 a 100 % en 3 s y vuelta (5.0.4)
 //   conectar un móvil ..... morado girando (3 toques) · morado parpadeando: el móvil espera confirmación (1 toque)
 //   batería baja .......... un LED rojo parpadeando encima del estado GNSS
 //   estado GNSS ........... rojo sin ZED · ámbar sin fix · amarillo 3D · cian RTK float · verde RTK FIX
@@ -107,11 +107,19 @@ static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
     for (int i = 0; i < 3; i++) px[(spin + i) % LED_COUNT] = scale(BLUE, 1.0f - i * 0.3f);
     return;
   }
-  if (s.power.charge_boot) {
+  // 5.0.4 (petición del usuario, 23/12): cargando por USB o DOCK (solo carga, o despierto sin modo banco ni sesión)
+  //   cargando ...... cada 5 s un barrido naranja, LED a LED (120 ms cada uno); el resto del tiempo apagado
+  //   cargada ....... todos en verde, de 0 a 100 % en 3 s y de vuelta a 0 en otros 3 s
+  const bool rec_now = s.storage.rec == RecStatus::RECORDING;
+  if (s.power.charge_boot || (s.power.pmu.vbus && !s.power.bench && !rec_now)) {
     const int pct = s.power.pmu.batt_pct;
-    if (s.power.pmu.vbus && !s.power.pmu.charging && pct >= 95) { fill(px, scale(GREEN, 0.3f)); return; }
-    const int n = pct < 0 ? 1 : 1 + pct * (LED_COUNT - 1) / 100;
-    for (int i = 0; i < n; i++) px[i] = scale(ORANGE, i == n - 1 ? breathe : 0.5f);
+    if (s.power.pmu.vbus && !s.power.pmu.charging && pct >= 95) {
+      const uint32_t t = now % 6000;
+      fill(px, scale(GREEN, t < 3000 ? t / 3000.0f : (6000 - t) / 3000.0f));
+      return;
+    }
+    const uint32_t t = now % 5000;
+    if (t < (uint32_t)LED_COUNT * 120) px[t / 120] = scale(ORANGE, 1.0f);
     return;
   }
   if (s.ble.pair_mode) {

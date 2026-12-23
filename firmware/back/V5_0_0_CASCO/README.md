@@ -1,8 +1,14 @@
-# AVO CASCO BACK V5 — firmware 5.0.3 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.4 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
 CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
 real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
+
+## 5.0.4 (23/12/2026) — animación de carga
+- **Cargando (USB o DOCK):** cada 5 s un barrido naranja, LED a LED (120 ms cada uno); el resto del tiempo, apagado.
+- **Cargada (cargador en reposo y ≥ 95 %):** todos en verde, de 0 a 100 % del brillo elegido en 3 s y de vuelta en 3 s.
+- Se aplica en «solo carga» y con el casco despierto y el USB puesto, salvo en modo banco o grabando (ahí manda el GNSS).
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
 
 ## 5.0.3 (23/12/2026) — 2 toques = brillo del anillo
 - **2 toques rápidos:** brillo 25 → 50 → 75 → 100 % del máximo seguro (`LED_MAX_BRIGHT` = 30 %: 7,5 / 15 / 22,5 / 30 %

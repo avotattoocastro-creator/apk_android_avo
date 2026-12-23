@@ -24,6 +24,15 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-23 — Casco BACK V5 firmware 5.0.4 — animación de carga
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
+**Qué cambia:** con USB o DOCK cargando, barrido naranja LED a LED cada 5 s; con la batería cargada, verde de 0 a 100 %
+en 3 s y vuelta. En modo banco o grabando se sigue viendo el estado GNSS. Versión 5.0.4 (0x050004).
+**Por qué:** petición del usuario (23/12, 18:46).
+**Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa.
+
+---
+
 ## 2026-12-23 — Casco BACK V5 firmware 5.0.3 — 2 toques = brillo del anillo (4 niveles)
 **Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
 **Qué cambia:** 2 toques cambian el brillo del anillo en 4 niveles (25/50/75/100 % del máximo seguro de 30 %), con
