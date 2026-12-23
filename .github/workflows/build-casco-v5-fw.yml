@@ -1,9 +1,14 @@
 name: Build AVO CASCO V5 firmware (pecho + espalda en un ESP32-S3)
 
 # Compila el firmware del casco BACK V5 (PROTOTIPO A): monta el pecho 3.7.11 con tools/prepare_chest_tree.py, aplica el
-# casco con tools/apply_v500.py, pasa las pruebas estáticas y compila con arduino-esp32 3.3.12. Solo se lanza a mano.
+# casco con tools/apply_v500.py, pasa las pruebas estáticas y compila con arduino-esp32 3.3.12. No publica nada.
 on:
   workflow_dispatch:
+  push:   # las ramas del casco (el lanzamiento manual solo existe cuando el workflow está en la rama por defecto)
+    branches: ['claude/casco-fw-*']
+    paths:
+      - 'firmware/back/V5_0_0_CASCO/**'
+      - '.github/workflows/build-casco-v5-fw.yml'
 
 permissions:
   contents: read
