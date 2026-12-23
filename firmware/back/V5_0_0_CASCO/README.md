@@ -1,8 +1,15 @@
-# AVO CASCO BACK V5 — firmware 5.0.4 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.5 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
 CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
 real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
+
+## 5.0.5 (23/12/2026) — anillo mientras graba
+- **Grabando (geocerca o app):** LED alternos **verde** (grabando) y **color del GPS**: rojo sin fix, azul fix 3D o RTK
+  float, verde RTK FIX. Cada segundo se intercambian. Sin el LED azul del móvil mientras graba.
+- Sin grabar: colores de siempre (rojo sin ZED · ámbar sin fix · amarillo 3D · cian float · verde FIX).
+- La batería baja sigue marcándose con un LED rojo parpadeando (posición 4).
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
 
 ## 5.0.4 (23/12/2026) — animación de carga
 - **Cargando (USB o DOCK):** cada 5 s un barrido naranja, LED a LED (120 ms cada uno); el resto del tiempo, apagado.

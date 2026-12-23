@@ -9,7 +9,8 @@
 //   conectar un móvil ..... morado girando (3 toques) · morado parpadeando: el móvil espera confirmación (1 toque)
 //   batería baja .......... un LED rojo parpadeando encima del estado GNSS
 //   estado GNSS ........... rojo sin ZED · ámbar sin fix · amarillo 3D · cian RTK float · verde RTK FIX
-//   grabando .............. el color del GNSS «respira» · móvil conectado: un LED azul en la posición 0
+//   grabando .............. LED alternos verde / GPS (rojo sin fix · azul fix o float · verde RTK FIX), se intercambian
+//                           cada segundo (5.0.5) · sin grabar: móvil conectado = un LED azul en la posición 0
 //   5.0.3: 2 toques = brillo 25 → 50 → 75 → 100 % del máximo seguro (30 %); se ve 1,2 s en blanco (2/4/6/8 LED) y se
 //          guarda en memoria. La grabación la lleva la geocerca (y la app).
 #include <Arduino.h>
@@ -81,6 +82,8 @@ static Rgb scale(Rgb c, float f) {
   return {(uint8_t)(c.r * m), (uint8_t)(c.g * m), (uint8_t)(c.b * m)};
 }
 
+static bool operator==(const Rgb& a, const Rgb& b) { return a.r == b.r && a.g == b.g && a.b == b.b; }
+
 static void fill(Rgb* px, Rgb c) { for (int i = 0; i < LED_COUNT; i++) px[i] = c; }
 
 static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
@@ -138,8 +141,19 @@ static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
     else g = YELLOW;
   } else if (zed_ok) g = AMBER;
   const bool rec = s.storage.rec == RecStatus::RECORDING;
-  fill(px, scale(g, rec ? breathe : 0.6f));
-  if (s.ble.connected) px[0] = scale(BLUE, 0.8f);
+  if (rec) {
+    // 5.0.5 (usuario, 23/12): grabando = LED alternos verde (grabando) / GPS en rojo (sin fix), azul (fix o RTK float)
+    // o verde (RTK FIX); cada segundo se intercambian, para que se vea que graba aunque el GPS también esté en verde.
+    // Sin el LED azul del móvil mientras graba (se confundiría con el azul del GPS).
+    Rgb g3 = RED;
+    if (g == GREEN) g3 = GREEN;
+    else if (g == CYAN || g == YELLOW) g3 = BLUE;
+    const int phase = (int)((now / 1000) % 2);
+    for (int i = 0; i < LED_COUNT; i++) px[i] = scale(((i + phase) % 2) == 0 ? GREEN : g3, 1.0f);
+  } else {
+    fill(px, scale(g, 0.6f));
+    if (s.ble.connected) px[0] = scale(BLUE, 0.8f);
+  }
   if (s.power.level == avo::PowerLevel::LOWBAT || s.power.level == avo::PowerLevel::CRITICAL)
     px[LED_COUNT / 2] = blink ? scale(RED, 1.0f) : OFF;
 }
