@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           cd firmware_out
-          V=$(grep -oP '#define AVO_FW_VERSION "\K[0-9]+\.[0-9]+\.[0-9]+' "$D/AVO_CHEST_V3_5_0/src/"*.h | head -1)
+          V=$(grep -oP '#define AVO_FW_VERSION "\K[0-9]+\.[0-9]+\.[0-9]+' "$D/lib/avo_core/src/avo_version.h" | head -1)
           python3 - "$V" <<'PY'
           import sys, pathlib
           v = sys.argv[1]
