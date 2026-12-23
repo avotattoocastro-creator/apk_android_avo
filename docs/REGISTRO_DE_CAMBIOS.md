@@ -24,6 +24,17 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-23 — Casco BACK V5 firmware 5.0.3 — 2 toques = brillo del anillo (4 niveles)
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
+**Qué cambia:** 2 toques cambian el brillo del anillo en 4 niveles (25/50/75/100 % del máximo seguro de 30 %), con
+aviso de 1,2 s y guardado en NVS. Los 2 toques ya no empiezan ni paran la sesión: la grabación va por geocerca y app.
+Versión 5.0.3 (0x050003).
+**Por qué:** petición del usuario (23/12).
+**Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa. **La 5.0.2 ya está verificada en la
+placa en lo que corrige:** la URTK1.2 recibe 3,3 V y el anillo pasa a ámbar (UART con el ZED correcta).
+
+---
+
 ## 2026-12-23 — Casco BACK V5 firmware 5.0.2 — el ZED no se encendía (ZED_EN)
 **Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2` (desde `claude/casco-fw-5-0-1` `0c2871f`)
 **Qué cambia:** `casco_back.cpp` enciende y apaga el ZED con `gpio_set_level` (antes `digitalWrite`, que en

@@ -59,7 +59,7 @@ assert "static PowerKey s_pwr(3000);" in c
 
 # Identidad y contratos
 v = (L / "avo_version.h").read_text()
-assert '"AVO-CASCO"' in v and '"5.0.2"' in v and "0x050002" in v
+assert '"AVO-CASCO"' in v and '"5.0.3"' in v and "0x050003" in v
 assert re.fullmatch(r"\d+\.\d+\.\d+", re.search(r'AVO_FW_VERSION "([^"]+)"', v).group(1)), "versión X.Y.Z sin sufijos"
 o = src["ota.cpp"]
 assert '"AVO_CASCO_V5_ESP32S3"' in o and "AVOCHEST-IMG" not in o
@@ -95,4 +95,8 @@ assert "PIN_ZED_EN, GPIO_MODE_INPUT_OUTPUT" in hal
 for name, t in src.items():   # pines que solo se configuran con gpio_set_direction en initVariant()
     for p_ in ("PIN_ZED_EN", "PIN_ZED_TX2", "PIN_PWR_HOLD"):
         assert ("digitalWrite(%s" % p_) not in t, "%s: digitalWrite(%s) sin pinMode" % (name, p_)
-print("PASS: casco 5.0.2 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
+# 5.0.3: 2 toques = brillo; la sesión ya no se empieza con toques (geocerca y app)
+_d = c[c.index("case BootButton::DOUBLE:"):c.index("case BootButton::LONG:")]
+assert "ui::casco_next_brightness();" in _d and "SessionCmd::START" not in _d.split("#endif")[0]
+assert "(s_level + 1) / 4.0f * LED_MAX_BRIGHT" in ui and "#define LED_MAX_BRIGHT 77" in pins
+print("PASS: casco 5.0.3 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")

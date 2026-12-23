@@ -10,7 +10,10 @@
 //   batería baja .......... un LED rojo parpadeando encima del estado GNSS
 //   estado GNSS ........... rojo sin ZED · ámbar sin fix · amarillo 3D · cian RTK float · verde RTK FIX
 //   grabando .............. el color del GNSS «respira» · móvil conectado: un LED azul en la posición 0
+//   5.0.3: 2 toques = brillo 25 → 50 → 75 → 100 % del máximo seguro (30 %); se ve 1,2 s en blanco (2/4/6/8 LED) y se
+//          guarda en memoria. La grabación la lleva la geocerca (y la app).
 #include <Arduino.h>
+#include <Preferences.h>
 #include <math.h>
 #include "app_state.h"
 #include "board_pins.h"
@@ -32,6 +35,8 @@ static volatile bool s_off = false;     // casco_ring_off(): apagado definitivo
 static volatile bool s_wifi_pause = false;
 static bool s_powered = false, s_rmt = false;
 static rmt_data_t s_sym[LED_COUNT * 24];
+static volatile uint8_t s_level = 3;              // 0..3 = 25/50/75/100 % de LED_MAX_BRIGHT
+static volatile uint32_t s_level_show_until = 0;  // aviso del nivel nuevo
 
 static void ring_power(bool on) {
   if (on == s_powered) return;
@@ -72,7 +77,7 @@ static void show(const Rgb* px) {
 static Rgb scale(Rgb c, float f) {
   if (f < 0) f = 0;
   if (f > 1) f = 1;
-  const float m = f * LED_MAX_BRIGHT / 255.0f;   // nunca por encima del 30 %
+  const float m = f * (s_level + 1) / 4.0f * LED_MAX_BRIGHT / 255.0f;   // nunca por encima del 30 %
   return {(uint8_t)(c.r * m), (uint8_t)(c.g * m), (uint8_t)(c.b * m)};
 }
 
@@ -94,6 +99,10 @@ static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
     return;
   }
   if (!s.sys.display_on) return;   // 5.0.1: ningún toque lo apaga; solo lo enciende
+  if ((int32_t)(s_level_show_until - now) > 0) {   // 5.0.3: nivel de brillo recién elegido
+    for (int i = 0; i < (s_level + 1) * LED_COUNT / 4; i++) px[i] = scale(WHITE, 1.0f);
+    return;
+  }
   if (s.ble.ota_active) {
     for (int i = 0; i < 3; i++) px[(spin + i) % LED_COUNT] = scale(BLUE, 1.0f - i * 0.3f);
     return;
@@ -151,6 +160,10 @@ static void task(void*) {
 }
 
 bool init() {
+  {
+    Preferences p;
+    if (p.begin("avo_ui", true)) { const uint8_t v = p.getUChar("lvl", 3); s_level = v > 3 ? 3 : v; p.end(); }
+  }
   pinMode(PIN_LED_PWR, OUTPUT);
   digitalWrite(PIN_LED_PWR, LOW);
   pinMode(PIN_LED_DIN, OUTPUT);
@@ -165,6 +178,15 @@ void casco_ring_off() {
 }
 
 void show_passkey(uint32_t, bool) {}   // BLE sin pantalla (NO_INPUT_OUTPUT): la autorización es con el táctil
+// 5.0.3: 2 toques. Siguiente nivel de brillo (25 → 50 → 75 → 100 → 25 %), guardado en NVS.
+void casco_next_brightness() {
+  s_level = (uint8_t)((s_level + 1) % 4);
+  s_level_show_until = sys::ms() + 1200;
+  Preferences p;
+  if (p.begin("avo_ui", false)) { p.putUChar("lvl", s_level); p.end(); }
+  Serial.printf("[AVO CASCO] brillo del anillo %d %% del maximo (%d %% real)\n", (s_level + 1) * 25, (s_level + 1) * 30 / 4);
+}
+
 void wake() { appstate::update([](AppSnapshot& s) { s.sys.display_on = true; }); }
 void next_screen() {}
 void home_screen() {}

@@ -50,8 +50,8 @@ for name in ("avo_payloads.h", "avo_payloads.cpp", "avo_espnow_link.h", "avo_esp
     "// AVO CASCO BACK V5 firmware identity (pecho 3.7.11 + espalda 3.15.0 en un solo ESP32-S3). Bumped for every release.\n"
     "#pragma once\n"
     '#define AVO_FW_NAME "AVO-CASCO"\n'
-    '#define AVO_FW_VERSION "5.0.2"\n'
-    "#define AVO_FW_VERSION_NUM 0x050002\n"
+    '#define AVO_FW_VERSION "5.0.3"\n'
+    "#define AVO_FW_VERSION_NUM 0x050003\n"
     '#define AVO_HW_TARGET "AVO CASCO BACK V5 (ESP32-S3-WROOM-1U-N16R8, PROTOTIPO A / REV B)"\n')
 
 # ------------------------------------------------------------------ 1b. ganchos del casco en BackCore (solo en este árbol)
@@ -156,6 +156,7 @@ patch(U, """bool pair_forget() {
 
 # ------------------------------------------------------------------ 3b. táctil en lugar de BOOT + PWR
 C = "AVO_CHEST_V3_5_0/src/controller.cpp"
+patch(C, "#include \"sys_util.h\"\n", "#include \"sys_util.h\"\nnamespace ui { void casco_next_brightness(); }   // AVO CASCO 5.0.3\n")
 patch(C, "  bool boot = digitalRead(PIN_BOOT_BTN) == LOW;\n  bool pwr = digitalRead(PIN_PWR_SENSE) == HIGH;\n",
       "  bool boot = AVO_BTN_PRESSED(digitalRead(PIN_BOOT_BTN));   // AVO CASCO: los dos son el táctil (activo ALTO)\n"
       "  bool pwr = AVO_PWR_PRESSED(digitalRead(PIN_PWR_SENSE));\n")
@@ -166,9 +167,10 @@ patch(C, """    case BootButton::DOUBLE:
     case BootButton::LONG:
 """, """    case BootButton::DOUBLE:
 #if AVO_CASCO
-      // AVO CASCO: 2 toques = empezar sesión, o pedir confirmación para pararla (1 toque en 5 s la para)
-      if (s_life.active()) { s_confirm_stop = true; s_confirm_until = now + 5000; }
-      else { s_confirm_stop = false; handle_cmd(SessionCmd::START, CmdSource::BUTTON, now); }
+      // AVO CASCO 5.0.3: 2 toques = brillo del anillo (25/50/75/100 % del máximo). La grabación la llevan la
+      // geocerca y la app (decisión del usuario, 23/12/2026).
+      s_confirm_stop = false;
+      ui::casco_next_brightness();
       break;
 #endif
       s_confirm_stop = false;
@@ -247,4 +249,4 @@ patch("AVO_CHEST_V3_5_0/src/ble_service.cpp", "  NimBLEDevice::startAdvertising(
 # USB AVO1: el nombre que buscan las apps no cambia (contrato); se añade el modelo
 patch("AVO_CHEST_V3_5_0/src/usb_sync.cpp", '\\"name\\":\\"AVO-CHEST\\",', '\\"name\\":\\"AVO-CHEST\\",\\"model\\":\\"CASCO-V5\\",')
 
-print("AVO CASCO 5.0.2 aplicado sobre el pecho 3.7.11")
+print("AVO CASCO 5.0.3 aplicado sobre el pecho 3.7.11")

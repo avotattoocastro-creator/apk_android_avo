@@ -1,8 +1,15 @@
-# AVO CASCO BACK V5 — firmware 5.0.2 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.3 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
 CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
 real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
+
+## 5.0.3 (23/12/2026) — 2 toques = brillo del anillo
+- **2 toques rápidos:** brillo 25 → 50 → 75 → 100 % del máximo seguro (`LED_MAX_BRIGHT` = 30 %: 7,5 / 15 / 22,5 / 30 %
+  real). El anillo muestra el nivel 1,2 s en blanco (2/4/6/8 LED) y lo guarda en NVS (`avo_ui/lvl`).
+- **Ya no se empieza ni se para la sesión con toques:** la grabación la llevan la geocerca y la app (decisión del usuario).
+- Sin cambios: 1 toque (anillo, autorizar móvil, modo banco con USB), 3 toques (conectar móvil), mantener = apagar.
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
 
 ## 5.0.2 (23/12/2026) — el ZED no se encendía
 - **Fallo (5.0.0 y 5.0.1):** `digitalWrite(PIN_ZED_EN, …)` no hacía nada. En arduino-esp32 3.x `digitalWrite` solo escribe
