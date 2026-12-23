@@ -33,11 +33,11 @@ assert "gpio_set_level((gpio_num_t)PIN_PWR_HOLD, 1)" in iv and "gpio_hold_en((gp
 assert iv.index("PIN_PWR_HOLD, 1") < iv.index("PIN_LED_PWR"), "PWR_HOLD tiene que ser lo primero"
 # Regla 2: antes de bajar ZED_EN, TX hacia el ZED a 0
 off = back[back.index("static void zed_power_off"):back.index("void power_off_peripherals")]
-assert off.index("gpio_set_level((gpio_num_t)PIN_ZED_TX, 0)") < off.index("digitalWrite(PIN_ZED_EN, LOW)")
-assert off.index("gpio_set_level((gpio_num_t)PIN_ZED_TX2, 0)") < off.index("digitalWrite(PIN_ZED_EN, LOW)")
+assert off.index("gpio_set_level((gpio_num_t)PIN_ZED_TX, 0)") < off.index("gpio_set_level((gpio_num_t)PIN_ZED_EN, 0)")
+assert off.index("gpio_set_level((gpio_num_t)PIN_ZED_TX2, 0)") < off.index("gpio_set_level((gpio_num_t)PIN_ZED_EN, 0)")
 # Regla 3: líneas de la microSD en entrada antes de cortar su alimentación
 pof = back[back.index("void power_off_peripherals"):back.index("void set_battery_mv")]
-assert pof.index("pinMode(p, INPUT)") < pof.index("digitalWrite(PIN_SD_PWR_N, HIGH)")
+assert pof.index("pinMode(p, INPUT)") < pof.index("gpio_set_level((gpio_num_t)PIN_SD_PWR_N, 1)")
 # Regla 4: encendido escalonado (ZED a 1,5 s, anillo a 2,5 s) y corte por batería (PowerPolicy del pecho, 3,45 V)
 assert "ZED_ON_DELAY_MS = 1500" in back and "now - t0 < 2500" in ui
 # Regla 5: anillo con DIN a 0 apagado y brillo máximo 30 %
@@ -59,7 +59,7 @@ assert "static PowerKey s_pwr(3000);" in c
 
 # Identidad y contratos
 v = (L / "avo_version.h").read_text()
-assert '"AVO-CASCO"' in v and '"5.0.1"' in v and "0x050001" in v
+assert '"AVO-CASCO"' in v and '"5.0.2"' in v and "0x050002" in v
 assert re.fullmatch(r"\d+\.\d+\.\d+", re.search(r'AVO_FW_VERSION "([^"]+)"', v).group(1)), "versión X.Y.Z sin sufijos"
 o = src["ota.cpp"]
 assert '"AVO_CASCO_V5_ESP32S3"' in o and "AVOCHEST-IMG" not in o
@@ -89,4 +89,10 @@ assert "casco_back::charge_hold(want);" in u and "(usb && !bench)" in u
 assert "s_park_req" not in cb and "s_unpark_req" not in cb and "if (!s_final_off)" in cb
 assert pof.index("s_final_off = true") < pof.index("zed_power_off"), "el ZED no puede volver a encenderse durante el apagado"
 assert hal.count("gauge_probe(&ver)") == 2
-print("PASS: casco 5.0.1 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
+# 5.0.2: ZED_EN con gpio_set_level (digitalWrite no escribe en pines sin pinMode en arduino-esp32 3.x)
+assert "digitalWrite(PIN_ZED_EN" not in back and "gpio_set_level((gpio_num_t)PIN_ZED_EN, 1)" in back
+assert "PIN_ZED_EN, GPIO_MODE_INPUT_OUTPUT" in hal
+for name, t in src.items():   # pines que solo se configuran con gpio_set_direction en initVariant()
+    for p_ in ("PIN_ZED_EN", "PIN_ZED_TX2", "PIN_PWR_HOLD"):
+        assert ("digitalWrite(%s" % p_) not in t, "%s: digitalWrite(%s) sin pinMode" % (name, p_)
+print("PASS: casco 5.0.2 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")

@@ -1,8 +1,19 @@
-# AVO CASCO BACK V5 — firmware 5.0.1 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.2 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
 CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
 real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
+
+## 5.0.2 (23/12/2026) — el ZED no se encendía
+- **Fallo (5.0.0 y 5.0.1):** `digitalWrite(PIN_ZED_EN, …)` no hacía nada. En arduino-esp32 3.x `digitalWrite` solo escribe
+  en pines dados de alta con `pinMode()`, y ZED_EN (GPIO10) se configura con `gpio_set_direction` en `initVariant()`.
+  El EN del RT9080 (U7) se quedaba a 0 y la URTK1.2 nunca recibía 3,3 V. Medido en la placa el 23/12: VIN 3,5 V,
+  EN 0,1 V, TP9 (3V3_ZED) 0,17 V.
+- **Corrección:** ZED_EN y SD_PWR_N con `gpio_set_level`. ZED_EN en modo entrada/salida para poder leerlo.
+- **Diagnóstico nuevo cada 5 s:** `ZED_EN pin 0/1 | reposo por carga SI/no | apagado final SI/no`, y el nivel leído al
+  encender el ZED.
+- Prueba estática: ningún `digitalWrite` sobre ZED_EN, ZED_TX2 ni PWR_HOLD.
+- **Estado:** pruebas estáticas ✅ en local · sin compilar (falta el workflow de CI) · NO VERIFICADA en la placa.
 
 ## Qué es
 El casco hace lo que hoy hacen el pecho (Waveshare) y la espalda (Heltec + ZED-F9P) juntos, con un solo ESP32-S3:

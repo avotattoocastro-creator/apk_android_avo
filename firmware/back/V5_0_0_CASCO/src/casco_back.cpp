@@ -160,7 +160,10 @@ static CascoPlatform s_plat;
 // ---------------------------------------------------------------- ZED: encender y apagar (reglas 2 y 6 de la revisión)
 static void zed_power_on() {
   gpio_hold_dis((gpio_num_t)PIN_ZED_TX);
-  digitalWrite(PIN_ZED_EN, HIGH);   // RT9080: 3,3 V del ZED y de la antena activa
+  // 5.0.2: gpio_set_level, NO digitalWrite. En arduino-esp32 3.x digitalWrite solo escribe en pines dados de alta con
+  // pinMode(); ZED_EN se configura con gpio_set_direction en initVariant() y digitalWrite no hacía nada («IO 10 is not
+  // set as GPIO»): el EN del RT9080 se quedaba a 0 y el ZED nunca se encendía (medido en la placa el 23/12: EN 0,1 V).
+  gpio_set_level((gpio_num_t)PIN_ZED_EN, 1);   // RT9080: 3,3 V del ZED y de la antena activa
   delay(50);
   ZED.setRxBufferSize(8192);
   ZED.setTxBufferSize(4096);
@@ -168,7 +171,7 @@ static void zed_power_on() {
   ZED.setRxTimeout(1);
   s_zed_on = true;
   s_parked = false;
-  Serial.println("[AVO CASCO] ZED encendido (ZED_EN = 1, UART1 RX 5 / TX 6)");
+  Serial.printf("[AVO CASCO] ZED encendido (ZED_EN leido = %d, UART1 RX 5 / TX 6)\n", gpio_get_level((gpio_num_t)PIN_ZED_EN));
 }
 
 static void zed_power_off(const char* why) {
@@ -180,7 +183,7 @@ static void zed_power_off(const char* why) {
   gpio_set_direction((gpio_num_t)PIN_ZED_TX, GPIO_MODE_OUTPUT);
   esp_rom_gpio_connect_out_signal(PIN_ZED_TX, SIG_GPIO_OUT_IDX, false, false);
   gpio_set_level((gpio_num_t)PIN_ZED_TX2, 0);
-  digitalWrite(PIN_ZED_EN, LOW);
+  gpio_set_level((gpio_num_t)PIN_ZED_EN, 0);   // 5.0.2: ver zed_power_on()
   s_parked = true;
   Serial.printf("[AVO CASCO] ZED apagado: %s\n", why);
 }
@@ -194,7 +197,7 @@ void power_off_peripherals() {
   // Regla 3: líneas de la microSD en entrada antes de cortar su alimentación (la sesión ya está cerrada).
   const int sd[] = {PIN_SD_CLK, PIN_SD_CMD, PIN_SD_D0, PIN_SD_D1, PIN_SD_D2, PIN_SD_D3};
   for (int p : sd) pinMode(p, INPUT);
-  digitalWrite(PIN_SD_PWR_N, HIGH);
+  gpio_set_level((gpio_num_t)PIN_SD_PWR_N, 1);   // 5.0.2: como ZED_EN, sin depender de pinMode
 }
 
 void set_battery_mv(uint16_t mv) { s_batt_mv = mv; }
@@ -251,6 +254,9 @@ static void print_status() {
                 s_core->girth().paired() ? "emparejada" : "sin pareja", bs.girth_connected ? " y conectada" : "",
                 (unsigned)s_batt_mv.load(), (unsigned long)s_drop_chest.load(), (unsigned long)s_drop_air.load(),
                 s_parked ? " | ZED en reposo (carga)" : "");
+  // 5.0.2: diagnóstico del encendido del ZED (EN leído en el pin y orden de reposo por carga)
+  Serial.printf("[AVO CASCO] ZED_EN pin %d | reposo por carga %s | apagado final %s\n", gpio_get_level((gpio_num_t)PIN_ZED_EN),
+                s_charge_hold ? "SI" : "no", s_final_off ? "SI" : "no");
 }
 
 static void task(void*) {

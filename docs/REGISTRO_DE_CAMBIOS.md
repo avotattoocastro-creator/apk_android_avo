@@ -24,6 +24,18 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-23 — Casco BACK V5 firmware 5.0.2 — el ZED no se encendía (ZED_EN)
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2` (desde `claude/casco-fw-5-0-1` `0c2871f`)
+**Qué cambia:** `casco_back.cpp` enciende y apaga el ZED con `gpio_set_level` (antes `digitalWrite`, que en
+arduino-esp32 3.x no escribe en pines sin `pinMode`: EN del RT9080 siempre a 0); `hal_board.cpp` deja ZED_EN en
+entrada/salida para leerlo; nueva línea de diagnóstico cada 5 s; SD_PWR_N al apagar también con `gpio_set_level`.
+Versión 5.0.2 (0x050002). Pruebas estáticas ampliadas.
+**Por qué:** en la placa del usuario (23/12) la URTK1.2 no recibía alimentación: VIN 3,5 V, EN 0,1 V, TP9 0,17 V.
+**No se ha tocado:** contratos binarios, PCB, apps.
+**Validación:** pruebas estáticas ✅ (local) · compilado: pendiente del workflow de CI · NO VERIFICADO en la placa.
+
+---
+
 ## 2026-12-22 — Casco BACK V5 firmware 5.0.1 — toque, reposo del ZED al cargar, medidor y modo banco
 **Autor:** Claude · **Rama:** `claude/casco-fw-5-0-1` (desde `develop` `2c4131b`) · **CI:** sin workflow (pendiente del permiso del usuario)
 **Qué cambia:** (1) un toque ya no deja el anillo apagado; (2) con USB y sin grabar el ZED queda apagado de verdad: ahora

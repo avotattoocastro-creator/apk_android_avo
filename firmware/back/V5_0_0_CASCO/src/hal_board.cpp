@@ -25,7 +25,7 @@ extern "C" void initVariant() {
   gpio_set_level((gpio_num_t)PIN_LED_PWR, 0);
   gpio_set_direction((gpio_num_t)PIN_LED_DIN, GPIO_MODE_OUTPUT);
   gpio_set_level((gpio_num_t)PIN_LED_DIN, 0);
-  gpio_set_direction((gpio_num_t)PIN_ZED_EN, GPIO_MODE_OUTPUT);
+  gpio_set_direction((gpio_num_t)PIN_ZED_EN, GPIO_MODE_INPUT_OUTPUT);   // 5.0.2: salida con lectura (diagnóstico)
   gpio_set_level((gpio_num_t)PIN_ZED_EN, 0);
   gpio_set_direction((gpio_num_t)PIN_ZED_TX, GPIO_MODE_OUTPUT);
   gpio_set_level((gpio_num_t)PIN_ZED_TX, 0);
