@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-24 — Motor 2.0.0-dev73 (KB-1 1.60.0, training 1.31.0) · iPad — EX8, horizonte de varias semanas repitiendo la semana tipo
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-24` (desde `develop` `0927c7b`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** pendiente (se anota al terminar)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-24` (desde `develop` `0927c7b`, sin PR de motor abiertos) · **Commits:** `331dc68` (PR #180) · **CI:** `build-equine-engine.yml` run 161 ✅ (`331dc68`; el 1.er intento se cortó por apagado del runner, el 2.º ✅) · iPad `build-avo-ipad.yml` run 348 (`331dc68`, `testflight=false`): compilación y pruebas unitarias ✅ (capturas en curso al cerrar)
 **Qué cambia:**
 - **EX8:** las semanas 2…N (`horizonte_semanas`, 4 por defecto [I]) repiten la semana tipo: días hechos con su carga
   real y días propuestos como en EX1 (rápido = tope o mediana propia de 60 d; canter mediano propio de 30 d); una carrera
@@ -53,8 +53,8 @@ de varias semanas y necesita saber cuánto margen le queda si mantiene la progre
 `core/src/test/resources/equine/*.json`, `ipad/AVOiPad/Core/WeekPlan.swift`, `ipad/AVOiPad/Core/AvoRelease.swift`,
 `ipad/AVOiPad/Views/WeekPlanCard.swift`, `ipad/AVOiPadTests/PlanExplanationTests.swift`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 312 casos; Release: 312 casos y fixtures); NO VERIFICADO con
-caballos reales.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 312 casos; Release: 312 casos y fixtures); CI ✅ (motor run 161;
+iPad run 348 compilación y pruebas unitarias); NO VERIFICADO con caballos reales.
 **Pendiente:** calibrar el supuesto de semana tipo con ≥ 8 semanas reales por caballo (semana anunciada frente a semana
 real del salto) y el horizonte por defecto; Android y Windows.
 
