@@ -37,6 +37,11 @@ struct WeekPlanCard: View {
                             AvoMetric(label: p.title, value: p.valueText, caption: p.caption,
                                       accent: p.flagged ? Avo.warn : Avo.text)
                         }
+                        if plan.explanation.horizon.available {
+                            AvoMetric(label: "Margen si se repite la semana", value: plan.explanation.horizon.valueText,
+                                      caption: plan.explanation.horizon.caption,
+                                      accent: plan.explanation.horizon.flagged ? Avo.warn : Avo.text)
+                        }
                     }
                 }
                 Divider().overlay(Avo.line)

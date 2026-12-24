@@ -196,9 +196,31 @@ lento → semana sin rápidos y tope de 450 m (75 % de 600).
   `{"fecha":"AAAA-MM-DD","distancia_m":1600}` (400–7000 m). La distancia × `carrera_fraccion_galope` (1,0 [I]; Estberg
   1996 sumaba carreras y trabajos oficiales [E-r]) entra como galope en EX1, EX4 y EX5 (`carreras_con_distancia`,
   `carreras_galope_m`); sin distancia, `carreras_sin_distancia` true y A3/P5 salen SIN_DATOS.
+- **EX8, horizonte de varias semanas** (TRAINING 1.31.0, KB 1.60.0, motor 2.0.0-dev73) [umbrales E/E-r de las reglas
+  vigentes / I supuesto, horizonte y CERCA de A6B]: objeto `proyeccion_semanas`. **Supuesto:** las semanas 2…N
+  (`horizonte_semanas`, 4 por defecto) repiten día a día la semana tipo: los días ya hechos con su carga real (galope,
+  canter) y los propuestos como en EX1 (RAPIDO = tope o mediana propia de 60 d de galope + canter mediano de los días
+  rápidos de 30 d; LENTO = canter mediano de los días lentos; SUAVE y LIBRE = 0). Una CARRERA de la semana propuesta
+  suma su distancia × fracción en la semana 1 y no se repite (en las semanas siguientes cuenta como LENTO); las
+  carreras previstas que caen en las semanas 2…N suman su distancia (sin distancia: 0 y `carreras_sin_distancia`).
+  Para cada semana k (`hasta` = último día de la semana k):
+  | Regla | Valor | Estados |
+  |---|---|---|
+  | `A1_CANTER_30D` | canter de `hasta−29…hasta` (m) | SUPERA > 44 000; CERCA ≥ 40 000; DENTRO |
+  | `A2_GALOPE_30D` | galope rápido de 30 d (m) | SUPERA > 6000; CERCA ≥ 0,9·6000 |
+  | `A3_RAMPA` | 30 d / 30 d anteriores | SUPERA > 1,4; CERCA ≥ 1,26; DENTRO sin galope anterior o < 1000 m; SIN_DATOS con < 60 d de historia |
+  | `PLANIFICADOR_P5` | media diaria de 60 d | SUPERA > P75 propio y también fuera del último mes; CERCA solo por el último mes o ≥ 0,9·P75; SIN_DATOS sin P75 |
+  | `A6B_POCO_GALOPE_60D` | días de galope (≥ 100 m) en 60 d (bajo es peor) | SUPERA ≤ 2; CERCA ≤ 2 + `horizonte_a6b_cerca_dias` (1); SIN_DATOS con < 60 d o sin trabajo |
+  | `A6C_COCIENTE_GALOPE` | g60/g90 + 1 al último día de galope ≤ `hasta` | SUPERA ≤ 1,6; CERCA ≤ 1,65; DENTRO si el último galope tiene > 30 d (A6C no vigente) |
+  Salen `semana_tipo` {`dias_rapido`, `galope_m`, `canter_m`}, `semanas[]` {`semana`, `desde`, `hasta`, `galope_m`,
+  `canter_m`, `reglas[]` {`regla`, `valor`, `umbral`, `cerca`, `unidad`, `estado`, `motivo`}}, `primera_semana[]`
+  {`regla`, `cerca`, `supera`, `supera_hasta`}, `estado` (el peor) y `texto`. Pauta `PLANIFICADOR_EX8` si alguna regla
+  llega a SUPERA en la semana 2 o después (la semana 1 ya la cuentan EX1 y EX4–EX6) o si A6B llega a SUPERA. Sin carga
+  GNSS, sin distancia rápida propia o con `horizonte_semanas: 0`: `disponible` false con `motivo` (con 0, `null`).
+  Informativo, nunca cambia la propuesta ni el estado; no predice lesiones.
 - **Opción** `planificador.explicacion`: `false` o `{semanas, semanas_alta, semanas_media, cobertura_alta,
   cobertura_media, tope (ALTA|MEDIA|BAJA), cerca_fraccion, v200_dias, proyeccion_60d (bool), a6c_margen_cerca (0–0,4),
-  carrera_fraccion_galope (0,5–1)}`.
+  carrera_fraccion_galope (0,5–1), horizonte_semanas (0–12), horizonte_a6b_cerca_dias (0–10)}`.
 
 **Ejemplo (prueba `plan_explain.projection_near_and_over`):** maduro con 700 m rápidos cada 4 días y 1000 m de canter
 diarios, referencia día 40 → galope de 30 d: 6 × 700 = 4200 hechos + 2 × 700 propuestos = 5600 m ≥ 5400 → CERCA;
@@ -209,6 +231,13 @@ canter 23 000 + 4 000 = 27 000 m → DENTRO; 6 de 8 semanas con datos y cobertur
 después; referencia día 89 y rápidos propuestos de 800 m los días 91 y 94. A3: (6 × 800 + 1600) / (7 × 500) = 6400 /
 3500 = 1,83 > 1,4 → SUPERA, caben 1,4 × 3500 − 4800 = 100 m. P5 con P75 60 m/día: 9900 / 60 = 165 m/día y 116,7 fuera
 del último mes → SUPERA (con P75 150: CERCA). A6C al día 94: 16/23 + 1 = 1,70 → DENTRO. A5/A6: 3 días → DENTRO.
+
+**Ejemplo EX8 (prueba `plan_horizon.repeated_week`):** rápido de 500 m cada 4 días (días 0–88) y 1000 m de canter
+diarios; referencia día 89 y semana tipo con dos rápidos de 800 m (91 y 94). Galope de 30 d por semana: 4600, 5200,
+5800 (CERCA) y 6900 m (> 6000: A2 SUPERA en la semana 4). A3: 4600/3500 = 1,31 y 5200/4000 = 1,30 (CERCA), 5800/4000 =
+1,45 (SUPERA en la semana 3). P5 con P75 120 m/día: semana 1 135 m/día pero 116,7 fuera del último mes (CERCA); semana 2
+9200/60 = 153,3 y 133,3 fuera del último mes (SUPERA). A1 30 000 m, A6B 15 días y A6C 1,70–1,67 → DENTRO. Texto:
+«… saltaría A2 en la semana 4 …; A3 en la semana 3 …; P5 en la semana 2 …; sin saltar: A1, A6B, A6C».
 
 ## 5 quater. Playa por franjas: línea base PL2–PL6 (TRAINING 1.5.0, motor 2.0.0-dev39)
 `estado.playa` resume las sesiones de playa con franja por franja (mediana y MAD de zancada y frecuencia a la 1.ª

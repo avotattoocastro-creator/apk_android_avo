@@ -297,6 +297,79 @@ struct WeekPlanLongProjection: Identifiable, Equatable {
     var flagged: Bool { state == "CERCA" || state == "SUPERA" }
 }
 
+/// EX8 (motor 2.0.0-dev73, TRAINING 1.31.0): horizonte de varias semanas repitiendo la semana tipo. Primera semana en
+/// que cada regla de carga (A1, A2, A3, P5, A6B, A6C) quedaría cerca o se activaría. Informativo y sin calibrar.
+struct WeekPlanHorizonRule: Identifiable, Equatable {
+    var rule: String
+    var watchWeek: Int?
+    var overWeek: Int?
+    var overTo: String
+    var id: String { rule }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        rule = J.str(o, "regla")
+        watchWeek = J.num(o, "cerca").map { J.int($0) }
+        overWeek = J.num(o, "supera").map { J.int($0) }
+        overTo = J.str(o, "supera_hasta")
+    }
+
+    var shortName: String {
+        switch rule {
+        case "A1_CANTER_30D": return "canter 30 d"
+        case "A2_GALOPE_30D": return "galope 30 d"
+        case "A3_RAMPA": return "subida del rápido"
+        case "PLANIFICADOR_P5": return "rápido en 60 d"
+        case "A6B_POCO_GALOPE_60D": return "poco galope en 60 d"
+        case "A6C_COCIENTE_GALOPE": return "frecuencia del galope"
+        default: return rule
+        }
+    }
+}
+
+struct WeekPlanHorizon: Equatable {
+    var present: Bool
+    var available: Bool
+    var weeks: Int
+    /// DENTRO | CERCA | SUPERA | SIN_DATOS
+    var state: String
+    var text: String
+    var reason: String
+    var rules: [WeekPlanHorizonRule]
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        present = o != nil
+        available = J.bool(o, "disponible")
+        weeks = J.int(J.num(o, "semanas_horizonte") ?? 0)
+        state = J.str(o, "estado")
+        text = J.str(o, "texto")
+        reason = J.str(o, "motivo")
+        rules = J.objs(o, "primera_semana").map { WeekPlanHorizonRule($0) }
+    }
+
+    /// Regla que salta antes (la primera de la lista si empatan).
+    var firstOver: WeekPlanHorizonRule? {
+        rules.filter { $0.overWeek != nil }.min { ($0.overWeek ?? 99) < ($1.overWeek ?? 99) }
+    }
+
+    /// «Semana 3: subida del rápido» o «Nada salta en 4 semanas».
+    var valueText: String {
+        guard available else { return KbText.noData }
+        if let f = firstOver, let w = f.overWeek { return "Semana \(w): \(f.shortName)" }
+        return "Nada salta en \(weeks) semanas"
+    }
+
+    var caption: String {
+        guard available else { return reason.isEmpty ? "Sin datos para proyectar" : KbText.sentence(reason) }
+        let near: [String] = rules.filter { $0.overWeek == nil && $0.watchWeek != nil }.map { "\($0.shortName) (semana \($0.watchWeek ?? 0))" }
+        let base: String = "Repitiendo esta semana · sin calibrar"
+        return near.isEmpty ? base : base + " · cerca: " + near.joined(separator: ", ")
+    }
+
+    var flagged: Bool { state == "CERCA" || state == "SUPERA" }
+}
+
 /// Capa 3: confianza de la propuesta (EX2) según las semanas con datos de carga y la cobertura GNSS de 28 d, con tope
 /// mientras las pautas no estén calibradas; y la V200 (EX3), que nunca autoriza por sí sola subir la carga.
 struct WeekPlanExplanation: Equatable {
@@ -315,6 +388,8 @@ struct WeekPlanExplanation: Equatable {
     var longProjections: [WeekPlanLongProjection]
     /// EX7: carreras previstas de la semana con distancia (entran como galope)
     var racesWithDistance: Int
+    /// EX8 (motor 2.0.0-dev73): horizonte de varias semanas; `present` false si el motor es anterior o está apagado
+    var horizon: WeekPlanHorizon
     /// SUBE | ESTABLE | BAJA | SIN_DATOS
     var v200State: String
     var v200ChangePct: Double?
@@ -335,6 +410,7 @@ struct WeekPlanExplanation: Equatable {
         projections = J.objs(o, "proyeccion_30d").map { WeekPlanProjection($0) }
         longProjections = J.objs(o, "proyeccion_60d").map { WeekPlanLongProjection($0) }
         racesWithDistance = J.int(J.num(o, "carreras_con_distancia") ?? 0)
+        horizon = WeekPlanHorizon(J.obj(o, "proyeccion_semanas"))
         let v: [String: Any]? = J.obj(o, "v200")
         v200State = J.str(v, "estado")
         v200ChangePct = KbText.finite(J.num(v, "cambio_pct"))

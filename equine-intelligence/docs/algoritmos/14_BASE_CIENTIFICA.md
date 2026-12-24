@@ -807,6 +807,16 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 undetricies. Horizonte de varias semanas EX8 (KB-1 1.60.0, motor 2.0.0-dev73)
+La regla `PLANIFICADOR_EXPLICACION_EX1_EX3` sigue **PARCIAL** y añade EX8: repitiendo la semana tipo (lo hecho + lo
+propuesto) durante 4 semanas (opción 0–12), dice en qué semana quedaría CERCA o SUPERA cada regla de carga: A1 y A2
+(Verheyen 2006 [E-r]), A3 (Estberg 1996 [E]), P5 (Estberg 1998 [E-r], Hitchens 2018 [E]), A6B y A6C (Choi & Parkin 2025
+[E]). Umbrales sin cambios; el supuesto de repetir la semana, el horizonte de 4 semanas y el CERCA de A6B (≤ 3 días)
+son [I]. INFO sin calibrar: no cambia la propuesta ni el estado. Fórmulas, ejemplo y opciones en
+[12_ENTRENAMIENTO.md](12_ENTRENAMIENTO.md) (capa 3) y estudio `knowledge/estudios/2026-12-24_motor_planificador_horizonte_semanas_ex8.md`.
+Calibración: ≥ 8 semanas reales por caballo del PROTOTIPO comparando la semana en que el horizonte anunciaba el salto
+con la semana en que saltó de verdad.
+
 ## 3 octovicies. Proyección de 60 d de la semana propuesta EX4–EX7 (KB-1 1.59.0, motor 2.0.0-dev72)
 La regla `PLANIFICADOR_EXPLICACION_EX1_EX3` sigue **PARCIAL** y añade EX4 (A3 proyectada), EX5 (P5 proyectada), EX6 (A6C
 al último rápido propuesto y A5/A6 hasta el primer rápido propuesto) y EX7 (carreras previstas con distancia). Los

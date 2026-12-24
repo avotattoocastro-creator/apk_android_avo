@@ -490,6 +490,16 @@ COMPARADA | SIN_LINEA_BASE | VELOCIDAD_DISTINTA | SIN_PICOS, `g`, `v_media_m_s`,
 `min_zancadas_pendiente_propia`, `dispersion_v_zancadas_min_m_s`, `min_zancadas_pico_sesion`, `pico_atipico_k`,
 `min_zancadas_pendiente_pico`, `pico_pendiente_max_g_por_m_s`, `pico_dv_max_sin_pendiente_m_s`, `pico_cambio_pct`, `pico_z`.
 
+**Training 1.31.0 (motor 2.0.0-dev73):** `semana_siguiente.explicacion` añade `proyeccion_semanas` (EX8; `null` con
+`planificador.explicacion.horizonte_semanas: 0`): `disponible`, `motivo`, `semanas_horizonte`, `supuesto`,
+`semana_tipo` {`dias_rapido`, `galope_m`, `canter_m`}, `carreras_en_horizonte`, `carreras_sin_distancia`, `estado`
+(DENTRO | CERCA | SUPERA | SIN_DATOS; `null` si no disponible), `texto`, `semanas[]` {`semana`, `desde`, `hasta`,
+`galope_m`, `canter_m`, `reglas[]` {`regla` A1_CANTER_30D | A2_GALOPE_30D | A3_RAMPA | PLANIFICADOR_P5 |
+A6B_POCO_GALOPE_60D | A6C_COCIENTE_GALOPE, `valor`, `umbral`, `cerca`, `unidad` (M | COCIENTE | M_DIA | DIAS),
+`estado`, `motivo`}}, `primera_semana[]` {`regla`, `cerca`, `supera`, `supera_hasta`}, `etiqueta` y `validado` false.
+En `parametros`: `horizonte_semanas` y `horizonte_a6b_cerca_dias` con etiqueta I. Pauta nueva `PLANIFICADOR_EX8`.
+Campos sin dato: `null`.
+
 **Training 1.30.0 (motor 2.0.0-dev72):** `semana_siguiente.explicacion` añade `proyeccion_60d` (lista; `null` con
 `planificador.explicacion.proyeccion_60d: false`) con `regla` A3_RAMPA | PLANIFICADOR_P5 | A6C_COCIENTE_GALOPE |
 A5A6_VUELTA, `desde`, `hasta`, `realizado_m`, `propuesto_m`, `proyectado_m`, `anterior_30d_m` (A3),

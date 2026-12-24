@@ -24,6 +24,42 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-24 — Motor 2.0.0-dev73 (KB-1 1.60.0, training 1.31.0) · iPad — EX8, horizonte de varias semanas repitiendo la semana tipo
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-24` (desde `develop` `0927c7b`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** pendiente (se anota al terminar)
+**Qué cambia:**
+- **EX8:** las semanas 2…N (`horizonte_semanas`, 4 por defecto [I]) repiten la semana tipo: días hechos con su carga
+  real y días propuestos como en EX1 (rápido = tope o mediana propia de 60 d; canter mediano propio de 30 d); una carrera
+  no se repite y las carreras previstas del horizonte suman su distancia (EX7). Por semana: A1 y A2 (30 d, Verheyen 2006
+  [E-r]), A3 (30/30 d, Estberg 1996 [E]), P5 (60 d frente al P75 propio, Estberg 1998 [E-r] y Hitchens 2018 [E]), A6B
+  (≤ 2 días de galope en 60 d; CERCA ≤ 3 [I]) y A6C (cociente de galope; Choi & Parkin 2025 [E]), con la primera semana
+  CERCA y SUPERA de cada regla.
+- Salida `estado.planificador.semana_siguiente.explicacion.proyeccion_semanas` (`semana_tipo`, `semanas[]`,
+  `primera_semana[]`, `estado`, `texto`); pauta `PLANIFICADOR_EX8` (regla que salta en la semana 2 o después, o A6B);
+  opciones `planificador.explicacion.horizonte_semanas` (0 apaga) y `horizonte_a6b_cerca_dias`. Informativo: no cambia
+  la propuesta ni el estado.
+- iPad: métrica «Margen si se repite la semana» en la tarjeta del plan semanal (`WeekPlanHorizon`) y nombre de la pauta
+  EX8 en modo entrenador; prueba `testHorizon`.
+- Pruebas del motor: `tests/test_plan_horizon.cpp` (5 casos con valores a mano, A6B, días hechos y carreras, sin datos,
+  opciones y JSON).
+- KB: `PLANIFICADOR_EXPLICACION_EX1_EX3` sigue PARCIAL (EX1–EX8); quita de lo que falta «proyección a más de una semana y
+  de A6B»; parámetro `planificador_explicacion_ex1_ex3` ampliado; estudio
+  `2026-12-24_motor_planificador_horizonte_semanas_ex8.md`; protocolo de campo §6 vicies ampliado. Fixtures de Android
+  regeneradas (solo versiones).
+**Por qué:** pendiente de la regla EX1–EX3 («proyección a más de una semana y de A6B»): el entrenador planifica bloques
+de varias semanas y necesita saber cuánto margen le queda si mantiene la progresión.
+**Archivos:** `equine-intelligence/src/training/plan_explain.cpp`, `training.cpp`, `include/avo_eq/training.h`,
+`knowledge.h`, `types.h`, `tests/test_plan_horizon.cpp`, `tests/test_knowledge.cpp`, `knowledge/base_cientifica.json`,
+`knowledge/estudios/2026-12-24_*.md`, fichas 12 y 14, `docs/FORMATO_RESULTADOS.md`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`,
+`core/src/test/resources/equine/*.json`, `ipad/AVOiPad/Core/WeekPlan.swift`, `ipad/AVOiPad/Core/AvoRelease.swift`,
+`ipad/AVOiPad/Views/WeekPlanCard.swift`, `ipad/AVOiPadTests/PlanExplanationTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 312 casos; Release: 312 casos y fixtures); NO VERIFICADO con
+caballos reales.
+**Pendiente:** calibrar el supuesto de semana tipo con ≥ 8 semanas reales por caballo (semana anunciada frente a semana
+real del salto) y el horizonte por defecto; Android y Windows.
+
+---
+
 ## 2026-12-23 — Motor 2.0.0-dev72 (KB-1 1.59.0, training 1.30.0) · iPad — EX4–EX7, proyección de 60 d de la semana propuesta y carreras previstas con distancia
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-23` (desde `develop` `2c4131b`, sin PR de motor abiertos) · **Commits:** `5a12dbe`, `c946b84` (PR #179) · **CI:** `build-equine-engine.yml` run 159 ✅ (`c946b84`; run 158 en `5a12dbe` falló solo en las fixtures por un objeto local sin recompilar, corregido en `c946b84`; dos intentos de 159 cortados por apagado del runner, el 3.º ✅) · iPad `build-avo-ipad.yml` run 346 (`5a12dbe`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**

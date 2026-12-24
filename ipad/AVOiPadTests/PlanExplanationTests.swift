@@ -94,6 +94,45 @@ final class PlanExplanationTests: XCTestCase {
         XCTAssertEqual(old.semanaSiguiente.explanation.racesWithDistance, 0)
     }
 
+    /// EX8 (motor 2.0.0-dev73, TRAINING 1.31.0): «proyeccion_semanas». Valores de la prueba del motor
+    /// plan_horizon.repeated_week: A2 salta en la semana 4, A3 en la 3 y P5 en la 2; A1, A6B y A6C no saltan.
+    func testHorizon() throws {
+        let js: String = """
+        {"disponible":true,"confianza":"MEDIA","proyeccion_30d":[],"proyeccion_semanas":{"disponible":true,"motivo":null,
+         "semanas_horizonte":4,"estado":"SUPERA","texto":"repitiendo 4 semanas la semana tipo","semanas":[],"primera_semana":[
+         {"regla":"A1_CANTER_30D","cerca":null,"supera":null,"supera_hasta":null},
+         {"regla":"A2_GALOPE_30D","cerca":3,"supera":4,"supera_hasta":"2026-06-13"},
+         {"regla":"A3_RAMPA","cerca":1,"supera":3,"supera_hasta":"2026-06-06"},
+         {"regla":"PLANIFICADOR_P5","cerca":1,"supera":2,"supera_hasta":"2026-05-30"},
+         {"regla":"A6B_POCO_GALOPE_60D","cerca":2,"supera":null,"supera_hasta":null},
+         {"regla":"A6C_COCIENTE_GALOPE","cerca":null,"supera":null,"supera_hasta":null}]}}
+        """
+        let o = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(js.utf8)) as? [String: Any])
+        let h: WeekPlanHorizon = WeekPlanExplanation(o).horizon
+        XCTAssertTrue(h.present && h.available)
+        XCTAssertEqual(h.weeks, 4)
+        XCTAssertEqual(h.rules.count, 6)
+        XCTAssertNil(h.rules[0].overWeek)
+        XCTAssertEqual(h.rules[2].overWeek, 3)
+        XCTAssertEqual(h.firstOver?.rule, "PLANIFICADOR_P5")
+        XCTAssertEqual(h.valueText, "Semana 2: rápido en 60 d")
+        XCTAssertEqual(h.caption, "Repitiendo esta semana · sin calibrar · cerca: poco galope en 60 d (semana 2)")
+        XCTAssertTrue(h.flagged)
+        XCTAssertEqual(RuleText.friendly("PLANIFICADOR_EX8"), "Si se repite esta semana, una regla saltaría")
+        // sin saltos en el horizonte
+        let calmJs: String = #"{"disponible":true,"semanas_horizonte":6,"estado":"DENTRO","primera_semana":[]}"#
+        let calm = WeekPlanHorizon(try JSONSerialization.jsonObject(with: Data(calmJs.utf8)) as? [String: Any])
+        XCTAssertEqual(calm.valueText, "Nada salta en 6 semanas")
+        XCTAssertFalse(calm.flagged)
+        // no disponible y motor anterior
+        let offJs: String = #"{"disponible":false,"motivo":"sin sesiones con bloque de carga GNSS"}"#
+        let off = WeekPlanHorizon(try JSONSerialization.jsonObject(with: Data(offJs.utf8)) as? [String: Any])
+        XCTAssertEqual(off.valueText, "sin datos")
+        XCTAssertEqual(off.caption, "Sin sesiones con bloque de carga GNSS.")
+        let old: TrainingAnalysisResult = try TrainingAnalysisResult.parse(try fixture("explain_training_history_psi"))
+        XCTAssertFalse(old.semanaSiguiente.explanation.horizon.present)
+    }
+
     func testMissingExplanation() throws {
         let e = WeekPlanExplanation(nil)
         XCTAssertFalse(e.present || e.available)
