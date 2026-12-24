@@ -8,6 +8,7 @@ struct HardwareSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var status: WatchStatusFull? = nil
     @State private var reading: Bool = true
+    @State private var runtime = BatteryRuntimeEstimator()   // 24/12/2026: autonomía del casco BACK V5
 
     var body: some View {
         NavigationStack {
@@ -43,6 +44,7 @@ struct HardwareSheet: View {
             while !Task.isCancelled {
                 let st: WatchStatusFull? = await app.watchWifi.readStatus()
                 status = st
+                if let st { runtime.update(nowMs: Int64(Date().timeIntervalSince1970 * 1000), pct: st.batteryPct, charging: st.charging) }
                 reading = false
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
             }
@@ -52,6 +54,19 @@ struct HardwareSheet: View {
     // trainer's sketch 14/11/2026: «% batería» and the three modules: Chaleco · Espalda · Cincha
     private var modules: some View {
         HStack(alignment: .top, spacing: 12) {
+            if BatteryRuntimeEstimator.isCasco(app.watchWifi.watchFirmware) {
+                // Casco BACK V5 (24/12/2026): pecho y espalda son el mismo equipo. Una sola tarjeta con el % real del
+                // medidor MAX17048 y la autonomía que queda (medida por la pendiente o estimada).
+                module("Sistema principal", "Casco AVO V5", icon: "location.north.circle",
+                       ok: status != nil,
+                       value: status.map { s in s.batteryPct.map { "\($0) %" } ?? "—" } ?? "—",
+                       detail: status.map { s in
+                           if s.charging { return "Cargando · \(s.batteryMv) mV" }
+                           guard let r = runtime.remaining(pct: s.batteryPct, charging: false) else { return "\(s.batteryMv) mV" }
+                           return "Quedan \(BatteryRuntimeEstimator.format(r.minutes))" + (r.source == .estimada ? " (estimado)" : "")
+                               + (s.recording ? " · grabando" : "")
+                       } ?? (reading ? "Leyendo estado…" : "Sin estado del casco"))
+            } else {
             module("Chaleco", "Reloj de pecho", icon: "applewatch",
                    ok: status != nil,
                    value: status.map { s in s.batteryPct.map { "\($0) %" } ?? "—" } ?? "—",
@@ -71,6 +86,7 @@ struct HardwareSheet: View {
                        return mv + (s.rtcmFlowing ? "Correcciones RTCM llegando" : "Sin correcciones RTCM")
                    }
                        ?? "Sin estado del reloj")
+            }
             module("Cincha", "IMU", icon: "waveform.path.ecg",
                    ok: status?.girth == true,
                    value: status.map { $0.girth ? "Conectada" : "Sin conectar" } ?? "—",

@@ -97,7 +97,11 @@ public sealed partial class MainViewModel
             }, token);
             if (result.Recording) _usbHandled.Remove(port);   // asked again until the recording ends
             var w = result.Watch;
-            string head = w is null ? port : $"Reloj AVO {w.Device[^4..].ToUpperInvariant()} · firmware {w.Firmware} · batería {(w.BatteryPct >= 0 ? w.BatteryPct + " %" : "—")}";
+            // 24/12/2026: el casco BACK V5 (firmware 5.x) es el sistema principal (pecho y espalda en un solo equipo).
+            bool casco = int.TryParse(w?.Firmware.Split('.')[0], out int major) && major >= 5;
+            string head = w is null ? port : (casco
+                ? $"Casco AVO {w.Device[^4..].ToUpperInvariant()} (sistema principal) · firmware {w.Firmware} · batería {(w.BatteryPct >= 0 ? w.BatteryPct + " %" : "—")}{(w.Vbus ? " · cargando" : "")}"
+                : $"Reloj AVO {w.Device[^4..].ToUpperInvariant()} · firmware {w.Firmware} · batería {(w.BatteryPct >= 0 ? w.BatteryPct + " %" : "—")}");
             UsbStatus = head + " — " + result.Summary + (result.Messages.Count > 0 ? " · " + string.Join(" · ", result.Messages.Take(3)) : "");
             Status = result.Summary;
             Log.Info("usb", result.Summary, new { port, nuevos = result.NewPackages.Count });

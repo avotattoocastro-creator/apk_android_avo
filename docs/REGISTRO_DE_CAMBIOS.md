@@ -24,6 +24,23 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-24 — Android 2.17-casco-dev1 (vc 51), iPad y Windows — «Sistema principal» con el casco V5
+**Autor:** Claude · **Rama:** `claude/android-casco-sistema-principal` (desde `develop`)
+**Qué cambia:** con el casco BACK V5 conectado (firmware 5.x), las tarjetas «Pecho» y «Espalda» de Inicio se juntan en
+una sola, **«Sistema principal»**, con el % real del medidor MAX17048 y la **autonomía que queda**: medida por la
+pendiente del % en los últimos 30 min (≥ 10 min y ≥ 2 % de bajada) o, hasta entonces, estimada con 2000 mAh / 230 mA
+(«(est.)»). Con USB o DOCK: «cargando». La tarjeta «Dispositivos» muestra «Casco (sistema principal)». Con el chaleco
+(firmware 3.x) no cambia nada. Nuevo `core/telemetry/BatteryRuntime.kt` con pruebas.
+**Por qué:** petición del usuario (24/12, 13:48): «Pecho 48 %» y «Espalda 31 %» eran el mismo casco (el 31 % salía de
+la tensión con la tabla de la Heltec).
+**iPad (mismo PR):** en «Equipo conectado», con el casco las tarjetas «Chaleco» y «Espalda» pasan a una sola, «Sistema
+principal», con el % y «Quedan X h Y min» (medido o «(estimado)»); `Core/BatteryRuntime.swift` + `BatteryRuntimeTests`.
+**Windows (mismo PR):** la línea de estado del USB dice «Casco AVO XXXX (sistema principal) · … · cargando».
+**No se ha tocado:** protocolo, firmware.
+**Validación:** CI (ver PR #181) · NO VERIFICADO en el móvil, el iPad ni el PC. El consumo de 230 mA es de cálculo.
+
+---
+
 ## 2026-12-24 — Motor 2.0.0-dev73 (KB-1 1.60.0, training 1.31.0) · iPad — EX8, horizonte de varias semanas repitiendo la semana tipo
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-24` (desde `develop` `0927c7b`, sin PR de motor abiertos) · **Commits:** `331dc68` (PR #180) · **CI:** `build-equine-engine.yml` run 161 ✅ (`331dc68`; el 1.er intento se cortó por apagado del runner, el 2.º ✅) · iPad `build-avo-ipad.yml` run 348 (`331dc68`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**

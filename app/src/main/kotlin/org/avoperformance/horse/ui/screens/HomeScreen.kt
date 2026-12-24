@@ -40,6 +40,7 @@ import kotlinx.coroutines.delay
 import org.avoperformance.horse.AppContainer
 import org.avoperformance.horse.ble.LinkState
 import org.avoperformance.horse.core.ntrip.NtripState
+import org.avoperformance.horse.core.telemetry.BatteryRuntimeEstimator
 import org.avoperformance.horse.core.telemetry.RtkDeriver
 import org.avoperformance.horse.core.telemetry.RtcmUseTracker
 import org.avoperformance.horse.core.telemetry.GnssChain
@@ -111,6 +112,12 @@ fun HomeScreen(c: AppContainer, go: (String) -> Unit) {
     val age = tel?.let { (now - it.receivedMs).coerceAtLeast(0L) } ?: Long.MAX_VALUE
     val fresh = age <= RtkDeriver.TELEMETRY_STALE_MS
     val t = if (fresh) tel?.t else null
+    // 24/12/2026: casco BACK V5 (firmware 5.x): tarjeta única «Sistema principal» con autonomía restante.
+    val casco = BatteryRuntimeEstimator.isCasco(info?.firmware)
+    val runtime = remember { BatteryRuntimeEstimator() }
+    LaunchedEffect(tel) {
+        tel?.t?.let { tt -> runtime.update(System.currentTimeMillis(), tt.batteryPct ?: tt.v2?.batteryMv?.takeIf { it > 0 }?.let { liionPct(it) }, tt.v2?.vbus == true) }
+    }
     val rtk = RtkDeriver.derive(tel?.t, age)
     val linkColor = when (link) { LinkState.LISTO -> AvoColors.Ok; LinkState.LISTO_SIN_AUTH -> AvoColors.Warn; LinkState.ERROR -> AvoColors.Bad
         LinkState.NECESITA_AUTORIZACION, LinkState.ESPERANDO_BOOT -> AvoColors.Warn; else -> AvoColors.Unknown }
@@ -150,11 +157,27 @@ fun HomeScreen(c: AppContainer, go: (String) -> Unit) {
                     // Row 1: the three units with their battery. Red = off / no link, orange = low battery, green = OK.
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val pct = t?.batteryPct ?: t?.v2?.batteryMv?.takeIf { it > 0 }?.let { liionPct(it) }
+                        if (casco) {
+                            // Casco BACK V5 (24/12/2026): pecho y espalda son el mismo equipo. Una sola tarjeta con el % real
+                            // del medidor MAX17048 y la autonomía que le queda (medida por la pendiente, o estimada).
+                            val charging = t?.v2?.vbus == true
+                            val rt = runtime.remaining(pct, charging)
+                            val value = when {
+                                t == null -> "Apagado"
+                                pct == null -> "— %"
+                                charging -> "$pct % · cargando"
+                                rt != null -> "$pct % · ${BatteryRuntimeEstimator.format(rt.minutes)}" + if (rt.source == BatteryRuntimeEstimator.Source.ESTIMADA) " (est.)" else ""
+                                else -> "$pct %"
+                            }
+                            StatusChip("Sistema principal", value,
+                                when { t == null -> AvoColors.Bad; pct == null -> AvoColors.Unknown; else -> battColor(pct) }, Modifier.weight(2f))
+                        } else {
                         StatusChip("Pecho", pct?.let { "$it %" } ?: if (t == null) "Apagado" else "— %",
                             when { t == null -> AvoColors.Bad; pct == null -> AvoColors.Unknown; else -> battColor(pct) }, Modifier.weight(1f))
                         val backPct = t?.v2?.takeIf { it.backStatusValid }?.backBatteryMv?.takeIf { it > 0 }?.let { liionPct(it) }
                         StatusChip("Espalda", when { t == null || !t.backLink -> "Apagada"; backPct != null -> "$backPct %"; else -> "— %" },
                             when { t == null || !t.backLink -> AvoColors.Bad; backPct == null -> AvoColors.Unknown; else -> battColor(backPct) }, Modifier.weight(1f))
+                        }
                         // The girth does not report its battery yet (not in the telemetry): only its link is shown.
                         StatusChip("Cincha", if (t != null && t.girth) "— %" else "Apagada",
                             if (t != null && t.girth) AvoColors.Unknown else AvoColors.Bad, Modifier.weight(1f))
@@ -224,8 +247,12 @@ fun HomeScreen(c: AppContainer, go: (String) -> Unit) {
         }
         item {
             AvoCard("Dispositivos", onClick = { go("dispositivos") }) {
-                KV("Pecho", info?.firmware)
-                KV("Espalda", t?.let { if (it.backLink) "Conectada" else "Sin enlace" })
+                if (casco) {
+                    KV("Casco (sistema principal)", info?.firmware)
+                } else {
+                    KV("Pecho", info?.firmware)
+                    KV("Espalda", t?.let { if (it.backLink) "Conectada" else "Sin enlace" })
+                }
                 KV("Cincha", t?.let { if (it.girth) "Conectada" else "Sin datos" })
             }
         }

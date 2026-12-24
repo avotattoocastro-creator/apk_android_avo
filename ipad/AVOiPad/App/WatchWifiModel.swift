@@ -143,6 +143,8 @@ final class WatchWifiModel {
     /// Back (GNSS RTK) battery from TELEMETRY v2 (`backBatteryMv` at offset 49, `backStatusValid` at 52; same layout as
     /// Android core Messages.kt). nil until a valid telemetry arrives.
     var backBatteryMv: Int? = nil
+    /// Versión de firmware del equipo conectado (5.x = casco BACK V5). nil sin conexión.
+    var watchFirmware: String? { conn?.info.firmware }
     var connecting: Bool = false
     var busy: Bool = false
     /// The Bluetooth link dropped during the current download pass (linkLost reconnects on its own).
