@@ -24,7 +24,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
-## 2026-12-24 — Android 2.17-casco-dev1 (vc 51) — «Sistema principal» con el casco V5
+## 2026-12-24 — Android 2.17-casco-dev1 (vc 51), iPad y Windows — «Sistema principal» con el casco V5
 **Autor:** Claude · **Rama:** `claude/android-casco-sistema-principal` (desde `develop`)
 **Qué cambia:** con el casco BACK V5 conectado (firmware 5.x), las tarjetas «Pecho» y «Espalda» de Inicio se juntan en
 una sola, **«Sistema principal»**, con el % real del medidor MAX17048 y la **autonomía que queda**: medida por la
@@ -33,8 +33,11 @@ pendiente del % en los últimos 30 min (≥ 10 min y ≥ 2 % de bajada) o, hasta
 (firmware 3.x) no cambia nada. Nuevo `core/telemetry/BatteryRuntime.kt` con pruebas.
 **Por qué:** petición del usuario (24/12, 13:48): «Pecho 48 %» y «Espalda 31 %» eran el mismo casco (el 31 % salía de
 la tensión con la tabla de la Heltec).
-**No se ha tocado:** protocolo, firmware, iPad, Windows.
-**Validación:** CI (ver PR) · NO VERIFICADO en el móvil. El consumo de 230 mA es de cálculo, no medido.
+**iPad (mismo PR):** en «Equipo conectado», con el casco las tarjetas «Chaleco» y «Espalda» pasan a una sola, «Sistema
+principal», con el % y «Quedan X h Y min» (medido o «(estimado)»); `Core/BatteryRuntime.swift` + `BatteryRuntimeTests`.
+**Windows (mismo PR):** la línea de estado del USB dice «Casco AVO XXXX (sistema principal) · … · cargando».
+**No se ha tocado:** protocolo, firmware.
+**Validación:** CI (ver PR #181) · NO VERIFICADO en el móvil, el iPad ni el PC. El consumo de 230 mA es de cálculo.
 
 ---
 
