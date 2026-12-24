@@ -40,6 +40,7 @@ enum RuleText {
             ("PLANIFICADOR_EX4", "El plan subiría el rápido de golpe"),
             ("PLANIFICADOR_EX5", "El plan mantiene mucho rápido en 60 días"),
             ("PLANIFICADOR_EX6", "El plan: frecuencia del galope o vuelta tras descanso"),
+            ("PLANIFICADOR_EX8", "Si se repite esta semana, una regla saltaría"),
             ("RECUPERACION_RT1", "72 h entre trabajos rápidos"),
             ("RECUPERACION_RT2", "Día suave tras el esfuerzo"),
             ("RECUPERACION_0_2MIN", "Recuperación del pulso a 2 min"),

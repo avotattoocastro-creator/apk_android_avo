@@ -18,7 +18,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.30.0";  // 1.30.0: EX4–EX7, proyección de 60 d de la semana propuesta (A3, P5, A6C, A5/A6) y distancia de las carreras previstas, sin calibrar (KB 1.59.0); 1.29.0: PL3B, pendiente zancada~velocidad con las zancadas de la cincha (intra-sesión), y PL4B, pico vertical de la cincha a velocidad común por franja de playa, sin calibrar (KB 1.58.0); 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.31.0";  // 1.31.0: EX8, horizonte de varias semanas repitiendo la semana tipo (A1, A2, A3, P5, A6B, A6C), sin calibrar (KB 1.60.0); 1.30.0: EX4–EX7, proyección de 60 d de la semana propuesta (A3, P5, A6C, A5/A6) y distancia de las carreras previstas, sin calibrar (KB 1.59.0); 1.29.0: PL3B, pendiente zancada~velocidad con las zancadas de la cincha (intra-sesión), y PL4B, pico vertical de la cincha a velocidad común por franja de playa, sin calibrar (KB 1.58.0); 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -254,6 +254,10 @@ struct TrainingConfig {
     double ex_a6c_watch_margin = 0.05; // EX6: CERCA si el cociente proyectado de A6C queda ≤ 1,6 + 0,05 [I]
     double race_gallop_fraction = 1.0; // EX7: fracción de la distancia de la carrera que cuenta como galope > 14 m/s [I]
     std::vector<std::pair<long, double>> race_distance_m;   // EX7: carreras previstas con distancia (día, m)
+    // EX8 (TRAINING 1.31.0, KB 1.60.0): horizonte de varias semanas repitiendo la semana tipo (lo hecho + lo propuesto)
+    // para ver en qué semana saltaría cada regla de carga (A1, A2, A3, P5, A6B, A6C). Todo [I] salvo los umbrales.
+    int ex_horizon_weeks = 4;          // opción planificador.explicacion.horizonte_semanas (0: apagado; 1–12) [I]
+    int ex_horizon_a6b_watch_days = 1; // EX8: A6B CERCA con ≤ 2 + 1 días de galope en 60 d [I]
   } planner;
   // Prior poblacional ES1 y ES3 (TRAINING 1.13.0, KB 1.40.0): referencia de la población por raza y edad (no por sexo)
   // para la V200 y FC máxima común. Todo SIN CALIBRAR: descriptivo, nivel INFO, nunca cambia el estado del caballo.
@@ -1318,6 +1322,38 @@ struct PlanProjectionLong {
   std::string state;                   // DENTRO | CERCA | SUPERA | SIN_DATOS
   std::string label, reason, text;
 };
+// EX8: horizonte de varias semanas repitiendo la semana tipo. Informativo: no cambia la propuesta ni el estado.
+struct PlanHorizonRule {
+  std::string rule;                    // A1_CANTER_30D | A2_GALOPE_30D | A3_RAMPA | PLANIFICADOR_P5 | A6B_POCO_GALOPE_60D | A6C_COCIENTE_GALOPE
+  std::string unit;                    // M | COCIENTE | M_DIA | DIAS
+  double value = NAN, limit = NAN, watch = NAN;
+  std::string state;                   // DENTRO | CERCA | SUPERA | SIN_DATOS
+  std::string reason;
+};
+struct PlanHorizonWeek {
+  int week = 0;                        // 1 = semana propuesta
+  long from_day = 0, to_day = 0;
+  double gallop_m = NAN, canter_m = NAN;   // galope rápido y canter de la semana (hecho + supuesto)
+  std::vector<PlanHorizonRule> rules;
+};
+struct PlanHorizonFirst {
+  std::string rule;
+  int week_watch = -1, week_over = -1; // primera semana CERCA o peor y primera SUPERA (-1: ninguna en el horizonte)
+  long day_over = -1;                  // último día de la primera semana SUPERA
+};
+struct PlanHorizon {
+  bool available = false;
+  std::string reason;                  // por qué no hay horizonte
+  int weeks = 0;
+  double week_gallop_m = NAN, week_canter_m = NAN;   // semana tipo
+  int week_fast_days = 0;
+  bool races_without_distance = false; // carreras previstas en el horizonte sin distancia (no suman galope)
+  int races_in_horizon = 0;
+  std::vector<PlanHorizonWeek> wk;
+  std::vector<PlanHorizonFirst> first;
+  std::string state;                   // peor estado del horizonte
+  std::string text;
+};
 struct PlanExplanation {
   bool available = false;
   int weeks_window = 0, weeks_with_data = 0;
@@ -1334,6 +1370,7 @@ struct PlanExplanation {
   int races_with_distance = 0;               // EX7: carreras previstas de la semana con distancia (entran como galope)
   double races_planned_m = 0;                // EX7: metros de galope que aportan esas carreras
   std::vector<PlanProjectionLong> proj_long; // EX4–EX6 (TRAINING 1.30.0)
+  PlanHorizon horizon;                       // EX8 (TRAINING 1.31.0)
   // EX3: la mejora de la V200 no autoriza por sí sola subir la carga de alta velocidad
   double v200_last = NAN, v200_ref = NAN, v200_change_pct = NAN, v200_te_pct = NAN;
   int v200_ref_n = 0;
@@ -1424,6 +1461,9 @@ double training_plan_race_distance(const TrainingConfig& c, long day);
 // EX4–EX6: proyección de 60 d (A3, P5, A6C, A5/A6) con la semana propuesta; daily: día ≤ at → (galope, canter) con carga.
 void training_plan_project_long(WeekPlan* w, const std::map<long, std::pair<double, double>>& daily, long at, long first_day,
                                 const TrainingConfig& c);
+// EX8 (TRAINING 1.31.0): horizonte de c.planner.ex_horizon_weeks semanas repitiendo la semana tipo.
+void training_plan_project_horizon(WeekPlan* w, const std::map<long, std::pair<double, double>>& daily, long at, long first_day,
+                                   const TrainingConfig& c);
 
 // Opciones JSON (todas opcionales): factores, ventanas y umbrales de TrainingConfig con nombres en español.
 bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::string* err);

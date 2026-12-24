@@ -357,6 +357,11 @@ PROTOTIPO (pecho + espalda RTK + cincha 0.5.0 con ECG, cápsula REV 5.10):
   qué; cruzarlo con el nivel de confianza (ALTA/MEDIA/BAJA) para ver si los cortes de 6/3 semanas y 80/50 % separan.
 - Anotar la distancia real de las carreras y trials previstos (hoy no entra en la proyección de A1/A2).
 - Comparar al final de cada semana la proyección de 30 d (canter y galope) con lo realmente hecho: error medio en km.
+- **Horizonte de varias semanas (EX8, motor 2.0.0-dev73):** guardar cada lunes el JSON de `proyeccion_semanas`
+  (`primera_semana` de cada regla) y, 4 semanas después, anotar si la regla saltó de verdad y en qué semana. Con ≥ 8
+  semanas por caballo: % de avisos acertados (saltó en la semana anunciada ± 1) y % de falsos avisos. Si el entrenador
+  cambia mucho la semana tipo, el supuesto de repetición no sirve: anotar cuántas semanas se repitió de verdad el patrón
+  (mismo número de rápidos y distancia ± 20 % [I]) para decidir el horizonte por defecto (hoy 4 semanas [I]).
 
 ## 6 unvicies. Longitud de zancada por tramos de ≥ 200 m (ZT1, motor 2.0.0-dev62)
 `zancada_tramos` es INFO sin calibrar (200 m, 1 % de error de velocidad, hueco 3 s, v ≥ 3 m/s [I]; rango plausible

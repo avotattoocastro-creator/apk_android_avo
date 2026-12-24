@@ -1123,7 +1123,8 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         else if (x.type == json::Value::OBJ) {
           P.explain = x["activo"].boolean(true);
           const I xi[] = {{"semanas", &P.ex_weeks_window, 2, 26}, {"semanas_alta", &P.ex_high_weeks, 1, 26},
-                          {"semanas_media", &P.ex_mid_weeks, 1, 26}, {"v200_dias", &P.ex_v200_days, 7, 90}};
+                          {"semanas_media", &P.ex_mid_weeks, 1, 26}, {"v200_dias", &P.ex_v200_days, 7, 90},
+                          {"horizonte_semanas", &P.ex_horizon_weeks, 0, 12}, {"horizonte_a6b_cerca_dias", &P.ex_horizon_a6b_watch_days, 0, 10}};
           for (const auto& d : xi) {
             if (!x.has(d.k)) continue;
             const json::Value& y = x[d.k];
