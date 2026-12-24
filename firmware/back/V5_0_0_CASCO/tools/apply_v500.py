@@ -50,8 +50,8 @@ for name in ("avo_payloads.h", "avo_payloads.cpp", "avo_espnow_link.h", "avo_esp
     "// AVO CASCO BACK V5 firmware identity (pecho 3.7.11 + espalda 3.15.0 en un solo ESP32-S3). Bumped for every release.\n"
     "#pragma once\n"
     '#define AVO_FW_NAME "AVO-CASCO"\n'
-    '#define AVO_FW_VERSION "5.0.5"\n'
-    "#define AVO_FW_VERSION_NUM 0x050005\n"
+    '#define AVO_FW_VERSION "5.0.6"\n'
+    "#define AVO_FW_VERSION_NUM 0x050006\n"
     '#define AVO_HW_TARGET "AVO CASCO BACK V5 (ESP32-S3-WROOM-1U-N16R8, PROTOTIPO A / REV B)"\n')
 
 # ------------------------------------------------------------------ 1b. ganchos del casco en BackCore (solo en este árbol)
@@ -249,4 +249,4 @@ patch("AVO_CHEST_V3_5_0/src/ble_service.cpp", "  NimBLEDevice::startAdvertising(
 # USB AVO1: el nombre que buscan las apps no cambia (contrato); se añade el modelo
 patch("AVO_CHEST_V3_5_0/src/usb_sync.cpp", '\\"name\\":\\"AVO-CHEST\\",', '\\"name\\":\\"AVO-CHEST\\",\\"model\\":\\"CASCO-V5\\",')
 
-print("AVO CASCO 5.0.5 aplicado sobre el pecho 3.7.11")
+print("AVO CASCO 5.0.6 aplicado sobre el pecho 3.7.11")

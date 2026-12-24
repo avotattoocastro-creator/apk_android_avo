@@ -1,8 +1,12 @@
-# AVO CASCO BACK V5 — firmware 5.0.5 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.6 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
 CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
 real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
+
+## 5.0.6 (24/12/2026) — barrido de carga más lento
+- El barrido naranja de la carga dura **2 s** (250 ms por LED), cada 5 s. Petición del usuario.
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
 
 ## 5.0.5 (23/12/2026) — anillo: verde + GPS en LED alternos
 - **Estado normal:** pares **verde**, impares **color del GPS**: rojo sin fix (o sin ZED), azul fix 3D o RTK float,

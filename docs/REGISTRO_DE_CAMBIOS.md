@@ -24,6 +24,14 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-24 — Casco BACK V5 firmware 5.0.6 — barrido de carga de 2 s
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
+**Qué cambia:** el barrido naranja de la carga pasa de ≈ 1 s a 2 s (250 ms por LED). Versión 5.0.6 (0x050006).
+**Por qué:** petición del usuario (24/12, 08:10).
+**Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa.
+
+---
+
 ## 2026-12-23 — Casco BACK V5 firmware 5.0.5 — anillo mientras graba
 **Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
 **Qué cambia:** anillo en LED alternos: pares verde, impares GPS (rojo sin fix, azul fix 3D o float, verde RTK FIX);

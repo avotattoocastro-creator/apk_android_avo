@@ -5,7 +5,7 @@
 //   apagándose ............ rojo que se va apagando
 //   manteniendo el táctil . blanco que se llena (aviso de apagado a los 3 s)
 //   OTA ................... azul girando
-//   cargando (USB/DOCK) ... barrido naranja LED a LED cada 5 s · cargada: verde de 0 a 100 % en 3 s y vuelta (5.0.4)
+//   cargando (USB/DOCK) ... barrido naranja LED a LED (2 s) cada 5 s · cargada: verde de 0 a 100 % en 3 s y vuelta (5.0.4)
 //   conectar un móvil ..... morado girando (3 toques) · morado parpadeando: el móvil espera confirmación (1 toque)
 //   batería baja .......... un LED rojo parpadeando encima del estado GNSS
 //   estado (5.0.5) ........ LED alternos: pares verde, impares GPS (rojo sin fix · azul fix 3D o float · verde RTK FIX)
@@ -110,7 +110,7 @@ static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
     return;
   }
   // 5.0.4 (petición del usuario, 23/12): cargando por USB o DOCK (solo carga, o despierto sin modo banco ni sesión)
-  //   cargando ...... cada 5 s un barrido naranja, LED a LED (120 ms cada uno); el resto del tiempo apagado
+  //   cargando ...... cada 5 s un barrido naranja, LED a LED, de 2 s (5.0.6); el resto del tiempo apagado
   //   cargada ....... todos en verde, de 0 a 100 % en 3 s y de vuelta a 0 en otros 3 s
   const bool rec_now = s.storage.rec == RecStatus::RECORDING;
   if (s.power.charge_boot || (s.power.pmu.vbus && !s.power.bench && !rec_now)) {
@@ -120,8 +120,9 @@ static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
       fill(px, scale(GREEN, t < 3000 ? t / 3000.0f : (6000 - t) / 3000.0f));
       return;
     }
+    const uint32_t step = 2000 / LED_COUNT;   // 5.0.6: el barrido dura 2 s (250 ms por LED con 8)
     const uint32_t t = now % 5000;
-    if (t < (uint32_t)LED_COUNT * 120) px[t / 120] = scale(ORANGE, 1.0f);
+    if (t < (uint32_t)LED_COUNT * step) px[t / step] = scale(ORANGE, 1.0f);
     return;
   }
   if (s.ble.pair_mode) {

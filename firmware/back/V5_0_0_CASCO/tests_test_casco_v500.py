@@ -59,7 +59,7 @@ assert "static PowerKey s_pwr(3000);" in c
 
 # Identidad y contratos
 v = (L / "avo_version.h").read_text()
-assert '"AVO-CASCO"' in v and '"5.0.5"' in v and "0x050005" in v
+assert '"AVO-CASCO"' in v and '"5.0.6"' in v and "0x050006" in v
 assert re.fullmatch(r"\d+\.\d+\.\d+", re.search(r'AVO_FW_VERSION "([^"]+)"', v).group(1)), "versión X.Y.Z sin sufijos"
 o = src["ota.cpp"]
 assert '"AVO_CASCO_V5_ESP32S3"' in o and "AVOCHEST-IMG" not in o
@@ -103,7 +103,7 @@ assert "(s_level + 1) / 4.0f * LED_MAX_BRIGHT" in ui and "#define LED_MAX_BRIGHT
 _po = hal[hal.index("void pmu_power_off()"):]
 assert _po.index("gpio_set_level((gpio_num_t)PIN_PWR_HOLD, 0)") < _po.index("while (digitalRead(PIN_TOUCH) == HIGH")
 # 5.0.4: animación de carga (barrido naranja cada 5 s; verde 0→100→0 % en 3 + 3 s al terminar)
-assert "now % 5000" in ui and "now % 6000" in ui and "LED_COUNT * 120" in ui
+assert "now % 5000" in ui and "now % 6000" in ui and "2000 / LED_COUNT" in ui
 # 5.0.5: alternos verde / GPS de 3 colores; grabando se intercambian cada segundo; sin el LED azul del móvil
 assert "now / 1000" in ui and "(i + phase) % 2" in ui and "px[0] = scale(BLUE" not in ui
-print("PASS: casco 5.0.5 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
+print("PASS: casco 5.0.6 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
