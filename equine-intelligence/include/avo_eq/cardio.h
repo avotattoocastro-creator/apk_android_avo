@@ -37,7 +37,7 @@
 
 namespace avoeq {
 
-static const char* const CARDIO_VERSION = "1.5.0";   // 1.5.0: EC1, fiabilidad de la lectura por fase, complejos por fase y orden de lectura con la recuperación primero (KB 1.48.0); 1.4.0: CC1, coste cardíaco por banda de velocidad submáxima y V150 (KB 1.46.0); 1.3.0: GN1, mesetas de la V200 en tramos de velocidad GNSS de baja confianza (KB 1.38.0); 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
+static const char* const CARDIO_VERSION = "1.6.0";   // 1.6.0: CG1-FB, FC basal en pista (60 s de pie con la FC más baja de la sesión) para la FC de reposo propia del TRIMP, sin calibrar (KB 1.61.0); 1.5.0: EC1, fiabilidad de la lectura por fase, complejos por fase y orden de lectura con la recuperación primero (KB 1.48.0); 1.4.0: CC1, coste cardíaco por banda de velocidad submáxima y V150 (KB 1.46.0); 1.3.0: GN1, mesetas de la V200 en tramos de velocidad GNSS de baja confianza (KB 1.38.0); 1.2.0: cinética de la FC CF1, CF2, WU2, FW1 y RC1 (KB 1.33.0); 1.1.0: carga interna CG1 (TRIMP, KB 1.30.0)
 static const char* const CARDIO_DETECTOR_ID = "AVO_ECG_S_ANCHOR_V1";
 static const char* const V200_METHOD_CROSSING = "CRUCE_200_10S";
 static const char* const V150_METHOD_CROSSING = "CRUCE_150_10S";
@@ -61,6 +61,9 @@ struct CardioConfig {
   // épocas y fases
   double epoch_s = 5.0;
   double epoch_max_artifact = 0.20;
+  // CG1-FB (cardio 1.6.0, KB 1.61.0): FC basal en pista = media más baja de basal_window_s seguidos de épocas válidas con
+  // velocidad GNSS < basal_still_m_s (caballo parado). Con montura y en la pista: no es la FC de reposo en cuadra [I].
+  double basal_window_s = 60, basal_still_m_s = 0.5;
   double max_phase_bpm = 185.0, recovery_bpm = 120.0;
   double effort_end_fraction = 0.50;     // fin del esfuerzo: velocidad < 50 % del pico (WU4) [I]
   double early_recovery_s = 120.0;
@@ -186,6 +189,7 @@ struct CardioResult {
   struct FixedSegment { double t0 = NAN, duration_s = NAN, hr = NAN, speed = NAN, cv = NAN; } fixed_warmup;   // FW1
   struct TauFit { double tau_s = NAN, asymptote = NAN, amplitude = NAN, r2 = NAN, coverage = NAN; int points = 0; std::string reason; } tau;   // CF2
   double thr100_s = NAN;    // RC1
+  struct Basal { double hr = NAN, t0 = NAN; std::string phase; } basal;   // CG1-FB: ANTES | DESPUES | SIN_ESFUERZO
   struct CardiacCost {      // CC1: una por banda
     double beats_per_m = NAN, hr = NAN, speed = NAN, cv = NAN, distance_m = NAN, useful_s = 0;
     int runs = 0;

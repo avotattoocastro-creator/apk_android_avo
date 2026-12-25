@@ -448,6 +448,17 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
 - **Cortes a revisar:** 100 m, 7 d de estímulo, ±10 % y 0,25 [I]. No hay medida directa del daño en campo: solo se valida la
   coherencia (tendencia firme, descansos que reparan) y, si el veterinario hace imagen, se anota aparte sin sacar conclusiones.
 
+## 6 novovicies. Error típico de la recuperación de la FC (RB1-CF) y FC basal en pista (CG1-FB), motor 2.0.0-dev74
+- **Qué se calibra:** el TE propio de τ, THR100 y la FC del trote fijo (`estado.cinetica_fc.ultima.metricas[].error_tipico`)
+  y si las marcas CF2/RC1/FW1 dentro del ruido deben quitarse por defecto; y la FC basal en pista frente a la de cuadra.
+- **Bloques:** ≥ 3 sesiones iguales en ≤ 7 días (misma pista, jinete y trabajo), con la cincha 0.5.0 y ECG puesto,
+  temperatura anotada en la ficha, vuelta a la calma del mismo tipo (paso) y **10–15 min de recuperación grabada**.
+  Repetir el bloque cada 4–6 semanas.
+- **FC basal:** al llegar a la pista, **≥ 2 min parado** con la cincha puesta antes de calentar; el mismo día, anotar en la
+  ficha la FC en cuadra (pulso a mano o el ECG 5 min en el box) para medir la diferencia (hoy [NV]).
+- **Cortes a revisar:** TE de referencia de τ 13,5 % (personas), umbral de CF2/RC1 25 % y FW1 8 lpm, ventana de 60 s y
+  0,5 m/s de parado [I]. Nada de esto cambia el estado del caballo.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

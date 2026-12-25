@@ -18,7 +18,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.31.0";  // 1.31.0: EX8, horizonte de varias semanas repitiendo la semana tipo (A1, A2, A3, P5, A6B, A6C), sin calibrar (KB 1.60.0); 1.30.0: EX4–EX7, proyección de 60 d de la semana propuesta (A3, P5, A6C, A5/A6) y distancia de las carreras previstas, sin calibrar (KB 1.59.0); 1.29.0: PL3B, pendiente zancada~velocidad con las zancadas de la cincha (intra-sesión), y PL4B, pico vertical de la cincha a velocidad común por franja de playa, sin calibrar (KB 1.58.0); 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.32.0";  // 1.32.0: RB1-CF, error típico propio de τ, THR100 y FC del tramo fijo y clase de ruido de las marcas CF2/RC1/FW1, sin calibrar (KB 1.61.0); 1.31.0: EX8, horizonte de varias semanas repitiendo la semana tipo (A1, A2, A3, P5, A6B, A6C), sin calibrar (KB 1.60.0); 1.30.0: EX4–EX7, proyección de 60 d de la semana propuesta (A3, P5, A6C, A5/A6) y distancia de las carreras previstas, sin calibrar (KB 1.59.0); 1.29.0: PL3B, pendiente zancada~velocidad con las zancadas de la cincha (intra-sesión), y PL4B, pico vertical de la cincha a velocidad común por franja de playa, sin calibrar (KB 1.58.0); 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -50,6 +50,12 @@ struct TrainingConfig {
     int window_short_days = 7, window_long_days = 30;  // totales de CG2
     double max_missing_fraction = 0.20;                // más sesiones sin dato en la ventana crónica: sin cociente [I]
     int hr_max_min_sessions = 3;                       // FM1: FC máxima propia = pico de ≥ 3 trabajos rápidos [I]
+    // CG1-FB (KB 1.61.0, TRAINING 1.32.0): FC de reposo propia = mediana de la FC basal en pista (cardio 1.6.0) de ≥ N
+    // sesiones con ECG utilizable en basal_days [I]. Con montura y en la pista sale por encima de la FC de reposo en
+    // cuadra [I]: por defecto solo se INFORMA (en sombra); usar_fc_basal_propia la aplica al TRIMP si no hay opción manual.
+    int basal_min_sessions = 3;
+    int basal_days = 60;
+    bool use_basal_rest = false;
   } cg;
   // Línea base de la playa por franja (TRAINING 1.5.0, KB 1.32.0): PL2–PL6. Todo SIN CALIBRAR: descriptivo, marcas INFO,
   // nunca cambia el estado del caballo. Etiquetas en la ficha 13_TRABAJO_PISTA.md y en el JSON («etiquetas»).
@@ -103,6 +109,13 @@ struct TrainingConfig {
     double warmup_intensity_pct = 20;
     bool warmup_intensity_filter = false;
     int marks_days = 14;               // marcas de las sesiones de los últimos 14 días [I]
+    // RB1-CF (KB 1.61.0, TRAINING 1.32.0): error típico propio de τ, THR100 y FC del tramo fijo por bloques de RB1 sobre
+    // las comparables, cambio mínimo detectable al 95 % (1,96·√2·TE, Hopkins 2000 [E]) y clase de ruido del cambio.
+    // Sin TE propio, τ usa un TE de referencia del 13,5 % (Bonato 2018, HRRτ en personas [I-especie]); THR100 y FW1 no
+    // tienen TE de referencia publicado [NV]. SIN CALIBRAR: solo informa; suprimir las marcas en ruido es opcional.
+    bool te_enabled = true;
+    double te_tau_default_pct = 13.5;  // 0 = sin TE de referencia para τ
+    bool suppress_marks_in_noise = false;
   } hrkin;
   // Comparables por condiciones (TRAINING 1.7.0, KB 1.34.0): temperatura y calor (TC1–TC4), peso cargado y jinete
   // (PC1–PC3) y estrato de going (GO1). Solo FILTRAN las sesiones comparables de A7, A8, A9 y de la cinética de la FC
@@ -553,6 +566,7 @@ struct CardioSummary {
   double fw_hr = NAN, fw_speed = NAN;           // FW1
   double tau_s = NAN, tau_r2 = NAN;             // CF2
   double thr100_s = NAN;                        // RC1
+  double hr_basal = NAN;                        // CG1-FB (cardio 1.6.0): FC basal en pista (lpm)
   // CC1 (cardio 1.4.0, KB 1.46.0): FC y velocidad medias por banda submáxima; V150. NaN en análisis anteriores
   double cc_hr[3] = {NAN, NAN, NAN}, cc_speed[3] = {NAN, NAN, NAN};   // TROTE | CANTER | GALOPE_MEDIO
   double v150 = NAN;
@@ -673,6 +687,10 @@ struct CgStatus {
   double hr_rest = NAN, hr_max = NAN;
   std::string hr_rest_origin, hr_max_origin;   // POR_DEFECTO | CABALLO | PROPIA_HISTORIA
   int hr_max_sessions = 0;             // trabajos rápidos con FC pico usados para la FC máxima propia
+  double hr_basal = NAN;               // CG1-FB: mediana de la FC basal en pista de las sesiones válidas (NaN si < N)
+  int hr_basal_sessions = 0;
+  double hr_basal_last = NAN;          // la de la última sesión con dato
+  bool hr_basal_applied = false;
   CgSeries internal, external;         // TRIMP y metros de trabajo rápido
   double band_short_m[KB_CG_BANDS] = {NAN, NAN, NAN, NAN, NAN, NAN}, band_long_m[KB_CG_BANDS] = {NAN, NAN, NAN, NAN, NAN, NAN};
   std::string scale;
@@ -737,6 +755,13 @@ struct HrKinMetric {
   int n_intensity_diff = 0;            // WU3B: comparables usadas con calentamiento de intensidad distinta (sin filtro)
   int n_intensity_excluded = 0;        // WU3B: excluidas por intensidad (con warmup_intensity_filter)
   bool marked = false;
+  // RB1-CF (TRAINING 1.32.0): TE de la métrica entre las comparables y clase de ruido del cambio
+  int te_blocks = 0, te_sessions = 0;
+  double te_pct = NAN, te_abs = NAN;   // TE usado: % (τ, THR100) o lpm (FW1)
+  std::string te_origin;               // PROPIO | REFERENCIA_HUMANA | SIN_TE
+  double mdc = NAN;                    // cambio mínimo detectable al 95 %, en la unidad de «change»
+  std::string noise;                   // DENTRO_DEL_RUIDO | FUERA_DEL_RUIDO | "" (sin TE o sin cambio)
+  bool suppressed = false;             // marca quitada por estar dentro del ruido (opción)
 };
 struct HrKinMark { long day = 0; std::string id, rule, text, evidence; };
 struct HrKinetics {
@@ -756,6 +781,7 @@ struct HrKinetics {
   std::vector<HrKinMetric> metrics;
   std::vector<HrKinMark> marks;
   std::vector<std::string> notes;
+  int marks_suppressed = 0;            // RB1-CF: marcas quitadas por estar dentro del ruido (opción)
 };
 HrKinetics training_hr_kinetics(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
 std::string training_hr_kinetics_json(const HrKinetics& k, const TrainingConfig& c);
@@ -908,6 +934,8 @@ struct TeEstimate {
 };
 // RB1: bloques de puntos en orden cronológico y TE agrupado. fc = true exige temperatura (si require_temperature).
 TeEstimate training_te_blocks(const std::vector<TePoint>& pts, bool fc, const TrainingConfig& c);
+// RB1-CF (TRAINING 1.32.0): TE de τ/THR100/FW1 sobre sus comparables (bloques de RB1), CMD95 y clase de ruido de m->change.
+void hrkin_noise(const std::vector<TePoint>& pts, bool relative, double default_pct, const TrainingConfig& c, HrKinMetric* m);
 // TE2: sesión estandarizada = superficie, jinete y temperatura anotados y meseta tras calentamiento suficiente (WU1).
 bool training_te2_standardized(const SessionSummary& s);
 struct TeMetric {

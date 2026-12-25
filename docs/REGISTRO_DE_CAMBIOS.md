@@ -24,6 +24,42 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-25 — Motor 2.0.0-dev74 (KB-1 1.61.0, training 1.32.0, cardio 1.6.0) · iPad — RB1-CF, error típico propio de la cinética de la FC, y CG1-FB, FC basal en pista
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-25` (desde `develop` `0dddabd`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:**
+- **RB1-CF:** TE propio (bloques de RB1) de τ de recuperación, THR100 y FC del tramo fijo en `estado.error_tipico` y, en
+  `estado.cinetica_fc.ultima.metricas[].error_tipico`, el TE sobre las mismas comparables de cada métrica, CMD95 =
+  1,96·√2·TE (Hopkins 2000 [E]) y clase `DENTRO_DEL_RUIDO`/`FUERA_DEL_RUIDO` del cambio de CF2, RC1 y FW1; el texto de las
+  marcas lo dice. Sin TE propio, τ usa 13,5 % de referencia (Bonato 2018, personas [I-especie]) → CMD95 37 %, por encima
+  del umbral de CF2 (25 % [I]); THR100 y tramo fijo sin referencia [NV]. Opciones `cinetica_fc.error_tipico`,
+  `te_tau_referencia_pct` y `suprimir_marcas_en_ruido` (por defecto no se quita ninguna marca).
+- **CG1-FB:** el análisis saca la FC basal en pista (`cardio.carga_interna.fc_basal`: 60 s seguidos parado, v < 0,5 m/s,
+  con la FC media más baja; fase ANTES/DESPUES) y la historia su mediana de ≥ 3 sesiones como FC de reposo propia
+  (`estado.carga_cg.fc_referencia.fc_basal_pista`), en sombra: solo se aplica al TRIMP con `carga_cg.usar_fc_basal_propia`
+  y sin FC de reposo manual.
+- iPad: «Dentro/Fuera de su variación habitual (±…)» bajo cada métrica de la tarjeta «Calentamiento y recuperación (FC)»
+  y métrica «FC parado en la pista» en la tarjeta de carga; pruebas `testTypicalErrorNoise` y `testBasalHr`.
+- Pruebas del motor: `tests/test_hr_kinetics_te.cpp` (3 casos con valores a mano) y `tests/test_hr_basal.cpp` (2 casos).
+- KB: `REPETIBILIDAD_BLOQUE_RB1` y `CARGA_CG1` siguen PARCIAL; fuente nueva `BONATO_2018_HRR`; nota de `POINSARD_2026`
+  ampliada; parámetros `rb1_cf_error_tipico_cinetica_fc` y `cg1_fb_fc_basal_pista`; estudio
+  `2026-12-25_motor_error_tipico_cinetica_fc_rb1cf.md`; fichas 12, 14 y 15; `docs/FORMATO_RESULTADOS.md`; protocolo de
+  campo §6 novovicies. Fixtures de Android regeneradas (solo versiones del motor, KB y cardio).
+**Por qué:** pendientes explícitos de la ficha 15 («faltan el TE propio de τ y THR100») y de CG1 («FC de reposo propia,
+no se graba»); separan «se recupera peor» del ruido de medida con lo que ya graba el PROTOTIPO.
+**Archivos:** `equine-intelligence/src/training/hr_kinetics.cpp`, `typical_error.cpp`, `training.cpp`, `src/cardio/cardio.cpp`,
+`include/avo_eq/training.h`, `cardio.h`, `knowledge.h`, `types.h`, `tests/test_hr_kinetics_te.cpp`, `tests/test_hr_basal.cpp`,
+`tests/test_knowledge.cpp`, `knowledge/base_cientifica.json`, `knowledge/estudios/2026-12-25_*.md`, fichas 12, 14 y 15,
+`docs/FORMATO_RESULTADOS.md`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
+`ipad/AVOiPad/Core/TrainingHrKinetics.swift`, `TrainingLoadCg.swift`, `ipad/AVOiPad/Views/HrKineticsCard.swift`,
+`TrainingLoadCgCard.swift`, `ipad/AVOiPadTests/HrKineticsTests.swift`, `TrainingLoadCgTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 317 casos; Release: 317 casos y fixtures); CI: ver PR;
+NO VERIFICADO con caballos reales.
+**Pendiente:** TE real de τ/THR100/tramo fijo con bloques del PROTOTIPO; decidir si las marcas dentro del ruido se quitan
+por defecto; FC basal en pista frente a la FC en cuadra antes de aplicarla; Android y Windows.
+
+---
+
 ## 2026-12-24 — Motor 2.0.0-dev73 (KB-1 1.60.0, training 1.31.0) · iPad — EX8, horizonte de varias semanas repitiendo la semana tipo
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-24` (desde `develop` `0927c7b`, sin PR de motor abiertos) · **Commits:** `331dc68` (PR #180) · **CI:** `build-equine-engine.yml` run 161 ✅ (`331dc68`; el 1.er intento se cortó por apagado del runner, el 2.º ✅) · iPad `build-avo-ipad.yml` run 348 (`331dc68`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**

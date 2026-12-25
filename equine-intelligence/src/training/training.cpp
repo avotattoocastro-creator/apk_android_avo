@@ -404,6 +404,7 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
       C.thr100_s = nnum(kn["thr100"]["s"]);
     }
     C.v150 = nnum(ca["v150"]["valor_m_s"]);   // CC1 (cardio 1.4.0)
+    C.hr_basal = nnum(ca["carga_interna"]["fc_basal"]["lpm"]);   // CG1-FB (cardio 1.6.0)
     for (int p = 0; p < 4; p++) {   // EC1 (cardio 1.5.0): recuento por fase
       const json::Value& f = ca["fases"][cardio_phase_name(p)];
       if (f.type != json::Value::OBJ) continue;
@@ -523,7 +524,7 @@ std::string training_summary_to_json(const SessionSummary& s) {
     o << "],\"vuelta_calma\":" << q(C.cooldown_class) << ",\"cinetica\":{\"calentamiento_s\":" << num(C.warmup_s) << ",\"calentamiento_m\":" << num(C.warmup_m)
       << ",\"calentamiento_fc_lpm\":" << num(C.warmup_hr) << ",\"calentamiento_v_m_s\":" << num(C.warmup_speed) << ",\"s_fc_alta_sin_velocidad\":" << num(C.high_hr_still_s)
       << ",\"tramo_fijo_fc_lpm\":" << num(C.fw_hr) << ",\"tramo_fijo_v_m_s\":" << num(C.fw_speed)
-      << ",\"tau_s\":" << num(C.tau_s) << ",\"tau_r2\":" << num(C.tau_r2) << ",\"thr100_s\":" << num(C.thr100_s) << "},\"v150_m_s\":" << num(C.v150)
+      << ",\"tau_s\":" << num(C.tau_s) << ",\"tau_r2\":" << num(C.tau_r2) << ",\"thr100_s\":" << num(C.thr100_s) << "},\"v150_m_s\":" << num(C.v150) << ",\"fc_basal_lpm\":" << num(C.hr_basal)
       << ",\"coste_cardiaco\":[";   // CC1: [FC media, velocidad media] por banda (TROTE, CANTER, GALOPE_MEDIO)
     for (int k = 0; k < CC_BANDS; k++) o << (k ? "," : "") << "[" << num(C.cc_hr[k]) << "," << num(C.cc_speed[k]) << "]";
     o << "],\"fases_ectopia\":[";   // EC1: [latidos, candidatos, complejos, interpretable] por fase
@@ -653,6 +654,7 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     C.high_hr_still_s = nnum(kn["s_fc_alta_sin_velocidad"]); C.fw_hr = nnum(kn["tramo_fijo_fc_lpm"]); C.fw_speed = nnum(kn["tramo_fijo_v_m_s"]);
     C.tau_s = nnum(kn["tau_s"]); C.tau_r2 = nnum(kn["tau_r2"]); C.thr100_s = nnum(kn["thr100_s"]);
     C.v150 = nnum(ca["v150_m_s"]);
+    C.hr_basal = nnum(ca["fc_basal_lpm"]);   // CG1-FB
     for (size_t k = 0; k < (size_t)CC_BANDS && k < ca["coste_cardiaco"].a.size(); k++) {
       C.cc_hr[k] = nnum(ca["coste_cardiaco"][k][0]); C.cc_speed[k] = nnum(ca["coste_cardiaco"][k][1]);
     }
@@ -824,6 +826,8 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     if (k.type == json::Value::BOOL) c->cg.enabled = k.b;
     else if (k.type == json::Value::OBJ) {
       c->cg.enabled = k["activa"].boolean(true);
+      if (k.has("usar_fc_basal_propia") && k["usar_fc_basal_propia"].type != json::Value::BOOL) { if (err) *err = "carga_cg.usar_fc_basal_propia debe ser true/false"; return false; }
+      c->cg.use_basal_rest = k["usar_fc_basal_propia"].boolean(false);   // CG1-FB (TRAINING 1.32.0)
       auto& T = c->cg.trimp;
       const D kd[] = {{"fc_reposo_lpm", &T.hr_rest, 20, 60}, {"fc_max_lpm", &T.hr_max, 150, 260}, {"trimp_b", &T.b, 0.01, 10},
                       {"trimp_c", &T.c, 0, 5}, {"fc_zona1_lpm", &T.zone1_bpm, 100, 260}, {"fc_zona2_lpm", &T.zone2_bpm, 100, 260},
@@ -838,7 +842,8 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       const I ki[] = {{"dias_ewma_aguda", &c->cg.ewma_acute_days, 2, 60}, {"dias_ewma_cronica", &c->cg.ewma_chronic_days, 7, 180},
                       {"dias_total_corto", &c->cg.window_short_days, 1, 60}, {"dias_total_largo", &c->cg.window_long_days, 7, 180},
-                      {"min_sesiones_fc_max", &c->cg.hr_max_min_sessions, 1, 50}};
+                      {"min_sesiones_fc_max", &c->cg.hr_max_min_sessions, 1, 50},
+                      {"min_sesiones_fc_basal", &c->cg.basal_min_sessions, 1, 50}, {"dias_fc_basal", &c->cg.basal_days, 7, 365}};
       for (const auto& d : ki) {
         if (!k.has(d.k)) continue;
         const json::Value& x = k[d.k];
@@ -894,7 +899,11 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
     else if (k.type == json::Value::OBJ) {
       P.enabled = k["activa"].boolean(true);
       P.warmup_intensity_filter = k["filtrar_intensidad_calentamiento"].boolean(false);
-      const D kd[] = {{"tau_subida_pct", &P.tau_rise_pct, 1, 500}, {"thr100_subida_pct", &P.thr100_rise_pct, 1, 500},
+      for (const char* bk : {"error_tipico", "suprimir_marcas_en_ruido"})   // RB1-CF (TRAINING 1.32.0)
+        if (k.has(bk) && k[bk].type != json::Value::BOOL) { if (err) *err = std::string("cinetica_fc.") + bk + " debe ser true/false"; return false; }
+      P.te_enabled = k["error_tipico"].boolean(true);
+      P.suppress_marks_in_noise = k["suprimir_marcas_en_ruido"].boolean(false);
+      const D kd[] = {{"tau_subida_pct", &P.tau_rise_pct, 1, 500}, {"te_tau_referencia_pct", &P.te_tau_default_pct, 0, 50}, {"thr100_subida_pct", &P.thr100_rise_pct, 1, 500},
                       {"tramo_fijo_subida_lpm", &P.fw_hr_rise_bpm, 1, 60}, {"tramo_fijo_dif_v_m_s", &P.fw_speed_match_m_s, 0.05, 3},
                       {"calentamiento_dif_pct", &P.warmup_match_pct, 0, 200}, {"calentamiento_dif_intensidad_pct", &P.warmup_intensity_pct, 1, 200}};
       for (const auto& d : kd) {
@@ -1756,6 +1765,24 @@ CgStatus cg_evaluate(const std::vector<SessionSummary>& ok, long d, long first_d
     else st.hr_max_origin = "POR_DEFECTO";
   }
   st.hr_max = T.hr_max;
+  {  // CG1-FB (TRAINING 1.32.0): FC de reposo propia desde la FC basal en pista de las sesiones con ECG utilizable [I]
+    std::vector<double> v;
+    for (const auto& s : ok) {
+      if (s.day > d || d - s.day > c.cg.basal_days || !s.cardio.present || !std::isfinite(s.cardio.hr_basal)) continue;
+      if (s.cardio.quality != "BUENA" && s.cardio.quality != "UTILIZABLE") continue;
+      v.push_back(s.cardio.hr_basal); st.hr_basal_last = s.cardio.hr_basal;
+    }
+    st.hr_basal_sessions = (int)v.size();
+    if ((int)v.size() >= c.cg.basal_min_sessions) {
+      std::sort(v.begin(), v.end());
+      size_t n = v.size();
+      st.hr_basal = n % 2 ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
+      double rest = std::min(60.0, std::max(20.0, st.hr_basal));
+      if (c.cg.use_basal_rest && !T.hr_rest_own && T.hr_max > rest + 50) {
+        T.hr_rest = rest; st.hr_rest = rest; st.hr_rest_origin = "PROPIA_BASAL_PISTA"; st.hr_basal_applied = true;
+      }
+    }
+  }
   CgDaily in, ex;
   CgDaily band[KB_CG_BANDS];
   if (per_session) per_session->clear();
@@ -1791,6 +1818,14 @@ CgStatus cg_evaluate(const std::vector<SessionSummary>& ok, long d, long first_d
     { snprintf(b, sizeof(b), "FC máxima por defecto (%.0f lpm, no propia; FM1): el TRIMP solo es comparable dentro del mismo caballo", st.hr_max); st.notes.push_back(b); }
   if (st.hr_rest_origin == "POR_DEFECTO")
     { snprintf(b, sizeof(b), "FC de reposo por defecto (%.0f lpm, no propia)", st.hr_rest); st.notes.push_back(b); }
+  if (std::isfinite(st.hr_basal) && !st.hr_basal_applied)   // CG1-FB
+    { snprintf(b, sizeof(b), "FC basal en pista propia %.0f lpm (mediana de %d sesiones, parado y con montura): informada, no aplicada al TRIMP; sin calibrar",
+               st.hr_basal, st.hr_basal_sessions); st.notes.push_back(b); }
+  else if (st.hr_basal_applied)
+    { snprintf(b, sizeof(b), "TRIMP con la FC basal en pista propia como FC de reposo (%.0f lpm, %d sesiones): incluye la excitación previa al trabajo; sin calibrar",
+               st.hr_rest, st.hr_basal_sessions); st.notes.push_back(b); }
+  else if (st.hr_basal_sessions > 0 && st.hr_basal_sessions < c.cg.basal_min_sessions)
+    { snprintf(b, sizeof(b), "FC basal en pista en %d sesiones: hacen falta %d para la propia", st.hr_basal_sessions, c.cg.basal_min_sessions); st.notes.push_back(b); }
   auto ratio_note = [&](const char* what, const CgSeries& S, const char* unit) {
     if (!std::isfinite(S.ratio)) return;
     snprintf(b, sizeof(b), "%s: media exponencial de %d d %.3g %s/día frente a %.3g de %d d (cociente %.2f); cambio relativo de carga, sin validar en caballos de carreras",
@@ -2302,7 +2337,11 @@ void cg_json(std::ostringstream& o, const CgStatus& g, const TrainingConfig& c) 
     << ",\"cobertura_min\":" << num(T.min_coverage) << ",\"min_sesiones_fc_max\":" << c.cg.hr_max_min_sessions
     << ",\"etiquetas\":{\"ewma\":\"E-r\",\"bandas_psi\":\"E\",\"bandas_arabe\":\"I-raza\",\"trimp_forma\":\"E-r\",\"trimp_coeficientes\":\"NV\",\"fc_reposo_defecto\":\"E-r\",\"fc_max_defecto\":\"I\",\"cortes\":\"I\"}}"
     << ",\"fc_referencia\":{\"fc_reposo_lpm\":" << num(g.hr_rest) << ",\"fc_reposo_origen\":" << q(g.hr_rest_origin)
-    << ",\"fc_max_lpm\":" << num(g.hr_max) << ",\"fc_max_origen\":" << q(g.hr_max_origin) << ",\"trabajos_rapidos_con_fc\":" << g.hr_max_sessions << "}"
+    << ",\"fc_max_lpm\":" << num(g.hr_max) << ",\"fc_max_origen\":" << q(g.hr_max_origin) << ",\"trabajos_rapidos_con_fc\":" << g.hr_max_sessions
+    << ",\"fc_basal_pista\":{\"regla\":\"CG1_FB\",\"validado\":false,\"mediana_lpm\":" << num(g.hr_basal) << ",\"sesiones\":" << g.hr_basal_sessions
+    << ",\"ultima_lpm\":" << num(g.hr_basal_last) << ",\"aplicada\":" << (g.hr_basal_applied ? "true" : "false")
+    << ",\"usar_fc_basal_propia\":" << (c.cg.use_basal_rest ? "true" : "false") << ",\"min_sesiones\":" << c.cg.basal_min_sessions
+    << ",\"dias\":" << c.cg.basal_days << ",\"etiqueta\":\"I\"}}"
     << ",\"interna\":"; cg_series_json(o, g.internal);
   o << ",\"externa\":"; cg_series_json(o, g.external);
   double e[KB_CG_BANDS - 1]; kb_cg_edges(false, NAN, e);

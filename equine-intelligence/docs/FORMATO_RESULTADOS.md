@@ -490,6 +490,22 @@ COMPARADA | SIN_LINEA_BASE | VELOCIDAD_DISTINTA | SIN_PICOS, `g`, `v_media_m_s`,
 `min_zancadas_pendiente_propia`, `dispersion_v_zancadas_min_m_s`, `min_zancadas_pico_sesion`, `pico_atipico_k`,
 `min_zancadas_pendiente_pico`, `pico_pendiente_max_g_por_m_s`, `pico_dv_max_sin_pendiente_m_s`, `pico_cambio_pct`, `pico_z`.
 
+**KB 1.61.0 / Cardio 1.6.0 / Training 1.32.0 (motor 2.0.0-dev74, RB1-CF y CG1-FB) — ficha 15 §7 bis y §7 quater bis:**
+`cardio.carga_interna` añade `fc_basal` {`regla` CG1_FB, `validado` false, `lpm` (`null` sin GNSS, sin 60 s parado o con
+ECG NO_UTILIZABLE), `t0_s`, `fase` ANTES | DESPUES | SIN_ESFUERZO, `ventana_s`, `v_max_m_s`, `etiqueta` I}; el resumen de
+sesión añade `cardio.fc_basal_lpm`. `estado.carga_cg.fc_referencia` añade `fc_basal_pista` {`regla` CG1_FB, `validado`
+false, `mediana_lpm`, `sesiones`, `ultima_lpm`, `aplicada`, `usar_fc_basal_propia`, `min_sesiones`, `dias`, `etiqueta`
+I}; `fc_reposo_origen` puede valer `PROPIA_BASAL_PISTA`. Opciones `carga_cg.usar_fc_basal_propia` (false),
+`min_sesiones_fc_basal` (3) y `dias_fc_basal` (60). `estado.error_tipico.metricas[]` puede traer `TAU_RECUPERACION` y
+`THR100` (s) y `FC_TRAMO_FIJO` (lpm). `estado.cinetica_fc` añade `RB1_CF` a `reglas`; `parametros` añade `error_tipico`,
+`te_tau_referencia_pct`, `suprimir_marcas_en_ruido` y las etiquetas `formula_cmd95` (E), `te_tau_referencia`
+(I-especie), `te_thr100_referencia` y `te_tramo_fijo_referencia` (NV); cada `ultima.metricas[]` añade `error_tipico`
+{`regla` RB1_CF, `validado` false, `origen` PROPIO | REFERENCIA_HUMANA | SIN_TE (`null` si está apagado), `bloques`,
+`sesiones_en_bloques`, `te_pct`, `te`, `cambio_minimo_detectable` (en la unidad de `cambio`), `ruido`
+DENTRO_DEL_RUIDO | FUERA_DEL_RUIDO | `null`, `marca_suprimida`, `etiqueta`}; el bloque añade `marcas_suprimidas_ruido`
+y `evidencia_error_tipico`. Opciones `cinetica_fc.error_tipico` (true), `te_tau_referencia_pct` (13,5; 0–50) y
+`suprimir_marcas_en_ruido` (false).
+
 **Training 1.31.0 (motor 2.0.0-dev73):** `semana_siguiente.explicacion` añade `proyeccion_semanas` (EX8; `null` con
 `planificador.explicacion.horizonte_semanas: 0`): `disponible`, `motivo`, `semanas_horizonte`, `supuesto`,
 `semana_tipo` {`dias_rapido`, `galope_m`, `canter_m`}, `carreras_en_horizonte`, `carreras_sin_distancia`, `estado`
