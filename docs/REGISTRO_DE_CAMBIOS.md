@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-25 — Motor 2.0.0-dev74 (KB-1 1.61.0, training 1.32.0, cardio 1.6.0) · iPad — RB1-CF, error típico propio de la cinética de la FC, y CG1-FB, FC basal en pista
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-25` (desde `develop` `0dddabd`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-25` (desde `develop` `0dddabd`, sin PR de motor abiertos) · **Commits:** `1a6ea74` (PR #182) · **CI:** `build-equine-engine.yml` run 163 ✅ (`1a6ea74`) · iPad `build-avo-ipad.yml` run 351 (`1a6ea74`, `testflight=false`): compilación ✅ y pruebas unitarias ✅; capturas aún en curso al cerrar la sesión
 **Qué cambia:**
 - **RB1-CF:** TE propio (bloques de RB1) de τ de recuperación, THR100 y FC del tramo fijo en `estado.error_tipico` y, en
   `estado.cinetica_fc.ultima.metricas[].error_tipico`, el TE sobre las mismas comparables de cada métrica, CMD95 =
@@ -53,8 +53,8 @@ no se graba»); separan «se recupera peor» del ruido de medida con lo que ya g
 `ipad/AVOiPad/Core/TrainingHrKinetics.swift`, `TrainingLoadCg.swift`, `ipad/AVOiPad/Views/HrKineticsCard.swift`,
 `TrainingLoadCgCard.swift`, `ipad/AVOiPadTests/HrKineticsTests.swift`, `TrainingLoadCgTests.swift`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 317 casos; Release: 317 casos y fixtures); CI: ver PR;
-NO VERIFICADO con caballos reales.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 317 casos; Release: 317 casos y fixtures); CI ✅ (motor run 163;
+iPad run 351: compilación y pruebas unitarias); NO VERIFICADO con caballos reales.
 **Pendiente:** TE real de τ/THR100/tramo fijo con bloques del PROTOTIPO; decidir si las marcas dentro del ruido se quitan
 por defecto; FC basal en pista frente a la FC en cuadra antes de aplicarla; Android y Windows.
 
