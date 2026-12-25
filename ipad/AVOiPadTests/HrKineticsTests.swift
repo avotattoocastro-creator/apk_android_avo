@@ -91,4 +91,40 @@ final class HrKineticsTests: XCTestCase {
         XCTAssertEqual(nobase.title, "Pocas sesiones comparables")
         XCTAssertEqual(nobase.caption, AvoFormat.f(3.3, 2) + " m/s")
     }
+
+    /// RB1-CF (motor 2.0.0-dev74): valores de la prueba del motor `rb1_cf.own_typical_error_and_noise_class`
+    /// (τ 90 · 100 · 110 s → TE 10,56 %, CMD95 29,3 %; última 125 s, +25 %; FW1 100 · 102 · 98 lpm → CMD95 5,5 lpm).
+    func testTypicalErrorNoise() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"reglas":["CF2","RC1","FW1","WU3","WU3B","RB1_CF"],"disponible":true,"nivel":"INFO","validado":false,"motivo":null,"sesiones_ecg":4,
+            "ultima":{"id":"T8","fecha":"2026-10-08","vuelta_calma":"PASO","calentamiento_m":2000,"calentamiento_s":null,
+            "metricas":[{"metrica":"TAU_RECUPERACION","regla":"CF2","unidad":"s","valor":125,"mediana":100,"mad":10,"n":3,
+            "cambio":25,"cambio_unidad":"%","comparables":"x","comparables_intensidad_distinta":0,"excluidas_intensidad":0,"marcada":true,
+            "error_tipico":{"regla":"RB1_CF","validado":false,"origen":"PROPIO","bloques":1,"sesiones_en_bloques":3,"te_pct":10.56,
+            "te":10,"cambio_minimo_detectable":29.3,"ruido":"DENTRO_DEL_RUIDO","marca_suprimida":false,"etiqueta":"I (propio, sin calibrar)"}},
+            {"metrica":"THR100","regla":"RC1","unidad":"s","valor":190,"mediana":150,"mad":10,"n":3,
+            "cambio":26.7,"cambio_unidad":"%","comparables":"x","marcada":true,
+            "error_tipico":{"origen":"REFERENCIA_HUMANA","bloques":0,"cambio_minimo_detectable":37.4,"ruido":"DENTRO_DEL_RUIDO","marca_suprimida":false}},
+            {"metrica":"FC_TRAMO_FIJO","regla":"FW1","unidad":"lpm","valor":105,"mediana":100,"mad":2,"n":3,
+            "cambio":5,"cambio_unidad":"lpm","comparables":"x","marcada":false,
+            "error_tipico":{"origen":"PROPIO","bloques":1,"te":2,"cambio_minimo_detectable":5.5,"ruido":"DENTRO_DEL_RUIDO","marca_suprimida":false}}]},
+            "marcas":[],"marcas_suprimidas_ruido":2,"notas":[]}
+            """#)
+        let k = TrainingHrKinetics(o)
+        XCTAssertEqual(k.marksSuppressed, 2)
+        let tau = k.metrics[0]
+        XCTAssertEqual(tau.teOrigin, "PROPIO")
+        XCTAssertEqual(tau.teBlocks, 1)
+        XCTAssertEqual(tau.mdc ?? 0, 29.3, accuracy: 1e-9)
+        XCTAssertEqual(tau.noise, "DENTRO_DEL_RUIDO")
+        XCTAssertEqual(tau.noiseText, "Dentro de su variación habitual (±29 %)")
+        XCTAssertTrue(tau.caption.hasPrefix("+25 %") && tau.caption.hasSuffix("(±29 %)"))
+        XCTAssertTrue(k.metrics[1].noiseText.contains("referencia sin validar en caballos"))
+        XCTAssertEqual(k.metrics[2].noiseText, "Dentro de su variación habitual (±" + AvoFormat.f(5.5, 1) + " lpm)")
+        // motor anterior (sin «error_tipico»): sin texto de ruido y el pie es el cambio de siempre
+        let old = try TrainingAnalysisResult.parse(try fixture("hrkin_training_history_psi")).cineticaFc
+        XCTAssertTrue(old.metrics[0].teOrigin.isEmpty && old.metrics[0].noiseText.isEmpty)
+        XCTAssertEqual(old.metrics[0].caption, old.metrics[0].changeText)
+        XCTAssertEqual(old.marksSuppressed, 0)
+    }
 }

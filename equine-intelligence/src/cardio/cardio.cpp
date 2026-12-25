@@ -361,6 +361,24 @@ void analyse_rr(std::vector<EcgBeat> beats, const std::vector<double>& gt, const
     for (size_t i = imax + 1; i < r->epochs.size(); i++)
       if (std::isfinite(r->epochs[i].speed) && r->epochs[i].speed < c.effort_end_fraction * vmax) { t_end_effort = r->epochs[i].t0; break; }
   }
+  // CG1-FB (cardio 1.6.0): FC basal en pista, la media más baja de basal_window_s seguidos de épocas válidas y paradas
+  {
+    const int need = std::max(2, (int)std::lround(c.basal_window_s / c.epoch_s));
+    int run = 0; double best = kNaN, best_t0 = kNaN;
+    for (size_t i = 0; i < r->epochs.size(); i++) {
+      const HrEpoch& e = r->epochs[i];
+      bool still = epoch_ok(e) && std::isfinite(e.speed) && e.speed < c.basal_still_m_s;
+      run = still ? run + 1 : 0;
+      if (run < need) continue;
+      double s = 0; for (size_t k = i + 1 - need; k <= i; k++) s += r->epochs[k].hr;
+      s /= need;
+      if (std::isnan(best) || s < best) { best = s; best_t0 = r->epochs[i + 1 - need].t0; }
+    }
+    if (std::isfinite(best)) {
+      r->basal.hr = best; r->basal.t0 = best_t0;
+      r->basal.phase = std::isnan(t_end_effort) ? "SIN_ESFUERZO" : best_t0 < t_end_effort ? "ANTES" : "DESPUES";
+    }
+  }
   double t_hi_first = kNaN, t_hi_last = kNaN, t_hrmax_end = kNaN, hrmax_e = -1;
   for (const auto& e : r->epochs) {
     if (!epoch_ok(e)) continue;
@@ -878,6 +896,9 @@ std::string cardio_json(const CardioResult& r, const CardioConfig& c, bool serie
       << ",\"fc_reposo_lpm\":" << num(T.hr_rest) << ",\"fc_reposo_origen\":\"" << (T.hr_rest_own ? "CABALLO" : "POR_DEFECTO") << "\""
       << ",\"fc_max_lpm\":" << num(T.hr_max) << ",\"fc_max_origen\":\"" << (T.hr_max_own ? "CABALLO" : "POR_DEFECTO") << "\""
       << ",\"b\":" << num(T.b) << ",\"c\":" << num(T.c)
+      << ",\"fc_basal\":{\"regla\":\"CG1_FB\",\"validado\":false,\"lpm\":" << num(r.quality != "NO_UTILIZABLE" ? std::round(r.basal.hr * 10) / 10 : NAN)
+      << ",\"t0_s\":" << num(r.basal.t0) << ",\"fase\":" << (r.basal.phase.empty() || r.quality == "NO_UTILIZABLE" ? "null" : "\"" + r.basal.phase + "\"")
+      << ",\"ventana_s\":" << num(c.basal_window_s) << ",\"v_max_m_s\":" << num(c.basal_still_m_s) << ",\"etiqueta\":\"I\"}"
       << ",\"etiquetas\":{\"formula\":\"E-r\",\"coeficientes\":\"NV\",\"fc_reposo\":\"" << (T.hr_rest_own ? "propia" : "E-r") << "\",\"fc_max\":\"" << (T.hr_max_own ? "propia" : "I") << "\"}"
       << ",\"histograma_fc\":{\"ancho_lpm\":" << num(KB_HR_BIN_BPM) << ",\"s\":[";
     bool first = true;

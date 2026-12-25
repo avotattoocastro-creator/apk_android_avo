@@ -26,6 +26,9 @@ struct TrainingLoadCgCard: View {
                               caption: "Strain \(KbText.ratio(cg.externalLoad.strain, 0)) · Foster, informativo")
                     AvoMetric(label: "FC máxima del TRIMP", value: cg.hrMax.map { AvoFormat.f($0, 0) } ?? KbText.noData, unit: "lpm",
                               caption: cg.hrMaxText, accent: cg.hrMaxOrigin == "POR_DEFECTO" ? Avo.warn : Avo.text)
+                    if cg.basalPresent {
+                        AvoMetric(label: "FC parado en la pista", value: cg.basalValueText, caption: cg.basalCaption)
+                    }
                 }
                 if !cg.bands.isEmpty {
                     Divider().overlay(Avo.line)

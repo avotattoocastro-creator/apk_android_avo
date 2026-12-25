@@ -66,6 +66,8 @@ como motivo. El resto de campos se guarda para calibrar (going GO1, pesos PE1–
   desde el histograma de FC de cada sesión con una FC de referencia común (FM1), metros de trabajo rápido por bandas de
   Morrice-West, EWMA 7/28 d, cociente, monotonía y strain. Siempre INFO: **no** cambia el estado (a diferencia del ACWR
   de la carga heurística). Detalle, fórmulas y parámetros: ficha 14, §3 quinquies. Por sesión: `sesiones[].carga_cg`.
+  **CG1-FB (TRAINING 1.32.0, motor 2.0.0-dev74):** `fc_referencia.fc_basal_pista` = mediana de la FC basal en pista
+  (60 s parado, cardio 1.6.0) de ≥ 3 sesiones en 60 d; en sombra salvo `carga_cg.usar_fc_basal_propia` (ficha 15 §7 bis).
 
 ## 3. Línea base y desvíos
 - Por aire y por métrica, se toma la **mediana y la MAD** de las sesiones anteriores de los últimos 60 días.
@@ -319,7 +321,8 @@ Evidencia: `knowledge/estudios/2026-11-30_motor_velocidad_final_vf1_vf3.md`.
 
 ## 5 nonies. Error típico propio RB1, TE2 y MV1 (TRAINING 1.10.0, motor 2.0.0-dev46)
 `src/training/typical_error.cpp` → `estado.error_tipico`: TE propio por métrica (V200, VHRmax, recuperación de la FC a
-1 min, zancada a la velocidad de referencia, v de los últimos 600 m y del último 200 m) en bloques de ≥ 3 sesiones
+1 min, τ de recuperación, THR100 y FC del tramo fijo —RB1-CF, motor 2.0.0-dev74, ficha 15 §7 quater bis—, zancada a la
+velocidad de referencia, v de los últimos 600 m y del último 200 m) en bloques de ≥ 3 sesiones
 comparables con ≤ 7 d entre ellas, y cambio mínimo detectable al 95 %. A9 usa el TE propio de su línea base (o el de TE2);
 A7/A8 dicen si su umbral fijo queda dentro del ruido propio. Fórmulas, parámetros, etiquetas y ejemplo en la ficha 15
 (§7 quater). **Sin calibrar**: nunca cambia el estado del caballo.

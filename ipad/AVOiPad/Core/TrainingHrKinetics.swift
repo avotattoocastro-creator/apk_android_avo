@@ -17,6 +17,14 @@ struct HrKineticsMetric: Identifiable, Equatable {
     var changeUnit: String
     var comparable: String
     var marked: Bool
+    /// RB1-CF (motor 2.0.0-dev74, TRAINING 1.32.0): origen del TE (PROPIO | REFERENCIA_HUMANA | SIN_TE; vacío con motores
+    /// anteriores), cambio mínimo detectable al 95 % en la unidad del cambio y clase de ruido del cambio.
+    var teOrigin: String
+    var teBlocks: Int
+    var mdc: Double?
+    /// DENTRO_DEL_RUIDO | FUERA_DEL_RUIDO | vacío
+    var noise: String
+    var suppressed: Bool
     var id: String { metric }
 
     init(_ o: [String: Any]?) {
@@ -31,7 +39,26 @@ struct HrKineticsMetric: Identifiable, Equatable {
         changeUnit = J.str(o, "cambio_unidad")
         comparable = J.str(o, "comparables")
         marked = J.bool(o, "marcada")
+        let te = J.obj(o, "error_tipico")
+        teOrigin = J.str(te, "origen")
+        teBlocks = J.int(J.num(te, "bloques") ?? 0)
+        mdc = KbText.finite(J.num(te, "cambio_minimo_detectable"))
+        noise = J.str(te, "ruido")
+        suppressed = J.bool(te, "marca_suprimida")
     }
+
+    /// «Dentro de su variación habitual (±29 %)», «Fuera de su variación habitual (±5,5 lpm)», con referencia de personas
+    /// «(±37 %, referencia sin validar en caballos)», o vacío si no hay error típico.
+    var noiseText: String {
+        guard let d = mdc, !noise.isEmpty else { return "" }
+        let u = changeUnit == "%" ? " %" : " lpm"
+        let amount = "±" + AvoFormat.f(d, changeUnit == "%" ? 0 : 1) + u
+        let head = noise == "DENTRO_DEL_RUIDO" ? "Dentro de su variación habitual" : "Fuera de su variación habitual"
+        return head + " (" + amount + (teOrigin == "PROPIO" ? ")" : ", referencia sin validar en caballos)")
+    }
+
+    /// Texto bajo la métrica: el cambio y, si hay error típico, la clase de ruido.
+    var caption: String { noiseText.isEmpty ? changeText : changeText + " · " + noiseText }
 
     var title: String {
         switch metric {
@@ -126,6 +153,8 @@ struct TrainingHrKinetics: Equatable {
     var intensity: WarmupIntensity
     var marks: [HrKineticsMark]
     var notes: [String]
+    /// RB1-CF (motor 2.0.0-dev74): marcas quitadas por estar dentro del ruido (solo con la opción del motor)
+    var marksSuppressed: Int
 
     init(_ o: [String: Any]?) {
         typealias J = EngineJSON
@@ -149,6 +178,7 @@ struct TrainingHrKinetics: Equatable {
                            text: J.str($0, "texto"), evidence: J.str($0, "evidencia"))
         }
         notes = J.arr(o, "notas").compactMap { $0 as? String }
+        marksSuppressed = J.int(J.num(o, "marcas_suprimidas_ruido") ?? 0)
     }
 
     static func cooldownTitle(_ code: String) -> String {

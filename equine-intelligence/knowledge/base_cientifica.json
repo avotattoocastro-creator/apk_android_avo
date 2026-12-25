@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.60.0",
-  "fecha": "2026-12-24",
+  "version": "1.61.0",
+  "fecha": "2026-12-25",
   "razas": [
     "PSI",
     "ARABE"
@@ -312,6 +312,11 @@
       "fecha": "2026-12-24",
       "titulo": "Motor nocturno 24/12: horizonte de varias semanas repitiendo la semana tipo (EX8: A1, A2, A3, P5, A6B, A6C)",
       "archivo": "estudios/2026-12-24_motor_planificador_horizonte_semanas_ex8.md"
+    },
+    {
+      "fecha": "2026-12-25",
+      "titulo": "Motor nocturno 25/12: error típico propio de la cinética de la FC (RB1-CF: τ, THR100 y tramo fijo) con clase de ruido de CF2/RC1/FW1, y FC basal en pista para la FC de reposo propia del TRIMP (CG1-FB)",
+      "archivo": "estudios/2026-12-25_motor_error_tipico_cinetica_fc_rb1cf.md"
     }
   ],
   "fuentes": [
@@ -751,7 +756,7 @@
       "pais": "Francia (Domaine de Grosbois)",
       "idioma": "en",
       "raza_fuente": "trotón francés",
-      "nota": "60 caballos, 483 sesiones; ICC V200 0,50 (0,28–0,66), V150 0,59; recuperación FC 60 s ICC 0,60, MDC95 26 lpm; coste cardíaco ICC 0,67, MDC95 0,04 latidos/m; 22:09: título centrado en el coste cardíaco; subconjunto de repetibilidad 18 caballos, 36 bloques, 126 sesiones (≥ 3 sesiones con ≤ 7 d entre ellas), ICC ajustado por temperatura; V180, velocidad de recuperación y CC del 2.º bloque «pobres»; MDPI y PMC sin permiso en la sesión, releído solo en resúmenes de terceros (MadBarn, IA; Synapse), que no repiten el ICC de V200 → sigue [E-r]; financiación IFCE · KB 1.25.0 (auditoría 21/11): texto completo leído en mdpi.com (extracción por la herramienta; tabla S2 no accesible). CORRECCIÓN: V200/V150/V180 = velocidad en el PRIMER cruce del umbral de FC mantenido ≥ 10 s (el cruce válido más temprano de B1 o B2), NO regresión FC–velocidad. Polar Team Pro (FC 1 Hz, GNSS 10 Hz); 2 bloques de 2.000 m con 4 min de recuperación activa; temperatura Météo-France −1,6 a 23,1 °C (ajuste cambia el ICC < 0,01). SEM = √(varianza residual) y MDC95 = 1,96·√2·SEM (confirmado). ICC confirmados: V200 0,50 (0,28–0,66), V150 0,59 (0,39–0,73), coste cardíaco B1 0,67 (0,48–0,78); NUEVO: coste B2 0,23 (pobre), recuperación 60 s tras B2 0,66 (0,47–0,78) con MDC95 22 lpm; recuperación ajustada por la velocidad de recuperación 0,69/0,68. MDC/SEM de V200 solo en la tabla S2 [NV]. Tabla 3: V200 40,4 → 40,6 km/h (≈ 11,2 m/s) entre la primera y la última sesión del bloque (p 0,62); V200 +0,40 km/h por año de edad. · KB 1.46.0 (10/12, PMC13255733 en texto completo): coste cardíaco = FC media (lpm) / velocidad media (m/min) de cada bloque de 2.000 m; subconjunto B1 0,329 → 0,320 latidos/m a 35,7 km/h y B2 0,321 → 0,317 a 39–40 km/h (primera → última sesión del bloque); CMD95 0,04 latidos/m («≈ 21 lpm a 35 km/h» en el texto; 0,04 · 583 m/min = 23 lpm en nuestra cuenta); baja 0,005 latidos/m por año de edad (EE 0,001); sin coeficiente de temperatura ni efecto del sexo publicado; los autores lo proponen como seguimiento, no como umbral diagnóstico",
+      "nota": "60 caballos, 483 sesiones; ICC V200 0,50 (0,28–0,66), V150 0,59; recuperación FC 60 s ICC 0,60, MDC95 26 lpm; coste cardíaco ICC 0,67, MDC95 0,04 latidos/m; 22:09: título centrado en el coste cardíaco; subconjunto de repetibilidad 18 caballos, 36 bloques, 126 sesiones (≥ 3 sesiones con ≤ 7 d entre ellas), ICC ajustado por temperatura; V180, velocidad de recuperación y CC del 2.º bloque «pobres»; MDPI y PMC sin permiso en la sesión, releído solo en resúmenes de terceros (MadBarn, IA; Synapse), que no repiten el ICC de V200 → sigue [E-r]; financiación IFCE · KB 1.25.0 (auditoría 21/11): texto completo leído en mdpi.com (extracción por la herramienta; tabla S2 no accesible). CORRECCIÓN: V200/V150/V180 = velocidad en el PRIMER cruce del umbral de FC mantenido ≥ 10 s (el cruce válido más temprano de B1 o B2), NO regresión FC–velocidad. Polar Team Pro (FC 1 Hz, GNSS 10 Hz); 2 bloques de 2.000 m con 4 min de recuperación activa; temperatura Météo-France −1,6 a 23,1 °C (ajuste cambia el ICC < 0,01). SEM = √(varianza residual) y MDC95 = 1,96·√2·SEM (confirmado). ICC confirmados: V200 0,50 (0,28–0,66), V150 0,59 (0,39–0,73), coste cardíaco B1 0,67 (0,48–0,78); NUEVO: coste B2 0,23 (pobre), recuperación 60 s tras B2 0,66 (0,47–0,78) con MDC95 22 lpm; recuperación ajustada por la velocidad de recuperación 0,69/0,68. MDC/SEM de V200 solo en la tabla S2 [NV]. Tabla 3: V200 40,4 → 40,6 km/h (≈ 11,2 m/s) entre la primera y la última sesión del bloque (p 0,62); V200 +0,40 km/h por año de edad. · KB 1.46.0 (10/12, PMC13255733 en texto completo): coste cardíaco = FC media (lpm) / velocidad media (m/min) de cada bloque de 2.000 m; subconjunto B1 0,329 → 0,320 latidos/m a 35,7 km/h y B2 0,321 → 0,317 a 39–40 km/h (primera → última sesión del bloque); CMD95 0,04 latidos/m («≈ 21 lpm a 35 km/h» en el texto; 0,04 · 583 m/min = 23 lpm en nuestra cuenta); baja 0,005 latidos/m por año de edad (EE 0,001); sin coeficiente de temperatura ni efecto del sexo publicado; los autores lo proponen como seguimiento, no como umbral diagnóstico · 25/12: texto del editor (Animals 16(11):1598, 18 trotones, 36 bloques, 126 sesiones): ICC ajustado de la FC a 60 s de recuperación 0,60–0,66 y CMD95 26 lpm (bloque 1) y 22 lpm (bloque 2); el SEM solo en la tabla S2 [NV]",
       "verificado_fecha": "2026-11-21",
       "doi": "10.3390/ani16111598",
       "pmid": "42278033",
@@ -4764,6 +4769,18 @@
       "raza_fuente": "PSI retirados (n 13)",
       "verificado_fecha": "2026-12-22",
       "nota": "acelerómetros de ±500 g en los cascos; el impacto en hierba es 1,4–1,9 veces el de la pista artificial en los anteriores; no da la pendiente frente a la velocidad ni la aceleración del tronco; contexto de PL4B"
+    },
+    {
+      "id": "BONATO_2018_HRR",
+      "cita": "Bonato M, Meloni A, Merati G, La Torre A, Agnello L, Vernillo G. 2018, PLoS ONE 13(2):e0192231 (fiabilidad de la reactivación parasimpática tras sprints repetidos)",
+      "doi": "10.1371/journal.pone.0192231",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5800600",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Italia",
+      "idioma": "en",
+      "raza_fuente": "personas (14 varones entrenados) [I-especie]",
+      "verificado_fecha": "2026-12-25",
+      "nota": "cuatro sesiones de 5 × 30 m separadas una semana: CV de la FC pico 3,6 %, de la caída de la FC a 60 s 10,9 % y de la constante τ de la recuperación 13,5 % (ICC 0,96); TE de referencia de τ en RB1-CF solo hasta tener TE propio; no hay cifra equina equivalente leída"
     }
   ],
   "parametros": [
@@ -6858,6 +6875,46 @@
       "estado": "IMPLEMENTADO",
       "opcion": "playa.pl4_pico_g · min_zancadas_pico_sesion · pico_atipico_k · min_zancadas_pendiente_pico · pico_pendiente_max_g_por_m_s · pico_dv_max_sin_pendiente_m_s · pico_cambio_pct · pico_z",
       "nota": "INFO no validado; nunca cambia el estado"
+    },
+    {
+      "id": "rb1_cf_error_tipico_cinetica_fc",
+      "valor": {
+        "error_tipico": true,
+        "te_tau_referencia_pct": 13.5,
+        "suprimir_marcas_en_ruido": false,
+        "cmd95_factor": 2.7718585822512662
+      },
+      "evidencia": "E (fórmula CMD95, Hopkins 2000) / I-especie (TE de τ de personas, Bonato 2018) / NV (TE de THR100 y del tramo fijo) / I (uso y opción)",
+      "fuentes": [
+        "HOPKINS_2000",
+        "POINSARD_2026",
+        "BONATO_2018_HRR"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "cinetica_fc.error_tipico · te_tau_referencia_pct (0 = sin referencia) · suprimir_marcas_en_ruido",
+      "nota": "motor 2.0.0-dev74; sin calibrar, INFO; nunca cambia el estado"
+    },
+    {
+      "id": "cg1_fb_fc_basal_pista",
+      "valor": {
+        "ventana_s": 60,
+        "v_max_m_s": 0.5,
+        "min_sesiones": 3,
+        "dias": 60,
+        "usar_fc_basal_propia": false,
+        "limites_lpm": [
+          20,
+          60
+        ]
+      },
+      "evidencia": "I (definición, ventana, umbral de parado, mediana y uso; FC de reposo por defecto 33 [E-r] sin cambios)",
+      "fuentes": [
+        "MORTON_BANISTER_1990_TRIMP",
+        "EDWARDS_1993_ZONAS"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "carga_cg.usar_fc_basal_propia · min_sesiones_fc_basal · dias_fc_basal (CardioConfig.basal_window_s / basal_still_m_s en el análisis)",
+      "nota": "motor 2.0.0-dev74; en sombra por defecto; sin calibrar, INFO"
     }
   ],
   "reglas": [
@@ -7222,7 +7279,7 @@
       "estado": "PARCIAL",
       "nota": "efecto del calentamiento en la V200 de campo no publicado [NV]",
       "implementacion": "motor 2.0.0-dev40 (KB 1.33.0, cardio 1.2.0, training 1.6.0): WU1 atributo «suficiente» (≥ 1000 m o ≥ 10 min); WU2 bloque cardio.cinetica.calentamiento (duración, distancia, FC y velocidad media hasta la primera época ≥ 60 % de la velocidad máxima; sin GNSS, hasta la fase MAXIMA; segundos con FC ≥ 120 lpm a < 1,7 m/s y aviso si suman ≥ 60 s); WU3 A9, τ y THR100 comparan solo calentamientos con distancia ±20 %; WU4 clase de vuelta a la calma (ya en dev29) como criterio de comparables de CF2 y RC1 · motor 2.0.0-dev67 (KB 1.55.0, TRAINING 1.26.0): WU3B intensidad del calentamiento = velocidad media (cardio.cinetica.calentamiento.velocidad_media_m_s, ya existente) guardada en el resumen (calentamiento_v_m_s); estado.cinetica_fc.ultima.calentamiento_intensidad frente a la mediana de las comparables (misma superficie y franja, TC/GO, distancia ±20 %, ≥ 3) con estado PARECIDA | MAS_INTENSA | MENOS_INTENSA (±20 % [I]) | SIN_BASE | SIN_DATO, marca INFO WU3B «no validado» y, por métrica CF2/RC1, comparables con intensidad distinta; filtrar es opcional (cinetica_fc.filtrar_intensidad_calentamiento, por defecto false)",
-      "falta": "calibrar con datos propios del PROTOTIPO (calentamiento corto frente a largo y suave frente a intenso a igual distancia, mismo día de la semana); efecto del calentamiento en la V200 de campo [NV]; decidir con datos si WU3B filtra por defecto y si se aplica también a A9; intensidad por FC del calentamiento como alternativa sin GNSS",
+      "falta": "calibrar con datos propios del PROTOTIPO (calentamiento corto frente a largo y suave frente a intenso a igual distancia, mismo día de la semana); efecto del calentamiento en la V200 de campo [NV]; decidir con datos si WU3B filtra por defecto y si se aplica también a A9; intensidad por FC del calentamiento como alternativa sin GNSS · RB1-CF (2.0.0-dev74): las marcas CF2/RC1/FW1 ya dicen si el cambio queda dentro del ruido propio o de referencia",
       "umbral_valores": {
         "fraccion_rapida": "0,60 [I]",
         "fc_alta_lpm": "120 [I]",
@@ -7253,12 +7310,13 @@
       "fuentes": [
         "POINSARD_2026",
         "VERMEULEN_EVANS_2006",
-        "HOPKINS_2000"
+        "HOPKINS_2000",
+        "BONATO_2018_HRR"
       ],
       "estado": "PARCIAL",
       "nota": "complementa VT1–VT3; sin implementar",
-      "implementacion": "motor 2.0.0-dev46 (KB 1.37.0, training 1.10.0): estado.error_tipico con TE propio por métrica (V200, VHRmax, recuperación de la FC a 1 min, zancada a la v de referencia, v últimos 600 m y último 200 m) en bloques de ≥ 3 sesiones comparables con ≤ 7 d entre ellas, ≤ 21 d de principio a fin, temperatura anotada (métricas de FC) y |ΔT| ≤ 5 °C; TE = DE intra-bloque agrupada en log (Hopkins 2000 [E]), CMD95 = 1,96·√2·TE (Poinsard 2026 [E]); TE mínimo 1 % [I]; A9 usa el TE propio de los bloques de su línea base · motor 2.0.0-dev56 (KB 1.46.0): V150 en estado.error_tipico y TE propio del coste cardíaco por banda en estado.coste_cardiaco (CC1)",
-      "falta": "calibrar los cortes (21 d, TE mínimo 1 %) con bloques reales del PROTOTIPO; nunca sube el estado"
+      "implementacion": "motor 2.0.0-dev46 (KB 1.37.0, training 1.10.0): estado.error_tipico con TE propio por métrica (V200, VHRmax, recuperación de la FC a 1 min, zancada a la v de referencia, v últimos 600 m y último 200 m) en bloques de ≥ 3 sesiones comparables con ≤ 7 d entre ellas, ≤ 21 d de principio a fin, temperatura anotada (métricas de FC) y |ΔT| ≤ 5 °C; TE = DE intra-bloque agrupada en log (Hopkins 2000 [E]), CMD95 = 1,96·√2·TE (Poinsard 2026 [E]); TE mínimo 1 % [I]; A9 usa el TE propio de los bloques de su línea base · motor 2.0.0-dev56 (KB 1.46.0): V150 en estado.error_tipico y TE propio del coste cardíaco por banda en estado.coste_cardiaco (CC1) · motor 2.0.0-dev74 (KB 1.61.0, training 1.32.0): RB1-CF, TE propio de τ de recuperación, THR100 y FC del tramo fijo del calentamiento en estado.error_tipico (τ y THR100 con la misma vuelta a la calma y calentamiento ±20 %; tramo fijo con |Δv| ≤ 0,3 m/s) y, en estado.cinetica_fc, TE de cada métrica sobre sus comparables (bloques de RB1), CMD95 = 1,96·√2·TE y clase DENTRO_DEL_RUIDO / FUERA_DEL_RUIDO del cambio de CF2, RC1 y FW1; sin TE propio, τ usa 13,5 % de referencia (Bonato 2018, personas [I-especie]) → CMD95 37 %, mayor que el umbral de CF2 del 25 % [I]; THR100 y tramo fijo sin TE de referencia [NV]; opción suprimir_marcas_en_ruido (por defecto no); INFO, nunca cambia el estado",
+      "falta": "calibrar los cortes (21 d, TE mínimo 1 %) con bloques reales del PROTOTIPO; TE propio real de τ, THR100 y tramo fijo con ≥ 3 sesiones iguales en ≤ 7 d y 10–15 min de recuperación grabada (ECG de la cincha 0.5.0); decidir con el usuario si las marcas CF2/RC1/FW1 dentro del ruido se suprimen por defecto y si el umbral de CF2 (25 %) sube al CMD propio; nunca sube el estado"
     },
     {
       "id": "V200_METODO_MV1",
@@ -7372,8 +7430,8 @@
       ],
       "estado": "PARCIAL",
       "nota": "KB 1.29.0, sin implementar; nunca como predicción de lesiones; KB 1.30.0: implementado como descriptivo [I], nunca predicción de lesiones",
-      "implementacion": "motor 2.0.0-dev34 (cardio 1.1.0, training 1.2.0): bloque cardio.carga_interna (TRIMP con épocas de 5 s válidas, sin ponderar, s > 180/200 lpm, cobertura, histograma de FC de 5 lpm) y recálculo en la historia con la FC de referencia común (opción carga_cg, FM1 por historia); nivel INFO",
-      "falta": "calibrar b y c en equinos (prueba estándar con lactato); FC de reposo propia (no se graba); validar la cobertura mínima del 80 % con sesiones reales del PROTOTIPO"
+      "implementacion": "motor 2.0.0-dev34 (cardio 1.1.0, training 1.2.0): bloque cardio.carga_interna (TRIMP con épocas de 5 s válidas, sin ponderar, s > 180/200 lpm, cobertura, histograma de FC de 5 lpm) y recálculo en la historia con la FC de referencia común (opción carga_cg, FM1 por historia); nivel INFO · motor 2.0.0-dev74 (KB 1.61.0, cardio 1.6.0, training 1.32.0): CG1-FB, FC basal en pista por sesión (cardio.carga_interna.fc_basal: media más baja de 60 s seguidos de épocas válidas con v < 0,5 m/s, fase ANTES/DESPUES del esfuerzo) y FC de reposo propia en la historia (estado.carga_cg.fc_referencia.fc_basal_pista: mediana de ≥ 3 sesiones con ECG utilizable en 60 d), EN SOMBRA: solo se aplica al TRIMP con la opción carga_cg.usar_fc_basal_propia y si no hay FC de reposo manual; todos los cortes [I]",
+      "falta": "calibrar b y c en equinos (prueba estándar con lactato); FC basal en pista propia calibrada frente a la FC de reposo en cuadra (con montura y en la pista sale más alta [I]; no hay cifra leída de la diferencia en PSI/árabes [NV]) y decidir con el usuario si se aplica por defecto; validar la cobertura mínima del 80 % con sesiones reales del PROTOTIPO"
     },
     {
       "id": "CARGA_CG2",
@@ -7740,11 +7798,12 @@
     "TA1–TA2 y RB1 (estudio 20/11 22:09, KB 1.24.0): orden de presentación tendón/hueso por raza y bloques de repetibilidad (≥ 3 sesiones, ≤ 7 d) para el TE propio; [I], sin implementar · RB1 PARCIAL en 2.0.0-dev46 (TE propio por bloques; falta coste cardíaco y V150) · TA1–TA2 HECHOS en 2.0.0-dev50 (orden_presentacion del índice tendinoso) · coste cardíaco y V150 HECHOS en 2.0.0-dev56 (KB 1.46.0, regla CC1), sin calibrar",
     "MV1, FM1 y EC1 (estudio noche 21/11, KB 1.25.0): método de V200 como atributo obligatorio de la línea base y FCmax por defecto 210–215 lpm marcada «no propia»; arritmias en galope solo como «revisar»; [I], sin implementar · FM1 HECHO en 2.0.0-dev34 (FC máxima por defecto 213 «no propia» y propia con ≥ 3 trabajos rápidos) · MV1 HECHO en 2.0.0-dev46 (TE solo dentro del mismo método) · EC1 PARCIAL en 2.0.0-dev58 (KB 1.48.0): fiabilidad de lectura por fase, orden con la recuperación primero (cardio.ectopia.ec1) y tendencia propia de candidatos por 1000 latidos en estado.ectopia (Poisson frente a la línea base propia), INFO sin calibrar; falta calibrar, FA y multiformes",
     "PD1, TE2, RC1 y FW1 (estudio noche 22/11, KB 1.28.0): pendiente como criterio de comparables, TE de V200 según condiciones, THR100 informativo y FC de calentamiento fijo como tendencia diaria; [I], sin implementar · RC1 HECHO y FW1 PARCIAL en 2.0.0-dev40 (THR100 y FC del tramo fijo como tendencia propia); PD1 y TE2 sin implementar · TE2 HECHO en 2.0.0-dev46 (3 % estandarizada / 4,5 % no) · PD1 HECHO en 2.0.0-dev48 (KB 1.39.0): perfil de pendiente desde la altitud RTK y comparables por perfil, sin calibrar",
-    "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes",
+    "CG1–CG3 y ES1–ES3 (estudio noche 23/11, KB 1.29.0): carga interna (TRIMP individual) y externa (bandas GNSS) solo descriptivas, agudo/crónico como cambio relativo; prior μ_pop por edad y raza, sexo solo en velocidad, FCmax común con DE ≈ 8 lpm; [I], sin implementar · CG1 (PARCIAL), CG2, CG3 y FM1 HECHOS en 2.0.0-dev34 (KB 1.30.0): TRIMP con FC de referencia común, bandas de Morrice-West, EWMA 7/28 d, Foster; falta calibrar b y c, la FC de reposo propia y ES1–ES3 · ES1 y ES3 HECHOS en 2.0.0-dev49 (KB 1.40.0): prior poblacional por raza y edad (V200 contraída, percentil) y FC máxima común 220 ± 8; falta ES2 (sexo en la velocidad de carrera) y los priores de PSI 3/4+ y árabes · CG1-FB HECHO PARCIAL en 2.0.0-dev74 (KB 1.61.0): FC basal en pista por sesión y FC de reposo propia (mediana de ≥ 3 sesiones) en estado.carga_cg.fc_referencia.fc_basal_pista, en sombra (opción usar_fc_basal_propia); falta compararla con la FC en cuadra y decidir si se aplica",
     "ZT2 (estudio 2026-12-16, KB 1.52.0): tendencia propia de la longitud de zancada por tramos de ZT1 a la velocidad de la última sesión · HECHO PARCIAL en 2.0.0-dev64 (estado.zancada_tendencia, INFO sin calibrar); falta TE propio con sesiones reales del PROTOTIPO, pendiente de trote propia en pista y Android/Windows",
     "RI1 (estudio 2026-12-17, KB 1.53.0): relleno de cortes cortos (≤ 3 s) de la velocidad GNSS con la cadencia de la cincha y la longitud anclada en los bordes · HECHO PARCIAL en 2.0.0-dev65 (relleno_imu, INFO sin calibrar, nunca cambia la distancia); falta calibrar con cortes provocados en sesiones reales del PROTOTIPO, decidir con el usuario si se aplica a la distancia, llevarlo a la historia y a Android/Windows",
     "PA1 (estudio 2026-12-18, KB 1.54.0): perfil aceleración–velocidad in situ por sesión (modelo lineal de Morin 2021 y de potencia de Williams 2009, ambos [I-raza]) · HECHO PARCIAL en 2.0.0-dev66 (perfil_aceleracion, INFO sin calibrar); y PA2 en la historia (estado.perfil_aceleracion, TE por defecto 6 %); falta el TE propio, calibrar con arrancadas reales del PROTOTIPO y las apps",
-    "ZF1–ZF2 (estudio 2026-12-20, KB 1.56.0): fatiga ósea con la zancada medida por la cincha en lugar de la frecuencia del modelo de Witte (pendiente del parámetro frecuencia_zancada_modelo) · HECHO PARCIAL en 2.0.0-dev68 (zancada_medida y estado.cadencia_osea, EN SOMBRA, INFO sin calibrar); falta validar STRIDE_V2 con vídeo, calibrar con sesiones rápidas del PROTOTIPO y decidir si corrige el índice oficial"
+    "ZF1–ZF2 (estudio 2026-12-20, KB 1.56.0): fatiga ósea con la zancada medida por la cincha en lugar de la frecuencia del modelo de Witte (pendiente del parámetro frecuencia_zancada_modelo) · HECHO PARCIAL en 2.0.0-dev68 (zancada_medida y estado.cadencia_osea, EN SOMBRA, INFO sin calibrar); falta validar STRIDE_V2 con vídeo, calibrar con sesiones rápidas del PROTOTIPO y decidir si corrige el índice oficial",
+    "RB1-CF (estudio 2026-12-25, KB 1.61.0): TE propio de τ, THR100 y FC del tramo fijo con los bloques de RB1 y clase de ruido de las marcas CF2/RC1/FW1 (pendiente de la ficha 15 §8 «faltan el TE propio de τ y THR100») · HECHO PARCIAL en 2.0.0-dev74 (estado.error_tipico y estado.cinetica_fc.ultima.metricas[].error_tipico, INFO sin calibrar); falta el TE real con bloques del PROTOTIPO, decidir si las marcas dentro del ruido se suprimen por defecto y Android/Windows"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8163,6 +8222,11 @@
       "version": "1.60.0",
       "fecha": "2026-12-24",
       "cambio": "PLANIFICADOR_EXPLICACION_EX1_EX3 sigue PARCIAL con EX8 implementado en el motor 2.0.0-dev73 (training 1.31.0): horizonte de 4 semanas (opción 0–12) repitiendo la semana tipo (hecho + propuesto) con A1, A2, A3, P5, A6B y A6C por semana y la primera semana en que cada regla quedaría CERCA o SUPERA; pauta PLANIFICADOR_EX8; umbrales vigentes [E]/[E-r], supuesto de repetición, horizonte y CERCA de A6B [I]; parámetro planificador_explicacion_ex1_ex3 ampliado; INFO sin calibrar"
+    },
+    {
+      "version": "1.61.0",
+      "fecha": "2026-12-25",
+      "cambio": "REPETIBILIDAD_BLOQUE_RB1 sigue PARCIAL con RB1-CF implementado en el motor 2.0.0-dev74 (training 1.32.0): TE propio de τ, THR100 y FC del tramo fijo en estado.error_tipico y, en estado.cinetica_fc, TE por métrica, CMD95 y clase de ruido de CF2/RC1/FW1; TE de referencia de τ 13,5 % (Bonato 2018 [I-especie]); fuente BONATO_2018_HRR; nota de POINSARD_2026 ampliada (CMD95 22–26 lpm de la FC a 60 s); parámetro rb1_cf_error_tipico_cinetica_fc; INFO sin calibrar · CARGA_CG1 sigue PARCIAL con CG1-FB (cardio 1.6.0): FC basal en pista por sesión y FC de reposo propia en la historia, en sombra (opción usar_fc_basal_propia); parámetro cg1_fb_fc_basal_pista"
     }
   ]
 }

@@ -61,4 +61,29 @@ final class TrainingLoadCgTests: XCTestCase {
         XCTAssertFalse(TrainingLoadCg(nil).present)
         XCTAssertFalse(TrainingLoadCg(nil).available)
     }
+
+    /// CG1-FB (motor 2.0.0-dev74): valores de la prueba del motor `cg1_fb.history_own_basal_shadow_and_option`
+    /// (FC basal 58, 50 y 54 lpm → mediana 54; con usar_fc_basal_propia el TRIMP la usa).
+    func testBasalHr() throws {
+        let o: [String: Any] = try EngineJSON.root(#"""
+            {"disponible":true,"nivel":"INFO","validado":false,"fc_referencia":{"fc_reposo_lpm":54,"fc_reposo_origen":"PROPIA_BASAL_PISTA",
+            "fc_max_lpm":213,"fc_max_origen":"POR_DEFECTO","trabajos_rapidos_con_fc":0,"fc_basal_pista":{"regla":"CG1_FB","validado":false,
+            "mediana_lpm":54,"sesiones":3,"ultima_lpm":54,"aplicada":true,"usar_fc_basal_propia":true,"min_sesiones":3,"dias":60,"etiqueta":"I"}},
+            "interna":{},"externa":{},"bandas":{"escala":null,"bandas":[]},"diaria":[],"notas":[],"nota":"x"}
+            """#)
+        let cg = TrainingLoadCg(o)
+        XCTAssertTrue(cg.basalPresent && cg.basalApplied)
+        XCTAssertEqual(cg.basalMedian ?? 0, 54, accuracy: 1e-9)
+        XCTAssertEqual(cg.basalSessions, 3)
+        XCTAssertEqual(cg.basalValueText, "54 lpm")
+        XCTAssertTrue(cg.basalCaption.contains("usada en el TRIMP"))
+        let few = TrainingLoadCg(try EngineJSON.root(#"{"fc_referencia":{"fc_basal_pista":{"mediana_lpm":null,"sesiones":2,"aplicada":false}}}"#))
+        XCTAssertTrue(few.basalPresent)
+        XCTAssertNil(few.basalMedian)
+        XCTAssertEqual(few.basalValueText, KbText.noData)
+        XCTAssertTrue(few.basalCaption.hasPrefix("2 ses."))
+        // motor anterior: sin el bloque
+        let old = TrainingLoadCg(try EngineJSON.root(#"{"fc_referencia":{"fc_reposo_lpm":33}}"#))
+        XCTAssertFalse(old.basalPresent)
+    }
 }

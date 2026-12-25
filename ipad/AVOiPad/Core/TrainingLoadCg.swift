@@ -71,6 +71,13 @@ struct TrainingLoadCg: Equatable {
     /// POR_DEFECTO | CABALLO | PROPIA_HISTORIA
     var hrMaxOrigin: String
     var fastSessionsWithHr: Int
+    /// CG1-FB (motor 2.0.0-dev74): FC basal en pista propia (mediana de las sesiones parado y con montura), sesiones,
+    /// la de la última sesión y si el TRIMP la usa como FC de reposo. `basalPresent` false con motores anteriores.
+    var basalPresent: Bool
+    var basalMedian: Double?
+    var basalSessions: Int
+    var basalLast: Double?
+    var basalApplied: Bool
     var internalLoad: CgSeriesStatus
     var externalLoad: CgSeriesStatus
     var scale: String
@@ -92,6 +99,12 @@ struct TrainingLoadCg: Equatable {
         hrMax = KbText.finite(J.num(f, "fc_max_lpm"))
         hrMaxOrigin = J.str(f, "fc_max_origen")
         fastSessionsWithHr = J.int(J.num(f, "trabajos_rapidos_con_fc") ?? 0)
+        let fb = J.obj(f, "fc_basal_pista")
+        basalPresent = fb != nil
+        basalMedian = KbText.finite(J.num(fb, "mediana_lpm"))
+        basalSessions = J.int(J.num(fb, "sesiones") ?? 0)
+        basalLast = KbText.finite(J.num(fb, "ultima_lpm"))
+        basalApplied = J.bool(fb, "aplicada")
         internalLoad = CgSeriesStatus(J.obj(o, "interna"))
         externalLoad = CgSeriesStatus(J.obj(o, "externa"))
         let b = J.obj(o, "bandas")
@@ -115,6 +128,15 @@ struct TrainingLoadCg: Equatable {
         case "CABALLO": return "\(AvoFormat.f(m, 0)) lpm (anotada)"
         default: return "\(AvoFormat.f(m, 0)) lpm (por defecto, no propia)"
         }
+    }
+
+    /// «54 lpm» o «sin datos»; el pie dice de cuántas sesiones sale y si el TRIMP la usa.
+    var basalValueText: String { basalMedian.map { AvoFormat.f($0, 0) + " lpm" } ?? KbText.noData }
+    var basalCaption: String {
+        guard basalMedian != nil else {
+            return basalSessions > 0 ? "\(basalSessions) ses. con dato; faltan para la propia" : "Hace falta ≥ 1 min parado con el pulso puesto"
+        }
+        return "Parado en la pista, \(basalSessions) ses. · " + (basalApplied ? "usada en el TRIMP" : "informativa, no se usa en el TRIMP")
     }
 
     static func bandTitle(_ name: String) -> String {

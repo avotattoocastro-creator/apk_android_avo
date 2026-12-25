@@ -99,18 +99,33 @@ TypicalErrorStatus training_typical_error(const std::vector<SessionSummary>& ok,
     std::function<double(const SessionSummary&)> get;
     std::function<std::string(const SessionSummary&)> method;   // MV1 (solo V200/VHRmax)
     bool te2; const char* fixed_rule; double fixed;
+    // RB1-CF (TRAINING 1.32.0): condición extra de comparabilidad (z frente a la última s); vacía = ninguna
+    std::function<bool(const SessionSummary&, const SessionSummary&)> extra;
+  };
+  // τ y THR100 solo con la misma vuelta a la calma (WU4) y calentamiento ±warmup_match_pct (WU3); tramo fijo con |Δv| ≤ fw_speed_match
+  auto same_recovery = [&c](const SessionSummary& z, const SessionSummary& s) {
+    if (z.cardio.cooldown_class.empty() || z.cardio.cooldown_class != s.cardio.cooldown_class) return false;
+    double r = s.cardio.warmup_m, o = z.cardio.warmup_m;
+    if (c.hrkin.warmup_match_pct > 0 && std::isfinite(r) && std::isfinite(o) && r > 0 && std::fabs(o - r) > c.hrkin.warmup_match_pct / 100.0 * r) return false;
+    return true;
+  };
+  auto same_fw_speed = [&c](const SessionSummary& z, const SessionSummary& s) {
+    return std::isfinite(z.cardio.fw_speed) && std::isfinite(s.cardio.fw_speed) && std::fabs(z.cardio.fw_speed - s.cardio.fw_speed) <= c.hrkin.fw_speed_match_m_s;
   };
   auto none = [](const SessionSummary&) { return std::string(); };
   const M ms[] = {
     {"V200", "m/s", true, 2, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.v200 : NAN; },
-     [](const SessionSummary& z) { return z.cardio.v200_method; }, true, "", NAN},
+     [](const SessionSummary& z) { return z.cardio.v200_method; }, true, "", NAN, nullptr},
     {"VHRMAX", "m/s", true, 2, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.vhrmax : NAN; },
-     [](const SessionSummary& z) { return z.cardio.vhrmax_method; }, true, "", NAN},
-    {"V150", "m/s", true, 2, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.v150 : NAN; }, none, false, "", NAN},   // CC1
-    {"RECUPERACION_FC_1MIN", "lpm", true, 1, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.recovery_hr[0] : NAN; }, none, false, "", NAN},
-    {"ZANCADA_V_REF_1", "m", false, 3, [](const SessionSummary& z) { return z.race.present ? z.race.sl_ref[0] : NAN; }, none, false, "A7", c.kb.stride_drop_m},
-    {"V_ULTIMOS_600M", "m/s", false, 2, [](const SessionSummary& z) { return z.race.present ? z.race.v_last_600 : NAN; }, none, false, "A8", c.kb.final_speed_drop},
-    {"V_ULTIMOS_200M", "m/s", false, 2, [](const SessionSummary& z) { return z.race.present ? z.race.vf_v_last_200 : NAN; }, none, false, "", NAN},
+     [](const SessionSummary& z) { return z.cardio.vhrmax_method; }, true, "", NAN, nullptr},
+    {"V150", "m/s", true, 2, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.v150 : NAN; }, none, false, "", NAN, nullptr},   // CC1
+    {"RECUPERACION_FC_1MIN", "lpm", true, 1, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.recovery_hr[0] : NAN; }, none, false, "", NAN, nullptr},
+    {"TAU_RECUPERACION", "s", true, 0, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.tau_s : NAN; }, none, false, "", NAN, same_recovery},   // RB1-CF
+    {"THR100", "s", true, 0, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.thr100_s : NAN; }, none, false, "", NAN, same_recovery},
+    {"FC_TRAMO_FIJO", "lpm", true, 1, [](const SessionSummary& z) { return z.cardio.present ? z.cardio.fw_hr : NAN; }, none, false, "", NAN, same_fw_speed},
+    {"ZANCADA_V_REF_1", "m", false, 3, [](const SessionSummary& z) { return z.race.present ? z.race.sl_ref[0] : NAN; }, none, false, "A7", c.kb.stride_drop_m, nullptr},
+    {"V_ULTIMOS_600M", "m/s", false, 2, [](const SessionSummary& z) { return z.race.present ? z.race.v_last_600 : NAN; }, none, false, "A8", c.kb.final_speed_drop, nullptr},
+    {"V_ULTIMOS_200M", "m/s", false, 2, [](const SessionSummary& z) { return z.race.present ? z.race.vf_v_last_200 : NAN; }, none, false, "", NAN, nullptr},
   };
   bool any = false;
   char b[520];
@@ -134,6 +149,7 @@ TypicalErrorStatus training_typical_error(const std::vector<SessionSummary>& ok,
       if (!std::isfinite(x) || !(x > 0)) return false;
       if (z.surface != s.surface || z.beach_band != s.beach_band || m.method(z) != m.method(s)) return false;
       if (!m.fc && z.counts_as_race() != s.counts_as_race()) return false;
+      if (m.extra && !m.extra(z, s)) return false;
       return z.day <= s.day && s.day - z.day <= P.window_days; }, c, 0, nullptr);
     std::vector<TePoint> pts;
     for (size_t j : idx) { TePoint p; p.day = ok[j].day; p.value = m.get(ok[j]); p.temp_c = ok[j].temperature_c; pts.push_back(p); }
@@ -179,7 +195,7 @@ TypicalErrorStatus training_typical_error(const std::vector<SessionSummary>& ok,
     t.metrics.push_back(r);
   }
   t.available = any;
-  if (!any) t.reason = "ninguna sesión con V200, VHRmax, recuperación de la FC, zancada o velocidad final";
+  if (!any) t.reason = "ninguna sesión con V200, VHRmax, recuperación de la FC, τ, THR100, tramo fijo, zancada o velocidad final";
   return t;
 }
 
@@ -199,7 +215,7 @@ std::string training_typical_error_json(const TypicalErrorStatus& t, const Train
   o << ",\"metricas\":[";
   for (size_t i = 0; i < t.metrics.size(); i++) {
     const TeMetric& m = t.metrics[i];
-    int d = m.unit == "m" ? 3 : m.unit == "lpm" ? 1 : 2;
+    int d = m.unit == "m" ? 3 : m.unit == "lpm" ? 1 : m.unit == "s" ? 0 : 2;
     o << (i ? "," : "") << "{\"metrica\":" << q(m.metric) << ",\"unidad\":" << q(m.unit) << ",\"grupo\":" << q(m.group)
       << ",\"metodo\":" << q(m.method) << ",\"superficie\":" << q(m.surface) << ",\"franja\":" << q(m.band) << ",\"tipo\":" << q(m.kind)
       << ",\"ultima\":{\"fecha\":" << q(training_day_text(m.last_day)) << ",\"sesion\":" << q(m.last_id) << ",\"valor\":" << num(m.last, d) << "}"
