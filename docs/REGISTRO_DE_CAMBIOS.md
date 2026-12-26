@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-26 — Motor 2.0.0-dev75 (KB-1 1.62.0, training 1.33.0) · iPad — SAT2, saturación de la cincha en la historia, y EX9, desviación frente a la línea base de A7/A8 en el plan
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-26` (desde `develop` `dda94b0`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-26` (desde `develop` `dda94b0`, sin PR de motor abiertos) · **Commits:** `ed4c8d7` (PR #183) · **CI:** `build-equine-engine.yml` run 165 ✅ (`ed4c8d7`)
 **Qué cambia:**
 - **SAT2:** `estado.saturacion_cincha` lleva a la historia la saturación SAT1 de cada sesión (resumen
   `trabajo_pista.saturacion_galope`): rápidas (v_max ≥ 15 m/s [I]) frente al resto en 60 d, % conjunto de muestras
@@ -54,7 +54,7 @@ el rango del acelerómetro antes de pedir la PCB de la cincha BETA.
 `ipad/AVOiPad/Core/WeekPlan.swift`, `AvoRelease.swift`, `ipad/AVOiPad/Views/WeekPlanCard.swift`,
 `ipad/AVOiPadTests/PlanExplanationTests.swift`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan, 324 casos); NO VERIFICADO con caballos reales.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 324 casos; fixtures); CI ✅ (motor run 165: linux, windows y android ×3); CI del iPad no lanzado; NO VERIFICADO con caballos reales.
 **Pendiente:** medir la saturación en campo (≥ 6 rápidas por caballo) y decidir ±16 g con el usuario; decidir si EX9
 debe recortar el rápido; Android y Windows (ninguno de los dos bloques).
 
