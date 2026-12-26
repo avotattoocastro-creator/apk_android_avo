@@ -24,6 +24,40 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-26 — Motor 2.0.0-dev75 (KB-1 1.62.0, training 1.33.0) · iPad — SAT2, saturación de la cincha en la historia, y EX9, desviación frente a la línea base de A7/A8 en el plan
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-26` (desde `develop` `dda94b0`, sin PR de motor abiertos) · **Commits:** `ed4c8d7` (PR #183) · **CI:** `build-equine-engine.yml` run 165 ✅ (`ed4c8d7`)
+**Qué cambia:**
+- **SAT2:** `estado.saturacion_cincha` lleva a la historia la saturación SAT1 de cada sesión (resumen
+  `trabajo_pista.saturacion_galope`): rápidas (v_max ≥ 15 m/s [I]) frente al resto en 60 d, % conjunto de muestras
+  saturadas, fracción de sesiones con tramos no fiables y su límite de Wilson al 95 %, reparto por superficie y serie.
+  Estado FRECUENTE (más de 1 de cada 3 rápidas, criterio del protocolo §6 duovicies [I]) con `sugerir_16g` para la cincha
+  BETA. Indicador del sensor, INFO, nunca cambia el estado. Opción `saturacion_cincha`.
+- **EX9:** `semana_siguiente.explicacion.desviacion_linea_base`: última sesión con datos de pista (≤ 14 d) frente a su
+  línea base de A7 (zancada a las velocidades de referencia) y A8 (últimos 600 m), con las mismas comparables y umbrales;
+  la frase va en el porqué de cada rápido propuesto y, si cae por debajo del umbral o A7/A8 ya saltan, pauta
+  `PLANIFICADOR_EX9` «revisar al caballo antes del rápido». No cambia la propuesta. Opción
+  `planificador.explicacion.desviacion_dias`.
+- iPad: métrica «Antes del próximo rápido» en la tarjeta del plan semanal y texto de la pauta EX9; prueba
+  `testBaselineDeviation`. El porqué de cada día ya muestra la frase de EX9 sin cambios.
+- Pruebas del motor: `tests/test_saturation_trend.cpp` (4 casos) y `tests/test_plan_ex9.cpp` (3 casos), con valores a mano.
+- KB: `CINCHA_SATURACION_SAT1` y `PLANIFICADOR_EXPLICACION_EX1_EX3` siguen PARCIAL; fuente nueva `WILSON_1927`; parámetros
+  `sat2_saturacion_cincha_historia` y `ex9_desviacion_linea_base`; estudio
+  `2026-12-26_motor_saturacion_historia_sat2_desviacion_ex9.md`; fichas 12, 13 y 14; `docs/FORMATO_RESULTADOS.md`;
+  protocolo de campo §6 tricies.
+**Por qué:** dos `falta` explícitos («llevar la fracción a la historia» de SAT1 y «desviación frente a la línea base por
+métrica en el texto de cada día» de EX1–EX3), calculables con lo que ya graba el PROTOTIPO; SAT2 da la cuenta para decidir
+el rango del acelerómetro antes de pedir la PCB de la cincha BETA.
+**Archivos:** `equine-intelligence/src/training/saturation_trend.cpp` (nuevo), `plan_explain.cpp`, `training.cpp`,
+`include/avo_eq/training.h`, `knowledge.h`, `types.h`, `tests/test_saturation_trend.cpp`, `tests/test_plan_ex9.cpp`,
+`tests/test_knowledge.cpp`, `knowledge/base_cientifica.json`, `knowledge/estudios/2026-12-26_*.md`, fichas 12, 13 y 14,
+`docs/FORMATO_RESULTADOS.md`, `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
+`ipad/AVOiPad/Core/WeekPlan.swift`, `AvoRelease.swift`, `ipad/AVOiPad/Views/WeekPlanCard.swift`,
+`ipad/AVOiPadTests/PlanExplanationTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 324 casos; fixtures); CI ✅ (motor run 165: linux, windows y android ×3); CI del iPad no lanzado; NO VERIFICADO con caballos reales.
+**Pendiente:** medir la saturación en campo (≥ 6 rápidas por caballo) y decidir ±16 g con el usuario; decidir si EX9
+debe recortar el rápido; Android y Windows (ninguno de los dos bloques).
+
 ## 2026-12-25 — Motor 2.0.0-dev74 (KB-1 1.61.0, training 1.32.0, cardio 1.6.0) · iPad — RB1-CF, error típico propio de la cinética de la FC, y CG1-FB, FC basal en pista
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-25` (desde `develop` `0dddabd`, sin PR de motor abiertos) · **Commits:** `1a6ea74` (PR #182) · **CI:** `build-equine-engine.yml` run 163 ✅ (`1a6ea74`) · iPad `build-avo-ipad.yml` run 351 (`1a6ea74`, `testflight=false`): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**

@@ -379,6 +379,12 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
       std::string t = e["tipo"].str();
       if (t == "IMPACTO_ATIPICO") R.impacts++; else if (t == "MOVIMIENTO_LATERAL_BRUSCO") R.lateral_jolts++; else if (t == "SATURACION") R.saturations++;
     }
+    { const json::Value& sg = rc["cincha"]["saturacion_galope"];   // SAT2 (TRAINING 1.33.0)
+      if (sg.type == json::Value::OBJ && sg["evaluada"].boolean(false) && sg["muestras_galope"].num(0) > 0) {
+        R.sat_eval = true; R.sat_gallop_n = (long)sg["muestras_galope"].num(0); R.sat_gallop_sat = (long)sg["saturadas_galope"].num(0);
+        R.sat_runs = (int)sg["tramos_galope"].num(0); R.sat_runs_bad = (int)sg["tramos_no_fiables"].num(0);
+        R.sat_clipped = (int)sg["zancadas_pico_no_fiable"].num(0); R.sat_max_run_pct = nnum(sg["peor_tramo_pct"]);
+      } }
   }
   // ECG de la cincha 0.5.x (motor 2.0.0-dev29)
   const json::Value& ca = a["cardio"];
@@ -493,8 +499,11 @@ std::string training_summary_to_json(const SessionSummary& s) {
     o << ",\"referencia\":[";
     for (int k = 0; k < 2; k++) o << (k ? "," : "") << "{\"v\":" << num(R.ref_speed[k]) << ",\"f_hz\":" << num(R.sf_ref[k]) << ",\"l_m\":" << num(R.sl_ref[k]) << "}";
     o << "],\"f_en_v_max_hz\":" << num(R.sf_at_vmax) << ",\"l_en_v_max_m\":" << num(R.sl_at_vmax) << ",\"desplazamiento_vertical_m\":" << num(R.vert_disp_m)
-      << ",\"eventos\":{\"impactos_atipicos\":" << R.impacts << ",\"laterales_bruscos\":" << R.lateral_jolts << ",\"saturacion\":" << R.saturations << "}"
-      << ",\"sesion\":{\"calentamiento_s\":" << num(R.warmup_s) << ",\"vuelta_a_la_calma_s\":" << num(R.cooldown_s) << ",\"repeticiones\":" << R.reps
+      << ",\"eventos\":{\"impactos_atipicos\":" << R.impacts << ",\"laterales_bruscos\":" << R.lateral_jolts << ",\"saturacion\":" << R.saturations << "}";
+    if (R.sat_eval)   // SAT2: [muestras de galope, saturadas, tramos, tramos no fiables, peor tramo %, zancadas con pico no fiable]
+      o << ",\"saturacion_galope\":[" << R.sat_gallop_n << "," << R.sat_gallop_sat << "," << R.sat_runs << "," << R.sat_runs_bad << ","
+        << num(R.sat_max_run_pct) << "," << R.sat_clipped << "]";
+    o << ",\"sesion\":{\"calentamiento_s\":" << num(R.warmup_s) << ",\"vuelta_a_la_calma_s\":" << num(R.cooldown_s) << ",\"repeticiones\":" << R.reps
       << ",\"rapidas\":" << R.fast_reps << ",\"caida_v_max_pct\":" << num(R.vmax_drop_pct) << ",\"caida_zancada_pct\":" << num(R.stride_drop_pct)
       << ",\"recuperacion_media_s\":" << num(R.recovery_mean_s) << ",\"calentamiento_corto\":" << (R.warmup_short ? "true" : "false") << "}"
       << ",\"recorrido\":{\"nombre\":" << q(R.course_name) << ",\"pasadas\":" << R.passes << ",\"mejor_pasada_s\":" << num(R.best_pass_s)
@@ -613,6 +622,11 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     R.sf_at_vmax = nnum(rc["f_en_v_max_hz"]); R.sl_at_vmax = nnum(rc["l_en_v_max_m"]); R.vert_disp_m = nnum(rc["desplazamiento_vertical_m"]);
     R.impacts = (int)rc["eventos"]["impactos_atipicos"].num(0); R.lateral_jolts = (int)rc["eventos"]["laterales_bruscos"].num(0);
     R.saturations = (int)rc["eventos"]["saturacion"].num(0);
+    { const json::Value& sg = rc["saturacion_galope"];   // SAT2; ausente en resúmenes anteriores o sin SAT1 evaluada
+      if (sg.a.size() >= 6 && sg[0].num(0) > 0) {
+        R.sat_eval = true; R.sat_gallop_n = (long)sg[0].num(0); R.sat_gallop_sat = (long)sg[1].num(0); R.sat_runs = (int)sg[2].num(0);
+        R.sat_runs_bad = (int)sg[3].num(0); R.sat_max_run_pct = nnum(sg[4]); R.sat_clipped = (int)sg[5].num(0);
+      } }
     const json::Value& se = rc["sesion"];
     R.warmup_s = nnum(se["calentamiento_s"]); R.cooldown_s = nnum(se["vuelta_a_la_calma_s"]);
     R.reps = (int)se["repeticiones"].num(0); R.fast_reps = (int)se["rapidas"].num(0);
@@ -1133,7 +1147,8 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
           P.explain = x["activo"].boolean(true);
           const I xi[] = {{"semanas", &P.ex_weeks_window, 2, 26}, {"semanas_alta", &P.ex_high_weeks, 1, 26},
                           {"semanas_media", &P.ex_mid_weeks, 1, 26}, {"v200_dias", &P.ex_v200_days, 7, 90},
-                          {"horizonte_semanas", &P.ex_horizon_weeks, 0, 12}, {"horizonte_a6b_cerca_dias", &P.ex_horizon_a6b_watch_days, 0, 10}};
+                          {"horizonte_semanas", &P.ex_horizon_weeks, 0, 12}, {"horizonte_a6b_cerca_dias", &P.ex_horizon_a6b_watch_days, 0, 10},
+                          {"desviacion_dias", &P.ex_dev_days, 0, 60}};
           for (const auto& d : xi) {
             if (!x.has(d.k)) continue;
             const json::Value& y = x[d.k];
@@ -1412,6 +1427,29 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
     } else { if (err) *err = "«modelo_oseo_b» debe ser true/false o un objeto"; return false; }
+  }
+  // SAT2 (TRAINING 1.33.0): «saturacion_cincha»: true/false o un objeto.
+  if (v.has("saturacion_cincha")) {
+    const json::Value& k = v["saturacion_cincha"];
+    auto& P = c->sat2;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"v_rapida_m_s", &P.v_fast_m_s, 8, 20}, {"frac_frecuente", &P.frequent_frac, 0.05, 1}, {"limite_tramo_pct", &P.run_limit_pct, 0, 10}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: saturacion_cincha.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 7, 730}, {"min_rapidas", &P.min_fast, 1, 30}, {"max_serie", &P.max_series, 1, 200}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: saturacion_cincha.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+    } else { if (err) *err = "«saturacion_cincha» debe ser true/false o un objeto"; return false; }
   }
   // PA2 (TRAINING 1.25.0): «perfil_aceleracion_tendencia»: true/false o un objeto.
   if (v.has("perfil_aceleracion_tendencia")) {
@@ -2233,6 +2271,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.lead = training_lead_trend(ok, r.reference_day, c);                  // ML1 (TRAINING 1.18.0)
   r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
   r.zt = training_stride_trend(ok, r.reference_day, c);                  // ZT2 (TRAINING 1.24.0)
+  r.sat2 = training_saturation_trend(ok, r.reference_day, c);            // SAT2 (TRAINING 1.33.0)
   r.pa = training_accel_trend(ok, r.reference_day, c);                   // PA2 (TRAINING 1.25.0)
   r.zf = training_bone_cadence(ok, r.reference_day, c);                  // ZF2 (TRAINING 1.27.0)
   r.ob = training_bone_b(ok, r.reference_day, c);                        // OB2–OB3 (TRAINING 1.28.0)
@@ -2406,6 +2445,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
   o << ",\"zancada_tendencia\":" << training_stride_trend_json(r.zt, c);
+  o << ",\"saturacion_cincha\":" << training_saturation_trend_json(r.sat2, c);
   o << ",\"perfil_aceleracion\":" << training_accel_trend_json(r.pa, c);
   o << ",\"cadencia_osea\":" << training_bone_cadence_json(r.zf, c);
   o << ",\"modelo_oseo_b\":" << training_bone_b_json(r.ob, c);

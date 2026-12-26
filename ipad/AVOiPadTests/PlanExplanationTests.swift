@@ -133,6 +133,37 @@ final class PlanExplanationTests: XCTestCase {
         XCTAssertFalse(old.semanaSiguiente.explanation.horizon.present)
     }
 
+    /// EX9 (motor 2.0.0-dev75, TRAINING 1.33.0): «desviacion_linea_base». Valores de la prueba del motor
+    /// plan_ex9.below_threshold_in_fast_day_text: zancada −0,15 m (BAJO_UMBRAL) y últimos 600 m +0,10 m/s (DENTRO).
+    func testBaselineDeviation() throws {
+        let js: String = """
+        {"disponible":true,"confianza":"MEDIA","proyeccion_30d":[],"desviacion_linea_base":{"regla":"EX9","estado":"DISPONIBLE",
+         "motivo":null,"sesion":"X20540","fecha":"2026-03-28","metricas":[
+         {"regla":"A7","metrica":"zancada_v1_m","unidad":"m","ultima":6.35,"linea_base":6.5,"n_linea_base":5,"cambio":-0.15,"umbral":0.1,"bajo_umbral_3_ultimas":1,"estado":"BAJO_UMBRAL"},
+         {"regla":"A8","metrica":"v_ultimos_600m","unidad":"m/s","ultima":16.1,"linea_base":16,"n_linea_base":5,"cambio":0.1,"umbral":0.2,"bajo_umbral_3_ultimas":0,"estado":"DENTRO"}],
+         "texto":"Última sesión","dias_max":14,"validado":false}}
+        """
+        let o = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(js.utf8)) as? [String: Any])
+        let b: WeekPlanBaseline = WeekPlanExplanation(o).baseline
+        XCTAssertTrue(b.present && b.available && b.flagged)
+        XCTAssertEqual(b.metrics.count, 2)
+        XCTAssertEqual(b.metrics[0].changeText, "−0,15 m")
+        XCTAssertEqual(b.metrics[1].changeText, "+0,10 m/s")
+        XCTAssertEqual(b.valueText, "Zancada (1.ª velocidad) −0,15 m · Últimos 600 m +0,10 m/s")
+        XCTAssertEqual(b.caption, "Revisar al caballo antes del rápido · Última sesión frente a lo habitual del caballo · sin calibrar")
+        XCTAssertEqual(RuleText.friendly("PLANIFICADOR_EX9"), "Revisar al caballo antes del rápido")
+        let noBase = WeekPlanBaselineMetric(["metrica": "zancada_v2_m", "unidad": "m", "cambio": NSNull(), "estado": "SIN_LINEA_BASE"])
+        XCTAssertEqual(noBase.changeText, "sin línea base")
+        XCTAssertFalse(noBase.flagged)
+        let offJs: String = #"{"regla":"EX9","estado":"SIN_DATOS","motivo":"sin sesiones con datos de pista","metricas":[]}"#
+        let off = WeekPlanBaseline(try JSONSerialization.jsonObject(with: Data(offJs.utf8)) as? [String: Any])
+        XCTAssertFalse(off.available)
+        XCTAssertEqual(off.valueText, "sin datos")
+        XCTAssertEqual(off.caption, "Sin sesiones con datos de pista.")
+        let old: TrainingAnalysisResult = try TrainingAnalysisResult.parse(try fixture("explain_training_history_psi"))
+        XCTAssertFalse(old.semanaSiguiente.explanation.baseline.present)
+    }
+
     func testMissingExplanation() throws {
         let e = WeekPlanExplanation(nil)
         XCTAssertFalse(e.present || e.available)

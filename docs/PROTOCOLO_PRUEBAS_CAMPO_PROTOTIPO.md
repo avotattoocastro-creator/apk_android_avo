@@ -459,6 +459,16 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
 - **Cortes a revisar:** TE de referencia de τ 13,5 % (personas), umbral de CF2/RC1 25 % y FW1 8 lpm, ventana de 60 s y
   0,5 m/s de parado [I]. Nada de esto cambia el estado del caballo.
 
+## 6 tricies. Saturación de la cincha en la historia (SAT2) y desviación frente a la línea base (EX9), motor 2.0.0-dev75
+- **SAT2:** basta con grabar los trabajos rápidos del §6 duovicies con la cincha XIAO/BNO085 bien apretada (≥ 3 por
+  caballo con v_max ≥ 15 m/s, recta y curva, anotando la superficie); `estado.saturacion_cincha` hace la cuenta sola.
+  Si sale FRECUENTE (`sugerir_16g`), avisar al usuario antes de pedir la PCB de la cincha BETA (±16 g). Con 3 rápidas sin
+  saturación, el límite de Wilson aún es 0,56: seguir hasta ≥ 6 rápidas antes de dar el ±8 g por bueno. En árabes,
+  comprobar si 15 m/s es «rápido» o hay que bajar `v_rapida_m_s`. Separar recta y curva requiere marcar la curva por tramo.
+- **EX9:** al menos 8 semanas por caballo con rápidos propuestos y hechos, apuntando en la ficha si el entrenador revisó
+  al caballo cuando el planificador lo pedía y qué encontró, para decidir con el usuario si BAJO_UMBRAL debe quitar o
+  acortar el rápido.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.61.0",
-  "fecha": "2026-12-25",
+  "version": "1.62.0",
+  "fecha": "2026-12-26",
   "razas": [
     "PSI",
     "ARABE"
@@ -317,6 +317,11 @@
       "fecha": "2026-12-25",
       "titulo": "Motor nocturno 25/12: error típico propio de la cinética de la FC (RB1-CF: τ, THR100 y tramo fijo) con clase de ruido de CF2/RC1/FW1, y FC basal en pista para la FC de reposo propia del TRIMP (CG1-FB)",
       "archivo": "estudios/2026-12-25_motor_error_tipico_cinetica_fc_rb1cf.md"
+    },
+    {
+      "fecha": "2026-12-26",
+      "titulo": "Motor nocturno 26/12: saturación de la cincha en la historia (SAT2) con el criterio de ±16 g para la BETA, y desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido propuesto (EX9)",
+      "archivo": "estudios/2026-12-26_motor_saturacion_historia_sat2_desviacion_ex9.md"
     }
   ],
   "fuentes": [
@@ -4781,6 +4786,18 @@
       "raza_fuente": "personas (14 varones entrenados) [I-especie]",
       "verificado_fecha": "2026-12-25",
       "nota": "cuatro sesiones de 5 × 30 m separadas una semana: CV de la FC pico 3,6 %, de la caída de la FC a 60 s 10,9 % y de la constante τ de la recuperación 13,5 % (ICC 0,96); TE de referencia de τ en RB1-CF solo hasta tener TE propio; no hay cifra equina equivalente leída"
+    },
+    {
+      "id": "WILSON_1927",
+      "cita": "Wilson EB 1927, «Probable inference, the law of succession, and statistical inference», J Am Stat Assoc 22:209–212",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7531056",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "EE. UU.",
+      "idioma": "en",
+      "raza_fuente": "—",
+      "doi": "10.1080/01621459.1927.10502953",
+      "nota": "método: intervalo de puntuación de Wilson (p + z²/2n ± z·√[p(1−p)/n + z²/4n²]) / (1 + z²/n), leído en la ec. 1 de Lyles, Weiss y Waller 2019 (J Stat Comput Simul 90:75–89, doi:10.1080/00949655.2019.1672695, PMC7531056, texto completo), que lo atribuye a Wilson 1927; el artículo original de 1927 no se leyó [NV]; Brown, Cai y DasGupta 2001 (Stat Sci, doi:10.1214/ss/1009213286) lo dan por bien comportado con n pequeño (citado por Statistics Canada 2017)",
+      "verificado_fecha": "2026-12-26"
     }
   ],
   "parametros": [
@@ -6915,6 +6932,39 @@
       "estado": "IMPLEMENTADO",
       "opcion": "carga_cg.usar_fc_basal_propia · min_sesiones_fc_basal · dias_fc_basal (CardioConfig.basal_window_s / basal_still_m_s en el análisis)",
       "nota": "motor 2.0.0-dev74; en sombra por defecto; sin calibrar, INFO"
+    },
+    {
+      "id": "sat2_saturacion_cincha_historia",
+      "valor": {
+        "dias_ventana": 60,
+        "v_rapida_m_s": 15.0,
+        "min_rapidas": 3,
+        "frac_frecuente": 0.3333,
+        "limite_tramo_pct": 0.1,
+        "max_serie": 20
+      },
+      "evidencia": "E (fondo ±8 g; Wilson 1927, método) / I (ventana, corte de rápida, mínimo, fracción y límite por tramo)",
+      "fuentes": [
+        "HILLCREST_BNO080_DATASHEET",
+        "WILSON_1927"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "saturacion_cincha {activo, dias_ventana, v_rapida_m_s, min_rapidas, frac_frecuente, limite_tramo_pct, max_serie}",
+      "nota": "motor 2.0.0-dev75; INFO, indicador del sensor; sin calibrar"
+    },
+    {
+      "id": "ex9_desviacion_linea_base",
+      "valor": {
+        "desviacion_dias": 14
+      },
+      "evidencia": "E (umbrales de A7/A8) / I (antigüedad, comparables y texto)",
+      "fuentes": [
+        "WONG_2023",
+        "SCHRURS_2024"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "planificador.explicacion.desviacion_dias (0 apaga)",
+      "nota": "motor 2.0.0-dev75; informativo, no cambia la propuesta"
     }
   ],
   "reglas": [
@@ -7637,9 +7687,9 @@
         "CARRIER_1998"
       ],
       "estado": "PARCIAL",
-      "falta": "calibrar los cortes de confianza, el 90 % y el margen de A6C con ≥ 8 semanas de práctica real por caballo del PROTOTIPO (propuesto frente a hecho); fracción de galope > 14 m/s de las carreras con GNSS de carrera o trial; desviación frente a la línea base por métrica (A7/A8) en el texto de cada día; iPad, Android y Windows (proyeccion_60d y distancia de la carrera en la ficha); EX8: comprobar con ≥ 8 semanas reales por caballo del PROTOTIPO si la semana tipo repetida anticipa bien la semana en que salta cada regla (propuesto frente a hecho) y decidir el horizonte por defecto; mostrar proyeccion_semanas en iPad (hecho en la tarjeta del plan), Android y Windows",
+      "falta": "calibrar los cortes de confianza, el 90 % y el margen de A6C con ≥ 8 semanas de práctica real por caballo del PROTOTIPO (propuesto frente a hecho); fracción de galope > 14 m/s de las carreras con GNSS de carrera o trial; iPad, Android y Windows (proyeccion_60d y distancia de la carrera en la ficha); EX8: comprobar con ≥ 8 semanas reales por caballo del PROTOTIPO si la semana tipo repetida anticipa bien la semana en que salta cada regla (propuesto frente a hecho) y decidir el horizonte por defecto; mostrar proyeccion_semanas en iPad (hecho en la tarjeta del plan), Android y Windows; EX9: decidir con el usuario si BAJO_UMBRAL debe quitar o acortar el rápido propuesto (hoy solo lo dice) y añadir el TE propio de la zancada (ZT2) y de los 600 m (RB1) al texto",
       "nota": "capa 3 del estudio ampliado de 18/11/2026; informativa, no cambia la propuesta ni el estado; nunca una predicción de lesiones · KB 1.60.0: EX8 cierra el pendiente «proyección a más de una semana y de A6B»",
-      "implementacion": "motor 2.0.0-dev59 (KB 1.49.0, TRAINING 1.22.0): src/training/plan_explain.cpp → estado.planificador.semana_siguiente.explicacion (confianza, confianza_datos, limitada_por, proyeccion_30d, v200) y por día evidencia, por_que y dias_desde_esfuerzo; pautas PLANIFICADOR_EX1 y PLANIFICADOR_EX3; opción planificador.explicacion · motor 2.0.0-dev72 (KB 1.59.0, TRAINING 1.30.0): training_plan_project_long → explicacion.proyeccion_60d (A3_RAMPA, PLANIFICADOR_P5, A6C_COCIENTE_GALOPE, A5A6_VUELTA con valor, umbral, cerca, margen_m, estado y texto), carreras_con_distancia y carreras_galope_m; pautas PLANIFICADOR_EX4, EX5 y EX6; opción carreras_previstas con objetos {fecha, distancia_m}; INFO sin calibrar, no cambia la propuesta ni el estado · motor 2.0.0-dev73 (KB 1.60.0, TRAINING 1.31.0): training_plan_project_horizon → explicacion.proyeccion_semanas (semana_tipo, semanas con galope_m, canter_m y reglas A1_CANTER_30D, A2_GALOPE_30D, A3_RAMPA, PLANIFICADOR_P5, A6B_POCO_GALOPE_60D, A6C_COCIENTE_GALOPE; primera_semana con cerca, supera y supera_hasta; estado y texto); pauta PLANIFICADOR_EX8 si una regla salta en la semana 2 o después (o A6B); opciones horizonte_semanas y horizonte_a6b_cerca_dias; INFO sin calibrar, no cambia la propuesta ni el estado"
+      "implementacion": "motor 2.0.0-dev59 (KB 1.49.0, TRAINING 1.22.0): src/training/plan_explain.cpp → estado.planificador.semana_siguiente.explicacion (confianza, confianza_datos, limitada_por, proyeccion_30d, v200) y por día evidencia, por_que y dias_desde_esfuerzo; pautas PLANIFICADOR_EX1 y PLANIFICADOR_EX3; opción planificador.explicacion · motor 2.0.0-dev72 (KB 1.59.0, TRAINING 1.30.0): training_plan_project_long → explicacion.proyeccion_60d (A3_RAMPA, PLANIFICADOR_P5, A6C_COCIENTE_GALOPE, A5A6_VUELTA con valor, umbral, cerca, margen_m, estado y texto), carreras_con_distancia y carreras_galope_m; pautas PLANIFICADOR_EX4, EX5 y EX6; opción carreras_previstas con objetos {fecha, distancia_m}; INFO sin calibrar, no cambia la propuesta ni el estado · motor 2.0.0-dev73 (KB 1.60.0, TRAINING 1.31.0): training_plan_project_horizon → explicacion.proyeccion_semanas (semana_tipo, semanas con galope_m, canter_m y reglas A1_CANTER_30D, A2_GALOPE_30D, A3_RAMPA, PLANIFICADOR_P5, A6B_POCO_GALOPE_60D, A6C_COCIENTE_GALOPE; primera_semana con cerca, supera y supera_hasta; estado y texto); pauta PLANIFICADOR_EX8 si una regla salta en la semana 2 o después (o A6B); opciones horizonte_semanas y horizonte_a6b_cerca_dias; INFO sin calibrar, no cambia la propuesta ni el estado · motor 2.0.0-dev75 (KB 1.62.0, training 1.33.0): EX9, desviación de la última sesión con datos de pista (≤ 14 d [I]) frente a su línea base de A7 (zancada a la 1.ª y 2.ª v de referencia) y A8 (últimos 600 m) con las mismas comparables, mediana y umbrales que A7/A8 (0,10 m Wong 2023 [E]; 0,20 m/s Schrurs 2024 [E]); estados SIN_LINEA_BASE | DENTRO | POR_ENCIMA | BAJO_UMBRAL | ALERTA_ACTIVA; frase en el porqué de cada rápido propuesto y pauta PLANIFICADOR_EX9 «revisar al caballo antes del rápido» con BAJO_UMBRAL o ALERTA_ACTIVA; bloque explicacion.desviacion_linea_base; opción planificador.explicacion.desviacion_dias; informativo, no cambia la propuesta ni el estado"
     },
     {
       "id": "ZANCADA_TRAMOS_ZT1",
@@ -7665,12 +7715,13 @@
         "HILLCREST_BNO080_DATASHEET",
         "PARKES_2019_ANIMALS",
         "FERCHER_2024_SENSORS",
-        "SCHMUTZ_2020_IMU_VELOCIDAD"
+        "SCHMUTZ_2020_IMU_VELOCIDAD",
+        "WILSON_1927"
       ],
       "estado": "PARCIAL",
       "nota": "KB 1.51.0 (estudio 2026-12-15, cierra el pendiente del contador de saturación del 20/11 16:10); no hay picos del tronco al galope de PSI publicados en g ni informes de saturación a ±8 g [NV]; Parkes 2019 usó ±20 g en el sacro de PSI al galope (indicio indirecto); INFO sin calibrar, no es un indicador del caballo",
-      "implementacion": "motor 2.0.0-dev63 (trabajo_pista 1.3.0): src/racing/racing.cpp → trabajo_pista.cincha.saturacion_galope (umbral, muestras y % saturadas en galope, peor tramo, tramos no fiables, zancadas con pico no fiable, picos_galope_fiables) y pico_recortado por zancada; opción sat1 {activa, umbral_g, limite_tramo_pct}; muestras_saturadas usa ahora 7,9 g (antes 0,98·8 = 7,84 g)",
-      "falta": "medir en campo con la cincha del PROTOTIPO el % de muestras ≥ 7,9 g a galope rápido (≥ 15 m/s) en recta y curva; si no es despreciable, subir la BETA a ±16 g (LSM6DSV16X) y calibrar el 0,1 %; mostrar en las apps; llevar la fracción a la historia"
+      "implementacion": "motor 2.0.0-dev63 (trabajo_pista 1.3.0): src/racing/racing.cpp → trabajo_pista.cincha.saturacion_galope (umbral, muestras y % saturadas en galope, peor tramo, tramos no fiables, zancadas con pico no fiable, picos_galope_fiables) y pico_recortado por zancada; opción sat1 {activa, umbral_g, limite_tramo_pct}; muestras_saturadas usa ahora 7,9 g (antes 0,98·8 = 7,84 g) · motor 2.0.0-dev75 (KB 1.62.0, training 1.33.0): SAT2, la saturación en la historia: estado.saturacion_cincha con las sesiones con SAT1 evaluada en 60 d [I], separadas en rápidas (v_max ≥ 15 m/s [I]) y resto; % conjunto de muestras saturadas, fracción de sesiones con algún tramo no fiable y su límite de Wilson al 95 % (Wilson 1927 [E], método), peor tramo, reparto por superficie y serie por sesión; estado POCOS_DATOS (< 3 rápidas [I]) | DESPRECIABLE | OCASIONAL | FRECUENTE (más de 1 de cada 3 rápidas con algún tramo no fiable, criterio del protocolo §6 duovicies [I]) con sugerir_16g; resumen trabajo_pista.saturacion_galope [n, saturadas, tramos, no fiables, peor %, zancadas]; opción saturacion_cincha; INFO, indicador del sensor, nunca cambia el estado",
+      "falta": "medir en campo con la cincha del PROTOTIPO el % de muestras ≥ 7,9 g a galope rápido (≥ 15 m/s) en recta y curva (SAT2 ya lo resume por caballo); si SAT2 sale FRECUENTE, decidir con el usuario subir la BETA a ±16 g (LSM6DSV16X) y calibrar el 0,1 %; separar recta y curva por tramo (hoy solo por sesión); v_rapida en árabes [I-raza]; mostrar en las apps"
     },
     {
       "id": "PESO_ERROR_TIPICO_PE4",
@@ -7778,7 +7829,7 @@
     "Planificador semanal por restricciones (capa 2) con P1–P6 del estudio extra 3 (práctica [E], forma [I]) y explicación con confianza (capa 3) · HECHO en 2.0.0-dev35 (KB 1.31.0): estado.planificador.semana_siguiente con P1, P2, P4–P7; falta la capa 3 (explicación con confianza) y calibrar · capa 3 HECHA (PARCIAL) en 2.0.0-dev59 (KB 1.49.0): explicación por día con evidencia, confianza EX2, proyección de A1/A2 EX1 y guarda de la V200 EX3; falta calibrar y proyectar 60 d · proyección de 60 d (A3, P5, A6C, A5/A6) y distancia de las carreras previstas HECHAS (PARCIAL) en 2.0.0-dev72 (KB 1.59.0, EX4–EX7): explicacion.proyeccion_60d, INFO sin calibrar; falta calibrar, proyectar más de una semana y las apps · horizonte de varias semanas con A6B HECHO (PARCIAL) en 2.0.0-dev73 (KB 1.60.0, EX8): explicacion.proyeccion_semanas, INFO sin calibrar; falta calibrar el supuesto de semana tipo con semanas reales del PROTOTIPO y Android/Windows",
     "Línea base separada para la playa por franja (PL1–PL6 del extra 5): orilla firme, húmeda profunda, seca profunda, transición; marea, lluvia, humedad y nota del jinete; comparables de A7/A8/A9 por franja (Pfau 2024: el suelo cambia la zancada hasta 0,186 m); KB 1.14.0: sin cifras absolutas por franja en texto completo; anotar humedad volumétrica (sonda tipo ML3) si existe [I] · PARCIAL en 2.0.0-dev39 (KB 1.32.0): estado.playa con PL2–PL6 por franja y A9 por franja; falta calibrar con Laredo, el penetrómetro, la velocidad por zancada en PL3 y los picos de impacto en g en PL4 · PL3 con la velocidad de cada zancada (PL3B) y PL4 con picos en g (PL4B) HECHOS (PARCIAL) en 2.0.0-dev71 (KB 1.58.0): estado.playa.pl3.zancadas y estado.playa.pl4b, INFO sin calibrar; falta el penetrómetro, el TE propio del pico por franja y calibrar en Laredo",
     "Regla combinada A1+A2 de Verheyen cuando se lea el texto completo · EN SOMBRA en 2.0.0-dev67 (KB 1.55.0): base_cientifica.verheyen_combinada y marca INFO VC1_COMBINADA_30D; sin cambiar A1/A2",
-    "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10) · PARCIAL en 2.0.0-dev63 (KB 1.51.0): SAT1, trabajo_pista.cincha.saturacion_galope con 7,9 g por eje y 0,1 % por tramo de galope; picos de las zancadas del tramo marcados y fuera de la mediana y de los impactos atípicos; falta calibrar con datos de campo y llevarlo a la historia",
+    "Contador de muestras saturadas de la cincha en el análisis (si el firmware lo envía); KB 1.18.0: umbral |a| ≥ 7,9 g por eje, invalidar picos del tramo si > 0,1 % en galope [I]; en la cincha BETA (LSM6DSV16X) usar ±16 g como StrideSAFE/MTw (estudio 20/11 16:10) · PARCIAL en 2.0.0-dev63 (KB 1.51.0): SAT1, trabajo_pista.cincha.saturacion_galope con 7,9 g por eje y 0,1 % por tramo de galope; picos de las zancadas del tramo marcados y fuera de la mediana y de los impactos atípicos; falta calibrar con datos de campo y llevarlo a la historia · SAT2 HECHO PARCIAL en 2.0.0-dev75 (KB 1.62.0): la fracción en la historia (estado.saturacion_cincha) con el criterio de ±16 g del protocolo; falta medir en campo",
     "A1/A2 de Verheyen: el resumen da un umbral CONJUNTO (> 44 km de canter Y > 6 km de galope en 30 d) y galope acumulado protector en añojos; con el texto completo, decidir si A2 por separado se rebaja a INFO o se sustituye por la regla combinada (KB 1.9.0) · KB 1.55.0 (dev67): la propuesta (A1 aislada AVISO, A2 aislada INFO) se informa en accion_propuesta, sin aplicarla",
     "A8: añadir la velocidad del último parcial de 200 m (unidad de Wong 2023, HR 1,18 por 0,1 m/s) junto a la de 600 m, y documentar el umbral como diseño (KB 1.9.0); KB 1.14.0: mostrarlo solo junto a su dispersión propia (DE de las comparables), nunca como umbral fijo: el ruido entre carreras es ≈ 0,66 m/s [I] · HECHO en 2.0.0-dev45 (VF3): v del último 200 m del trabajo rápido junto a su mediana y DE propias, sin umbral fijo; A8 sigue con los 600 m",
     "Planificador P7 (estudio 20/11 11:10): ventana de reincorporación de 21 d (prudente 30 d) tras ≥ 60 d sin trabajo rápido, sin dos trabajos rápidos seguidos ni picos de canter; evidencia Carrier 1998 y Choi 2026 solo por resumen; implementar con el planificador (capa 2) · HECHO en 2.0.0-dev35: fase REINCORPORACION_RAPIDO (21 d, 1 rápido/semana, tope 75 % de la mediana anterior [I]); «picos de canter» sin regla propia (A1/A3)",
@@ -7803,7 +7854,8 @@
     "RI1 (estudio 2026-12-17, KB 1.53.0): relleno de cortes cortos (≤ 3 s) de la velocidad GNSS con la cadencia de la cincha y la longitud anclada en los bordes · HECHO PARCIAL en 2.0.0-dev65 (relleno_imu, INFO sin calibrar, nunca cambia la distancia); falta calibrar con cortes provocados en sesiones reales del PROTOTIPO, decidir con el usuario si se aplica a la distancia, llevarlo a la historia y a Android/Windows",
     "PA1 (estudio 2026-12-18, KB 1.54.0): perfil aceleración–velocidad in situ por sesión (modelo lineal de Morin 2021 y de potencia de Williams 2009, ambos [I-raza]) · HECHO PARCIAL en 2.0.0-dev66 (perfil_aceleracion, INFO sin calibrar); y PA2 en la historia (estado.perfil_aceleracion, TE por defecto 6 %); falta el TE propio, calibrar con arrancadas reales del PROTOTIPO y las apps",
     "ZF1–ZF2 (estudio 2026-12-20, KB 1.56.0): fatiga ósea con la zancada medida por la cincha en lugar de la frecuencia del modelo de Witte (pendiente del parámetro frecuencia_zancada_modelo) · HECHO PARCIAL en 2.0.0-dev68 (zancada_medida y estado.cadencia_osea, EN SOMBRA, INFO sin calibrar); falta validar STRIDE_V2 con vídeo, calibrar con sesiones rápidas del PROTOTIPO y decidir si corrige el índice oficial",
-    "RB1-CF (estudio 2026-12-25, KB 1.61.0): TE propio de τ, THR100 y FC del tramo fijo con los bloques de RB1 y clase de ruido de las marcas CF2/RC1/FW1 (pendiente de la ficha 15 §8 «faltan el TE propio de τ y THR100») · HECHO PARCIAL en 2.0.0-dev74 (estado.error_tipico y estado.cinetica_fc.ultima.metricas[].error_tipico, INFO sin calibrar); falta el TE real con bloques del PROTOTIPO, decidir si las marcas dentro del ruido se suprimen por defecto y Android/Windows"
+    "RB1-CF (estudio 2026-12-25, KB 1.61.0): TE propio de τ, THR100 y FC del tramo fijo con los bloques de RB1 y clase de ruido de las marcas CF2/RC1/FW1 (pendiente de la ficha 15 §8 «faltan el TE propio de τ y THR100») · HECHO PARCIAL en 2.0.0-dev74 (estado.error_tipico y estado.cinetica_fc.ultima.metricas[].error_tipico, INFO sin calibrar); falta el TE real con bloques del PROTOTIPO, decidir si las marcas dentro del ruido se suprimen por defecto y Android/Windows",
+    "SAT2 y EX9 (estudio 2026-12-26, KB 1.62.0): saturación de la cincha en la historia con el criterio de ±16 g para la BETA, y desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido propuesto · HECHOS PARCIALES en 2.0.0-dev75 (estado.saturacion_cincha y explicacion.desviacion_linea_base, INFO sin calibrar); falta medir la saturación en campo con el PROTOTIPO y decidir con el usuario si EX9 recorta el rápido"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8227,6 +8279,11 @@
       "version": "1.61.0",
       "fecha": "2026-12-25",
       "cambio": "REPETIBILIDAD_BLOQUE_RB1 sigue PARCIAL con RB1-CF implementado en el motor 2.0.0-dev74 (training 1.32.0): TE propio de τ, THR100 y FC del tramo fijo en estado.error_tipico y, en estado.cinetica_fc, TE por métrica, CMD95 y clase de ruido de CF2/RC1/FW1; TE de referencia de τ 13,5 % (Bonato 2018 [I-especie]); fuente BONATO_2018_HRR; nota de POINSARD_2026 ampliada (CMD95 22–26 lpm de la FC a 60 s); parámetro rb1_cf_error_tipico_cinetica_fc; INFO sin calibrar · CARGA_CG1 sigue PARCIAL con CG1-FB (cardio 1.6.0): FC basal en pista por sesión y FC de reposo propia en la historia, en sombra (opción usar_fc_basal_propia); parámetro cg1_fb_fc_basal_pista"
+    },
+    {
+      "version": "1.62.0",
+      "fecha": "2026-12-26",
+      "cambio": "CINCHA_SATURACION_SAT1 sigue PARCIAL con SAT2 en el motor 2.0.0-dev75 (training 1.33.0): saturación de la cincha en la historia (estado.saturacion_cincha), rápidas ≥ 15 m/s frente al resto, límite de Wilson al 95 % y estado FRECUENTE (más de 1 de cada 3 rápidas con tramos no fiables) con sugerencia de ±16 g para la BETA; fuente WILSON_1927; parámetro sat2_saturacion_cincha_historia · PLANIFICADOR_EXPLICACION_EX1_EX3 sigue PARCIAL con EX9: desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido y pauta PLANIFICADOR_EX9; parámetro ex9_desviacion_linea_base; todo INFO sin calibrar"
     }
   ]
 }
