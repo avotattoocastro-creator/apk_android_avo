@@ -506,6 +506,22 @@ DENTRO_DEL_RUIDO | FUERA_DEL_RUIDO | `null`, `marca_suprimida`, `etiqueta`}; el 
 y `evidencia_error_tipico`. Opciones `cinetica_fc.error_tipico` (true), `te_tau_referencia_pct` (13,5; 0–50) y
 `suprimir_marcas_en_ruido` (false).
 
+**Training 1.33.0 (motor 2.0.0-dev75, KB 1.62.0):** bloque nuevo `estado.saturacion_cincha` (SAT2, ficha 13): `regla`,
+`activo`, `disponible`, `estado` (SIN_DATOS | POCOS_DATOS | DESPRECIABLE | OCASIONAL | FRECUENTE), `nivel` INFO,
+`cambia_estado` false, `validado` false, `indicador_del_sensor` true, `sugerir_16g`, `desde_dia`, `hasta_dia`, `rapidas` y
+`resto` {`sesiones`, `con_tramos_no_fiables`, `fraccion_no_fiable`, `fraccion_no_fiable_max95`, `muestras_galope`,
+`saturadas_galope`, `saturadas_pct`, `tramos_galope`, `tramos_no_fiables`, `peor_tramo_pct`, `zancadas_pico_no_fiable`},
+`por_superficie[]` {`superficie`, `rapidas`, `con_tramos_no_fiables`}, `serie[]` {`id`, `dia`, `superficie`, `v_max`,
+`rapida`, `saturadas_pct`, `peor_tramo_pct`, `tramos_galope`, `tramos_no_fiables`, `zancadas_pico_no_fiable`},
+`parametros` (con `etiquetas` y `calibrado` false), `evidencia` y `texto`. El resumen de sesión añade
+`trabajo_pista.saturacion_galope` = [muestras de galope, saturadas, tramos, tramos no fiables, peor tramo %, zancadas con
+pico no fiable] (solo con SAT1 evaluada). `semana_siguiente.explicacion` añade `desviacion_linea_base` (EX9, ficha 12):
+`regla`, `estado` (DISPONIBLE | SIN_DATOS | DESACTIVADO), `motivo`, `sesion`, `fecha`, `metricas[]` {`regla` A7 | A8,
+`metrica` zancada_v1_m | zancada_v2_m | v_ultimos_600m, `unidad`, `ultima`, `linea_base`, `n_linea_base`, `cambio`,
+`umbral`, `bajo_umbral_3_ultimas`, `estado` SIN_LINEA_BASE | DENTRO | POR_ENCIMA | BAJO_UMBRAL | ALERTA_ACTIVA},
+`texto`, `dias_max`, `etiqueta`, `validado` false; el `porque` de los rápidos propuestos lleva la frase y hay pauta nueva
+`PLANIFICADOR_EX9`. Opciones nuevas `saturacion_cincha` y `planificador.explicacion.desviacion_dias`. Campos sin dato: `null`.
+
 **Training 1.31.0 (motor 2.0.0-dev73):** `semana_siguiente.explicacion` añade `proyeccion_semanas` (EX8; `null` con
 `planificador.explicacion.horizonte_semanas: 0`): `disponible`, `motivo`, `semanas_horizonte`, `supuesto`,
 `semana_tipo` {`dias_rapido`, `galope_m`, `canter_m`}, `carreras_en_horizonte`, `carreras_sin_distancia`, `estado`

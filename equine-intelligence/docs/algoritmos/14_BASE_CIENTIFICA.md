@@ -807,6 +807,16 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 tertricies. Saturación de la cincha en la historia SAT2 y desviación frente a la línea base EX9 (KB-1 1.62.0, motor 2.0.0-dev75)
+`CINCHA_SATURACION_SAT1` sigue **PARCIAL** y añade SAT2: la saturación de cada sesión en la historia
+(`estado.saturacion_cincha`), con las rápidas (v_max ≥ 15 m/s [I]) aparte, la fracción de rápidas con tramos no fiables y
+su límite de Wilson al 95 % (Wilson 1927 [E], método; fórmula leída en Lyles 2019, PMC7531056), y el criterio del
+protocolo §6 duovicies (más de 1 de cada 3 rápidas ⇒ valorar ±16 g en la BETA) como estado FRECUENTE [I]. Indicador del
+sensor, INFO. `PLANIFICADOR_EXPLICACION_EX1_EX3` sigue **PARCIAL** y añade EX9: la desviación de la última sesión frente a
+la línea base de A7/A8 (mismas comparables y umbrales: Wong 2023 y Schrurs 2024 [E]) en el porqué de cada rápido
+propuesto, informativa. Fórmulas y ejemplos en [13_TRABAJO_PISTA.md](13_TRABAJO_PISTA.md) (SAT2) y
+[12_ENTRENAMIENTO.md](12_ENTRENAMIENTO.md) (EX9); estudio `knowledge/estudios/2026-12-26_motor_saturacion_historia_sat2_desviacion_ex9.md`.
+
 ## 3 duotricies. Error típico propio de la cinética de la FC RB1-CF y FC basal en pista CG1-FB (KB-1 1.61.0, motor 2.0.0-dev74)
 `REPETIBILIDAD_BLOQUE_RB1` sigue **PARCIAL** y añade RB1-CF: TE propio (bloques de RB1) de τ, THR100 y la FC del tramo
 fijo, CMD95 = 1,96·√2·TE (Hopkins 2000 [E]) y clase `DENTRO_DEL_RUIDO`/`FUERA_DEL_RUIDO` de las marcas CF2, RC1 y FW1.

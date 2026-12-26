@@ -42,6 +42,11 @@ struct WeekPlanCard: View {
                                       caption: plan.explanation.horizon.caption,
                                       accent: plan.explanation.horizon.flagged ? Avo.warn : Avo.text)
                         }
+                        if plan.explanation.baseline.present && plan.explanation.baseline.state != "DESACTIVADO" {
+                            AvoMetric(label: "Antes del próximo rápido", value: plan.explanation.baseline.valueText,
+                                      caption: plan.explanation.baseline.caption,
+                                      accent: plan.explanation.baseline.flagged ? Avo.warn : Avo.text)
+                        }
                     }
                 }
                 Divider().overlay(Avo.line)

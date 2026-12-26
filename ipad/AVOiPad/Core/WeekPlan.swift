@@ -327,6 +327,79 @@ struct WeekPlanHorizonRule: Identifiable, Equatable {
     }
 }
 
+/// EX9 (motor 2.0.0-dev75, TRAINING 1.33.0): última sesión frente a su línea base de A7 (zancada a velocidad de
+/// referencia) y A8 (últimos 600 m), con las mismas comparables y umbrales. Informativo y sin calibrar.
+struct WeekPlanBaselineMetric: Identifiable, Equatable {
+    var rule: String
+    var metric: String
+    var unit: String
+    var change: Double?
+    var threshold: Double?
+    /// SIN_LINEA_BASE | DENTRO | POR_ENCIMA | BAJO_UMBRAL | ALERTA_ACTIVA
+    var state: String
+    var id: String { metric }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        rule = J.str(o, "regla")
+        metric = J.str(o, "metrica")
+        unit = J.str(o, "unidad")
+        change = KbText.finite(J.num(o, "cambio"))
+        threshold = KbText.finite(J.num(o, "umbral"))
+        state = J.str(o, "estado")
+    }
+
+    var shortName: String {
+        switch metric {
+        case "zancada_v1_m": return "Zancada (1.ª velocidad)"
+        case "zancada_v2_m": return "Zancada (2.ª velocidad)"
+        case "v_ultimos_600m": return "Últimos 600 m"
+        default: return metric
+        }
+    }
+
+    /// «−0,15 m» o «+0,10 m/s»; «sin línea base».
+    var changeText: String {
+        guard let c = change else { return "sin línea base" }
+        return (c < 0 ? "−" : "+") + DotNetFormat.custom(abs(c), "0.00", spanish: true) + " " + unit
+    }
+
+    var flagged: Bool { state == "BAJO_UMBRAL" || state == "ALERTA_ACTIVA" }
+}
+
+struct WeekPlanBaseline: Equatable {
+    var present: Bool
+    /// DISPONIBLE | SIN_DATOS | DESACTIVADO
+    var state: String
+    var date: String
+    var reason: String
+    var metrics: [WeekPlanBaselineMetric]
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        present = o != nil
+        state = J.str(o, "estado")
+        date = J.str(o, "fecha")
+        reason = J.str(o, "motivo")
+        metrics = J.objs(o, "metricas").map { WeekPlanBaselineMetric($0) }
+    }
+
+    var available: Bool { state == "DISPONIBLE" && !metrics.isEmpty }
+    var flagged: Bool { metrics.contains { $0.flagged } }
+
+    /// «Zancada (1.ª velocidad) −0,15 m · Últimos 600 m +0,10 m/s».
+    var valueText: String {
+        guard available else { return KbText.noData }
+        return metrics.map { "\($0.shortName) \($0.changeText)" }.joined(separator: " · ")
+    }
+
+    var caption: String {
+        guard available else { return reason.isEmpty ? "Sin sesión reciente con datos de pista" : KbText.sentence(reason) }
+        let base: String = "Última sesión frente a lo habitual del caballo · sin calibrar"
+        return flagged ? "Revisar al caballo antes del rápido · " + base : base
+    }
+}
+
 struct WeekPlanHorizon: Equatable {
     var present: Bool
     var available: Bool
@@ -390,6 +463,8 @@ struct WeekPlanExplanation: Equatable {
     var racesWithDistance: Int
     /// EX8 (motor 2.0.0-dev73): horizonte de varias semanas; `present` false si el motor es anterior o está apagado
     var horizon: WeekPlanHorizon
+    /// EX9 (motor 2.0.0-dev75): `present` false con motores anteriores
+    var baseline: WeekPlanBaseline
     /// SUBE | ESTABLE | BAJA | SIN_DATOS
     var v200State: String
     var v200ChangePct: Double?
@@ -411,6 +486,7 @@ struct WeekPlanExplanation: Equatable {
         longProjections = J.objs(o, "proyeccion_60d").map { WeekPlanLongProjection($0) }
         racesWithDistance = J.int(J.num(o, "carreras_con_distancia") ?? 0)
         horizon = WeekPlanHorizon(J.obj(o, "proyeccion_semanas"))
+        baseline = WeekPlanBaseline(J.obj(o, "desviacion_linea_base"))
         let v: [String: Any]? = J.obj(o, "v200")
         v200State = J.str(v, "estado")
         v200ChangePct = KbText.finite(J.num(v, "cambio_pct"))

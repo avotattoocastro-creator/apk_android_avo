@@ -20,6 +20,12 @@
 //       entra como galope > 14 m/s en EX1, EX4 y EX5 (fracción 1,0 [I]); sin distancia se avisa como hasta ahora.
 //  EX8  (TRAINING 1.31.0, KB 1.60.0) horizonte de N semanas (4 por defecto [I]) repitiendo la semana tipo: en qué
 //       semana saltaría A1, A2, A3, P5, A6B o A6C con sus umbrales vigentes si la progresión no cambia.
+//  EX9  (TRAINING 1.33.0, KB 1.62.0) desviación de la última sesión con datos de pista (≤ desviacion_dias, 14 d [I])
+//       frente a su línea base de A7 (zancada a la 1.ª y 2.ª velocidad de referencia) y A8 (últimos 600 m): mismas
+//       comparables (superficie, franja, going, pendiente, jinete y peso) y mediana de hasta 12 sesiones anteriores a las 3
+//       últimas que A7/A8; cambio = última − línea base; BAJO_UMBRAL si cae ≥ el umbral de A7 (0,10 m, Wong 2023 [E]) o de
+//       A8 (0,20 m/s, Schrurs 2024 [E]); ALERTA_ACTIVA si A7/A8 ya saltan (2 de 3 o CUSUM); POR_ENCIMA si sube ≥ el umbral.
+//       Se escribe en el porqué de cada rápido propuesto y, con BAJO_UMBRAL o ALERTA_ACTIVA, una pauta de revisar antes.
 // Todo SIN CALIBRAR e informativo: no cambia la propuesta ni el estado del caballo; no predice lesiones.
 #include <algorithm>
 #include <cmath>
@@ -498,6 +504,57 @@ void training_plan_explain(WeekPlan* wp, const std::vector<SessionSummary>& ok, 
     e.text = b;
   }
 
+  // ---------------------------------------------------------------- EX9: desviación frente a la línea base de A7/A8
+  std::string dev_short;   // frase corta para el porqué de los rápidos propuestos
+  bool dev_check = false;  // BAJO_UMBRAL o ALERTA_ACTIVA en alguna métrica
+  if (P.ex_dev_days <= 0) { e.dev_state = "DESACTIVADO"; e.dev_reason = "desactivado por opción"; }
+  else {
+    size_t li = ok.size();
+    for (size_t i = 0; i < ok.size(); i++) if (ok[i].day <= at && ok[i].race.present) li = i;
+    if (li >= ok.size()) e.dev_reason = "sin sesiones con datos de pista";
+    else if (at - ok[li].day > P.ex_dev_days) e.dev_reason = "la última sesión con datos de pista tiene más de " + std::to_string(P.ex_dev_days) + " días";
+    else {
+      const SessionSummary& s = ok[li];
+      e.dev_session_id = s.id; e.dev_day = s.day;
+      const char* names[3] = {"zancada_v1_m", "zancada_v2_m", "v_ultimos_600m"};
+      std::vector<std::string> parts;
+      for (int k = 0; k < 3; k++) {
+        double val = k < 2 ? s.race.sl_ref[k] : s.race.v_last_600;
+        if (std::isnan(val)) continue;
+        PlanBaselineDev m;
+        m.rule = k < 2 ? "A7" : "A8"; m.metric = names[k]; m.unit = k < 2 ? "m" : "m/s";
+        m.threshold = k < 2 ? kc.stride_drop_m : kc.final_speed_drop;
+        KbDriftConfig dc; dc.delta = m.threshold; dc.h = kc.drift_h; dc.warmup = kc.drift_warmup; dc.min_baseline = kc.drift_min_baseline;
+        KbDriftResult d = kb_drift_down(training_drift_series(ok, li, k, c), dc);
+        m.last = d.n > 0 ? d.last : val; m.baseline_n = d.baseline_n; m.hits = d.hits;
+        if (std::isnan(d.baseline)) m.state = "SIN_LINEA_BASE";
+        else {
+          m.baseline = d.baseline; m.change = d.last - d.baseline;
+          if (d.delta_alarm || d.cusum_alarm) m.state = "ALERTA_ACTIVA";
+          else if (m.change <= -m.threshold + 1e-12) m.state = "BAJO_UMBRAL";
+          else if (m.change >= m.threshold - 1e-12) m.state = "POR_ENCIMA";
+          else m.state = "DENTRO";
+        }
+        if (m.state == "BAJO_UMBRAL" || m.state == "ALERTA_ACTIVA") dev_check = true;
+        const char* what = k == 0 ? "zancada a la 1.ª v de referencia" : k == 1 ? "zancada a la 2.ª v de referencia" : "últimos 600 m";
+        if (m.state == "SIN_LINEA_BASE") snprintf(b, sizeof(b), "%s sin línea base (%d de %d comparables)", what, m.baseline_n, kc.drift_min_baseline);
+        else snprintf(b, sizeof(b), "%s %s%.2f %s frente a su línea base (%s, umbral %.2f%s)", what, m.change < 0 ? "−" : "+", std::fabs(m.change),
+                      m.unit.c_str(), m.rule.c_str(), m.threshold,
+                      m.state == "ALERTA_ACTIVA" ? "; la alerta ya está activa" : m.state == "BAJO_UMBRAL" ? "; por debajo del umbral" : "");
+        parts.push_back(b);
+        e.dev.push_back(m);
+      }
+      if (e.dev.empty()) e.dev_reason = "la última sesión no trae zancada a velocidad de referencia ni últimos 600 m";
+      else {
+        e.dev_state = "DISPONIBLE";
+        std::string j;
+        for (size_t i = 0; i < parts.size(); i++) j += (i ? "; " : "") + parts[i];
+        e.dev_text = "Última sesión (" + kb_day_text(s.day) + "): " + j + ". Informativo, sin calibrar.";
+        dev_short = "última sesión (" + kb_day_text(s.day) + "): " + j;
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- por día: por qué y evidencia
   long last_hard = -1;
   for (const auto& x : daily) if (x.first <= at && x.second.first >= kc.gallop_session_min_m) last_hard = std::max(last_hard, x.first);
@@ -524,6 +581,11 @@ void training_plan_explain(WeekPlan* wp, const std::vector<SessionSummary>& ok, 
                                                  : "tope " + num(x.fast_max_m) + " m" + (ref.empty() ? std::string("") : " (" + ref + ")");
       snprintf(b, sizeof(b), "rápido %d de %d de la pauta (P1, fase %s); %s, mínimo %d (RT1); %s", fast_k, w.fast_target,
                w.phase.c_str(), since.c_str(), w.min_gap_used, cap.c_str());
+      if (!dev_short.empty()) {   // EX9
+        x.why = std::string(b) + "; " + dev_short + (dev_check ? "; revisar al caballo antes de este rápido (A7/A8)" : "");
+        if (x.type == "RAPIDO" || x.type == "CARRERA") last_hard = x.day;
+        continue;
+      }
     } else if (x.type == "CARRERA") {
       snprintf(b, sizeof(b), "carrera prevista (P3): sin rápido %d días antes ni %d después", P.prerace_no_fast_days, P.postrace_no_fast_days);
     } else if (x.type == "SUAVE") {
@@ -544,6 +606,15 @@ void training_plan_explain(WeekPlan* wp, const std::vector<SessionSummary>& ok, 
     }
     x.why = b;
     if (x.type == "RAPIDO" || x.type == "CARRERA") last_hard = x.day;
+  }
+
+  if (dev_check) {   // EX9: pauta solo si hay rápidos propuestos
+    long first_fast = -1;
+    for (const auto& x : w.days) if (!x.done && x.type == "RAPIDO") { first_fast = x.day; break; }
+    if (first_fast >= 0) {
+      std::string t = "antes del rápido del " + kb_day_text(first_fast) + ", revisar al caballo: " + dev_short + " (informativo, sin calibrar; no cambia la propuesta)";
+      w.notes.push_back({"PLANIFICADOR_EX9", t, "Wong 2023 (zancada −10 cm, HR 1,11) y Schrurs 2024 (últimos 600 m) [E]; comparables y línea base de A7/A8 [I]"});
+    }
   }
 
   // ---------------------------------------------------------------- EX1: proyección de A1/A2
@@ -708,6 +779,18 @@ std::string training_plan_explain_json(const PlanExplanation& e, const TrainingC
     o << "],\"etiqueta\":\"umbrales vigentes E / E-r (A1/A2 Verheyen 2006, A3 Estberg 1996, P5 Estberg 1998 y Hitchens 2018, A6B/A6C Choi & Parkin 2025) / repetir la semana tipo, horizonte y CERCA I\""
       << ",\"validado\":false}";
   }
+  o << ",\"desviacion_linea_base\":{\"regla\":\"EX9\",\"estado\":" << q(e.dev_state) << ",\"motivo\":" << qn(e.dev_reason)
+    << ",\"sesion\":" << qn(e.dev_session_id) << ",\"fecha\":" << (e.dev_day < 0 ? std::string("null") : q(kb_day_text(e.dev_day)))
+    << ",\"metricas\":[";
+  for (size_t i = 0; i < e.dev.size(); i++) {
+    const PlanBaselineDev& m = e.dev[i];
+    o << (i ? "," : "") << "{\"regla\":" << q(m.rule) << ",\"metrica\":" << q(m.metric) << ",\"unidad\":" << q(m.unit)
+      << ",\"ultima\":" << num(m.last) << ",\"linea_base\":" << num(m.baseline) << ",\"n_linea_base\":" << m.baseline_n
+      << ",\"cambio\":" << num(m.change) << ",\"umbral\":" << num(m.threshold) << ",\"bajo_umbral_3_ultimas\":" << m.hits
+      << ",\"estado\":" << q(m.state) << "}";
+  }
+  o << "],\"texto\":" << qn(e.dev_text) << ",\"dias_max\":" << P.ex_dev_days
+    << ",\"etiqueta\":\"umbrales E (A7 0,10 m Wong 2023; A8 0,20 m/s Schrurs 2024) / comparables, línea base y antigüedad I\",\"validado\":false}";
   o << ",\"carreras_sin_distancia\":" << (e.races_without_distance ? "true" : "false")
     << ",\"carreras_con_distancia\":" << e.races_with_distance << ",\"carreras_galope_m\":" << num(e.races_planned_m)
     << ",\"v200\":{\"estado\":" << q(e.v200_state) << ",\"ultima\":" << num(e.v200_last) << ",\"referencia\":" << num(e.v200_ref)

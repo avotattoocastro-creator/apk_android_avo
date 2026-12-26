@@ -405,6 +405,35 @@ INFO **sin calibrar**: no es un indicador del caballo. Falta medir con la cincha
 galope rápido (≥ 15 m/s) en recta y curva; si no es despreciable, pasar la BETA a ±16 g (LSM6DSV16X). **NO VERIFICADO**
 con caballos reales.
 
+
+### SAT2: la saturación en la historia (motor 2.0.0-dev75, training 1.33.0, KB-1 1.62.0)
+La historia lee el bloque SAT1 de cada sesión (solo con `evaluada` y muestras de galope; resumen
+`trabajo_pista.saturacion_galope` = [muestras de galope, saturadas, tramos, tramos no fiables, peor tramo %, zancadas con
+pico no fiable]) y saca `estado.saturacion_cincha` (`src/training/saturation_trend.cpp`). Es un indicador del **sensor**,
+no del caballo: INFO, sin calibrar, nunca cambia el estado.
+
+| Elemento | Cálculo | Defecto | Etiqueta |
+|---|---|---|---|
+| Ventana | sesiones con SAT1 en `dias_ventana` hasta la fecha de referencia | 60 d | I |
+| Sesión rápida | `v_max` de la sesión ≥ `v_rapida_m_s` | 15 m/s (galope rápido del protocolo §6 duovicies) | I (I-raza en árabes) |
+| % conjunto | 100 · Σ saturadas / Σ muestras de galope, por banda (rápidas / resto) | — | — |
+| Fracción no fiable | sesiones con algún tramo > 0,1 % / sesiones, con límite superior de Wilson al 95 %: (p + z²/2n + z·√[p(1−p)/n + z²/4n²]) / (1 + z²/n), z = 1,96 | — | E (método, Wilson 1927) |
+| Estado | POCOS_DATOS con < `min_rapidas` rápidas; FRECUENTE si la fracción de rápidas > `frac_frecuente`; DESPRECIABLE si ninguna rápida tiene tramos no fiables y el % conjunto < `limite_tramo_pct`; si no, OCASIONAL | 3 rápidas; 1/3; 0,1 % | I |
+| Sugerencia | FRECUENTE → `sugerir_16g: true`: los picos de la cincha ±8 g no valen a esa velocidad; valorar ±16 g en la cincha BETA (LSM6DSV16X). Decisión de hardware del usuario | — | I |
+
+Salida: `regla` SAT2, `estado`, `sugerir_16g`, `desde_dia`/`hasta_dia`, `rapidas` y `resto` {`sesiones`,
+`con_tramos_no_fiables`, `fraccion_no_fiable`, `fraccion_no_fiable_max95`, `muestras_galope`, `saturadas_galope`,
+`saturadas_pct`, `tramos_galope`, `tramos_no_fiables`, `peor_tramo_pct`, `zancadas_pico_no_fiable`}, `por_superficie[]`
+(solo rápidas), `serie[]` por sesión, `parametros` con etiquetas, `evidencia` y `texto`. Opción `saturacion_cincha`
+(true/false u objeto `{activo, dias_ventana 7–730, v_rapida_m_s 8–20, min_rapidas 1–30, frac_frecuente 0,05–1,
+limite_tramo_pct 0–10, max_serie 1–200}`).
+
+**Ejemplo (prueba `saturation_trend.sat2_reference_by_hand`).** Rápidas de 16,0, 15,0 y 16,5 m/s con 10 000, 8000 y
+12 000 muestras de galope y 5, 40 y 3 saturadas; solo la de 15,0 m/s tiene un tramo no fiable (0,9 %). % conjunto =
+48 / 30 000 = **0,16 %**; fracción 1/3 (no supera 1/3) → **OCASIONAL**; Wilson 95 % de 1/3 = **0,792** («hasta 7,9 de cada
+10»). Con dos rápidas no fiables: 2/3 → **FRECUENTE** y `sugerir_16g` (Wilson 0,939). Sin tramos no fiables y 8 saturadas:
+0,027 % → **DESPRECIABLE** (Wilson de 0/3 = 0,562: con 3 sesiones aún no se descarta una saturación frecuente).
+
 ## Pendiente del recorrido PD1 (motor 2.0.0-dev48, pendiente 1.0.0, training 1.12.0, KB-1 1.39.0)
 En cuesta, a igual velocidad, la FC es más alta (≈ 4–6 lpm por cada 1 % desde el canter: JRA, Haneda 2014, sobre la cinta
 de Hiraga 1995 con 5 PSI de 2 años [E, OFICIAL, sin revisión por pares]; Hiraga 1995 [E-r]: la FC sube lineal con la

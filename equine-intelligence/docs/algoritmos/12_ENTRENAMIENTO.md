@@ -220,9 +220,25 @@ lento → semana sin rápidos y tope de 450 m (75 % de 600).
   llega a SUPERA en la semana 2 o después (la semana 1 ya la cuentan EX1 y EX4–EX6) o si A6B llega a SUPERA. Sin carga
   GNSS, sin distancia rápida propia o con `horizonte_semanas: 0`: `disponible` false con `motivo` (con 0, `null`).
   Informativo, nunca cambia la propuesta ni el estado; no predice lesiones.
+- **EX9, desviación frente a la línea base de A7/A8** (TRAINING 1.33.0, KB 1.62.0, motor 2.0.0-dev75) [umbrales E de
+  A7/A8 / I antigüedad, comparables y texto]: objeto `desviacion_linea_base`. Última sesión con datos de pista de
+  ≤ `desviacion_dias` (14 d) antes de la referencia; para la zancada a la 1.ª y 2.ª velocidad de referencia (A7) y la v de
+  los últimos 600 m (A8): las mismas comparables que A7/A8 (superficie, franja, going, pendiente, jinete y peso) y la
+  mediana de hasta 12 sesiones anteriores a las 3 últimas (`kb_drift_down`). **cambio = última − línea base**. Estados:
+  SIN_LINEA_BASE (< 5 comparables); ALERTA_ACTIVA si A7/A8 ya saltan (2 de las 3 últimas por debajo del umbral o CUSUM);
+  BAJO_UMBRAL si cambio ≤ −umbral (0,10 m Wong 2023 [E]; 0,20 m/s Schrurs 2024 [E]); POR_ENCIMA si cambio ≥ +umbral;
+  si no, DENTRO. El porqué de cada rápido propuesto añade «última sesión (fecha): zancada a la 1.ª v de referencia −0.15 m
+  frente a su línea base (A7, umbral 0.10; por debajo del umbral)…» y, con BAJO_UMBRAL o ALERTA_ACTIVA, «revisar al
+  caballo antes de este rápido (A7/A8)» y la pauta `PLANIFICADOR_EX9`. Salen `estado` (DISPONIBLE | SIN_DATOS |
+  DESACTIVADO), `motivo`, `sesion`, `fecha`, `metricas[]` {`regla`, `metrica`, `unidad`, `ultima`, `linea_base`,
+  `n_linea_base`, `cambio`, `umbral`, `bajo_umbral_3_ultimas`, `estado`}, `texto`, `dias_max`, `etiqueta`, `validado`
+  false. Informativo: no cambia la propuesta ni el estado.
+  **Ejemplo (prueba `plan_ex9.below_threshold_in_fast_day_text`):** zancada 6,50 m en todas las sesiones y 6,35 m en la
+  última → cambio −0,15 m ≤ −0,10 → BAJO_UMBRAL (solo 1 de 3 por debajo: A7 no salta); últimos 600 m 16,10 frente a
+  16,00 → +0,10 < 0,20 → DENTRO. Con las 3 últimas a 6,35 m → ALERTA_ACTIVA.
 - **Opción** `planificador.explicacion`: `false` o `{semanas, semanas_alta, semanas_media, cobertura_alta,
   cobertura_media, tope (ALTA|MEDIA|BAJA), cerca_fraccion, v200_dias, proyeccion_60d (bool), a6c_margen_cerca (0–0,4),
-  carrera_fraccion_galope (0,5–1), horizonte_semanas (0–12), horizonte_a6b_cerca_dias (0–10)}`.
+  carrera_fraccion_galope (0,5–1), horizonte_semanas (0–12), horizonte_a6b_cerca_dias (0–10), desviacion_dias (0–60; 0 apaga EX9)}`.
 
 **Ejemplo (prueba `plan_explain.projection_near_and_over`):** maduro con 700 m rápidos cada 4 días y 1000 m de canter
 diarios, referencia día 40 → galope de 30 d: 6 × 700 = 4200 hechos + 2 × 700 propuestos = 5600 m ≥ 5400 → CERCA;
