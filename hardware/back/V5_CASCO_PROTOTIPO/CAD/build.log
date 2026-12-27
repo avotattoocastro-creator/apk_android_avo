@@ -201,3 +201,4 @@
   }
  }
 }
+{"piezas": {"AVO_CASCO_V5P_CAJA_superior": {"solidos": 1, "volumen_cm3": 26.05, "peso_petg_g": 33.1, "caja_mm": [76.6, 76.6, 32.4]}, "AVO_CASCO_V5P_CAJA_inferior": {"solidos": 1, "volumen_cm3": 14.26, "peso_petg_g": 18.1, "caja_mm": [76.6, 76.6, 14.4]}, "AVO_CASCO_V5P_CAJA_junta_TPU": {"solidos": 1, "volumen_cm3": 0.84, "peso_petg_g": 1.1, "caja_mm": [76.6, 76.6, 1.0]}}, "interferencias": {"AVO_CASCO_V5P_CAJA_inferior × pcb": 25.334, "AVO_CASCO_V5P_CAJA_junta_TPU × bateria": 15.68, "superior × inferior": 38.4}, "medidas": {"exterior_mm": [76.6, 76.6], "cuerpo_mm": 64.6, "altura_total_mm": 36.4, "z_cara_F_pcb_E": 10.0, "z_placa_vacia_arriba_E": 22.8, "techo_interior": 31.6, "usb_c": {"x": -4.2, "w": 9.4, "h": 3.6, "zc": 8.4}, "sma": {"on": true, "x": 0.0, "w": 16.0, "z0": 11.799999999999999, "z1": 21.0, "depth": 6.0}, "insertos": "M3 × 5,7 de calor (agujero 4,0 × 6,0)", "tornillos": "4 × M3 × 10 avellanados"}}
