@@ -228,6 +228,10 @@ def main():
     for n, p in parts.items():
         v = p.val()
         bb = v.BoundingBox()
+        if len(p.solids().vals()) > 1:
+            for so in p.solids().vals():
+                b2 = so.BoundingBox()
+                print("SOLIDO", n, round(so.Volume(), 2), [round(v, 2) for v in (b2.xmin, b2.xmax, b2.ymin, b2.ymax, b2.zmin, b2.zmax)])
         rep["piezas"][n] = dict(solidos=len(p.solids().vals()), volumen_cm3=round(v.Volume() / 1000, 2),
                                 peso_petg_g=round(v.Volume() / 1000 * 1.27, 1),
                                 caja_mm=[round(bb.xlen, 2), round(bb.ylen, 2), round(bb.zlen, 2)])
