@@ -141,12 +141,13 @@ def superior():
     y_neck = USB_FACE_Y + USB_SEAL["t"]                 # el cuello aprieta la junta contra la cara del conector
     y_mouth = y_neck + USB_SEAL["neck"]
     sw = USB_SEAL["wall"]
-    s = s.union(slot_y(USB["w"] + 2 * sw, USB["h"] + 2 * sw, y_mouth, y_wall + 0.5))
-    s = s.union(slot_y(USB_SEAL["neck_w"] + 2 * sw, USB_SEAL["neck_h"] + 2 * sw, y_neck, y_mouth + 0.5))
+    # funda del túnel desde el cuello hasta la pared (el cuello es la placa frontal con el hueco ajustado)
+    s = s.union(slot_y(USB["w"] + 2 * sw, USB["h"] + 2 * sw, y_neck, y_wall + 0.5))
     # rampa a 45° sobre el túnel: boca abajo no queda en voladizo
     z_t = USB["zc"] + USB["h"] / 2 + sw
     run = (y_wall + 0.5) - y_mouth
-    ramp = (cq.Workplane("YZ").polyline([(y_mouth, z_t - 0.01), (y_wall + 0.5, z_t - 0.01), (y_wall + 0.5, z_t + run)])
+    run = (y_wall + 0.5) - y_neck
+    ramp = (cq.Workplane("YZ").polyline([(y_neck, z_t - 0.01), (y_wall + 0.5, z_t - 0.01), (y_wall + 0.5, z_t + run)])
             .close().extrude((USB["w"] + 2 * sw) / 2, both=True).translate((USB["x"], 0, 0)))
     s = s.union(ramp)
     s = s.cut(slot_y(USB["w"], USB["h"], y_mouth, y_wall + WALL + 1))
