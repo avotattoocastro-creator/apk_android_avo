@@ -8,7 +8,9 @@ Dos piezas + junta:
 - JUNTA de TPU 85A de 1,0 mm entre las dos.
 Montaje medido por el usuario (27/12): batería 654060 (60 × 40 × 6,5) abajo · PCB principal 60 × 60 (componentes hacia
 abajo) · URTK1.2 · PCB vacía como plano de masa · antena arriba. Altura total del conjunto 31,0 mm. Sin pogo.
-Alturas internas de la PCB principal y de la placa vacía: ESTIMADAS (E) — comprobar antes de imprimir.
+Medidas de las fotos con calibre (27/12): placa vacía ↔ PCB principal 8,5; antena cerámica ≈ 28 × 28 × 6,7 (con su
+placa). Versión COMPACTA: la batería va pegada bajo los componentes de la PCB (0,5 mm de holgura), no colgando de los
+cables como en el montaje suelto. Base con PARED INTERIOR de 3 mm que entra en la superior (laberinto contra el agua).
 Se genera desde avo_casco_v5p.py (mismo workflow), en out/caja/.
 """
 import json
@@ -26,24 +28,28 @@ MEC = json.load(open(os.path.join(HERE, "..", "PCB", "pcb_mecanica.json")))
 PCB = 60.0                 # lado de la PCB principal y de la placa vacía (medido)
 PCB_T = 1.6
 CL = 0.3                   # holgura PCB ↔ pared
-IN = PCB + 2 * CL          # interior 60,6
+IN_X = 64.6                # interior en X: la batería (60) cabe dentro de la pared interior de la base
+IN_Y = PCB + 2 * CL        # interior en Y 60,6: el USB-C queda pegado a la pared (entrada ajustada)
 R_IN = 3.3                 # radio vertical interior (PCB con esquinas de r 3)
 WALL = 2.0
-OUTS = IN + 2 * WALL       # 64,6
+OUT_X = IN_X + 2 * WALL    # 68,6
+OUT_Y = IN_Y + 2 * WALL    # 64,6
 R_OUT = R_IN + WALL
 BAT = dict(x=60.0, y=40.0, t=6.5)                      # 654060 (medida)
 STACK_H = 31.0                                         # batería → techo de la antena (medida)
-Z_PCB_F = BAT["t"] + 0.3 + MEC["altura_max_cara_F"]    # (E) cara de componentes de la PCB principal: 10,0
+Z_PCB_F = BAT["t"] + 0.5 + MEC["altura_max_cara_F"]    # cara de componentes de la PCB principal: 10,2
 Z_PCB_TOP = Z_PCB_F + PCB_T                            # 11,6
-Z_BARE_TOP = Z_PCB_TOP + 2.5 + 1.6 + 5.5 + PCB_T       # (E) cara de arriba de la placa vacía: 22,8
-ANT = dict(side=28.0, top=STACK_H)                     # (E) antena centrada, hasta 31,0
+Z_BARE_TOP = Z_PCB_TOP + 8.5                           # medido: placa vacía ↔ PCB principal 8,5 → 20,3
+ANT = dict(side=28.0, top=Z_BARE_TOP + 6.7)            # antena medida ≈ 28 × 28 × 6,7 → 27,0
 GASKET = 1.0
-CEIL = STACK_H + 0.6       # techo interior plano (centro) sobre el suelo de la tapa
+CEIL = ANT["top"] + 0.6       # techo interior plano (centro) sobre el suelo de la tapa
 TOP_T = 1.8
 R_TOP_IN = 9.0             # redondeo interior del techo
 R_TOP_OUT = R_TOP_IN + TOP_T
 HOLES = [(-x, y) for x, y in MEC["taladros"]]          # vista desde arriba (x = −X de la PCB)
-EAR = 33.6                 # centro de las orejas de los tornillos (±)
+EAR_X = IN_X / 2 + 3.6     # centro de las orejas de los tornillos (±)
+EAR_Y = IN_Y / 2 + 3.6
+LIP = dict(h=3.0, t=1.6, cl=0.25)                      # pared interior de la base (boceto 27/12)
 EAR_D = 9.4
 INSERT = dict(d=4.0, h=6.0)                            # inserto M3 × 5,7 de calor
 M3 = dict(hole=3.4, csk_d=6.6)
@@ -62,13 +68,13 @@ def rbox(w, d, h, r, z0=0.0, x=0.0, y=0.0):
     return cq.Workplane("XY").box(w, d, h, centered=(True, True, False)).edges("|Z").fillet(r).translate((x, y, z0))
 
 
-def domed(w, h, r_v, r_top, z0):
+def domed(w, d, h, r_v, r_top, z0):
     """Caja con esquinas verticales r_v y aristas superiores redondeadas r_top (intersección de dos perfiles)."""
-    b = rbox(w, w, h, r_v, z0)
-    big = w + 20
+    b = rbox(w, d, h, r_v, z0)
+    big = max(w, d) + 20
     px = (cq.Workplane("XZ").center(0, z0 + h / 2).rect(w, h).extrude(big / 2, both=True)
           .edges("|Y and >Z").fillet(r_top))
-    py = (cq.Workplane("YZ").center(0, z0 + h / 2).rect(w, h).extrude(big / 2, both=True)
+    py = (cq.Workplane("YZ").center(0, z0 + h / 2).rect(d, h).extrude(big / 2, both=True)
           .edges("|X and >Z").fillet(r_top))
     return b.intersect(px).intersect(py)
 
@@ -83,48 +89,53 @@ def box(cx, cy, z0, w, d, h):
 
 def superior():
     h_out = CEIL + TOP_T - Z_SUP0
-    s = domed(OUTS, h_out, R_OUT, R_TOP_OUT, Z_SUP0)
-    corners = [(sx * EAR, sy * EAR) for sx in (-1, 1) for sy in (-1, 1)]
+    s = domed(OUT_X, OUT_Y, h_out, R_OUT, R_TOP_OUT, Z_SUP0)
+    corners = [(sx * EAR_X, sy * EAR_Y) for sx in (-1, 1) for sy in (-1, 1)]
     ear_h = Z_BARE_TOP - Z_SUP0
     for (x, y) in corners:   # orejas de los insertos
         s = s.union(cyl(x, y, Z_SUP0, EAR_D, ear_h).edges(">Z").fillet(1.5))
         s = s.union(box(x * 0.96, y * 0.96, Z_SUP0, 6, 6, ear_h))   # unión con la pared
     if SMA["on"]:
-        s = s.union(box(SMA["x"], IN / 2 + SMA["depth"] / 2, SMA["z0"] - WALL,
+        s = s.union(box(SMA["x"], IN_Y / 2 + SMA["depth"] / 2, SMA["z0"] - WALL,
                         SMA["w"] + 2 * WALL, SMA["depth"] + WALL, (SMA["z1"] - SMA["z0"]) + 2 * WALL))
     # interior
-    cav = domed(IN, CEIL - Z_SUP0 + 0.01, R_IN, R_TOP_IN, Z_SUP0 - 0.01)
+    cav = domed(IN_X, IN_Y, CEIL - Z_SUP0 + 0.01, R_IN, R_TOP_IN, Z_SUP0 - 0.01)
     s = s.cut(cav)
     if SMA["on"]:
-        s = s.cut(box(SMA["x"], IN / 2 + SMA["depth"] / 2 - 0.5, SMA["z0"], SMA["w"], SMA["depth"] + 1, SMA["z1"] - SMA["z0"]))
+        s = s.cut(box(SMA["x"], IN_Y / 2 + SMA["depth"] / 2 - 0.5, SMA["z0"], SMA["w"], SMA["depth"] + 1, SMA["z1"] - SMA["z0"]))
     # franja fina de los LED (por dentro), menos donde están las orejas y el USB
-    band = rbox(OUTS - 2 * LED_BAND["keep"], OUTS - 2 * LED_BAND["keep"], LED_BAND["z1"] - LED_BAND["z0"],
+    band = rbox(OUT_X - 2 * LED_BAND["keep"], OUT_Y - 2 * LED_BAND["keep"], LED_BAND["z1"] - LED_BAND["z0"],
                 R_OUT - LED_BAND["keep"], LED_BAND["z0"])
     s = s.cut(band)
     # USB-C: ranura ajustada con extremos redondos
     usb = (cq.Workplane("XZ").center(USB["x"], USB["zc"]).slot2D(USB["w"], USB["h"]).extrude(-(WALL + 2))
-           .translate((0, IN / 2 - 0.5, 0)))
+           .translate((0, IN_Y / 2 - 0.5, 0)))
     s = s.cut(usb)
     # electrodo táctil: rebaje interior en la pared +X
-    s = s.cut(box(IN / 2 + TOUCH["depth"] / 2, TOUCH["y"], TOUCH["z0"] + Z_SUP0, TOUCH["depth"] + 0.02, TOUCH["w"],
+    s = s.cut(box(IN_X / 2 + TOUCH["depth"] / 2, TOUCH["y"], TOUCH["z0"] + Z_SUP0, TOUCH["depth"] + 0.02, TOUCH["w"],
                   TOUCH["z1"] - TOUCH["z0"]))
     for (x, y) in corners:   # insertos M3 desde abajo
         s = s.cut(cyl(x, y, Z_SUP0 - 0.01, INSERT["d"], INSERT["h"]))
     # topes del techo sobre las esquinas de la placa vacía (1,0 mm de aire: pegar 1 mm de TPU o espuma)
     for (x, y) in HOLES:
         peg = cyl(x * 0.98, y * 0.98, Z_BARE_TOP + 1.0, 5.0, CEIL + 2 - (Z_BARE_TOP + 1.0))
-        s = s.union(peg.intersect(domed(IN, CEIL - Z_SUP0 + 0.02, R_IN, R_TOP_IN, Z_SUP0 - 0.01)))
+        s = s.union(peg.intersect(domed(IN_X, IN_Y, CEIL - Z_SUP0 + 0.02, R_IN, R_TOP_IN, Z_SUP0 - 0.01)))
     return s
 
 
 def inferior():
-    p = rbox(OUTS, OUTS, INF_T, R_OUT, -INF_T)
-    corners = [(sx * EAR, sy * EAR) for sx in (-1, 1) for sy in (-1, 1)]
+    p = rbox(OUT_X, OUT_Y, INF_T, R_OUT, -INF_T)
+    corners = [(sx * EAR_X, sy * EAR_Y) for sx in (-1, 1) for sy in (-1, 1)]
     for (x, y) in corners:
         p = p.union(cyl(x, y, -INF_T, EAR_D, INF_T)).union(box(x * 0.96, y * 0.96, -INF_T, 6, 6, INF_T))
         p = p.cut(cyl(x, y, -INF_T - 0.01, M3["hole"], INF_T + 0.02))
         p = p.cut(cq.Workplane("XY").circle(M3["csk_d"] / 2).workplane(offset=(M3["csk_d"] - M3["hole"]) / 2)
                   .circle(M3["hole"] / 2).loft().translate((x, y, -INF_T - 0.01)))
+    # pared interior de 3 mm que entra en la superior (contra la entrada de agua)
+    lo_x, lo_y = IN_X - 2 * LIP["cl"], IN_Y - 2 * LIP["cl"]
+    lip = rbox(lo_x, lo_y, LIP["h"], R_IN - LIP["cl"], 0).cut(
+        rbox(lo_x - 2 * LIP["t"], lo_y - 2 * LIP["t"], LIP["h"] + 0.02, max(R_IN - LIP["cl"] - LIP["t"], 0.6), -0.01))
+    p = p.union(lip)
     for (x, y) in HOLES:   # columnas bajo la PCB principal, con espiga en su taladro de 2,8
         p = p.union(cyl(x, y, 0, 5.6, Z_PCB_F)).union(cyl(x, y, Z_PCB_F, 2.4, PCB_T - 0.2))
     # en X la batería (60) ya queda sujeta por las paredes (interior 60,6); topes solo en Y
@@ -134,12 +145,12 @@ def inferior():
 
 
 def junta():
-    corners = [(sx * EAR, sy * EAR) for sx in (-1, 1) for sy in (-1, 1)]
-    g = rbox(OUTS, OUTS, GASKET, R_OUT, 0)
+    corners = [(sx * EAR_X, sy * EAR_Y) for sx in (-1, 1) for sy in (-1, 1)]
+    g = rbox(OUT_X, OUT_Y, GASKET, R_OUT, 0)
     for (x, y) in corners:
         g = g.union(cyl(x, y, 0, EAR_D, GASKET)).union(box(x * 0.96, y * 0.96, 0, 6, 6, GASKET))
         g = g.cut(cyl(x, y, -0.01, M3["hole"], GASKET + 0.02))
-    g = g.cut(rbox(IN, IN, GASKET + 0.02, R_IN, -0.01))   # solo bajo las paredes
+    g = g.cut(rbox(IN_X, IN_Y, GASKET + 0.02, R_IN, -0.01))   # solo bajo las paredes
     for (x, y) in HOLES:   # las columnas de la tapa pasan por dentro: sin interferencia
         pass
     return g
@@ -186,9 +197,9 @@ def main():
         vol = 0.0
     if vol > 0.01:
         rep["interferencias"]["superior × inferior"] = round(vol, 3)
-    rep["medidas"] = dict(exterior_mm=[round(2 * EAR + EAR_D, 1), round(2 * EAR + EAR_D, 1)],
-                          cuerpo_mm=OUTS, altura_total_mm=round(INF_T + CEIL + TOP_T, 2),
-                          z_cara_F_pcb_E=Z_PCB_F, z_placa_vacia_arriba_E=Z_BARE_TOP, techo_interior=CEIL,
+    rep["medidas"] = dict(exterior_mm=[round(2 * EAR_X + EAR_D, 1), round(2 * EAR_Y + EAR_D, 1)],
+                          cuerpo_mm=[OUT_X, OUT_Y], altura_total_mm=round(INF_T + CEIL + TOP_T, 2),
+                          z_cara_F_pcb=Z_PCB_F, z_placa_vacia_arriba=Z_BARE_TOP, z_antena_arriba=ANT["top"], techo_interior=CEIL,
                           usb_c=USB, sma=SMA, insertos="M3 × 5,7 de calor (agujero 4,0 × 6,0)",
                           tornillos="4 × M3 × 10 avellanados")
     json.dump(rep, open(os.path.join(OUT, "informe.json"), "w"), indent=1, ensure_ascii=False)

@@ -4352,3 +4352,8 @@ holds de los dos pines.
 - USB-C con hueco ajustado para usarlo. Pogo no montado. Franja de pared de 1,2 mm a la altura de los LED, bulto para el
   SMA de la URTK1.2 y rebaje para el electrodo táctil.
 - Estado: compilado en CI, sin imprimir.
+- Revisión del 27/12, tarde:
+  - Alturas medidas en las fotos: placa vacía ↔ PCB 8,5 mm y antena ≈ 28 × 28 × 6,7 mm. Batería pegada bajo la PCB
+    (versión compacta).
+  - Base con pared interior de 3 mm que entra en la superior, contra la entrada de agua (boceto del usuario).
+  - Interior de 64,6 × 60,6 mm, para que la batería quepa dentro de esa pared.
