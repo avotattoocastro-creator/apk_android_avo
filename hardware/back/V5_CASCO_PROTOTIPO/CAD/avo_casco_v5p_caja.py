@@ -30,7 +30,7 @@ PCB_T = 1.6
 CL = 0.3                   # holgura PCB ↔ pared
 IN_X = 64.6                # interior en X: la batería (60) cabe dentro de la pared interior de la base
 IN_Y = PCB + 2 * CL        # interior en Y 60,6: el USB-C queda pegado a la pared (entrada ajustada)
-R_IN = 3.3                 # radio vertical interior (PCB con esquinas de r 3)
+R_IN = 6.0                 # radio vertical interior (bordes redondeados; la PCB de r 3 sigue cabiendo)
 WALL = 2.0
 OUT_X = IN_X + 2 * WALL    # 68,6
 OUT_Y = IN_Y + 2 * WALL    # 64,6
@@ -59,7 +59,7 @@ USB = dict(x=-4.2, w=9.4, h=3.6, zc=Z_PCB_F - 1.6)
 # SMA de la URTK1.2 (canto +Y, entre las dos PCB): bulto hacia fuera. (E) posición y largo: confirmar
 SMA = dict(on=True, x=0.0, w=16.0, z0=Z_PCB_TOP + 0.2, z1=Z_BARE_TOP - PCB_T - 0.2, depth=6.0)
 LED_BAND = dict(z0=Z_PCB_F - 3.0, z1=Z_PCB_F + 1.0, keep=1.2)   # pared de 1,2 mm a la altura de los LED
-TOUCH = dict(y=17.0, w=12.0, z0=2.0, z1=8.0, depth=0.6)          # electrodo en la pared +X (J7 en x 27,7)
+TOUCH = dict(y=17.0, w=10.4, z0=10.6, z1=21.0, depth=0.6)        # bolsillo para la placa de cobre 10 × 10 (pared +X, junto a J7), por encima de la franja de LED: quedan 1,4 mm de PETG
 
 Z_SUP0 = GASKET                                         # la carcasa superior apoya sobre la junta
 
@@ -125,6 +125,10 @@ def superior():
 
 def inferior():
     p = rbox(OUT_X, OUT_Y, INF_T, R_OUT, -INF_T)
+    try:
+        p = p.faces("<Z").edges().fillet(1.2)   # canto de abajo redondeado
+    except Exception:  # noqa: BLE001
+        pass
     corners = [(sx * EAR_X, sy * EAR_Y) for sx in (-1, 1) for sy in (-1, 1)]
     for (x, y) in corners:
         p = p.union(cyl(x, y, -INF_T, EAR_D, INF_T)).union(box(x * 0.96, y * 0.96, -INF_T, 6, 6, INF_T))
