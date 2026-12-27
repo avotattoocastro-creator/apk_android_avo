@@ -343,3 +343,5 @@ if __name__ == "__main__":
     # 22/12/2026: variante con el SR2636 (K801S) entre la batería y la PCB → out/sr/ (mismo workflow)
     import runpy
     runpy.run_path(os.path.join(HERE, "avo_casco_v5p_sr.py"), run_name="__main__")
+    # 27/12/2026: carcasa «caja» del boceto del usuario (SUP con cúpula e insertos M3, INF atornillada) → out/caja/
+    runpy.run_path(os.path.join(HERE, "avo_casco_v5p_caja.py"), run_name="__main__")

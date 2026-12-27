@@ -4342,3 +4342,13 @@ GPIO33/GPIO35 (alternando); con más de 64 bytes recibidos se guarda el orden en
 holds de los dos pines.
 **Por qué:** el usuario dice que el GPS no funciona y pide invertir RX/TX por si los soldó al revés.
 **Validación:** IMPLEMENTADO · **NO VERIFICADO**.
+
+## 27/12/2026 · Casco V5P · carcasa «caja» (boceto del usuario)
+- Nuevo `hardware/back/V5_CASCO_PROTOTIPO/CAD/avo_casco_v5p_caja.py` (salida en `out/caja/`): carcasa SUPERIOR con techo
+  abombado y 4 insertos M3 de calor, tapa INFERIOR plana con 4 tornillos M3 avellanados y columnas para la PCB, y junta
+  de TPU 85A de 1 mm.
+- Medidas del usuario: altura del conjunto 31 mm y batería 60 × 40 × 6,5 mm. Las alturas internas de la PCB y de la placa
+  vacía son estimadas.
+- USB-C con hueco ajustado para usarlo. Pogo no montado. Franja de pared de 1,2 mm a la altura de los LED, bulto para el
+  SMA de la URTK1.2 y rebaje para el electrodo táctil.
+- Estado: compilado en CI, sin imprimir.
