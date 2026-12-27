@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-27 — Motor 2.0.0-dev76 (KB-1 1.63.0, training 1.34.0) · iPad — SY1, simetría de la cincha al trote en la historia, y auditoría dominical
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-27` (desde `develop` `b6795cc`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** pendiente (se anota al terminar)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-27` (desde `develop` `b6795cc`, sin PR de motor abiertos) · **Commits:** `571d89b` (PR #184) · **CI:** `build-equine-engine.yml` run 167 ✅ (`571d89b`; linux repetido una vez por un apagado del runner, sin cambios de código) · `build-avo-ipad.yml` run 355 con `testflight=false`: compilación y pruebas unitarias ✅
 **Qué cambia:**
 - **SY1:** `estado.simetria_tendencia` lleva a la historia la simetría de la señal vertical de la cincha AL TROTE (grupo
   TROTE del bloque `simetria`, ficha 09: ln(A1/A2) y asimetría temporal). La última sesión apta (≥ 5 ventanas, ≤ 14 d) se
@@ -53,7 +53,7 @@ exigente. El resto del orden de prioridad ya está hecho o depende de calibraci�
 `ipad/AVOiPad/Core/TrainingSymmetryTrend.swift`, `TrainingAnalytics.swift`, `ipad/AVOiPad/Views/SymmetryTrendCard.swift`,
 `HorseHistoryView.swift`, `ipad/AVOiPadTests/SymmetryTrendTests.swift`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 329 casos; fixtures); CI pendiente; NO VERIFICADO con caballos reales.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 329 casos; fixtures); CI ✅ (motor run 167: linux, windows y android ×3; iPad run 355: compilación y pruebas unitarias); NO VERIFICADO con caballos reales.
 **Pendiente:** calibrar k y los suelos con ≥ 5 sesiones de trote por caballo recolocando la cincha (protocolo §6
 untricies); comprobar con un IMU en la cruz o con vídeo; Android y Windows.
 
