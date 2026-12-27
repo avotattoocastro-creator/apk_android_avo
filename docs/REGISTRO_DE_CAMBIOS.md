@@ -4365,3 +4365,8 @@ holds de los dos pines.
   - El recorrido es: columna de la base → PCB principal → separador impreso de 6,9 mm → placa vacía → torreta del techo
     con inserto M3.
   - Se quitan las orejas exteriores y la carcasa queda en 68,6 × 64,6 mm.
+- Exterior limpio, «comercial», a petición del usuario:
+  - El SMA de la URTK1.2 va por dentro: el interior crece 4 mm por el lado +Y y la carcasa queda cuadrada, de
+    68,6 × 68,6 mm, con esquinas de r 8,5.
+  - Desaparece el bulto exterior.
+  - El USB-C queda 4,3 mm hacia dentro, con un rebaje de 12,6 × 6,6 mm para la clavija del cable.

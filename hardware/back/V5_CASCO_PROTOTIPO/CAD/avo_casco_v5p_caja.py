@@ -29,8 +29,10 @@ PCB = 60.0                 # lado de la PCB principal y de la placa vacía (medi
 PCB_T = 1.6
 CL = 0.3                   # holgura PCB ↔ pared
 IN_X = 64.6                # interior en X: la batería (60) cabe dentro de la pared interior de la base
-IN_Y = PCB + 2 * CL        # interior en Y 60,6: el USB-C queda pegado a la pared (entrada ajustada)
-R_IN = 6.0                 # radio vertical interior (bordes redondeados; la PCB de r 3 sigue cabiendo)
+SMA_IN = 4.0               # el SMA de la URTK1.2 va POR DENTRO: el interior crece 4 mm solo por el lado +Y
+IN_Y = PCB + 2 * CL + SMA_IN  # 64,6
+CY = SMA_IN / 2            # centro de la carcasa desplazado +2 mm en Y respecto a la PCB
+R_IN = 6.5                 # radio vertical interior (bordes redondeados; la PCB de r 3 sigue cabiendo)
 WALL = 2.0
 OUT_X = IN_X + 2 * WALL    # 68,6
 OUT_Y = IN_Y + 2 * WALL    # 64,6
@@ -57,9 +59,9 @@ INSERT = dict(d=4.0, h=6.0)                            # inserto M3 × 5,7 de ca
 M3 = dict(hole=3.4, csk_d=6.6)
 INF_T = 3.0
 # USB-C de la PCB principal (J16, cara F, canto +Y): centro x = −4,2 en la vista de arriba; hueco ajustado al casquillo
-USB = dict(x=-4.2, w=9.4, h=3.6, zc=Z_PCB_F - 1.6)
+USB = dict(x=-4.2, w=12.6, h=6.6, zc=Z_PCB_F - 1.6)   # rebaje para la clavija del cable (el conector queda 4,3 mm dentro)
 # SMA de la URTK1.2 (canto +Y, entre las dos PCB): bulto hacia fuera. (E) posición y largo: confirmar
-SMA = dict(on=True, x=0.0, w=16.0, z0=Z_PCB_TOP + 0.2, z1=Z_BARE_TOP - PCB_T - 0.2, depth=6.0)
+SMA = dict(on=False, x=0.0, w=16.0, z0=Z_PCB_TOP + 0.2, z1=Z_BARE_TOP - PCB_T - 0.2, depth=6.0)
 LED_BAND = dict(z0=Z_PCB_F - 3.0, z1=Z_PCB_F + 1.0, keep=1.2)   # pared de 1,2 mm a la altura de los LED
 TOUCH = dict(y=17.0, w=10.4, z0=7.0, z1=17.4, depth=0.6)         # bolsillo para la placa de cobre 10 × 10 (pared +X, junto a J7); bajo la curva del techo; ahí la pared se deja de 2,0 → quedan 1,4 mm de PETG
 
@@ -78,7 +80,7 @@ def domed(w, d, h, r_v, r_top, z0):
           .edges("|Y and >Z").fillet(r_top))
     py = (cq.Workplane("YZ").center(0, z0 + h / 2).rect(d, h).extrude(big / 2, both=True)
           .edges("|X and >Z").fillet(r_top))
-    return b.intersect(px).intersect(py)
+    return b.intersect(px).intersect(py).translate((0, CY, 0))
 
 
 def cyl(x, y, z0, d, h):
@@ -102,13 +104,13 @@ def superior():
         s = s.cut(box(SMA["x"], IN_Y / 2 + SMA["depth"] / 2 - 0.5, SMA["z0"], SMA["w"], SMA["depth"] + 1, SMA["z1"] - SMA["z0"]))
     # franja fina de los LED (por dentro), menos donde están las orejas y el USB
     band = rbox(OUT_X - 2 * LED_BAND["keep"], OUT_Y - 2 * LED_BAND["keep"], LED_BAND["z1"] - LED_BAND["z0"],
-                R_OUT - LED_BAND["keep"], LED_BAND["z0"])
+                R_OUT - LED_BAND["keep"], LED_BAND["z0"], 0, CY)
     s = s.cut(band)
     # junto al táctil la pared vuelve a 2,0 mm (si no, el bolsillo dejaría solo 0,6 mm)
     s = s.union(box(IN_X / 2 + WALL / 2, TOUCH["y"], LED_BAND["z0"], WALL, TOUCH["w"] + 4, LED_BAND["z1"] - LED_BAND["z0"]))
     # USB-C: ranura ajustada con extremos redondos
-    usb = (cq.Workplane("XZ").center(USB["x"], USB["zc"]).slot2D(USB["w"], USB["h"]).extrude(-(WALL + 2))
-           .translate((0, IN_Y / 2 - 0.5, 0)))
+    usb = (cq.Workplane("XZ").center(USB["x"], USB["zc"]).slot2D(USB["w"], USB["h"]).extrude(-(WALL + 6))
+           .translate((0, CY + IN_Y / 2 - 0.5 - 4.0, 0)))
     s = s.cut(usb)
     # electrodo táctil: rebaje interior en la pared +X
     s = s.cut(box(IN_X / 2 + TOUCH["depth"] / 2, TOUCH["y"], TOUCH["z0"] + Z_SUP0, TOUCH["depth"] + 0.02, TOUCH["w"],
@@ -122,15 +124,15 @@ def superior():
 
 
 def inferior():
-    p = rbox(OUT_X, OUT_Y, INF_T, R_OUT, -INF_T)
+    p = rbox(OUT_X, OUT_Y, INF_T, R_OUT, -INF_T, 0, CY)
     try:
         p = p.faces("<Z").edges().fillet(1.2)   # canto de abajo redondeado
     except Exception:  # noqa: BLE001
         pass
     # pared interior de 3 mm que entra en la superior (contra la entrada de agua)
     lo_x, lo_y = IN_X - 2 * LIP["cl"], IN_Y - 2 * LIP["cl"]
-    lip = rbox(lo_x, lo_y, LIP["h"], R_IN - LIP["cl"], 0).cut(
-        rbox(lo_x - 2 * LIP["t"], lo_y - 2 * LIP["t"], LIP["h"] + 0.02, max(R_IN - LIP["cl"] - LIP["t"], 0.6), -0.01))
+    lip = rbox(lo_x, lo_y, LIP["h"], R_IN - LIP["cl"], 0, 0, CY).cut(
+        rbox(lo_x - 2 * LIP["t"], lo_y - 2 * LIP["t"], LIP["h"] + 0.02, max(R_IN - LIP["cl"] - LIP["t"], 0.6), -0.01, 0, CY))
     p = p.union(lip)
     for (x, y) in HOLES:   # columnas bajo la PCB principal; el tornillo M3 pasa por dentro desde abajo
         p = p.union(cyl(x, y, 0, COL_D, Z_PCB_F))
@@ -144,8 +146,8 @@ def inferior():
 
 
 def junta():
-    g = rbox(OUT_X, OUT_Y, GASKET, R_OUT, 0)
-    return g.cut(rbox(IN_X, IN_Y, GASKET + 0.02, R_IN, -0.01))   # anillo bajo las paredes
+    g = rbox(OUT_X, OUT_Y, GASKET, R_OUT, 0, 0, CY)
+    return g.cut(rbox(IN_X, IN_Y, GASKET + 0.02, R_IN, -0.01, 0, CY))   # anillo bajo las paredes
 
 
 def separador():
