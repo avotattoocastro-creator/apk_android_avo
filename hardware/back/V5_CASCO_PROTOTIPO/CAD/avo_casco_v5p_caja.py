@@ -127,9 +127,8 @@ def inferior():
                   .circle(M3["hole"] / 2).loft().translate((x, y, -INF_T - 0.01)))
     for (x, y) in HOLES:   # columnas bajo la PCB principal, con espiga en su taladro de 2,8
         p = p.union(cyl(x, y, 0, 5.6, Z_PCB_F)).union(cyl(x, y, Z_PCB_F, 2.4, PCB_T - 0.2))
-    for sx in (-1, 1):     # topes de la batería (no se mueve en X)
-        p = p.union(box(sx * (BAT["x"] / 2 + 0.3 + 0.6), 0, 0, 1.2, 16, 2.0))
-    for sy in (-1, 1):     # ni en Y
+    # en X la batería (60) ya queda sujeta por las paredes (interior 60,6); topes solo en Y
+    for sy in (-1, 1):
         p = p.union(box(0, sy * (BAT["y"] / 2 + 0.3 + 0.6), 0, 20, 1.2, 2.0))
     return p
 
@@ -140,7 +139,7 @@ def junta():
     for (x, y) in corners:
         g = g.union(cyl(x, y, 0, EAR_D, GASKET)).union(box(x * 0.96, y * 0.96, 0, 6, 6, GASKET))
         g = g.cut(cyl(x, y, -0.01, M3["hole"], GASKET + 0.02))
-    g = g.cut(rbox(IN - 1.0, IN - 1.0, GASKET + 0.02, R_IN, -0.01))
+    g = g.cut(rbox(IN, IN, GASKET + 0.02, R_IN, -0.01))   # solo bajo las paredes
     for (x, y) in HOLES:   # las columnas de la tapa pasan por dentro: sin interferencia
         pass
     return g
@@ -150,6 +149,8 @@ def refs():
     r = {}
     r["bateria"] = box(0, 0, 0.02, BAT["x"], BAT["y"], BAT["t"] - 0.02)
     r["pcb"] = rbox(PCB, PCB, PCB_T, 3.0, Z_PCB_F)
+    for (x, y) in HOLES:
+        r["pcb"] = r["pcb"].cut(cyl(x, y, Z_PCB_F - 0.01, 2.8, PCB_T + 0.02))
     r["placa_vacia"] = rbox(PCB, PCB, PCB_T, 3.0, Z_BARE_TOP - PCB_T)
     r["antena"] = box(0, 0, Z_BARE_TOP + 0.02, ANT["side"], ANT["side"], ANT["top"] - Z_BARE_TOP - 0.04)
     r["usb_c"] = box(USB["x"], 30.0 - 3.6, Z_PCB_F - 3.2, 8.9, 7.2, 3.2)
