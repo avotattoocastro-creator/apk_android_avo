@@ -4360,3 +4360,8 @@ holds de los dos pines.
 - Bordes más redondeados: esquinas interiores de r 6 y exteriores de r 8, y canto inferior de la base de r 1,2.
 - Bolsillo interior de 10,4 × 10,4 × 0,6 mm en el costado +X, junto a J7, para empotrar la placa de cobre del táctil.
   Está bajo la curva del techo, y ahí la pared se deja de 2,0 mm: quedan 1,4 mm de PETG delante.
+- Anclaje interior, a petición del usuario: 4 tornillos M3 × 28 avellanados que entran por la base y pasan por los
+  taladros de las dos PCB.
+  - El recorrido es: columna de la base → PCB principal → separador impreso de 6,9 mm → placa vacía → torreta del techo
+    con inserto M3.
+  - Se quitan las orejas exteriores y la carcasa queda en 68,6 × 64,6 mm.
