@@ -46,7 +46,7 @@ ANT = dict(side=28.0, top=Z_BARE_TOP + 6.7)            # antena medida ≈ 28 ×
 GASKET = 1.0
 CEIL = ANT["top"] + 0.6       # techo interior plano (centro) sobre el suelo de la tapa
 TOP_T = 1.8
-R_TOP_IN = 9.0             # redondeo interior del techo
+R_TOP_IN = 6.0             # canto superior: arco tangente a la pared hasta 45° + chaflán de 45° (imprime boca abajo sin soportes)
 R_TOP_OUT = R_TOP_IN + TOP_T
 HOLES = [(-x, y) for x, y in MEC["taladros"]]          # vista desde arriba (x = −X de la PCB)
 # anclaje INTERIOR (27/12): 4 tornillos M3 × 28 avellanados desde la base, por los taladros de las dos PCB
@@ -75,14 +75,32 @@ def rbox(w, d, h, r, z0=0.0, x=0.0, y=0.0):
     return cq.Workplane("XY").box(w, d, h, centered=(True, True, False)).edges("|Z").fillet(r).translate((x, y, z0))
 
 
+TOP_CH = 4.0               # largo vertical del chaflán de 45° del canto superior
+
+
+def _perfil(wp, w, h, r, z0, big):
+    """Perfil del canto: pared vertical → arco de radio r hasta 45° → chaflán de 45° → techo plano.
+    Así ninguna cara exterior baja de 45° al imprimir la superior con el techo sobre la cama."""
+    zt = z0 + h
+    c45 = math.cos(math.radians(45))
+    pz = zt - TOP_CH
+    zc = pz - r * c45
+    px_ = w / 2 - r * (1 - c45)
+    xt = px_ - TOP_CH
+    cx = w / 2 - r
+    m = (cx + r * math.cos(math.radians(22.5)), zc + r * math.sin(math.radians(22.5)))
+    pts = (wp.moveTo(-w / 2, z0).lineTo(w / 2, z0).lineTo(w / 2, zc)
+           .threePointArc(m, (px_, pz)).lineTo(xt, zt).lineTo(-xt, zt).lineTo(-px_, pz)
+           .threePointArc((-m[0], m[1]), (-w / 2, zc)).close())
+    return pts.extrude(big / 2, both=True)
+
+
 def domed(w, d, h, r_v, r_top, z0):
-    """Caja con esquinas verticales r_v y aristas superiores redondeadas r_top (intersección de dos perfiles)."""
+    """Caja con esquinas verticales r_v y canto superior «45°» (arco r_top + chaflán), intersección de dos perfiles."""
     b = rbox(w, d, h, r_v, z0)
     big = max(w, d) + 20
-    px = (cq.Workplane("XZ").center(0, z0 + h / 2).rect(w, h).extrude(big / 2, both=True)
-          .edges("|Y and >Z").fillet(r_top))
-    py = (cq.Workplane("YZ").center(0, z0 + h / 2).rect(d, h).extrude(big / 2, both=True)
-          .edges("|X and >Z").fillet(r_top))
+    px = _perfil(cq.Workplane("XZ"), w, h, r_top, z0, big)
+    py = _perfil(cq.Workplane("YZ"), d, h, r_top, z0, big)
     return b.intersect(px).intersect(py).translate((0, CY, 0))
 
 
@@ -125,6 +143,12 @@ def superior():
     sw = USB_SEAL["wall"]
     s = s.union(slot_y(USB["w"] + 2 * sw, USB["h"] + 2 * sw, y_mouth, y_wall + 0.5))
     s = s.union(slot_y(USB_SEAL["neck_w"] + 2 * sw, USB_SEAL["neck_h"] + 2 * sw, y_neck, y_mouth + 0.5))
+    # rampa a 45° sobre el túnel: boca abajo no queda en voladizo
+    z_t = USB["zc"] + USB["h"] / 2 + sw
+    run = (y_wall + 0.5) - y_mouth
+    ramp = (cq.Workplane("YZ").polyline([(y_mouth, z_t - 0.01), (y_wall + 0.5, z_t - 0.01), (y_wall + 0.5, z_t + run)])
+            .close().extrude((USB["w"] + 2 * sw) / 2, both=True).translate((USB["x"], 0, 0)))
+    s = s.union(ramp)
     s = s.cut(slot_y(USB["w"], USB["h"], y_mouth, y_wall + WALL + 1))
     s = s.cut(slot_y(USB_SEAL["neck_w"], USB_SEAL["neck_h"], y_neck - 0.01, y_mouth + 0.02))
     # electrodo táctil: rebaje interior en la pared +X

@@ -4375,3 +4375,6 @@ holds de los dos pines.
   - Al final tiene un cuello ajustado al casquillo y un marco de TPU 85A de 0,5 mm que aprieta contra la cara del USB-C.
   - Se añade un tapón enrasado de TPU 85A para la boca.
   - Pendiente: probar con el cable real que la clavija entra hasta el fondo, porque el cuello y la junta suman 1 mm.
+- Imprimible sin soportes con la superior boca abajo (techo sobre la cama):
+  - El canto superior pasa a ser un arco tangente a la pared hasta 45° más un chaflán de 45° de 4 mm.
+  - El túnel del USB lleva encima una rampa de 45°.
