@@ -12,8 +12,8 @@
   },
   "AVO_CASCO_V5P_CAJA_inferior": {
    "solidos": 1,
-   "volumen_cm3": 14.26,
-   "peso_petg_g": 18.1,
+   "volumen_cm3": 14.19,
+   "peso_petg_g": 18.0,
    "caja_mm": [
     76.6,
     76.6,
@@ -22,8 +22,8 @@
   },
   "AVO_CASCO_V5P_CAJA_junta_TPU": {
    "solidos": 1,
-   "volumen_cm3": 0.84,
-   "peso_petg_g": 1.1,
+   "volumen_cm3": 0.72,
+   "peso_petg_g": 0.9,
    "caja_mm": [
     76.6,
     76.6,
@@ -31,11 +31,7 @@
    ]
   }
  },
- "interferencias": {
-  "AVO_CASCO_V5P_CAJA_inferior × pcb": 25.334,
-  "AVO_CASCO_V5P_CAJA_junta_TPU × bateria": 15.68,
-  "superior × inferior": 38.4
- },
+ "interferencias": {},
  "medidas": {
   "exterior_mm": [
    76.6,
