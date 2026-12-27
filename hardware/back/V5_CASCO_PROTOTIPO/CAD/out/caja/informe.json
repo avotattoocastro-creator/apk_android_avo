@@ -2,8 +2,8 @@
  "piezas": {
   "AVO_CASCO_V5P_CAJA_superior": {
    "solidos": 1,
-   "volumen_cm3": 24.25,
-   "peso_petg_g": 30.8,
+   "volumen_cm3": 24.19,
+   "peso_petg_g": 30.7,
    "caja_mm": [
     81.2,
     77.2,
@@ -12,8 +12,8 @@
   },
   "AVO_CASCO_V5P_CAJA_inferior": {
    "solidos": 1,
-   "volumen_cm3": 16.11,
-   "peso_petg_g": 20.5,
+   "volumen_cm3": 15.94,
+   "peso_petg_g": 20.2,
    "caja_mm": [
     81.2,
     77.2,
