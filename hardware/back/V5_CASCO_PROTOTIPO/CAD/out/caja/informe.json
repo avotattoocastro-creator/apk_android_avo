@@ -1,9 +1,9 @@
 {
  "piezas": {
   "AVO_CASCO_V5P_CAJA_superior": {
-   "solidos": 1,
-   "volumen_cm3": 19.65,
-   "peso_petg_g": 25.0,
+   "solidos": 2,
+   "volumen_cm3": 19.82,
+   "peso_petg_g": 25.2,
    "caja_mm": [
     68.6,
     68.6,
@@ -38,6 +38,26 @@
     6.0,
     6.0,
     6.9
+   ]
+  },
+  "AVO_CASCO_V5P_CAJA_junta_USB_TPU": {
+   "solidos": 1,
+   "volumen_cm3": 0.02,
+   "peso_petg_g": 0.0,
+   "caja_mm": [
+    11.8,
+    0.5,
+    6.1
+   ]
+  },
+  "AVO_CASCO_V5P_CAJA_tapon_USB_TPU": {
+   "solidos": 1,
+   "volumen_cm3": 0.22,
+   "peso_petg_g": 0.3,
+   "caja_mm": [
+    12.7,
+    3.0,
+    6.7
    ]
   }
  },
