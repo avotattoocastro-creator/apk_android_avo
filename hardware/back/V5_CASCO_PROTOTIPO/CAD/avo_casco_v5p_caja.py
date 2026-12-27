@@ -59,7 +59,7 @@ USB = dict(x=-4.2, w=9.4, h=3.6, zc=Z_PCB_F - 1.6)
 # SMA de la URTK1.2 (canto +Y, entre las dos PCB): bulto hacia fuera. (E) posición y largo: confirmar
 SMA = dict(on=True, x=0.0, w=16.0, z0=Z_PCB_TOP + 0.2, z1=Z_BARE_TOP - PCB_T - 0.2, depth=6.0)
 LED_BAND = dict(z0=Z_PCB_F - 3.0, z1=Z_PCB_F + 1.0, keep=1.2)   # pared de 1,2 mm a la altura de los LED
-TOUCH = dict(y=17.0, w=10.4, z0=10.6, z1=21.0, depth=0.6)        # bolsillo para la placa de cobre 10 × 10 (pared +X, junto a J7), por encima de la franja de LED: quedan 1,4 mm de PETG
+TOUCH = dict(y=17.0, w=10.4, z0=7.0, z1=17.4, depth=0.6)         # bolsillo para la placa de cobre 10 × 10 (pared +X, junto a J7); bajo la curva del techo; ahí la pared se deja de 2,0 → quedan 1,4 mm de PETG
 
 Z_SUP0 = GASKET                                         # la carcasa superior apoya sobre la junta
 
@@ -107,6 +107,8 @@ def superior():
     band = rbox(OUT_X - 2 * LED_BAND["keep"], OUT_Y - 2 * LED_BAND["keep"], LED_BAND["z1"] - LED_BAND["z0"],
                 R_OUT - LED_BAND["keep"], LED_BAND["z0"])
     s = s.cut(band)
+    # junto al táctil la pared vuelve a 2,0 mm (si no, el bolsillo dejaría solo 0,6 mm)
+    s = s.union(box(IN_X / 2 + WALL / 2, TOUCH["y"], LED_BAND["z0"], WALL, TOUCH["w"] + 4, LED_BAND["z1"] - LED_BAND["z0"]))
     # USB-C: ranura ajustada con extremos redondos
     usb = (cq.Workplane("XZ").center(USB["x"], USB["zc"]).slot2D(USB["w"], USB["h"]).extrude(-(WALL + 2))
            .translate((0, IN_Y / 2 - 0.5, 0)))

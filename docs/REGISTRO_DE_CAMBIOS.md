@@ -4359,4 +4359,4 @@ holds de los dos pines.
   - Interior de 64,6 × 60,6 mm, para que la batería quepa dentro de esa pared.
 - Bordes más redondeados: esquinas interiores de r 6 y exteriores de r 8, y canto inferior de la base de r 1,2.
 - Bolsillo interior de 10,4 × 10,4 × 0,6 mm en el costado +X, junto a J7, para empotrar la placa de cobre del táctil.
-  Está por encima de la franja de los LED, así que quedan 1,4 mm de PETG delante.
+  Está bajo la curva del techo, y ahí la pared se deja de 2,0 mm: quedan 1,4 mm de PETG delante.
