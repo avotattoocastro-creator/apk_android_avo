@@ -4370,3 +4370,8 @@ holds de los dos pines.
     68,6 × 68,6 mm, con esquinas de r 8,5.
   - Desaparece el bulto exterior.
   - El USB-C queda 4,3 mm hacia dentro, con un rebaje de 12,6 × 6,6 mm para la clavija del cable.
+- USB-C sellado hasta el puerto, a petición del usuario:
+  - En lugar del agujero simple, un túnel cerrado (pared de 1,2 mm) va desde la pared hasta el conector.
+  - Al final tiene un cuello ajustado al casquillo y un marco de TPU 85A de 0,5 mm que aprieta contra la cara del USB-C.
+  - Se añade un tapón enrasado de TPU 85A para la boca.
+  - Pendiente: probar con el cable real que la clavija entra hasta el fondo, porque el cuello y la junta suman 1 mm.

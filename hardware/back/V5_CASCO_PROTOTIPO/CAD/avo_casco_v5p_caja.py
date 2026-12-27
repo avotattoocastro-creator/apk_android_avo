@@ -59,7 +59,10 @@ INSERT = dict(d=4.0, h=6.0)                            # inserto M3 × 5,7 de ca
 M3 = dict(hole=3.4, csk_d=6.6)
 INF_T = 3.0
 # USB-C de la PCB principal (J16, cara F, canto +Y): centro x = −4,2 en la vista de arriba; hueco ajustado al casquillo
-USB = dict(x=-4.2, w=12.6, h=6.6, zc=Z_PCB_F - 1.6)   # rebaje para la clavija del cable (el conector queda 4,3 mm dentro)
+USB = dict(x=-4.2, w=12.6, h=6.6, zc=Z_PCB_F - 1.6)   # boca para la clavija del cable (el conector queda 4,3 mm dentro)
+# túnel SELLADO hasta el puerto (27/12): boca → cuello ajustado al casquillo → junta TPU 0,5 contra la cara del conector
+USB_FACE_Y = 30.0                                       # cara del USB-C (canto de la PCB)
+USB_SEAL = dict(t=0.5, neck=0.5, neck_w=9.4, neck_h=3.7, in_w=8.6, in_h=2.9, wall=1.2)
 # SMA de la URTK1.2 (canto +Y, entre las dos PCB): bulto hacia fuera. (E) posición y largo: confirmar
 SMA = dict(on=False, x=0.0, w=16.0, z0=Z_PCB_TOP + 0.2, z1=Z_BARE_TOP - PCB_T - 0.2, depth=6.0)
 LED_BAND = dict(z0=Z_PCB_F - 3.0, z1=Z_PCB_F + 1.0, keep=1.2)   # pared de 1,2 mm a la altura de los LED
@@ -81,6 +84,13 @@ def domed(w, d, h, r_v, r_top, z0):
     py = (cq.Workplane("YZ").center(0, z0 + h / 2).rect(d, h).extrude(big / 2, both=True)
           .edges("|X and >Z").fillet(r_top))
     return b.intersect(px).intersect(py).translate((0, CY, 0))
+
+
+def slot_y(w, h, y0, y1, x=None, zc=None):
+    """Ranura de extremos redondos (w × h en XZ) extruida en Y de y0 a y1, centrada en el USB."""
+    x = USB["x"] if x is None else x
+    zc = USB["zc"] if zc is None else zc
+    return cq.Workplane("XZ").center(x, zc).slot2D(w, h).extrude(-(y1 - y0)).translate((0, y0, 0))
 
 
 def cyl(x, y, z0, d, h):
@@ -108,10 +118,15 @@ def superior():
     s = s.cut(band)
     # junto al táctil la pared vuelve a 2,0 mm (si no, el bolsillo dejaría solo 0,6 mm)
     s = s.union(box(IN_X / 2 + WALL / 2, TOUCH["y"], LED_BAND["z0"], WALL, TOUCH["w"] + 4, LED_BAND["z1"] - LED_BAND["z0"]))
-    # USB-C: ranura ajustada con extremos redondos
-    usb = (cq.Workplane("XZ").center(USB["x"], USB["zc"]).slot2D(USB["w"], USB["h"]).extrude(-(WALL + 6))
-           .translate((0, CY + IN_Y / 2 - 0.5 - 4.0, 0)))
-    s = s.cut(usb)
+    # USB-C: túnel cerrado desde la pared hasta el puerto (sin paso de agua al interior)
+    y_wall = CY + IN_Y / 2
+    y_neck = USB_FACE_Y + USB_SEAL["t"]                 # el cuello aprieta la junta contra la cara del conector
+    y_mouth = y_neck + USB_SEAL["neck"]
+    sw = USB_SEAL["wall"]
+    s = s.union(slot_y(USB["w"] + 2 * sw, USB["h"] + 2 * sw, y_mouth, y_wall + 0.5))
+    s = s.union(slot_y(USB_SEAL["neck_w"] + 2 * sw, USB_SEAL["neck_h"] + 2 * sw, y_neck, y_mouth + 0.5))
+    s = s.cut(slot_y(USB["w"], USB["h"], y_mouth, y_wall + WALL + 1))
+    s = s.cut(slot_y(USB_SEAL["neck_w"], USB_SEAL["neck_h"], y_neck - 0.01, y_mouth + 0.02))
     # electrodo táctil: rebaje interior en la pared +X
     s = s.cut(box(IN_X / 2 + TOUCH["depth"] / 2, TOUCH["y"], TOUCH["z0"] + Z_SUP0, TOUCH["depth"] + 0.02, TOUCH["w"],
                   TOUCH["z1"] - TOUCH["z0"]))
@@ -150,6 +165,20 @@ def junta():
     return g.cut(rbox(IN_X, IN_Y, GASKET + 0.02, R_IN, -0.01, 0, CY))   # anillo bajo las paredes
 
 
+def junta_usb():
+    """Marco de TPU 85A entre el cuello del túnel y la cara del USB-C; su hueco deja pasar la clavija (8,25 × 2,4)."""
+    sw = USB_SEAL["wall"]
+    return (slot_y(USB_SEAL["neck_w"] + 2 * sw, USB_SEAL["neck_h"] + 2 * sw, USB_FACE_Y, USB_FACE_Y + USB_SEAL["t"])
+            .cut(slot_y(USB_SEAL["in_w"], USB_SEAL["in_h"], USB_FACE_Y - 0.01, USB_FACE_Y + USB_SEAL["t"] + 0.01)))
+
+
+def tapon_usb():
+    """Tapón de TPU 85A para la boca del USB (enrasado, 0,1 mm de apriete): estanqueidad real cuando no se carga."""
+    y_out = CY + IN_Y / 2 + WALL
+    t = slot_y(USB["w"] + 0.1, USB["h"] + 0.1, y_out - 3.0, y_out)
+    return t.cut(slot_y(4.0, 1.6, y_out - 0.8, y_out + 0.01, zc=USB["zc"] - 1.6))   # muesca para sacarlo con la uña
+
+
 def separador():
     """Separador entre la PCB principal y la placa vacía (imprimir 4): el tornillo pasa por dentro."""
     h = Z_BARE_TOP - PCB_T - Z_PCB_TOP
@@ -168,7 +197,8 @@ def refs():
 
 def main():
     parts = {"AVO_CASCO_V5P_CAJA_superior": superior(), "AVO_CASCO_V5P_CAJA_inferior": inferior(),
-             "AVO_CASCO_V5P_CAJA_junta_TPU": junta(), "AVO_CASCO_V5P_CAJA_separador_x4": separador()}
+             "AVO_CASCO_V5P_CAJA_junta_TPU": junta(), "AVO_CASCO_V5P_CAJA_separador_x4": separador(),
+             "AVO_CASCO_V5P_CAJA_junta_USB_TPU": junta_usb(), "AVO_CASCO_V5P_CAJA_tapon_USB_TPU": tapon_usb()}
     rf = refs()
     rep = {"piezas": {}, "interferencias": {}, "medidas": {}}
     for n, p in parts.items():
@@ -182,7 +212,7 @@ def main():
     for n, p in rf.items():
         cq.exporters.export(p, os.path.join(OUT, "ref_" + n + ".stl"))
     for pn, p in parts.items():
-        if "separador" in pn:
+        if "separador" in pn or "USB" in pn:
             continue   # pieza suelta (no está colocada en el conjunto)
         for rn, r in rf.items():
             try:
