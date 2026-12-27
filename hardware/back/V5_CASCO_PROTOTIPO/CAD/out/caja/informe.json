@@ -2,31 +2,31 @@
  "piezas": {
   "AVO_CASCO_V5P_CAJA_superior": {
    "solidos": 1,
-   "volumen_cm3": 26.05,
-   "peso_petg_g": 33.1,
+   "volumen_cm3": 24.25,
+   "peso_petg_g": 30.8,
    "caja_mm": [
-    76.6,
-    76.6,
-    32.4
+    81.2,
+    77.2,
+    28.4
    ]
   },
   "AVO_CASCO_V5P_CAJA_inferior": {
    "solidos": 1,
-   "volumen_cm3": 14.19,
-   "peso_petg_g": 18.0,
+   "volumen_cm3": 16.11,
+   "peso_petg_g": 20.5,
    "caja_mm": [
-    76.6,
-    76.6,
-    14.4
+    81.2,
+    77.2,
+    14.6
    ]
   },
   "AVO_CASCO_V5P_CAJA_junta_TPU": {
    "solidos": 1,
-   "volumen_cm3": 0.72,
+   "volumen_cm3": 0.74,
    "peso_petg_g": 0.9,
    "caja_mm": [
-    76.6,
-    76.6,
+    81.2,
+    77.2,
     1.0
    ]
   }
@@ -34,26 +34,30 @@
  "interferencias": {},
  "medidas": {
   "exterior_mm": [
-   76.6,
-   76.6
+   81.2,
+   77.2
   ],
-  "cuerpo_mm": 64.6,
-  "altura_total_mm": 36.4,
-  "z_cara_F_pcb_E": 10.0,
-  "z_placa_vacia_arriba_E": 22.8,
-  "techo_interior": 31.6,
+  "cuerpo_mm": [
+   68.6,
+   64.6
+  ],
+  "altura_total_mm": 32.4,
+  "z_cara_F_pcb": 10.2,
+  "z_placa_vacia_arriba": 20.299999999999997,
+  "z_antena_arriba": 26.999999999999996,
+  "techo_interior": 27.599999999999998,
   "usb_c": {
    "x": -4.2,
    "w": 9.4,
    "h": 3.6,
-   "zc": 8.4
+   "zc": 8.6
   },
   "sma": {
    "on": true,
    "x": 0.0,
    "w": 16.0,
-   "z0": 11.799999999999999,
-   "z1": 21.0,
+   "z0": 11.999999999999998,
+   "z1": 18.499999999999996,
    "depth": 6.0
   },
   "insertos": "M3 × 5,7 de calor (agujero 4,0 × 6,0)",
