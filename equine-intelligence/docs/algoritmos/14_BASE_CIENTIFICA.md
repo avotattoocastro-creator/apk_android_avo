@@ -807,6 +807,16 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 quatertricies. Simetría de la cincha al trote SY1 y auditoría dominical (KB-1 1.63.0, motor 2.0.0-dev76)
+Regla nueva `SIMETRIA_TENDENCIA_SY1` (**PARCIAL**): la simetría de la señal vertical de la cincha al trote (ficha 09)
+frente a la línea base propia de la misma superficie, sin la primera sesión, con z robusto (1,4826·MAD con suelo), k = 2 y
+persistencia 2 de 3 (`estado.simetria_tendencia`). No hay error típico publicado para un IMU en el tronco [NV]: los
+cortes son de diseño [I] apoyados en Sepulveda Caviedes 2018, Hardeman 2019, Pfau 2025 y Rhodin 2017 [E-r]; Rhodin 2018
+[E] muestra que la cruz no localiza la extremidad, así que nunca se da lado ni extremidad. INFO sin calibrar. Auditoría
+dominical: 6 fuentes (HADA_2007_EVJ_TAU, IMPELLIZZERI_2020_ACWR, DUBREUCQ_1995 con el diseño corregido, FONSECA_2011
+con el alcance precisado, SEEHERMAN_MORRIS_1990, YILDIRIM_2025); ningún umbral cambia. Detalle en
+[12_ENTRENAMIENTO.md](12_ENTRENAMIENTO.md) (SY1); estudio `knowledge/estudios/2026-12-27_motor_simetria_trote_sy1.md`.
+
 ## 3 tertricies. Saturación de la cincha en la historia SAT2 y desviación frente a la línea base EX9 (KB-1 1.62.0, motor 2.0.0-dev75)
 `CINCHA_SATURACION_SAT1` sigue **PARCIAL** y añade SAT2: la saturación de cada sesión en la historia
 (`estado.saturacion_cincha`), con las rápidas (v_max ≥ 15 m/s [I]) aparte, la fracción de rápidas con tramos no fiables y

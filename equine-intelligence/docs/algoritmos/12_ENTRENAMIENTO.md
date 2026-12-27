@@ -644,6 +644,37 @@ ZT2»). INFO sin calibrar; opción `zancada_tendencia`.
 `estado.modelo_oseo_b`: lo acumulado frente a lo reparado en 28 días y proyección de seguir igual, solo canter o descansar.
 En sombra, INFO y sin calibrar. Fórmulas, parámetros y ejemplo en la ficha 14 §3 septvicies.
 
+## SY1: simetría de la señal de la cincha al trote en la historia (TRAINING 1.34.0, KB-1 1.63.0, motor 2.0.0-dev76)
+Código `src/training/symmetry_trend.cpp`; pruebas `tests/test_symmetry_trend.cpp`; salida `estado.simetria_tendencia`.
+- **Por sesión:** grupo `TROTE` del bloque `simetria` del análisis (ficha 09, IMU de menor id): mediana de ln(A1/A2) y de
+  la asimetría temporal (d1 − d2)/(d1 + d2). Apta con ≥ `min_ventanas` (5 [I]) ventanas regulares.
+- **Comparables de la sesión j:** aptas anteriores en `dias_ventana` (60 d [I]; la variación crece con el intervalo,
+  Pfau 2025 [E-r]), misma superficie (`misma_superficie`, Hardeman 2019 [E-r]), sin la primera sesión apta del caballo
+  (`excluir_primera`, habituación, Hardeman 2019 [E-r]), las `max_comparables` (8 [I]) más recientes, ≥ `min_comparables` (3 [I]).
+- **Por métrica:** línea base = mediana; dispersión = max(1,4826·MAD, suelo) (suelo 0,03 en ln(A1/A2) y 0,01 en la
+  temporal [I]); z = (x − línea base)/dispersión; CAMBIO con |z| ≥ k (2 [I], del orden del percentil 90–95 de las
+  diferencias entre días en PSI, Sepulveda Caviedes 2018 [E-r]).
+- **Estado:** ESTABLE; CAMBIO_PUNTUAL; CAMBIO_PERSISTENTE si ≥ 2 de las 3 últimas aptas evaluables (`persistencia_min`
+  de `persistencia_de`, [I], como NV1) tienen |z| ≥ k en el mismo sentido. `coincide_valoracion` si esa sesión trae
+  valoración RARO (u otra de alerta) o una incidencia. INFO: nunca cambia el estado, no da lado ni extremidad (Rhodin
+  2018 [E]) y la colocación de la cincha o el suelo también la mueven.
+- **Ejemplo (a mano y en la prueba):** comparables ARENA ln(A1/A2) = 0,10, 0,12, 0,08 y 0,11 (la primera sesión, 0,50,
+  excluida) → mediana 0,105, 1,4826·MAD = 0,0148 < 0,03 → dispersión 0,03; la última, 0,30 → z = 6,5 → CAMBIO_PUNTUAL
+  (la anterior tenía z = 0,33). Si la siguiente da 0,28 → mediana 0,11, z = 5,67 y la anterior también ≥ 2 →
+  CAMBIO_PERSISTENTE.
+
+| Opción `simetria_tendencia` | Defecto | Etiqueta |
+|---|---|---|
+| `dias_ventana` | 60 | I (E-r Pfau 2025) |
+| `dias_ultima`, `min_ventanas` | 14, 5 | I |
+| `min_comparables`, `max_comparables` | 3, 8 | I |
+| `k` | 2 | I (E-r Sepulveda Caviedes 2018) |
+| `suelo_amplitud`, `suelo_temporal` | 0,03, 0,01 | I |
+| `persistencia_de`, `persistencia_min` | 3, 2 | I |
+| `misma_superficie`, `excluir_primera` | true, true | E-r (Hardeman 2019) |
+
+Estudio: `knowledge/estudios/2026-12-27_motor_simetria_trote_sy1.md`. Calibración: protocolo de campo §6 untricies.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

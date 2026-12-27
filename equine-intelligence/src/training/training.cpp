@@ -286,6 +286,17 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     if (qv["dominio"].str() == "GNSS") s.gnss_quality = qv["nivel"].str();
     if (qv["dominio"].str() == "IMU") s.imu_quality = qv["nivel"].str();
   }
+  // SY1 (TRAINING 1.34.0): grupo TROTE de la simetría de la cincha (IMU de menor id)
+  for (const auto& g : a["simetria"]["grupos"].a) {
+    if (g["aire"].str() != "TROTE") continue;
+    const int id = (int)g["imu"].num(0);
+    if (s.sym.present && id >= s.sym.imu) continue;
+    const double amp = nnum(g["log_cociente_amplitud"]["mediana"]);
+    if (!std::isfinite(amp)) continue;
+    s.sym.present = true; s.sym.imu = id; s.sym.windows = (int)g["ventanas"].num(0);
+    s.sym.amp = amp; s.sym.amp_iqr = nnum(g["log_cociente_amplitud"]["iqr"]);
+    s.sym.timing = nnum(g["asimetria_temporal"]["mediana"]); s.sym.half = nnum(g["similitud_mitades"]["mediana"]);
+  }
   // AVO Racing
   const json::Value& rc = a["trabajo_pista"];
   if (rc.type == json::Value::OBJ) {
@@ -468,6 +479,8 @@ std::string training_summary_to_json(const SessionSummary& s) {
     << ",\"pico_aceleracion_m_s2\":" << num(s.accel_peak) << ",\"pico_frenada_m_s2\":" << num(s.decel_peak) << ",\"fuente\":\"TRAYECTORIA_GNSS\"}"
     << ",\"calidad\":{\"gnss\":" << q(s.gnss_quality) << ",\"imu\":" << q(s.imu_quality) << "}"
     << ",\"valoracion\":{\"rpe\":" << num(s.rpe) << ",\"estado\":" << q(s.state) << ",\"nota\":" << q(s.note) << "}"
+    << (s.sym.present ? ",\"simetria_trote\":[" + std::to_string(s.sym.imu) + "," + std::to_string(s.sym.windows) + "," + num(s.sym.amp) + ","
+                        + num(s.sym.amp_iqr) + "," + num(s.sym.timing) + "," + num(s.sym.half) + "]" : std::string())
     << ",\"pista\":{\"superficie\":" << q(s.surface) << ",\"estado\":" << q(s.track_state) << ",\"franja\":" << q(s.beach_band)
     << ",\"franja_origen\":" << q(s.beach_band.empty() ? "" : s.beach_band_auto ? "AUTO" : "MANUAL")
     << ",\"sentido\":" << q(s.track_direction) << ",\"going\":" << q(s.going) << ",\"going_fuente\":" << q(s.going_source) << ",\"penetracion\":" << num(s.penetration) << ",\"marea\":{\"hora\":" << q(s.tide_time) << ",\"tipo\":" << q(s.tide_type)
@@ -586,6 +599,11 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
   s.accel_peak = nnum(ac["pico_aceleracion_m_s2"]); s.decel_peak = nnum(ac["pico_frenada_m_s2"]);
   s.gnss_quality = v["calidad"]["gnss"].str(); s.imu_quality = v["calidad"]["imu"].str();
   s.rpe = nnum(v["valoracion"]["rpe"]); s.state = v["valoracion"]["estado"].str(); s.note = v["valoracion"]["nota"].str();
+  { const json::Value& sy = v["simetria_trote"];   // SY1: [imu, ventanas, ln(A1/A2), IQR, asimetría temporal, similitud]; ausente antes de 1.34.0
+    if (sy.a.size() >= 6 && sy[2].type == json::Value::NUM) {
+      s.sym.present = true; s.sym.imu = (int)sy[0].num(0); s.sym.windows = (int)sy[1].num(0); s.sym.amp = sy[2].n;
+      s.sym.amp_iqr = nnum(sy[3]); s.sym.timing = nnum(sy[4]); s.sym.half = nnum(sy[5]);
+    } }
   s.surface = v["pista"]["superficie"].str(); s.track_state = v["pista"]["estado"].str();
   training_read_field_sheet(v, &s);
   s.beach_band_auto = !s.beach_band.empty() && v["pista"]["franja_origen"].str() == "AUTO";   // AVO BEACH
@@ -1451,6 +1469,35 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
     } else { if (err) *err = "«saturacion_cincha» debe ser true/false o un objeto"; return false; }
   }
+  // SY1 (TRAINING 1.34.0): «simetria_tendencia»: true/false o un objeto.
+  if (v.has("simetria_tendencia")) {
+    const json::Value& k = v["simetria_tendencia"];
+    auto& P = c->sy1;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      P.same_surface = k["misma_superficie"].boolean(P.same_surface);
+      P.skip_first = k["excluir_primera"].boolean(P.skip_first);
+      const D kd[] = {{"k", &P.k, 1, 5}, {"suelo_amplitud", &P.amp_floor, 0, 1}, {"suelo_temporal", &P.timing_floor, 0, 0.5}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: simetria_tendencia.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 7, 730}, {"dias_ultima", &P.last_max_days, 1, 120}, {"min_ventanas", &P.min_windows, 1, 100},
+                      {"min_comparables", &P.min_comparables, 2, 30}, {"max_comparables", &P.max_comparables, 2, 60},
+                      {"persistencia_de", &P.persist_of, 1, 10}, {"persistencia_min", &P.persist_min, 1, 10}, {"max_serie", &P.max_series, 1, 200}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: simetria_tendencia.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (P.max_comparables < P.min_comparables) { if (err) *err = "simetria_tendencia: max_comparables < min_comparables"; return false; }
+      if (P.persist_min > P.persist_of) { if (err) *err = "simetria_tendencia: persistencia_min > persistencia_de"; return false; }
+    } else { if (err) *err = "«simetria_tendencia» debe ser true/false o un objeto"; return false; }
+  }
   // PA2 (TRAINING 1.25.0): «perfil_aceleracion_tendencia»: true/false o un objeto.
   if (v.has("perfil_aceleracion_tendencia")) {
     const json::Value& k = v["perfil_aceleracion_tendencia"];
@@ -2272,6 +2319,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.cc = training_cardiac_cost(ok, r.reference_day, c);                  // CC1 (TRAINING 1.19.0)
   r.zt = training_stride_trend(ok, r.reference_day, c);                  // ZT2 (TRAINING 1.24.0)
   r.sat2 = training_saturation_trend(ok, r.reference_day, c);            // SAT2 (TRAINING 1.33.0)
+  r.sy1 = training_symmetry_trend(ok, r.reference_day, c);              // SY1 (TRAINING 1.34.0)
   r.pa = training_accel_trend(ok, r.reference_day, c);                   // PA2 (TRAINING 1.25.0)
   r.zf = training_bone_cadence(ok, r.reference_day, c);                  // ZF2 (TRAINING 1.27.0)
   r.ob = training_bone_b(ok, r.reference_day, c);                        // OB2–OB3 (TRAINING 1.28.0)
@@ -2446,6 +2494,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
   o << ",\"zancada_tendencia\":" << training_stride_trend_json(r.zt, c);
   o << ",\"saturacion_cincha\":" << training_saturation_trend_json(r.sat2, c);
+  o << ",\"simetria_tendencia\":" << training_symmetry_trend_json(r.sy1, c);
   o << ",\"perfil_aceleracion\":" << training_accel_trend_json(r.pa, c);
   o << ",\"cadencia_osea\":" << training_bone_cadence_json(r.zf, c);
   o << ",\"modelo_oseo_b\":" << training_bone_b_json(r.ob, c);

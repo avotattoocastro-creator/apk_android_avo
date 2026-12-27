@@ -469,6 +469,14 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   al caballo cuando el planificador lo pedía y qué encontró, para decidir con el usuario si BAJO_UMBRAL debe quitar o
   acortar el rápido.
 
+## 6 untricies. Simetría de la cincha al trote en la historia (SY1), motor 2.0.0-dev76
+- Por caballo, ≥ 5 sesiones con 2 min de trote en recta (ida y vuelta) en la misma pista y superficie en ≤ 3 semanas,
+  con la cincha XIAO/BNO085 quitada y vuelta a poner cada día en la misma posición (marca en la cincha): da la dispersión
+  propia entre sesiones de ln(A1/A2) y de la asimetría temporal y el efecto de la colocación, para fijar `k` y los suelos.
+- Un día, dos tandas con la cincha desplazada a propósito 2–3 cm: si eso solo ya da |z| ≥ 2, subir los suelos.
+- Si es posible, un IMU en la cruz (o vídeo a ≥ 120 fps de frente y de lado) en 3 de esas sesiones para comprobar que el
+  cambio de la cincha sigue al de la cruz. Anotar siempre la superficie y la valoración del jinete en la ficha.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

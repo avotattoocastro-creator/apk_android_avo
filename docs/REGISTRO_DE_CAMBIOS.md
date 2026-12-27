@@ -24,6 +24,39 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-27 — Motor 2.0.0-dev76 (KB-1 1.63.0, training 1.34.0) · iPad — SY1, simetría de la cincha al trote en la historia, y auditoría dominical
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-27` (desde `develop` `b6795cc`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** pendiente (se anota al terminar)
+**Qué cambia:**
+- **SY1:** `estado.simetria_tendencia` lleva a la historia la simetría de la señal vertical de la cincha AL TROTE (grupo
+  TROTE del bloque `simetria`, ficha 09: ln(A1/A2) y asimetría temporal). La última sesión apta (≥ 5 ventanas, ≤ 14 d) se
+  compara con la mediana de sus comparables (misma superficie, 60 d, sin la primera sesión del caballo, 3–8). Se usa
+  z = (x − mediana)/max(1,4826·MAD, suelo), con suelo 0,03 y 0,01. CAMBIO con |z| ≥ 2 y CAMBIO_PERSISTENTE con 2 de 3
+  en el mismo sentido. Además marca si coincide con una valoración o incidencia de la ficha. INFO sin calibrar: nunca
+  cambia el estado y no da lado, extremidad ni diagnóstico. Opción `simetria_tendencia`; resumen compacto `simetria_trote`.
+- iPad: tarjeta «Simetría al trote (cincha)» en la historia del caballo (`SymmetryTrendCard`, `TrainingSymmetryTrend`)
+  con estado, z de amplitud y de tiempo y gráfico de z; prueba `SymmetryTrendTests` con el bloque escrito por el motor.
+- Pruebas del motor: `tests/test_symmetry_trend.cpp` (5 casos, valores a mano: z 6,5 puntual y 5,67 persistente).
+- KB: regla nueva `SIMETRIA_TENDENCIA_SY1` (PARCIAL); 5 fuentes nuevas (Sepulveda Caviedes 2018, Rhodin 2018, Hardeman
+  2019, Rhodin 2017 y Pfau 2025, todas en texto completo); parámetro `sy1_simetria_tendencia`; estudio
+  `2026-12-27_motor_simetria_trote_sy1.md`; fichas 09, 12 y 14; `docs/FORMATO_RESULTADOS.md`; protocolo de campo §6 untricies.
+- **Auditoría dominical** de 6 fuentes (HADA_2007_EVJ_TAU, IMPELLIZZERI_2020_ACWR, DUBREUCQ_1995, FONSECA_2011,
+  SEEHERMAN_MORRIS_1990, YILDIRIM_2025). Se corrige el diseño de Dubreucq 1995 y se precisa el alcance de Fonseca 2011
+  (la V200 era covariable). Ningún umbral del motor cambia.
+- Fixtures de Android regeneradas (solo versiones).
+**Por qué:** la simetría de la cincha se calculaba en cada sesión pero no pasaba a la historia. Con lo que ya graba la
+cincha del PROTOTIPO, SY1 avisa cuando la señal se sale de lo habitual del caballo, para verlo trotar antes de un trabajo
+exigente. El resto del orden de prioridad ya está hecho o depende de calibración o aprobación del usuario.
+**Archivos:** `equine-intelligence/src/training/symmetry_trend.cpp` (nuevo), `training.cpp`, `include/avo_eq/training.h`,
+`knowledge.h`, `types.h`, `tests/test_symmetry_trend.cpp` (nuevo), `tests/test_knowledge.cpp`,
+`knowledge/base_cientifica.json`, `knowledge/estudios/2026-12-27_*.md`, fichas 09, 12 y 14, `docs/FORMATO_RESULTADOS.md`,
+`docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
+`ipad/AVOiPad/Core/TrainingSymmetryTrend.swift`, `TrainingAnalytics.swift`, `ipad/AVOiPad/Views/SymmetryTrendCard.swift`,
+`HorseHistoryView.swift`, `ipad/AVOiPadTests/SymmetryTrendTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 329 casos; fixtures); CI pendiente; NO VERIFICADO con caballos reales.
+**Pendiente:** calibrar k y los suelos con ≥ 5 sesiones de trote por caballo recolocando la cincha (protocolo §6
+untricies); comprobar con un IMU en la cruz o con vídeo; Android y Windows.
+
 ## 2026-12-26 — Motor 2.0.0-dev75 (KB-1 1.62.0, training 1.33.0) · iPad — SAT2, saturación de la cincha en la historia, y EX9, desviación frente a la línea base de A7/A8 en el plan
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-26` (desde `develop` `dda94b0`, sin PR de motor abiertos) · **Commits:** `ed4c8d7` (PR #183) · **CI:** `build-equine-engine.yml` run 165 ✅ (`ed4c8d7`)
 **Qué cambia:**
