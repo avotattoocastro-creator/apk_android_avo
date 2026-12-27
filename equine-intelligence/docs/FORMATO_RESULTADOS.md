@@ -506,6 +506,17 @@ DENTRO_DEL_RUIDO | FUERA_DEL_RUIDO | `null`, `marca_suprimida`, `etiqueta`}; el 
 y `evidencia_error_tipico`. Opciones `cinetica_fc.error_tipico` (true), `te_tau_referencia_pct` (13,5; 0–50) y
 `suprimir_marcas_en_ruido` (false).
 
+**Training 1.34.0 (motor 2.0.0-dev76, KB 1.63.0):** bloque nuevo `estado.simetria_tendencia` (SY1, ficha 12): `regla`
+SY1, `activo`, `disponible`, `estado` (SIN_DATOS | POCOS_DATOS | ESTABLE | CAMBIO_PUNTUAL | CAMBIO_PERSISTENTE), `nivel`
+INFO, `cambia_estado` false, `validado` false, `aire` TROTE, `ultima` {`id`, `dia`, `superficie`, `ventanas`,
+`similitud_mitades`} (`null` sin sesión apta reciente), `amplitud` y `temporal` {`valor`, `linea_base`, `dispersion`,
+`suelo_usado`, `z`, `cambio`, `sesiones_mismo_sentido`}, `comparables[]` (id), `evaluadas_persistencia`,
+`primera_excluida`, `coincide_valoracion`, `serie[]` {`id`, `dia`, `superficie`, `ventanas`, `log_cociente_amplitud`,
+`asimetria_temporal`, `z_amplitud`, `z_temporal`}, `parametros` (con `etiquetas` y `calibrado` false), `evidencia` y
+`texto`. El resumen de sesión añade `simetria_trote` = [imu, ventanas, ln(A1/A2) mediano, IQR, asimetría temporal,
+similitud de mitades] (solo si el análisis trae el grupo TROTE de `simetria`). Opción nueva `simetria_tendencia`. Campos
+sin dato: `null`.
+
 **Training 1.33.0 (motor 2.0.0-dev75, KB 1.62.0):** bloque nuevo `estado.saturacion_cincha` (SAT2, ficha 13): `regla`,
 `activo`, `disponible`, `estado` (SIN_DATOS | POCOS_DATOS | DESPRECIABLE | OCASIONAL | FRECUENTE), `nivel` INFO,
 `cambia_estado` false, `validado` false, `indicador_del_sensor` true, `sugerir_16g`, `desde_dia`, `hasta_dia`, `rapidas` y

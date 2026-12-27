@@ -18,7 +18,7 @@
 
 namespace avoeq {
 
-static const char* const TRAINING_VERSION = "1.33.0";  // 1.33.0: SAT2, saturación de la cincha (SAT1) en la historia y criterio de ±16 g para la cincha BETA, indicador del sensor sin calibrar (KB 1.62.0); 1.32.0: RB1-CF, error típico propio de τ, THR100 y FC del tramo fijo y clase de ruido de las marcas CF2/RC1/FW1, sin calibrar (KB 1.61.0); 1.31.0: EX8, horizonte de varias semanas repitiendo la semana tipo (A1, A2, A3, P5, A6B, A6C), sin calibrar (KB 1.60.0); 1.30.0: EX4–EX7, proyección de 60 d de la semana propuesta (A3, P5, A6C, A5/A6) y distancia de las carreras previstas, sin calibrar (KB 1.59.0); 1.29.0: PL3B, pendiente zancada~velocidad con las zancadas de la cincha (intra-sesión), y PL4B, pico vertical de la cincha a velocidad común por franja de playa, sin calibrar (KB 1.58.0); 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
+static const char* const TRAINING_VERSION = "1.34.0";  // 1.34.0: SY1, tendencia propia de la simetría de la señal de la cincha al trote frente a sus comparables (misma superficie), con persistencia, INFO sin calibrar (KB 1.63.0); 1.33.0: SAT2, saturación de la cincha (SAT1) en la historia y criterio de ±16 g para la cincha BETA, indicador del sensor sin calibrar (KB 1.62.0); 1.32.0: RB1-CF, error típico propio de τ, THR100 y FC del tramo fijo y clase de ruido de las marcas CF2/RC1/FW1, sin calibrar (KB 1.61.0); 1.31.0: EX8, horizonte de varias semanas repitiendo la semana tipo (A1, A2, A3, P5, A6B, A6C), sin calibrar (KB 1.60.0); 1.30.0: EX4–EX7, proyección de 60 d de la semana propuesta (A3, P5, A6C, A5/A6) y distancia de las carreras previstas, sin calibrar (KB 1.59.0); 1.29.0: PL3B, pendiente zancada~velocidad con las zancadas de la cincha (intra-sesión), y PL4B, pico vertical de la cincha a velocidad común por franja de playa, sin calibrar (KB 1.58.0); 1.28.0: OB2–OB3, modelo óseo B con adaptación y reparación sobre la historia y proyección de trabajo y descanso, en sombra (KB 1.57.0); 1.27.0: ZF2, factor propio de cadencia (zancada medida por la cincha frente al modelo del hueso, ZF1) y fatiga ósea de 7 d con ese factor, en sombra (KB 1.56.0); 1.26.0: WU3B, intensidad del calentamiento (velocidad media) frente a sus comparables de la cinética de la FC (KB 1.55.0); 1.25.0: PA2, tendencia propia del perfil aceleración–velocidad (PA1) frente a sesiones comparables (KB 1.54.0); 1.24.0: ZT2, tendencia propia de la longitud de zancada por tramos (ZT1) a velocidad estandarizada (KB 1.52.0); 1.23.0: PE4, error típico propio del peso corporal y cambio mínimo detectable (KB 1.51.0); 1.22.0: capa 3 del planificador, explicación por día, confianza EX2, proyección de A1/A2 con la semana propuesta EX1 y guarda de la V200 EX3 (KB 1.49.0); 1.21.0: EC1, tendencia propia de los candidatos ectópicos por fase (recuperación primero) frente a la línea base del caballo (KB 1.48.0); 1.20.0: TC5 y PC4, coeficientes propios de temperatura y de peso del jinete, informados y nunca aplicados (KB 1.47.0); 1.19.0: CC1, coste cardíaco a velocidad submáxima como tendencia propia, y V150 en RB1 (KB 1.46.0); 1.18.0: ML1, mano de galope por sentido de la curva y tendencia propia con el signo fijado (KB 1.45.0); 1.17.0: GO2–GO4, zancada con el going como covariable, fuente del going y mejora en firme (KB 1.44.0); 1.16.0: SO3, desvío del peso frente a la tendencia propia de crecimiento en potros (KB 1.43.0); 1.15.0: NV1, A7/A8 solo VIGILAR con persistencia en 3 sesiones comparables seguidas, y SO1 con la señal de comportamiento (KB 1.42.0); 1.14.0: índice tendinoso heurístico por bandas y orden TA1/TA2 (KB 1.41.0); 1.13.0: prior poblacional ES1 (V200 por raza y edad) y ES3 (FC máxima común) (KB 1.40.0); 1.12.0: PD1, comparables por perfil de pendiente (KB 1.39.0); 1.11.0: GN1, último 200 m de VF2/VF3 solo con la misma geometría (KB 1.38.0); 1.10.0: error típico propio RB1, TE2 y MV1 (KB 1.37.0); 1.9.0: velocidad final relativa VF1–VF3 (KB 1.36.0); 1.8.0: peso corporal PE1–PE3 y coincidencia SO1 (KB 1.35.0); 1.7.0: comparables por condiciones TC1–TC4, PC1–PC3 y GO1 (KB 1.34.0); 1.6.0: cinética de la FC en la historia (CF2, RC1, FW1, WU3; KB 1.33.0); 1.5.0: línea base de la playa por franja PL2–PL6 (AVO BEACH, KB 1.32.0); 1.4.0: planificador en semana natural (lunes–domingo) con lo realizado; 1.1.0: ficha de campo, A4 y base del planificador; 1.2.0: carga CG1–CG3;
                                                        // 1.3.0: planificador semanal, capa 2 (semana siguiente)
 static const char* const TRAINING_LOAD_ALGORITHM = "AVO_TRAINING_LOAD_V1";
 
@@ -478,6 +478,27 @@ struct TrainingConfig {
     double run_limit_pct = 0.1;        // [I] mismo límite por tramo que SAT1 (solo para el texto y la sesión DESPRECIABLE)
     int max_series = 20;               // puntos de la serie
   } sat2;
+  // SY1 (TRAINING 1.34.0, KB 1.63.0): tendencia propia de la simetría de la señal vertical de la cincha AL TROTE
+  // (bloque «simetria» del análisis, grupo TROTE: ln(A1/A2) y asimetría temporal (d1−d2)/(d1+d2)). Última sesión apta
+  // frente a la mediana de sus comparables (misma superficie [E-r, Hardeman 2019], dias_ventana, sin la primera sesión
+  // del caballo por habituación [E-r, Hardeman 2019]); z = (x − mediana)/max(1,4826·MAD, suelo); cambio con |z| ≥ k y
+  // persistencia en ≥ persist_min de las persist_de últimas aptas. Todo [I], INFO, sin calibrar: la cincha no tiene error
+  // típico publicado ni dice qué extremidad cambia (Rhodin 2018); nunca cambia el estado ni da un lado o un diagnóstico.
+  struct SymmetryTrendCfg {
+    bool enabled = true;
+    int window_days = 60;              // [I] la variación crece con el intervalo entre medidas (Pfau 2025 [E-r])
+    int last_max_days = 14;            // [I] la última sesión apta debe ser reciente
+    int min_windows = 5;               // [I] ventanas regulares de trote por sesión (las mismas que pide «simetria»)
+    int min_comparables = 3;           // [I]
+    int max_comparables = 8;           // [I]
+    double k = 2.0;                    // [I] ≈ percentil 90–95 de las diferencias entre días (Sepulveda Caviedes 2018 [E-r])
+    double amp_floor = 0.03;           // [I] suelo de la dispersión de ln(A1/A2) (MAD inestable con 3 sesiones)
+    double timing_floor = 0.01;        // [I] suelo de la dispersión de la asimetría temporal
+    int persist_of = 3, persist_min = 2;   // [I] persistencia (como NV1)
+    bool same_surface = true;          // [E-r] Hardeman 2019: la superficie cambia la variación
+    bool skip_first = true;            // [E-r] Hardeman 2019: el primer día varía más (habituación)
+    int max_series = 20;
+  } sy1;
   struct AccelTrendCfg {
     bool enabled = true;
     int window_days = 90;              // [I]
@@ -615,6 +636,14 @@ struct StrideSample { double v = NAN, l = NAN, f = NAN, peak_g = NAN; bool clipp
 // Calcula los estadísticos de PL3B (v, l, f válidos) y PL4B (picos no recortados y sin atípicos > mediana + k·1,4826·MAD).
 void training_stride_stats(const std::vector<StrideSample>& z, double v_min, double outlier_k, StridePairStats* pl3, StridePeakStats* pl4);
 
+// SY1 (TRAINING 1.34.0): grupo TROTE del bloque «simetria» del análisis (IMU de menor id con ese grupo).
+struct SymTrot {
+  bool present = false;
+  int imu = 0, windows = 0;
+  double amp = NAN, amp_iqr = NAN;     // ln(A1/A2): mediana e IQR entre ventanas
+  double timing = NAN, half = NAN;     // asimetría temporal y similitud de mitades (medianas)
+};
+
 struct SessionSummary {
   std::string id, horse, rider, date_utc;       // date_utc ISO-8601 (AAAA-MM-DD[THH:MM:SSZ])
   long day = 0;                                 // días desde 1970-01-01 (calculado)
@@ -629,6 +658,7 @@ struct SessionSummary {
   double rpe = NAN;                             // 1..10
   std::string state, note;                      // BIEN | CANSADO | RARO | COJERA | … texto libre
   std::string surface, track_state;             // pista
+  SymTrot sym;                                  // SY1 (TRAINING 1.34.0): simetría de la cincha al trote
   // Ficha de campo (TRAINING 1.1.0, todo opcional; la app la pasa en «extra»). Vacío / NaN = sin anotar.
   std::string session_type;   // TRABAJO | TRABAJO_REFERENCIA_1000 | CARRERA | TRIAL | DESCANSO_ACTIVO
   std::string beach_band;     // franja de playa: ORILLA_FIRME | HUMEDA_PROFUNDA | SECA_PROFUNDA | TRANSICION
@@ -1253,6 +1283,30 @@ SaturationTrendStatus training_saturation_trend(const std::vector<SessionSummary
 std::string training_saturation_trend_json(const SaturationTrendStatus& t, const TrainingConfig& c);
 double training_wilson_upper(int k, int n, double z = 1.96);
 
+// SY1 (TRAINING 1.34.0, KB 1.63.0): tendencia propia de la simetría de la cincha al trote. INFO, sin calibrar.
+struct SymMetric {
+  double value = NAN, baseline = NAN, spread = NAN, z = NAN;
+  bool floor_used = false, change = false;
+  int same_sign = 0;                   // sesiones (de las persist_de últimas evaluables) con |z| ≥ k en el mismo sentido
+};
+struct SymPoint { std::string id, surface; long day = 0; int windows = 0; double amp = NAN, timing = NAN, z_amp = NAN, z_timing = NAN; };
+struct SymmetryTrendStatus {
+  bool enabled = true, available = false;
+  std::string state = "SIN_DATOS";     // SIN_DATOS | POCOS_DATOS | ESTABLE | CAMBIO_PUNTUAL | CAMBIO_PERSISTENTE
+  std::string last_id, surface;
+  long last_day = 0;
+  int last_windows = 0, evaluated = 0;
+  double last_half = NAN;
+  SymMetric amp, timing;
+  std::vector<std::string> comparables;
+  bool coincides_note = false;         // la última sesión trae una valoración o incidencia anotada
+  std::string excluded_first;          // id de la primera sesión apta del caballo (habituación), si se excluyó
+  std::vector<SymPoint> series;
+  std::string text;
+};
+SymmetryTrendStatus training_symmetry_trend(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c);
+std::string training_symmetry_trend_json(const SymmetryTrendStatus& t, const TrainingConfig& c);
+
 // PA2 (TRAINING 1.25.0, KB 1.54.0): tendencia propia del perfil aceleración–velocidad. Informativo y sin calibrar.
 struct PaPoint { long day = 0; std::string id; double a0 = NAN, s0 = NAN, power = NAN, vmax = NAN; bool comparable = false; };
 struct AccelTrendStatus {
@@ -1516,6 +1570,7 @@ struct TrainingResult {
   BoneCadenceStatus zf;                             // ZF2: factor propio de cadencia del hueso (TRAINING 1.27.0)
   BoneBStatus ob;                                   // OB2–OB3: modelo óseo B con reparación (TRAINING 1.28.0)
   SaturationTrendStatus sat2;                       // SAT2: saturación de la cincha en la historia (TRAINING 1.33.0)
+  SymmetryTrendStatus sy1;                          // SY1: simetría de la cincha al trote en la historia (TRAINING 1.34.0)
   AccelTrendStatus pa;                              // PA2: tendencia propia del perfil aceleración–velocidad (TRAINING 1.25.0)
   OwnCoefStatus coef;                               // TC5 y PC4: coeficientes propios (TRAINING 1.20.0)
   EctopyTrendStatus ect;                            // EC1: tendencia propia de la ectopia (TRAINING 1.21.0)

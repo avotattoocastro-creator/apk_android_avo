@@ -14,3 +14,5 @@ segmentación en trancos (picos a un periodo); segundo apoyo = máximo entre el 
 **Resultados (simulación):** ln(A1/A2) 0,428 frente a 0,357 real (sesgo del paso banda sobre pulsos: es un descriptor de la señal, no una
 amplitud física); asimetría temporal −0,101 (real −0,100); retardo entre sensores 20,1 ms (real 20 ms); saturación e irregularidad bloquean.
 **Limitaciones:** sin IMU reales, sin calibración ni orientación conocidas.
+**En la historia (SY1, motor 2.0.0-dev76):** el grupo TROTE de cada sesión se compara con la línea base propia de la misma
+superficie en `estado.simetria_tendencia` (ficha 12, SY1). Solo cambio propio, INFO, sin lado ni extremidad.

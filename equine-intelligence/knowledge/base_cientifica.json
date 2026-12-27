@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.62.0",
-  "fecha": "2026-12-26",
+  "version": "1.63.0",
+  "fecha": "2026-12-27",
   "razas": [
     "PSI",
     "ARABE"
@@ -322,6 +322,11 @@
       "fecha": "2026-12-26",
       "titulo": "Motor nocturno 26/12: saturación de la cincha en la historia (SAT2) con el criterio de ±16 g para la BETA, y desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido propuesto (EX9)",
       "archivo": "estudios/2026-12-26_motor_saturacion_historia_sat2_desviacion_ex9.md"
+    },
+    {
+      "fecha": "2026-12-27",
+      "titulo": "Motor nocturno 27/12: tendencia propia de la simetría de la cincha al trote (SY1) y auditoría dominical de 6 fuentes",
+      "archivo": "estudios/2026-12-27_motor_simetria_trote_sy1.md"
     }
   ],
   "fuentes": [
@@ -510,8 +515,9 @@
       "pais": "Turquía (Şirinyer, Esmirna)",
       "idioma": "en",
       "raza_fuente": "PSI y árabe de carreras",
-      "verificado_fecha": "2026-11-22",
-      "nota": "553 lesiones 2018–2023: 45,3 % fracturas, 40,3 % tendinosas; anterior 92,7 % en árabes; picos a 3–4 años; fin de carrera 46,4 % árabes; OR por superficie [NV]; Wiley pdfdirect con error en la sesión (OpenAlex: acceso abierto); 22:09: Wiley, doi.org y OpenAlex sin permiso en la sesión desatendida, no hay copia en PMC/Europe PMC; resumen releído vía MadBarn: 2×3 chi² con Z post hoc, superficie p < 0,0001 en ambas razas sin OR; máximo jun–sep; licencia [NV] · KB 1.28.0 (auditoría 22/11): resumen: anterior 92,7 % árabes / 91,3 % PSI es EN CARRERA; pico árabes 3–4 años y PSI 2–3 años; fin de carrera 46,4 % árabes y 66,3 % PSI (TJVR hermano: 47,22 / 57,27 %, posible definición distinta [NV]); recuentos por superficie y localización siguen [NV]"
+      "verificado_fecha": "2026-12-27",
+      "nota": "553 lesiones 2018–2023: 45,3 % fracturas, 40,3 % tendinosas; anterior 92,7 % en árabes; picos a 3–4 años; fin de carrera 46,4 % árabes; OR por superficie [NV]; Wiley pdfdirect con error en la sesión (OpenAlex: acceso abierto); 22:09: Wiley, doi.org y OpenAlex sin permiso en la sesión desatendida, no hay copia en PMC/Europe PMC; resumen releído vía MadBarn: 2×3 chi² con Z post hoc, superficie p < 0,0001 en ambas razas sin OR; máximo jun–sep; licencia [NV] · KB 1.28.0 (auditoría 22/11): resumen: anterior 92,7 % árabes / 91,3 % PSI es EN CARRERA; pico árabes 3–4 años y PSI 2–3 años; fin de carrera 46,4 % árabes y 66,3 % PSI (TJVR hermano: 47,22 / 57,27 %, posible definición distinta [NV]); recuentos por superficie y localización siguen [NV]",
+      "auditoria_2026_12_27": "Auditoría dominical 27/12/2026 (MadBarn, resumen generado por IA; DOI bloqueado): confirma 553 lesiones, 45,3 % fracturas, 40,3 % tendinosas y 9,8 % fisuras; fracturas sobre todo en PSI y en tierra; tendinosas frecuentes en árabes en ambas superficies; carpo y estructuras distales. OR y recuentos por superficie [NV]. TA1 y TA2 sin cambios"
     },
     {
       "id": "VAN_ERCK_2026",
@@ -1466,7 +1472,8 @@
       "idioma": "en",
       "raza_fuente": "PSI",
       "nota": "con GPS + FC de rutina, ningún parámetro de velocidad cambió claramente con el entrenamiento",
-      "verificado_fecha": "2026-11-19"
+      "verificado_fecha": "2026-12-27",
+      "auditoria_2026_12_27": "Auditoría dominical 27/12/2026 (MadBarn, PMID 21058982): 102 PSI; los índices que no cambiaron con el entrenamiento son de Vmax (Vmax, tiempo a Vmax, aceleración de 800 m a Vmax, distancias a 6 y 12 s); V200 y VHRmax fueron covariables, no resultados: la cita NO prueba que la V200 sea insensible al entrenamiento. La distancia total se asoció inversamente con V200 y FCmax; suelo firme y jinete influyen en la Vmax. Cifras [NV]. A9 sin cambio de umbral"
     },
     {
       "id": "MUKAI_2007_JES",
@@ -4124,7 +4131,8 @@
       "raza_fuente": "trotón francés",
       "doi": "10.1111/j.2042-3306.1995.tb04900.x",
       "nota": "11 caballos, retest a 1 semana: Spearman > 0,79 para V200, V4, V2 y HR2; sin CV [E-r] [I-raza]",
-      "verificado_fecha": "2026-11-22"
+      "verificado_fecha": "2026-12-27",
+      "auditoria_2026_12_27": "Auditoría dominical 27/12/2026 (Scilit): CORREGIDO el diseño: dos experimentos, 11 trotones repetidos a 1 semana en su pista y 8 a 9 días en dos pistas distintas; prueba de 3 escalones de 3 min con 1 min al paso; Spearman > 0,79 (P < 0,05) para V200, V4, V2 y HR2, publicado conjunto; HR4 no llega. CV y TE [NV]. TE2 sin cambios (el 3 % es diseño propio)"
     },
     {
       "id": "COUROUCE_1999_PISTAS",
@@ -4160,7 +4168,8 @@
       "raza_fuente": "mixto",
       "doi": "10.1111/j.2042-3306.1990.tb04729.x",
       "nota": "6 caballos, 2 repeticiones: variabilidad < 5 % en regresión FC–velocidad y FC pico [E-r]",
-      "verificado_fecha": "2026-11-22"
+      "verificado_fecha": "2026-12-27",
+      "auditoria_2026_12_27": "Auditoría dominical 27/12/2026 (MadBarn, PMID 9259801): 6 caballos con 2 pruebas en cinta inclinada; variación < 5 % en FC pico, VO₂/VCO₂ pico y regresiones de VO₂, VCO₂ y FC frente a velocidad; lactato pico y R algo más variables; PCV y proteínas plasmáticas frente a velocidad > 16 %; medidas a 1, 5 y 15 min < 10 %. Raza [NV]. TE2 sin cambios"
     },
     {
       "id": "LI_2026_EVJ_REVISION",
@@ -4508,9 +4517,10 @@
       "pais": "Australia",
       "idioma": "en",
       "raza_fuente": "humanos (método)",
-      "verificado_fecha": "2026-11-23",
+      "verificado_fecha": "2026-12-27",
       "nota": "sin pruebas que apoyen usar el ACWR para gestionar cargas o reducir lesiones; problemas de ratios, definiciones ambiguas y relación inconsistente con la lesión [E-r] (KB 1.29.0)",
-      "doi": "10.1123/ijspp.2019-0864"
+      "doi": "10.1123/ijspp.2019-0864",
+      "auditoria_2026_12_27": "Auditoría dominical 27/12/2026 (resumen en el repositorio OPUS de la UTS, hdl 10453/141898; PDF cerrado; DOI bloqueado): ningún estudio ha estimado efectos causales del ACWR, el cociente tiene problemas estadísticos y su relación con la lesión es inconsistente; sin pruebas para gestionar cargas con él. Refuerza CG3 («nunca riesgo»)"
     },
     {
       "id": "PINETZKI_2026_PREENTRENO",
@@ -4529,12 +4539,13 @@
       "cita": "Hada T, Ohmura H, Mukai K, Eto D, Takahashi T, Hiraga A 2007, Equine Vet J Suppl 36:141–145 (control autónomo de la recuperación de la FC tras el ejercicio en PSI)",
       "url": "https://doi.org/10.1111/j.2042-3306.2006.tb05530.x",
       "acceso": "RESUMEN",
-      "verificado_fecha": "2026-11-27",
+      "verificado_fecha": "2026-12-27",
       "pais": "Japón (JRA)",
       "idioma": "en",
       "raza_fuente": "PSI",
       "doi": "10.1111/j.2042-3306.2006.tb05530.x",
-      "nota": "resumen leído en agregador (27/11): τ de la recuperación de la FC tras 2,5 min a 8 m/s con 10 % de pendiente; los bloqueos autonómicos alargan τ, τ baja con 11 semanas de entrenamiento y se relaciona inversamente con el VO2max (r 0,43); sin valores de τ en segundos [NV]; base de CF2 como tendencia propia"
+      "nota": "resumen leído en agregador (27/11): τ de la recuperación de la FC tras 2,5 min a 8 m/s con 10 % de pendiente; los bloqueos autonómicos alargan τ, τ baja con 11 semanas de entrenamiento y se relaciona inversamente con el VO2max (r 0,43); sin valores de τ en segundos [NV]; base de CF2 como tendencia propia",
+      "auditoria_2026_12_27": "Auditoría dominical 27/12/2026 (agregador MadBarn, PMID 17402409; Scilit bloqueado): dos estudios, 5 PSI en la prueba aguda (2,5 min a 8 m/s con 10 % de pendiente, con suero, atropina o propranolol) y 7 PSI entrenados 11 semanas (τ y VO₂max cada 1–2 semanas; 6 con atropina antes y después); r = 0,43 inverso con el VO₂max (P < 0,005) confirmado; valores de τ en segundos [NV]. CF2 sin cambios"
     },
     {
       "id": "BOM_WBGT_APROX",
@@ -4798,6 +4809,66 @@
       "doi": "10.1080/01621459.1927.10502953",
       "nota": "método: intervalo de puntuación de Wilson (p + z²/2n ± z·√[p(1−p)/n + z²/4n²]) / (1 + z²/n), leído en la ec. 1 de Lyles, Weiss y Waller 2019 (J Stat Comput Simul 90:75–89, doi:10.1080/00949655.2019.1672695, PMC7531056, texto completo), que lo atribuye a Wilson 1927; el artículo original de 1927 no se leyó [NV]; Brown, Cai y DasGupta 2001 (Stat Sci, doi:10.1214/ss/1009213286) lo dan por bien comportado con n pequeño (citado por Statistics Canada 2017)",
       "verificado_fecha": "2026-12-26"
+    },
+    {
+      "id": "SEPULVEDA_CAVIEDES_2018_REPETIBILIDAD",
+      "cita": "Sepulveda Caviedes MF, Forbes BS, Pfau T 2018, «Repeatability of gait analysis measurements in Thoroughbreds in training», Equine Vet J 50:513–518",
+      "url": "https://rvc-repository.worktribe.com/OutputFile/1389770",
+      "doi": "10.1111/evj.12802",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "PSI",
+      "verificado_fecha": "2026-12-27",
+      "nota": "manuscrito aceptado (repositorio del RVC): 14 PSI de 2–6 años en entrenamiento, IMU en nuca y pelvis (sin cruz ni tronco), trote a la mano en hormigón, 5 días seguidos y 5 semanas seguidas; mediana de las diferencias absolutas 4–7 mm entre días y 4–8 mm entre semanas; el 90 % de las diferencias cabe en 9–16 mm (días) y 11–19 mm (semanas); ICC medio 0,73 entre días y 0,645 entre semanas, más bajo que dentro del día. Uso en SY1: la referencia es la dispersión ENTRE sesiones y k = 2 es del orden del percentil 90–95 [I]; los mm no se trasladan a ln(A1/A2) de la cincha"
+    },
+    {
+      "id": "RHODIN_2018_CRUZ",
+      "cita": "Rhodin M, Persson-Sjodin E, Egenvall A, et al. 2018, «Vertical movement symmetry of the withers in horses with induced forelimb and hindlimb lameness at trot», Equine Vet J 50(6):818–824",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6175082",
+      "doi": "10.1111/evj.12844",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Suecia",
+      "idioma": "en",
+      "raza_fuente": "warmblood [I-raza]",
+      "verificado_fecha": "2026-12-27",
+      "nota": "10 caballos en cinta (≈ 3,9 m/s), captura óptica: con la asimetría inducida en una mano, la de la cruz va en el mismo sentido que la de la cabeza y es pequeña (0,05–0,10 mm por mm de cabeza); inducida en un pie, va en sentido contrario a la pelvis (−0,35 a −0,55 mm por mm de pelvis). Uso en SY1: un cambio en el tronco no dice de qué extremidad viene ⇒ nunca se da lado ni extremidad"
+    },
+    {
+      "id": "HARDEMAN_2019_VARIACION",
+      "cita": "Hardeman AM, Serra Bragança FM, Swagemakers JH, van Weeren PR, Roepstorff L 2019, «Variation in gait parameters used for objective lameness assessment in sound horses at the trot on the straight line and the lunge», Equine Vet J 51(6):831–839",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6850282",
+      "doi": "10.1111/evj.13075",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Países Bajos",
+      "idioma": "en",
+      "raza_fuente": "caballos de deporte [I-raza]",
+      "verificado_fecha": "2026-12-27",
+      "nota": "12 caballos, 3 días en ≈ 42 días, recta en asfalto y en arena/fibra y cuerda; intervalos de predicción en recta de la cruz MinDiff/MaxDiff 3 mm, pelvis 4 mm, cabeza 9–16 mm; ICC medios cabeza 0,68, cruz 0,76, pelvis 0,85; menos variación en suelo duro que en blando; el primer día varió más (habituación); la variación entre caballos supera mucho a la del mismo caballo y recomiendan comparar con las medidas propias. Uso en SY1: misma superficie, sin la primera sesión y línea base propia; número mínimo de días [NV]"
+    },
+    {
+      "id": "RHODIN_2017_ASIMETRIA_FRECUENTE",
+      "cita": "Rhodin M, Egenvall A, Haubro Andersen P, Pfau T 2017, PLoS ONE 12(4):e0176253 (asimetría del movimiento en caballos de silla considerados sanos)",
+      "url": "https://rvc-repository.worktribe.com/OutputFile/1392204",
+      "doi": "10.1371/journal.pone.0176253",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Suecia / Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "warmblood [I-raza]",
+      "verificado_fecha": "2026-12-27",
+      "nota": "de 222 caballos que sus dueños tenían por sanos, 161 (72,5 %) superaban algún umbral de asimetría de cabeza o pelvis en recta dura. Uso en SY1: la asimetría estable es frecuente ⇒ solo cuenta el cambio frente al propio caballo, nunca un valor absoluto"
+    },
+    {
+      "id": "PFAU_2025_ANIMALS_MENSUAL",
+      "cita": "Pfau T, Forbes B, Sepulveda-Caviedes F, Chan Z, Weller R 2025, Animals 15(16):2449 (cambios mensuales de la asimetría en PSI en entrenamiento, Singapur)",
+      "url": "https://www.mdpi.com/2076-2615/15/16/2449",
+      "doi": "10.3390/ani15162449",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Singapur / Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "PSI",
+      "verificado_fecha": "2026-12-27",
+      "nota": "256 PSI, 1.376 pares de medidas mensuales en suelo duro (nuca y pelvis): percentil 95 de las diferencias mensuales cabeza 23–33 mm y pelvis 17–20 mm, mayores que entre días o semanas; el signo cambia alrededor de la simetría en el 27–34 % de los pares. Uso en SY1: ventana reciente (60 d) y |z| en lugar del signo absoluto [I]"
     }
   ],
   "parametros": [
@@ -6965,6 +7036,32 @@
       "estado": "IMPLEMENTADO",
       "opcion": "planificador.explicacion.desviacion_dias (0 apaga)",
       "nota": "motor 2.0.0-dev75; informativo, no cambia la propuesta"
+    },
+    {
+      "id": "sy1_simetria_tendencia",
+      "valor": {
+        "dias_ventana": 60,
+        "dias_ultima": 14,
+        "min_ventanas": 5,
+        "min_comparables": 3,
+        "max_comparables": 8,
+        "k": 2,
+        "suelo_amplitud": 0.03,
+        "suelo_temporal": 0.01,
+        "persistencia_de": 3,
+        "persistencia_min": 2,
+        "misma_superficie": true,
+        "excluir_primera": true
+      },
+      "evidencia": "E-r (misma superficie y primera sesión: Hardeman 2019; ventana: Pfau 2025; k ≈ p90–95: Sepulveda Caviedes 2018) / I (resto)",
+      "fuentes": [
+        "SEPULVEDA_CAVIEDES_2018_REPETIBILIDAD",
+        "HARDEMAN_2019_VARIACION",
+        "PFAU_2025_ANIMALS_MENSUAL"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "simetria_tendencia (true/false u objeto)",
+      "nota": "motor 2.0.0-dev76; INFO sin calibrar"
     }
   ],
   "reglas": [
@@ -7817,6 +7914,23 @@
       "nota": "KB 1.57.0 (motor 2.0.0-dev69, training 1.28.0): EN SOMBRA e INFO; no sustituye al índice oficial (modelo A), no cambia A3/A5, el planificador ni el estado; nunca es una predicción de lesiones. Acumular durante una preparación es lo esperable en el modelo",
       "implementacion": "motor 2.0.0-dev69: include/avo_eq/bone_b.h, src/knowledge/bone_b.cpp (integrador y OB1: base_cientifica.fatiga_osea.modelo_b, opción modelo_oseo_b.metros_estimulo) y src/training/bone_b_trend.cpp (estado.modelo_oseo_b, opción modelo_oseo_b)",
       "falta": "historia completa del PROTOTIPO (todas las salidas grabadas, también el canter, ≥ 12 semanas por caballo) y fecha y duración de los descansos anteriores para fijar el punto de partida; comparar con el código de Zenodo 19173866 y con la versión de RSOS; constantes para árabes [NV]; decidir con el usuario si entra en el planificador (descansos); factor propio de cadencia ZF2 sin aplicar aquí; Android y Windows"
+    },
+    {
+      "id": "SIMETRIA_TENDENCIA_SY1",
+      "umbral": "Por sesión: grupo TROTE de la simetría de la cincha (ficha 09; ≥ 5 ventanas regulares). Historia (estado.simetria_tendencia): última sesión apta (≤ 14 d) frente a la mediana de sus comparables (aptas anteriores en 60 d, misma superficie, sin la primera sesión del caballo, las 8 más recientes, ≥ 3); z = (x − mediana)/max(1,4826·MAD, suelo) con suelo 0,03 en ln(A1/A2) y 0,01 en la asimetría temporal; CAMBIO con |z| ≥ 2; CAMBIO_PERSISTENTE si se repite en el mismo sentido en ≥ 2 de las 3 últimas; coincide_valoracion si la sesión trae valoración RARO (u otra de alerta) o una incidencia",
+      "evidencia": "E-r (Sepulveda Caviedes 2018: variación entre días > dentro del día en PSI; Hardeman 2019: superficie y habituación; Pfau 2025: crece con el intervalo; Rhodin 2017: asimetría estable frecuente) / E (Rhodin 2018: la cruz no localiza la extremidad) / I (k, suelos, ventanas y persistencia; sin error típico publicado para un IMU en el tronco [NV])",
+      "fuentes": [
+        "SEPULVEDA_CAVIEDES_2018_REPETIBILIDAD",
+        "HARDEMAN_2019_VARIACION",
+        "PFAU_2025_ANIMALS_MENSUAL",
+        "RHODIN_2017_ASIMETRIA_FRECUENTE",
+        "RHODIN_2018_CRUZ",
+        "BOSCH_2018"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.63.0 (estudio 2026-12-27); INFO sin calibrar: indicador de la señal, nunca cambia el estado ni da lado, extremidad ni diagnóstico; la colocación de la cincha y el suelo también lo mueven",
+      "implementacion": "motor 2.0.0-dev76 (training 1.34.0): src/training/symmetry_trend.cpp → estado.simetria_tendencia; resumen compacto simetria_trote; opción simetria_tendencia; pruebas tests/test_symmetry_trend.cpp",
+      "falta": "calibrar k y los suelos con el PROTOTIPO (cincha 0.4.x/0.5.0: ≥ 5 sesiones de trote en recta de 2 min por caballo en la misma pista en ≤ 3 semanas, con la cincha recolocada cada día, para medir la dispersión propia entre sesiones y el efecto de la colocación); comprobar con vídeo o con un IMU en la cruz que el cambio de la cincha sigue al de la cruz; mostrarlo en Android y Windows"
     }
   ],
   "pendiente_motor": [
@@ -7855,7 +7969,8 @@
     "PA1 (estudio 2026-12-18, KB 1.54.0): perfil aceleración–velocidad in situ por sesión (modelo lineal de Morin 2021 y de potencia de Williams 2009, ambos [I-raza]) · HECHO PARCIAL en 2.0.0-dev66 (perfil_aceleracion, INFO sin calibrar); y PA2 en la historia (estado.perfil_aceleracion, TE por defecto 6 %); falta el TE propio, calibrar con arrancadas reales del PROTOTIPO y las apps",
     "ZF1–ZF2 (estudio 2026-12-20, KB 1.56.0): fatiga ósea con la zancada medida por la cincha en lugar de la frecuencia del modelo de Witte (pendiente del parámetro frecuencia_zancada_modelo) · HECHO PARCIAL en 2.0.0-dev68 (zancada_medida y estado.cadencia_osea, EN SOMBRA, INFO sin calibrar); falta validar STRIDE_V2 con vídeo, calibrar con sesiones rápidas del PROTOTIPO y decidir si corrige el índice oficial",
     "RB1-CF (estudio 2026-12-25, KB 1.61.0): TE propio de τ, THR100 y FC del tramo fijo con los bloques de RB1 y clase de ruido de las marcas CF2/RC1/FW1 (pendiente de la ficha 15 §8 «faltan el TE propio de τ y THR100») · HECHO PARCIAL en 2.0.0-dev74 (estado.error_tipico y estado.cinetica_fc.ultima.metricas[].error_tipico, INFO sin calibrar); falta el TE real con bloques del PROTOTIPO, decidir si las marcas dentro del ruido se suprimen por defecto y Android/Windows",
-    "SAT2 y EX9 (estudio 2026-12-26, KB 1.62.0): saturación de la cincha en la historia con el criterio de ±16 g para la BETA, y desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido propuesto · HECHOS PARCIALES en 2.0.0-dev75 (estado.saturacion_cincha y explicacion.desviacion_linea_base, INFO sin calibrar); falta medir la saturación en campo con el PROTOTIPO y decidir con el usuario si EX9 recorta el rápido"
+    "SAT2 y EX9 (estudio 2026-12-26, KB 1.62.0): saturación de la cincha en la historia con el criterio de ±16 g para la BETA, y desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido propuesto · HECHOS PARCIALES en 2.0.0-dev75 (estado.saturacion_cincha y explicacion.desviacion_linea_base, INFO sin calibrar); falta medir la saturación en campo con el PROTOTIPO y decidir con el usuario si EX9 recorta el rápido",
+    "SY1 (estudio 2026-12-27, KB 1.63.0): tendencia propia de la simetría de la señal de la cincha al trote (ln(A1/A2) y asimetría temporal) frente a comparables de la misma superficie, con persistencia · HECHO PARCIAL en 2.0.0-dev76 (estado.simetria_tendencia, INFO sin calibrar); falta calibrar k y suelos con sesiones de trote repetidas del PROTOTIPO y mostrarlo en Android y Windows"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8284,6 +8399,11 @@
       "version": "1.62.0",
       "fecha": "2026-12-26",
       "cambio": "CINCHA_SATURACION_SAT1 sigue PARCIAL con SAT2 en el motor 2.0.0-dev75 (training 1.33.0): saturación de la cincha en la historia (estado.saturacion_cincha), rápidas ≥ 15 m/s frente al resto, límite de Wilson al 95 % y estado FRECUENTE (más de 1 de cada 3 rápidas con tramos no fiables) con sugerencia de ±16 g para la BETA; fuente WILSON_1927; parámetro sat2_saturacion_cincha_historia · PLANIFICADOR_EXPLICACION_EX1_EX3 sigue PARCIAL con EX9: desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido y pauta PLANIFICADOR_EX9; parámetro ex9_desviacion_linea_base; todo INFO sin calibrar"
+    },
+    {
+      "version": "1.63.0",
+      "fecha": "2026-12-27",
+      "cambio": "Regla nueva SIMETRIA_TENDENCIA_SY1 (PARCIAL) implementada en el motor 2.0.0-dev76 (training 1.34.0): tendencia propia de la simetría de la señal de la cincha al trote (estado.simetria_tendencia), misma superficie, sin la primera sesión, z con 1,4826·MAD y suelo, k = 2 y persistencia 2 de 3; fuentes SEPULVEDA_CAVIEDES_2018_REPETIBILIDAD, RHODIN_2018_CRUZ, HARDEMAN_2019_VARIACION, RHODIN_2017_ASIMETRIA_FRECUENTE y PFAU_2025_ANIMALS_MENSUAL; parámetro sy1_simetria_tendencia; INFO sin calibrar · Auditoría dominical de 6 fuentes (HADA_2007_EVJ_TAU, IMPELLIZZERI_2020_ACWR, DUBREUCQ_1995, FONSECA_2011, SEEHERMAN_MORRIS_1990, YILDIRIM_2025): diseño de DUBREUCQ_1995 corregido y alcance de FONSECA_2011 precisado; ningún umbral del motor cambia"
     }
   ]
 }
