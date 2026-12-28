@@ -23,6 +23,7 @@ struct WatchWifiView: View {
                     }
                 }
                 WatchScanCard(w: w)
+                if w.connected { GirthLinkCard(w: w) }
                 WatchWifiListCard(w: w)
             }
             .padding(20)
@@ -228,6 +229,68 @@ private struct WatchScanCard: View {
         .buttonStyle(.plain)
         .disabled(w.connecting || w.busy)
         .accessibilityIdentifier("scan.device")
+    }
+}
+
+/// Cincha enlazada al casco BACK V5, en directo (TELEMETRY v2: cincha presente y paquetes perdidos). Decisión del
+/// usuario 28/12/2026: solo en la app y solo en directo; el firmware 5.0.x no dice QUÉ cincha ni deja cambiarla desde la
+/// app, así que se explican los pasos manuales.
+private struct GirthLinkCard: View {
+    let w: WatchWifiModel
+
+    var body: some View {
+        AvoCard(title: "Cincha enlazada", subtitle: w.isCasco ? "Casco BACK V5 conectado · en directo" : "Pecho conectado · en directo") {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    AvoPill(text: stateText, color: stateColor)
+                    if let lost = w.girthLost {
+                        Text("Paquetes perdidos desde que arrancó: \(lost)")
+                            .font(.footnote).foregroundStyle(Avo.textDim)
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text("El firmware actual solo dice si hay una cincha conectada, no cuál es (no envía su identificador).")
+                    .font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
+                Divider().overlay(Avo.line)
+                if w.isCasco {
+                    Text("Enlazar una cincha a este casco").font(.footnote.weight(.semibold)).foregroundStyle(Avo.text)
+                    step("1", "En la cincha: mantén BOOT 5 s. Olvida el casco o la espalda anterior y empieza a buscar uno nuevo.")
+                    step("2", "Enciende el casco cerca de la cincha. Si el casco aún no tiene cincha, se queda con esta y la recuerda.")
+                    step("3", "Comprueba aquí que la cincha pasa a «CONECTADA».")
+                    Label("Si el casco ya tenía otra cincha, el firmware 5.0.x no deja cambiarla todavía: se quedará con la primera. Cambiarla desde la app necesita un comando nuevo en el firmware (pendiente).",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.caption).foregroundStyle(Avo.warn).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("Con el pecho Waveshare, la cincha se enlaza con la espalda Heltec (BOOT 5 s en la cincha y USER 3 s en la espalda); aquí solo se ve si está conectada.")
+                        .font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityIdentifier("girth.card")
+    }
+
+    private var stateText: String {
+        switch w.girthPresent {
+        case .some(true): return "CINCHA CONECTADA"
+        case .some(false): return "SIN CINCHA"
+        case .none: return "ESPERANDO DATOS"
+        }
+    }
+
+    private var stateColor: Color {
+        switch w.girthPresent {
+        case .some(true): return Avo.ok
+        case .some(false): return Avo.warn
+        case .none: return Avo.silver
+        }
+    }
+
+    private func step(_ n: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(n).font(.caption.weight(.bold)).foregroundStyle(.white)
+                .frame(width: 20, height: 20).background(Avo.red, in: Circle())
+            Text(text).font(.footnote).foregroundStyle(Avo.text).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

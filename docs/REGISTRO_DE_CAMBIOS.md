@@ -24,6 +24,28 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-28 — iPad 1.0.0 (build automático) — «Buscar dispositivos» y «Cincha enlazada» en Reloj Wi-Fi
+**Autor:** Claude (petición del usuario) · **Rama:** `claude/ipad-buscar-hardware-enlace` (desde `develop` `ae2108a`) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:**
+- **Buscar dispositivos** (como «Buscar chalecos» en Android): botones «Buscar dispositivos» (10 s) y «Parar», lista en
+  vivo de los pechos y cascos AVO que anuncian el servicio AVO, con su señal (verde > −70 dBm, ámbar > −85, rojo; mismas
+  bandas que Android), marca «RECORDADO» y conexión al tocar uno, que pasa a ser el recordado. «Olvidar el recordado»
+  hace que «Conectar por Bluetooth» vuelva a buscar. iOS no da la MAC: se muestra el identificador del iPad.
+  `IosBleCentral.scan` admite `onUpdate` (avisa de dispositivos nuevos o de cambios de señal ≥ 3 dB) y se cancela con la tarea.
+- **Cincha enlazada** (decisión del usuario: solo en la app, solo casco V5 y solo en directo): con un dispositivo
+  conectado se ve si hay cincha (TELEMETRY v2, `girthPresent` en el byte 78 y `girthLost` en 79–82, igual que Android
+  `Messages.kt`) y, si es el casco BACK V5 (firmware 5.x), los pasos manuales para enlazar una cincha. El firmware 5.0.x
+  no dice qué cincha está enlazada ni deja cambiarla: se queda con la primera que oye. Lo dice la tarjeta.
+- Pruebas: `WatchScanTests` (bandas de señal e identificador) y `GirthLinkTests` (bytes de TELEMETRY v2 y firmware del casco).
+**Por qué:** petición del usuario (28/12): buscar hardware y elegir a cuál conectar como en Android, y ver la cincha del casco.
+**Archivos:** `ipad/AVOiPad/App/IosBle.swift`, `ipad/AVOiPad/App/WatchWifiModel.swift`, `ipad/AVOiPad/Views/WatchWifiView.swift`,
+`ipad/AVOiPadTests/WatchScanTests.swift`.
+**No se ha tocado:** firmware, contratos binarios, workflows, firmas, `Info.plist` ni el build de TestFlight.
+**Validación:** IMPLEMENTADO; CI: ver PR; NO VERIFICADO en el iPad ni con el casco (el casco V5 no se ha probado en la placa).
+**Pendiente:** enlazar o cambiar la cincha desde la app y ver cuál está enlazada (necesita un comando BLE y el identificador
+de la cincha en el estado: cambio de protocolo en el firmware del casco y en Android, Windows e iPad; el usuario lo deja para
+más adelante).
+
 ## 2026-12-28 — Motor 2.0.0-dev77 (KB-1 1.64.0, training 1.35.0) · iPad — EX10, cumplimiento del plan semanal (propuesto frente a hecho)
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-28` (desde `develop` `e78c38f`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
 **Qué cambia:**
