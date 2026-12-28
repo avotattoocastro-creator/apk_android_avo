@@ -6312,3 +6312,10 @@ GPIO33/GPIO35 (alternando); con más de 64 bytes recibidos se guarda el orden en
 holds de los dos pines.
 **Por qué:** el usuario dice que el GPS no funciona y pide invertir RX/TX por si los soldó al revés.
 **Validación:** IMPLEMENTADO · **NO VERIFICADO**.
+
+## 28/12/2026 · Casco V5 firmware 5.0.7 · encendido y apagado con pulsación larga
+- Encender: al despertar por el táctil, el anillo se pone en blanco y los LED pasan a verde uno a uno mientras se mantiene
+  el dedo; a los 2 s queda encendido. Si se suelta antes, se vuelve a apagar.
+  - No se pide al arrancar por USB/pogo ni tras un reinicio por OTA o watchdog.
+- Apagar: todos en blanco y pasan a rojo uno a uno; con todos en rojo se apaga.
+- Rama `claude/casco-fw-5-0-7`. Estado: compilado en CI, **no verificado en la placa**.

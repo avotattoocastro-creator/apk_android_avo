@@ -3,7 +3,8 @@
 //
 //   Prioridad (de arriba abajo, gana la primera que se cumple)
 //   apagándose ............ rojo que se va apagando
-//   manteniendo el táctil . blanco que se llena (aviso de apagado a los 3 s)
+//   manteniendo el táctil . todos en blanco y pasan a rojo uno a uno; con todos en rojo se apaga (3 s) (5.0.7)
+//   encender (5.0.7) ...... mantener el táctil: todos en blanco y pasan a verde uno a uno; con todos en verde, encendido
 //   OTA ................... azul girando
 //   cargando (USB/DOCK) ... barrido naranja LED a LED (2 s) cada 5 s · cargada: verde de 0 a 100 % en 3 s y vuelta (5.0.4)
 //   conectar un móvil ..... morado girando (3 toques) · morado parpadeando: el móvil espera confirmación (1 toque)
@@ -22,6 +23,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_task_wdt.h"
+#include "hal_board.h"
+#include <esp_system.h>
 
 extern TaskHandle_t g_task_handles[];
 
@@ -95,9 +98,9 @@ static void frame(const AppSnapshot& s, uint32_t now, Rgb* px) {
     fill(px, scale(RED, f));
     return;
   }
-  if (s.power.pwr_hold_permille > 150) {   // el táctil se está manteniendo: a los 3 s se apaga
-    const int n = (int)((s.power.pwr_hold_permille * LED_COUNT + 999) / 1000);
-    for (int i = 0; i < n && i < LED_COUNT; i++) px[i] = scale(WHITE, 0.7f);
+  if (s.power.pwr_hold_permille > 150) {   // 5.0.7: todos en blanco y se van poniendo en rojo uno a uno; a los 3 s se apaga
+    const int n = (int)(((s.power.pwr_hold_permille - 150) * LED_COUNT + 849) / 850);
+    for (int i = 0; i < LED_COUNT; i++) px[i] = scale(i < n ? RED : WHITE, 0.7f);
     return;
   }
   if (!s.sys.display_on) return;   // 5.0.1: ningún toque lo apaga; solo lo enciende
@@ -193,6 +196,45 @@ void casco_ring_off() {
   s_off = true;
   vTaskDelay(pdMS_TO_TICKS(120));   // la tarea apaga el elevador y deja DIN a 0
   digitalWrite(PIN_LED_PWR, LOW);   // por si la tarea no llegó a hacerlo
+}
+
+// 5.0.7 (petición del usuario, 28/12/2026): encender con pulsación larga. Al despertar por el táctil (no por USB ni por
+// un reinicio de OTA/watchdog) el anillo se enciende en blanco y los LED pasan a verde uno a uno mientras se mantiene el
+// dedo; a los ON_HOLD_MS desde el arranque queda encendido. Si se suelta antes, devuelve false y app_main lo apaga.
+// Se ejecuta en setup(), antes que ui::init() y que el ZED (regla 4: nada más está encendido mientras tanto).
+static const uint32_t ON_HOLD_MS = 2000;
+bool casco_power_on_hold() {
+  const esp_reset_reason_t rr = esp_reset_reason();
+  if (rr != ESP_RST_POWERON && rr != ESP_RST_DEEPSLEEP) return true;   // OTA, watchdog o reinicio: sin confirmar
+  if ((board::pmu_poweron_status() & 0x01) == 0) return true;          // encendido por USB/pogo (solo carga)
+  pinMode(PIN_LED_PWR, OUTPUT);   // 5.0.2: en arduino-esp32 3.x digitalWrite solo funciona tras pinMode
+  pinMode(PIN_LED_DIN, OUTPUT);
+  pinMode(PIN_TOUCH, INPUT);
+  Rgb px[LED_COUNT];
+  uint32_t released_since = 0;
+  bool ok = false;
+  for (;;) {
+    const uint32_t t = millis();
+    if (digitalRead(PIN_TOUCH) == HIGH) released_since = 0;
+    else if (!released_since) released_since = t ? t : 1;
+    else if (t - released_since > 80) break;   // soltado (con 80 ms de margen contra rebotes)
+    if (t >= ON_HOLD_MS) { ok = true; break; }
+    const int n = (int)((t * LED_COUNT + ON_HOLD_MS - 1) / ON_HOLD_MS);
+    for (int i = 0; i < LED_COUNT; i++) px[i] = scale(i < n ? GREEN : WHITE, 0.7f);
+    show(px);
+    delay(20);
+  }
+  if (ok) {   // todos en verde mientras siga el dedo (máx. 10 s): así el mismo toque no cuenta como apagado
+    fill(px, scale(GREEN, 0.7f));
+    show(px);
+    const uint32_t t0 = millis();
+    while (digitalRead(PIN_TOUCH) == HIGH && millis() - t0 < 10000) delay(20);
+    delay(150);
+  }
+  fill(px, OFF);
+  show(px);
+  Serial.printf("[AVO CASCO] encendido por pulsacion larga: %s\n", ok ? "confirmado" : "cancelado");
+  return ok;
 }
 
 void show_passkey(uint32_t, bool) {}   // BLE sin pantalla (NO_INPUT_OUTPUT): la autorización es con el táctil

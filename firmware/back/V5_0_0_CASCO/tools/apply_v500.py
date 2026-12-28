@@ -50,8 +50,8 @@ for name in ("avo_payloads.h", "avo_payloads.cpp", "avo_espnow_link.h", "avo_esp
     "// AVO CASCO BACK V5 firmware identity (pecho 3.7.11 + espalda 3.15.0 en un solo ESP32-S3). Bumped for every release.\n"
     "#pragma once\n"
     '#define AVO_FW_NAME "AVO-CASCO"\n'
-    '#define AVO_FW_VERSION "5.0.6"\n'
-    "#define AVO_FW_VERSION_NUM 0x050006\n"
+    '#define AVO_FW_VERSION "5.0.7"\n'
+    "#define AVO_FW_VERSION_NUM 0x050007\n"
     '#define AVO_HW_TARGET "AVO CASCO BACK V5 (ESP32-S3-WROOM-1U-N16R8, PROTOTIPO A / REV B)"\n')
 
 # ------------------------------------------------------------------ 1b. ganchos del casco en BackCore (solo en este árbol)
@@ -215,7 +215,17 @@ patch(U, "      const bool want = (usb || cboot || !pmu_known) && !rec;",
 
 # ------------------------------------------------------------------ 3c. arranque
 A = "AVO_CHEST_V3_5_0/src/app_main.cpp"
-patch(A, '#include "build_info.h"\n', '#include "build_info.h"\n#include "casco_back.h"   // AVO CASCO 5.0.0\n#include "casco_imu.h"\n')
+patch(A, '#include "build_info.h"\n', '#include "build_info.h"\n#include "casco_back.h"   // AVO CASCO 5.0.0\n#include "casco_imu.h"\n'
+      '#include <esp_sleep.h>\n#include "board_pins.h"\nnamespace ui { bool casco_power_on_hold(); }   // AVO CASCO 5.0.7\n')
+# 5.0.7 (petición del usuario, 28/12/2026): encender con pulsación larga. Si se suelta antes, el casco se vuelve a apagar.
+patch(A, '  boot_log("pmu", pmu_ok);\n', '''  boot_log("pmu", pmu_ok);
+  if (!ui::casco_power_on_hold()) {   // AVO CASCO 5.0.7: toque corto al encender = no se enciende
+    Serial.println("[AVO CASCO] encendido cancelado: el tactil se solto antes de tiempo");
+    board::pmu_power_off();
+    esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_TOUCH, 1);
+    esp_deep_sleep_start();
+  }
+''')
 patch(A, """  bool link_ok = uartlink::init(uart_baud);
   boot_log("uart", rtcm_ok && link_ok);
 """, """  bool link_ok = uartlink::init(uart_baud);
@@ -249,4 +259,4 @@ patch("AVO_CHEST_V3_5_0/src/ble_service.cpp", "  NimBLEDevice::startAdvertising(
 # USB AVO1: el nombre que buscan las apps no cambia (contrato); se añade el modelo
 patch("AVO_CHEST_V3_5_0/src/usb_sync.cpp", '\\"name\\":\\"AVO-CHEST\\",', '\\"name\\":\\"AVO-CHEST\\",\\"model\\":\\"CASCO-V5\\",')
 
-print("AVO CASCO 5.0.6 aplicado sobre el pecho 3.7.11")
+print("AVO CASCO 5.0.7 aplicado sobre el pecho 3.7.11")

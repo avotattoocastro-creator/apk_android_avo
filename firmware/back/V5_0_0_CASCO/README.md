@@ -1,8 +1,16 @@
-# AVO CASCO BACK V5 — firmware 5.0.6 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.7 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
 CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
 real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
+
+## 5.0.7 (28/12/2026) — encendido y apagado con pulsación larga
+- **Encender:** se mantiene el táctil. El anillo se enciende en blanco y los LED pasan a verde uno a uno; a los 2 s desde el
+  arranque queda encendido. Si se suelta antes, el casco se vuelve a apagar (con USB/DOCK, a sueño profundo).
+  - Solo al despertar por el táctil. Un arranque por USB/pogo (carga) o un reinicio por OTA o watchdog no lo pide.
+  - Con todos en verde espera a que se suelte el dedo, para que el mismo toque no cuente como apagado.
+- **Apagar:** al mantener el táctil, todos en blanco y pasan a rojo uno a uno; con todos en rojo se apaga (3 s, como antes).
+- Compilado en CI. **No verificado en la placa.**
 
 ## 5.0.6 (24/12/2026) — barrido de carga más lento
 - El barrido naranja de la carga dura **2 s** (250 ms por LED), cada 5 s. Petición del usuario.

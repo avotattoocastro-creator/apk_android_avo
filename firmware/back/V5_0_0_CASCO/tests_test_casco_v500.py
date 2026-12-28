@@ -59,7 +59,7 @@ assert "static PowerKey s_pwr(3000);" in c
 
 # Identidad y contratos
 v = (L / "avo_version.h").read_text()
-assert '"AVO-CASCO"' in v and '"5.0.6"' in v and "0x050006" in v
+assert '"AVO-CASCO"' in v and '"5.0.7"' in v and "0x050007" in v
 assert re.fullmatch(r"\d+\.\d+\.\d+", re.search(r'AVO_FW_VERSION "([^"]+)"', v).group(1)), "versión X.Y.Z sin sufijos"
 o = src["ota.cpp"]
 assert '"AVO_CASCO_V5_ESP32S3"' in o and "AVOCHEST-IMG" not in o
@@ -106,4 +106,10 @@ assert _po.index("gpio_set_level((gpio_num_t)PIN_PWR_HOLD, 0)") < _po.index("whi
 assert "now % 5000" in ui and "now % 6000" in ui and "2000 / LED_COUNT" in ui
 # 5.0.5: alternos verde / GPS de 3 colores; grabando se intercambian cada segundo; sin el LED azul del móvil
 assert "now / 1000" in ui and "(i + phase) % 2" in ui and "px[0] = scale(BLUE" not in ui
-print("PASS: casco 5.0.6 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
+# 5.0.7: encender con pulsación larga y apagado blanco → rojo
+assert "casco_power_on_hold" in ui and "ESP_RST_POWERON" in ui and "pmu_poweron_status() & 0x01" in ui
+assert "i < n ? RED : WHITE" in ui and "i < n ? GREEN : WHITE" in ui
+am = src["app_main.cpp"]
+assert am.index("ui::casco_power_on_hold()") < am.index("casco_back::init()"), "la confirmacion va antes del ZED"
+assert "esp_deep_sleep_start()" in am
+print("PASS: casco 5.0.7 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
