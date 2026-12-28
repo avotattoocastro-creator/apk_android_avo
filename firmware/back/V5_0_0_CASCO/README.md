@@ -10,6 +10,7 @@ real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
   - Solo al despertar por el táctil. Un arranque por USB/pogo (carga) o un reinicio por OTA o watchdog no lo pide.
   - Con todos en verde espera a que se suelte el dedo, para que el mismo toque no cuente como apagado.
 - **Apagar:** al mantener el táctil, todos en blanco y pasan a rojo uno a uno; con todos en rojo se apaga (3 s, como antes).
+- **Cargando:** barrido naranja de 2 s y 10 s apagado, en bucle hasta la carga completa (antes, cada 5 s). Cargada: igual.
 - Compilado en CI. **No verificado en la placa.**
 
 ## 5.0.6 (24/12/2026) — barrido de carga más lento
