@@ -42,6 +42,7 @@ enum RuleText {
             ("PLANIFICADOR_EX6", "El plan: frecuencia del galope o vuelta tras descanso"),
             ("PLANIFICADOR_EX8", "Si se repite esta semana, una regla saltaría"),
             ("PLANIFICADOR_EX9", "Revisar al caballo antes del rápido"),
+            ("PLANIFICADOR_EX10", "La práctica de la cuadra difiere de la propuesta"),
             ("RECUPERACION_RT1", "72 h entre trabajos rápidos"),
             ("RECUPERACION_RT2", "Día suave tras el esfuerzo"),
             ("RECUPERACION_0_2MIN", "Recuperación del pulso a 2 min"),

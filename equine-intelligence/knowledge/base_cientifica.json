@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.63.0",
-  "fecha": "2026-12-27",
+  "version": "1.64.0",
+  "fecha": "2026-12-28",
   "razas": [
     "PSI",
     "ARABE"
@@ -327,6 +327,11 @@
       "fecha": "2026-12-27",
       "titulo": "Motor nocturno 27/12: tendencia propia de la simetría de la cincha al trote (SY1) y auditoría dominical de 6 fuentes",
       "archivo": "estudios/2026-12-27_motor_simetria_trote_sy1.md"
+    },
+    {
+      "fecha": "2026-12-28",
+      "titulo": "Motor nocturno 28/12: cumplimiento del plan semanal, propuesto frente a hecho (EX10)",
+      "archivo": "estudios/2026-12-28_motor_cumplimiento_plan_ex10.md"
     }
   ],
   "fuentes": [
@@ -4869,6 +4874,30 @@
       "raza_fuente": "PSI",
       "verificado_fecha": "2026-12-27",
       "nota": "256 PSI, 1.376 pares de medidas mensuales en suelo duro (nuca y pelvis): percentil 95 de las diferencias mensuales cabeza 23–33 mm y pelvis 17–20 mm, mayores que entre días o semanas; el signo cambia alrededor de la simetría en el 27–34 % de los pares. Uso en SY1: ventana reciente (60 d) y |z| en lugar del signo absoluto [I]"
+    },
+    {
+      "id": "INOUE_2022_PLANIFICADO_PERCIBIDO",
+      "cita": "Inoue A, dos Santos Bunn P, do Carmo EC, Lattari E, da Silva EB 2022, Sports Medicine - Open 8:35 (carga interna percibida por los deportistas frente a la planificada por los entrenadores: revisión sistemática y metaanálisis)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8897524",
+      "doi": "10.1186/s40798-022-00420-3",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Brasil",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-28",
+      "nota": "29 estudios (27 en el metaanálisis), 725 participantes: en conjunto lo planificado y lo percibido no difieren (RPE DME 0,19; sRPE 0,05, ambos no significativos), pero en las sesiones suaves los deportistas perciben más de lo previsto (RPE DME −0,44; sRPE −0,54; p = 0,04); certeza GRADE muy baja. Uso en EX10: solo como contexto de que lo planificado hay que medirlo frente a lo realizado [I-especie]; no aporta ningún umbral"
+    },
+    {
+      "id": "BRINK_2014_ENTRENADORES_JUGADORES",
+      "cita": "Brink MS, Frencken WGP, Jordet G, Lemmink KAPM 2014, Int J Sports Physiol Perform 9(3):497-502 (percepción de la dosis de entrenamiento de entrenadores y jugadores: no coinciden del todo)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24235774/",
+      "doi": "10.1123/ijspp.2013-0009",
+      "acceso": "RESUMEN",
+      "pais": "Países Bajos",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-28",
+      "nota": "33 futbolistas juveniles, 2.446 sesiones en una temporada: correlación entrenador–jugador débil (intensidad r = 0,24; carga r = 0,41); en días previstos como suaves o intermedios los jugadores percibieron más y en los duros menos. Uso en EX10: contexto [E-r, I-especie]; ningún umbral"
     }
   ],
   "parametros": [
@@ -7062,6 +7091,27 @@
       "estado": "IMPLEMENTADO",
       "opcion": "simetria_tendencia (true/false u objeto)",
       "nota": "motor 2.0.0-dev76; INFO sin calibrar"
+    },
+    {
+      "id": "ex10_cumplimiento_plan",
+      "valor": {
+        "semanas": 8,
+        "tolerancia_dias": 1,
+        "tolerancia_tope_pct": 10,
+        "umbral_sigue_pct": 75,
+        "cobertura_min": 0.8,
+        "semanas_min": 4,
+        "fraccion_semanas_sigue": 0.75,
+        "diferencia_objetivo": 1
+      },
+      "evidencia": "I (todos los cortes son de diseño; contexto I-especie: Brink 2014, Inoue 2022)",
+      "fuentes": [
+        "INOUE_2022_PLANIFICADO_PERCIBIDO",
+        "BRINK_2014_ENTRENADORES_JUGADORES"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "planificador.cumplimiento (false u objeto)",
+      "nota": "motor 2.0.0-dev77; INFO sin calibrar"
     }
   ],
   "reglas": [
@@ -7772,8 +7822,8 @@
     },
     {
       "id": "PLANIFICADOR_EXPLICACION_EX1_EX3",
-      "umbral": "EX1 proyección de las ventanas de 30 d de A1 (canter > 44 km) y A2 (galope > 6 km) con lo hecho + la semana propuesta: DENTRO / CERCA (≥ 90 % del umbral; A1 usa su aviso de 40 km) / SUPERA; EX2 confianza ALTA con ≥ 6 de 8 semanas con datos de carga y ≥ 80 % de sesiones de 28 d con bloque GNSS, MEDIA con ≥ 3 y ≥ 50 %, si no BAJA; sin edad o árabe como mucho MEDIA; tope MEDIA mientras no esté calibrado; EX3 V200 de los últimos 30 d frente a la mediana de los 60 d anteriores (mismo método, ≥ 3): si sube > TE 3 %, se dice que no autoriza subir la carga de alta velocidad · EX4 A3 proyectada: (hecho + propuesto en los 30 d que acaban el último día de la semana) / 30 d anteriores; SUPERA > 1,4, CERCA ≥ 0,9·1,4, margen_m = 1,4·anterior − hecho · EX5 P5 proyectada: media de 60 d con lo propuesto frente al P75 propio; SUPERA solo si también fuera del último mes · EX6 A6C al último rápido propuesto ((g60/g90) + 1 ≤ 1,6; CERCA ≤ 1,65) y A5/A6 (días sin rápido hasta el primer rápido propuesto: ≥ 60 CERCA, ≥ 90 SUPERA) · EX7 carreras previstas con distancia: entran como galope (fracción 1,0) en EX1, EX4 y EX5 · EX8 horizonte de N semanas (4 por defecto) repitiendo la semana tipo (lo hecho con su carga real y lo propuesto con la distancia rápida propuesta y el canter mediano propio de 30 d; la carrera no se repite y las carreras previstas del horizonte suman su distancia): por semana A1 y A2 (30 d), A3 (30/30 d), P5 (60 d frente al P75 propio), A6B (días de galope en 60 d ≤ 2: SUPERA; ≤ 3: CERCA) y A6C (cociente al último galope, vigencia 30 d) con sus umbrales vigentes; primera semana CERCA y SUPERA de cada regla",
-      "evidencia": "E-r (umbrales A1/A2, Verheyen 2006, auditado 13/12) / E-r-I (TE 3 % de V200, VT1) / I (proyección, cortes de confianza, 90 %, tope y forma) · EX4–EX7: E (Estberg 1996, Hitchens 2018, Choi & Parkin 2025, Carrier 1998) / E-r (Estberg 1998; suma de carreras y trabajos de Estberg 1996) / I (proyección, márgenes, fracción de la carrera) · EX8: E / E-r (umbrales vigentes de A1/A2, A3, P5, A6B, A6C) / I (repetir la semana tipo, horizonte de 4 semanas, CERCA de A6B)",
+      "umbral": "EX1 proyección de las ventanas de 30 d de A1 (canter > 44 km) y A2 (galope > 6 km) con lo hecho + la semana propuesta: DENTRO / CERCA (≥ 90 % del umbral; A1 usa su aviso de 40 km) / SUPERA; EX2 confianza ALTA con ≥ 6 de 8 semanas con datos de carga y ≥ 80 % de sesiones de 28 d con bloque GNSS, MEDIA con ≥ 3 y ≥ 50 %, si no BAJA; sin edad o árabe como mucho MEDIA; tope MEDIA mientras no esté calibrado; EX3 V200 de los últimos 30 d frente a la mediana de los 60 d anteriores (mismo método, ≥ 3): si sube > TE 3 %, se dice que no autoriza subir la carga de alta velocidad · EX4 A3 proyectada: (hecho + propuesto en los 30 d que acaban el último día de la semana) / 30 d anteriores; SUPERA > 1,4, CERCA ≥ 0,9·1,4, margen_m = 1,4·anterior − hecho · EX5 P5 proyectada: media de 60 d con lo propuesto frente al P75 propio; SUPERA solo si también fuera del último mes · EX6 A6C al último rápido propuesto ((g60/g90) + 1 ≤ 1,6; CERCA ≤ 1,65) y A5/A6 (días sin rápido hasta el primer rápido propuesto: ≥ 60 CERCA, ≥ 90 SUPERA) · EX7 carreras previstas con distancia: entran como galope (fracción 1,0) en EX1, EX4 y EX5 · EX8 horizonte de N semanas (4 por defecto) repitiendo la semana tipo (lo hecho con su carga real y lo propuesto con la distancia rápida propuesta y el canter mediano propio de 30 d; la carrera no se repite y las carreras previstas del horizonte suman su distancia): por semana A1 y A2 (30 d), A3 (30/30 d), P5 (60 d frente al P75 propio), A6B (días de galope en 60 d ≤ 2: SUPERA; ≤ 3: CERCA) y A6C (cociente al último galope, vigencia 30 d) con sus umbrales vigentes; primera semana CERCA y SUPERA de cada regla · EX10 cumplimiento del plan: en cada una de las 8 semanas naturales cerradas se rehace la propuesta del domingo anterior (historia hasta ese día, 7 días siguientes) y se compara con lo hecho: rápidos coincidentes a ±1 día, % = coincidentes / máx(propuestos, hechos), rápidos sobre el tope propuesto (> 110 %) y separaciones más cortas que la pauta; semana SIGUE con ≥ 75 % y sin topes ni separaciones cortas, INCOMPLETA con < 80 % de sesiones con carga GNSS, SIN_SESIONES sin sesiones; global con ≥ 4 semanas: SIGUE si ≥ 75 % de ellas siguen; práctica MAS_RAPIDOS / MENOS_RAPIDOS si la mediana de rápidos/semana hechos difiere ≥ 1 del objetivo",
+      "evidencia": "E-r (umbrales A1/A2, Verheyen 2006, auditado 13/12) / E-r-I (TE 3 % de V200, VT1) / I (proyección, cortes de confianza, 90 %, tope y forma) · EX4–EX7: E (Estberg 1996, Hitchens 2018, Choi & Parkin 2025, Carrier 1998) / E-r (Estberg 1998; suma de carreras y trabajos de Estberg 1996) / I (proyección, márgenes, fracción de la carrera) · EX8: E / E-r (umbrales vigentes de A1/A2, A3, P5, A6B, A6C) / I (repetir la semana tipo, horizonte de 4 semanas, CERCA de A6B) · EX10: I (todos los cortes) / I-especie (Brink 2014 [E-r], Inoue 2022: lo planificado y lo realizado no siempre coinciden)",
       "fuentes": [
         "VERHEYEN_2006",
         "VERMEULEN_EVANS_2006",
@@ -7781,12 +7831,14 @@
         "ESTBERG_1998",
         "HITCHENS_2018",
         "CHOI_PARKIN_2025",
-        "CARRIER_1998"
+        "CARRIER_1998",
+        "INOUE_2022_PLANIFICADO_PERCIBIDO",
+        "BRINK_2014_ENTRENADORES_JUGADORES"
       ],
       "estado": "PARCIAL",
-      "falta": "calibrar los cortes de confianza, el 90 % y el margen de A6C con ≥ 8 semanas de práctica real por caballo del PROTOTIPO (propuesto frente a hecho); fracción de galope > 14 m/s de las carreras con GNSS de carrera o trial; iPad, Android y Windows (proyeccion_60d y distancia de la carrera en la ficha); EX8: comprobar con ≥ 8 semanas reales por caballo del PROTOTIPO si la semana tipo repetida anticipa bien la semana en que salta cada regla (propuesto frente a hecho) y decidir el horizonte por defecto; mostrar proyeccion_semanas en iPad (hecho en la tarjeta del plan), Android y Windows; EX9: decidir con el usuario si BAJO_UMBRAL debe quitar o acortar el rápido propuesto (hoy solo lo dice) y añadir el TE propio de la zancada (ZT2) y de los 600 m (RB1) al texto",
+      "falta": "calibrar los cortes de confianza, el 90 % y el margen de A6C con ≥ 8 semanas de práctica real por caballo del PROTOTIPO (propuesto frente a hecho: EX10 ya lo mide; falta acumular las semanas); fracción de galope > 14 m/s de las carreras con GNSS de carrera o trial; iPad, Android y Windows (proyeccion_60d y distancia de la carrera en la ficha); EX8: comprobar con ≥ 8 semanas reales por caballo del PROTOTIPO si la semana tipo repetida anticipa bien la semana en que salta cada regla (propuesto frente a hecho) y decidir el horizonte por defecto; mostrar proyeccion_semanas en iPad (hecho en la tarjeta del plan), Android y Windows; EX9: decidir con el usuario si BAJO_UMBRAL debe quitar o acortar el rápido propuesto (hoy solo lo dice) y añadir el TE propio de la zancada (ZT2) y de los 600 m (RB1) al texto; EX10: calibrar ±1 día, 75 % y la cobertura mínima con ≥ 8 semanas reales del PROTOTIPO y mostrar el bloque cumplimiento en iPad (hecho en la tarjeta del plan), Android y Windows",
       "nota": "capa 3 del estudio ampliado de 18/11/2026; informativa, no cambia la propuesta ni el estado; nunca una predicción de lesiones · KB 1.60.0: EX8 cierra el pendiente «proyección a más de una semana y de A6B»",
-      "implementacion": "motor 2.0.0-dev59 (KB 1.49.0, TRAINING 1.22.0): src/training/plan_explain.cpp → estado.planificador.semana_siguiente.explicacion (confianza, confianza_datos, limitada_por, proyeccion_30d, v200) y por día evidencia, por_que y dias_desde_esfuerzo; pautas PLANIFICADOR_EX1 y PLANIFICADOR_EX3; opción planificador.explicacion · motor 2.0.0-dev72 (KB 1.59.0, TRAINING 1.30.0): training_plan_project_long → explicacion.proyeccion_60d (A3_RAMPA, PLANIFICADOR_P5, A6C_COCIENTE_GALOPE, A5A6_VUELTA con valor, umbral, cerca, margen_m, estado y texto), carreras_con_distancia y carreras_galope_m; pautas PLANIFICADOR_EX4, EX5 y EX6; opción carreras_previstas con objetos {fecha, distancia_m}; INFO sin calibrar, no cambia la propuesta ni el estado · motor 2.0.0-dev73 (KB 1.60.0, TRAINING 1.31.0): training_plan_project_horizon → explicacion.proyeccion_semanas (semana_tipo, semanas con galope_m, canter_m y reglas A1_CANTER_30D, A2_GALOPE_30D, A3_RAMPA, PLANIFICADOR_P5, A6B_POCO_GALOPE_60D, A6C_COCIENTE_GALOPE; primera_semana con cerca, supera y supera_hasta; estado y texto); pauta PLANIFICADOR_EX8 si una regla salta en la semana 2 o después (o A6B); opciones horizonte_semanas y horizonte_a6b_cerca_dias; INFO sin calibrar, no cambia la propuesta ni el estado · motor 2.0.0-dev75 (KB 1.62.0, training 1.33.0): EX9, desviación de la última sesión con datos de pista (≤ 14 d [I]) frente a su línea base de A7 (zancada a la 1.ª y 2.ª v de referencia) y A8 (últimos 600 m) con las mismas comparables, mediana y umbrales que A7/A8 (0,10 m Wong 2023 [E]; 0,20 m/s Schrurs 2024 [E]); estados SIN_LINEA_BASE | DENTRO | POR_ENCIMA | BAJO_UMBRAL | ALERTA_ACTIVA; frase en el porqué de cada rápido propuesto y pauta PLANIFICADOR_EX9 «revisar al caballo antes del rápido» con BAJO_UMBRAL o ALERTA_ACTIVA; bloque explicacion.desviacion_linea_base; opción planificador.explicacion.desviacion_dias; informativo, no cambia la propuesta ni el estado"
+      "implementacion": "motor 2.0.0-dev59 (KB 1.49.0, TRAINING 1.22.0): src/training/plan_explain.cpp → estado.planificador.semana_siguiente.explicacion (confianza, confianza_datos, limitada_por, proyeccion_30d, v200) y por día evidencia, por_que y dias_desde_esfuerzo; pautas PLANIFICADOR_EX1 y PLANIFICADOR_EX3; opción planificador.explicacion · motor 2.0.0-dev72 (KB 1.59.0, TRAINING 1.30.0): training_plan_project_long → explicacion.proyeccion_60d (A3_RAMPA, PLANIFICADOR_P5, A6C_COCIENTE_GALOPE, A5A6_VUELTA con valor, umbral, cerca, margen_m, estado y texto), carreras_con_distancia y carreras_galope_m; pautas PLANIFICADOR_EX4, EX5 y EX6; opción carreras_previstas con objetos {fecha, distancia_m}; INFO sin calibrar, no cambia la propuesta ni el estado · motor 2.0.0-dev73 (KB 1.60.0, TRAINING 1.31.0): training_plan_project_horizon → explicacion.proyeccion_semanas (semana_tipo, semanas con galope_m, canter_m y reglas A1_CANTER_30D, A2_GALOPE_30D, A3_RAMPA, PLANIFICADOR_P5, A6B_POCO_GALOPE_60D, A6C_COCIENTE_GALOPE; primera_semana con cerca, supera y supera_hasta; estado y texto); pauta PLANIFICADOR_EX8 si una regla salta en la semana 2 o después (o A6B); opciones horizonte_semanas y horizonte_a6b_cerca_dias; INFO sin calibrar, no cambia la propuesta ni el estado · motor 2.0.0-dev75 (KB 1.62.0, training 1.33.0): EX9, desviación de la última sesión con datos de pista (≤ 14 d [I]) frente a su línea base de A7 (zancada a la 1.ª y 2.ª v de referencia) y A8 (últimos 600 m) con las mismas comparables, mediana y umbrales que A7/A8 (0,10 m Wong 2023 [E]; 0,20 m/s Schrurs 2024 [E]); estados SIN_LINEA_BASE | DENTRO | POR_ENCIMA | BAJO_UMBRAL | ALERTA_ACTIVA; frase en el porqué de cada rápido propuesto y pauta PLANIFICADOR_EX9 «revisar al caballo antes del rápido» con BAJO_UMBRAL o ALERTA_ACTIVA; bloque explicacion.desviacion_linea_base; opción planificador.explicacion.desviacion_dias; informativo, no cambia la propuesta ni el estado · EX10 en el motor 2.0.0-dev77 (training 1.35.0): src/training/plan_adherence.cpp → estado.planificador.semana_siguiente.cumplimiento y pauta PLANIFICADOR_EX10 si la práctica difiere; opción planificador.cumplimiento; pruebas tests/test_plan_adherence.cpp; INFO, no cambia la propuesta ni el estado"
     },
     {
       "id": "ZANCADA_TRAMOS_ZT1",
@@ -7970,7 +8022,8 @@
     "ZF1–ZF2 (estudio 2026-12-20, KB 1.56.0): fatiga ósea con la zancada medida por la cincha en lugar de la frecuencia del modelo de Witte (pendiente del parámetro frecuencia_zancada_modelo) · HECHO PARCIAL en 2.0.0-dev68 (zancada_medida y estado.cadencia_osea, EN SOMBRA, INFO sin calibrar); falta validar STRIDE_V2 con vídeo, calibrar con sesiones rápidas del PROTOTIPO y decidir si corrige el índice oficial",
     "RB1-CF (estudio 2026-12-25, KB 1.61.0): TE propio de τ, THR100 y FC del tramo fijo con los bloques de RB1 y clase de ruido de las marcas CF2/RC1/FW1 (pendiente de la ficha 15 §8 «faltan el TE propio de τ y THR100») · HECHO PARCIAL en 2.0.0-dev74 (estado.error_tipico y estado.cinetica_fc.ultima.metricas[].error_tipico, INFO sin calibrar); falta el TE real con bloques del PROTOTIPO, decidir si las marcas dentro del ruido se suprimen por defecto y Android/Windows",
     "SAT2 y EX9 (estudio 2026-12-26, KB 1.62.0): saturación de la cincha en la historia con el criterio de ±16 g para la BETA, y desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido propuesto · HECHOS PARCIALES en 2.0.0-dev75 (estado.saturacion_cincha y explicacion.desviacion_linea_base, INFO sin calibrar); falta medir la saturación en campo con el PROTOTIPO y decidir con el usuario si EX9 recorta el rápido",
-    "SY1 (estudio 2026-12-27, KB 1.63.0): tendencia propia de la simetría de la señal de la cincha al trote (ln(A1/A2) y asimetría temporal) frente a comparables de la misma superficie, con persistencia · HECHO PARCIAL en 2.0.0-dev76 (estado.simetria_tendencia, INFO sin calibrar); falta calibrar k y suelos con sesiones de trote repetidas del PROTOTIPO y mostrarlo en Android y Windows"
+    "SY1 (estudio 2026-12-27, KB 1.63.0): tendencia propia de la simetría de la señal de la cincha al trote (ln(A1/A2) y asimetría temporal) frente a comparables de la misma superficie, con persistencia · HECHO PARCIAL en 2.0.0-dev76 (estado.simetria_tendencia, INFO sin calibrar); falta calibrar k y suelos con sesiones de trote repetidas del PROTOTIPO y mostrarlo en Android y Windows",
+    "EX10 (estudio 2026-12-28, KB 1.64.0): cumplimiento del plan, propuesto frente a hecho, en las semanas cerradas (pendiente explícito de PLANIFICADOR_EXPLICACION_EX1_EX3 «≥ 8 semanas de práctica real, propuesto frente a hecho») · HECHO PARCIAL en 2.0.0-dev77 (semana_siguiente.cumplimiento, INFO sin calibrar); falta calibrar los cortes con ≥ 8 semanas reales del PROTOTIPO y usarlo para ajustar los cortes de EX2"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8404,6 +8457,11 @@
       "version": "1.63.0",
       "fecha": "2026-12-27",
       "cambio": "Regla nueva SIMETRIA_TENDENCIA_SY1 (PARCIAL) implementada en el motor 2.0.0-dev76 (training 1.34.0): tendencia propia de la simetría de la señal de la cincha al trote (estado.simetria_tendencia), misma superficie, sin la primera sesión, z con 1,4826·MAD y suelo, k = 2 y persistencia 2 de 3; fuentes SEPULVEDA_CAVIEDES_2018_REPETIBILIDAD, RHODIN_2018_CRUZ, HARDEMAN_2019_VARIACION, RHODIN_2017_ASIMETRIA_FRECUENTE y PFAU_2025_ANIMALS_MENSUAL; parámetro sy1_simetria_tendencia; INFO sin calibrar · Auditoría dominical de 6 fuentes (HADA_2007_EVJ_TAU, IMPELLIZZERI_2020_ACWR, DUBREUCQ_1995, FONSECA_2011, SEEHERMAN_MORRIS_1990, YILDIRIM_2025): diseño de DUBREUCQ_1995 corregido y alcance de FONSECA_2011 precisado; ningún umbral del motor cambia"
+    },
+    {
+      "version": "1.64.0",
+      "fecha": "2026-12-28",
+      "cambio": "EX10 dentro de PLANIFICADOR_EXPLICACION_EX1_EX3 (sigue PARCIAL), implementado en el motor 2.0.0-dev77 (training 1.35.0): cumplimiento del plan en las 8 semanas cerradas, con la propuesta rehecha el domingo anterior frente a lo realizado (coincidentes a ±1 día, topes y separaciones), estado global y práctica MAS/MENOS_RAPIDOS; fuentes nuevas INOUE_2022_PLANIFICADO_PERCIBIDO y BRINK_2014_ENTRENADORES_JUGADORES (contexto I-especie); parámetro ex10_cumplimiento_plan; INFO sin calibrar"
     }
   ]
 }

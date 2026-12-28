@@ -380,6 +380,7 @@ std::string training_week_plan_json(const WeekPlan& w, const TrainingConfig& c) 
     o << (i ? "," : "") << "{\"regla\":" << q(w.notes[i].rule) << ",\"texto\":" << q(w.notes[i].text) << ",\"evidencia\":" << q(w.notes[i].evidence) << "}";
   o << "]";
   if (P.explain) o << ",\"explicacion\":" << training_plan_explain_json(w.ex, c);
+  if (w.adh.enabled || w.adh.state == "DESACTIVADO") o << ",\"cumplimiento\":" << training_plan_adherence_json(w.adh, c);   // EX10
   o << ",\"parametros\":{\"rapidos_semana_maduro\":" << P.fast_per_week_mature << ",\"rapidos_semana_2anos\":" << P.fast_per_week_2y
     << ",\"semana_calendario\":" << (P.calendar_week ? "true" : "false") << ",\"dias_min_entre_rapidos\":" << P.min_days_between_fast << ",\"dias_libres\":" << P.free_days
     << ",\"dias_sin_rapido_precarrera\":" << P.prerace_no_fast_days << ",\"dias_sin_rapido_poscarrera\":" << P.postrace_no_fast_days

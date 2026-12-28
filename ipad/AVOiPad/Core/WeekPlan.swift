@@ -89,6 +89,8 @@ struct WeekPlan: Equatable {
     var note: String
     /// Capa 3 (motor 2.0.0-dev59): confianza, proyección de A1/A2 con la semana propuesta y guarda de la V200.
     var explanation: WeekPlanExplanation
+    /// EX10 (motor 2.0.0-dev77): propuesto frente a hecho en las semanas cerradas; `present` false con motores anteriores.
+    var adherence: WeekPlanAdherence
 
     init(_ o: [String: Any]?) {
         typealias J = EngineJSON
@@ -116,6 +118,7 @@ struct WeekPlan: Equatable {
         validated = J.bool(o, "validado")
         note = J.str(o, "nota")
         explanation = WeekPlanExplanation(J.obj(o, "explicacion"))
+        adherence = WeekPlanAdherence(J.obj(o, "cumplimiento"))
     }
 
     var phaseText: String {
@@ -441,6 +444,94 @@ struct WeekPlanHorizon: Equatable {
     }
 
     var flagged: Bool { state == "CERCA" || state == "SUPERA" }
+}
+
+/// EX10 (motor 2.0.0-dev77, TRAINING 1.35.0): cumplimiento del plan en las semanas cerradas. La propuesta de cada
+/// semana se rehace el domingo anterior y se compara con lo realizado. Informativo y sin calibrar: no juzga al entrenador.
+struct WeekPlanAdherenceWeek: Identifiable, Equatable {
+    var from: String
+    var to: String
+    /// SIGUE | DIFIERE | INCOMPLETA | SIN_SESIONES | SIN_PLAN
+    var state: String
+    var reason: String
+    var fastPlanned: Int
+    var fastDone: Int
+    var fastMatched: Int
+    var adherencePct: Double?
+    var planned: [String]
+    var done: [String]
+    var id: String { from }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        from = J.str(o, "desde")
+        to = J.str(o, "hasta")
+        state = J.str(o, "estado")
+        reason = J.str(o, "motivo")
+        fastPlanned = J.int(J.num(o, "rapidos_propuestos") ?? 0)
+        fastDone = J.int(J.num(o, "rapidos_hechos") ?? 0)
+        fastMatched = J.int(J.num(o, "rapidos_coinciden") ?? 0)
+        adherencePct = KbText.finite(J.num(o, "cumplimiento_pct"))
+        planned = J.arr(o, "propuesta").compactMap { $0 as? String }
+        done = J.arr(o, "hecho").compactMap { $0 as? String }
+    }
+
+    var evaluated: Bool { state == "SIGUE" || state == "DIFIERE" }
+}
+
+struct WeekPlanAdherence: Equatable {
+    var present: Bool
+    /// SIN_DATOS | POCAS_SEMANAS | SIGUE | DIFIERE | DESACTIVADO
+    var state: String
+    var text: String
+    var weeksEvaluated: Int
+    var weeksFollow: Int
+    var weeksToCalibrate: Int
+    var meanPct: Double?
+    var medianDone: Double?
+    var medianTarget: Double?
+    /// MAS_RAPIDOS | MENOS_RAPIDOS | COMO_LA_PAUTA | "" (sin comparación)
+    var practice: String
+    var weeks: [WeekPlanAdherenceWeek]
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        present = o != nil
+        state = J.str(o, "estado")
+        text = J.str(o, "texto")
+        weeksEvaluated = J.int(J.num(o, "semanas_evaluadas") ?? 0)
+        weeksFollow = J.int(J.num(o, "semanas_sigue") ?? 0)
+        weeksToCalibrate = J.int(J.num(o, "semanas_para_calibrar") ?? 0)
+        meanPct = KbText.finite(J.num(o, "cumplimiento_medio_pct"))
+        medianDone = KbText.finite(J.num(o, "rapidos_semana_hechos_mediana"))
+        medianTarget = KbText.finite(J.num(o, "rapidos_semana_objetivo_mediana"))
+        practice = J.str(o, "practica")
+        weeks = J.objs(o, "semanas").map { WeekPlanAdherenceWeek($0) }
+    }
+
+    var visible: Bool { present && state != "DESACTIVADO" }
+    var flagged: Bool { state == "DIFIERE" || practice == "MAS_RAPIDOS" || practice == "MENOS_RAPIDOS" }
+
+    /// «3 de 5 semanas · 80 % de rápidos en su día»
+    var valueText: String {
+        guard weeksEvaluated > 0 else { return KbText.noData }
+        let pct: String = meanPct.map { AvoFormat.f($0, 0) + " %" } ?? KbText.noData
+        return "\(weeksFollow) de \(weeksEvaluated) semanas · \(pct) de rápidos en su día"
+    }
+
+    var caption: String {
+        guard weeksEvaluated > 0 else { return "Sin semanas cerradas con datos de carga GNSS" }
+        var parts: [String] = []
+        switch practice {
+        case "MAS_RAPIDOS", "MENOS_RAPIDOS":
+            parts.append("La cuadra hace \(AvoFormat.f(medianDone ?? 0, 0)) rápidos por semana; la pauta propone \(AvoFormat.f(medianTarget ?? 0, 0))")
+        default: break
+        }
+        if state == "POCAS_SEMANAS" { parts.append("Pocas semanas para valorar") }
+        if weeksToCalibrate > 0 { parts.append("faltan \(weeksToCalibrate) para calibrar") }
+        parts.append("sin calibrar")
+        return parts.joined(separator: " · ")
+    }
 }
 
 /// Capa 3: confianza de la propuesta (EX2) según las semanas con datos de carga y la cobertura GNSS de 28 d, con tope
