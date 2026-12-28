@@ -40,6 +40,7 @@ static bool s_powered = false, s_rmt = false;
 static rmt_data_t s_sym[LED_COUNT * 24];
 static volatile uint8_t s_level = 3;              // 0..3 = 25/50/75/100 % de LED_MAX_BRIGHT
 static volatile uint32_t s_level_show_until = 0;  // aviso del nivel nuevo
+static volatile bool s_boot_green = false;        // 5.0.7: encendido confirmado, verde hasta el primer modo normal
 
 static void ring_power(bool on) {
   if (on == s_powered) return;
@@ -168,7 +169,7 @@ static void task(void*) {
       fill(px, OFF);
       show(px);
     } else if (now - t0 < 2500) {   // regla 4: el anillo es lo último en encenderse (tras el ZED)
-      fill(px, OFF);
+      fill(px, s_boot_green ? scale(GREEN, 0.7f) : OFF);   // 5.0.7: tras encender con el táctil sigue en verde
       show(px);
     } else {
       appstate::get(snap);
@@ -185,10 +186,12 @@ bool init() {
     Preferences p;
     if (p.begin("avo_ui", true)) { const uint8_t v = p.getUChar("lvl", 3); s_level = v > 3 ? 3 : v; p.end(); }
   }
-  pinMode(PIN_LED_PWR, OUTPUT);
-  digitalWrite(PIN_LED_PWR, LOW);
-  pinMode(PIN_LED_DIN, OUTPUT);
-  digitalWrite(PIN_LED_DIN, LOW);
+  if (!s_boot_green) {   // 5.0.7: si el encendido dejó el anillo en verde, no se apaga aquí
+    pinMode(PIN_LED_PWR, OUTPUT);
+    digitalWrite(PIN_LED_PWR, LOW);
+    pinMode(PIN_LED_DIN, OUTPUT);
+    digitalWrite(PIN_LED_DIN, LOW);
+  }
   return xTaskCreatePinnedToCore(task, "ui", 4096, nullptr, 3, &g_task_handles[TID_UI], 1) == pdPASS;
 }
 
@@ -230,9 +233,11 @@ bool casco_power_on_hold() {
     const uint32_t t0 = millis();
     while (digitalRead(PIN_TOUCH) == HIGH && millis() - t0 < 10000) delay(20);
     delay(150);
+    s_boot_green = true;   // se queda en verde hasta que la tarea del anillo pase al modo que toque
+  } else {
+    fill(px, OFF);
+    show(px);
   }
-  fill(px, OFF);
-  show(px);
   Serial.printf("[AVO CASCO] encendido por pulsacion larga: %s\n", ok ? "confirmado" : "cancelado");
   return ok;
 }

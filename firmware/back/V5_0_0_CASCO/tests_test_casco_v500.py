@@ -112,4 +112,5 @@ assert "i < n ? RED : WHITE" in ui and "i < n ? GREEN : WHITE" in ui
 am = src["app_main.cpp"]
 assert am.index("ui::casco_power_on_hold()") < am.index("casco_back::init()"), "la confirmacion va antes del ZED"
 assert "esp_deep_sleep_start()" in am
+assert "s_boot_green ? scale(GREEN, 0.7f) : OFF" in ui and "if (!s_boot_green)" in ui   # verde hasta el modo normal
 print("PASS: casco 5.0.7 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")

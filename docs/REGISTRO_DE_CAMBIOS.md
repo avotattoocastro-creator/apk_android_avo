@@ -6317,6 +6317,7 @@ holds de los dos pines.
 - Encender: al despertar por el táctil, el anillo se pone en blanco y los LED pasan a verde uno a uno mientras se mantiene
   el dedo; a los 2 s queda encendido. Si se suelta antes, se vuelve a apagar.
   - No se pide al arrancar por USB/pogo ni tras un reinicio por OTA o watchdog.
+  - Con todos en verde, el anillo se queda así hasta que pasa al modo que toque.
 - Apagar: todos en blanco y pasan a rojo uno a uno; con todos en rojo se apaga.
 - Cargando: barrido naranja de 2 s y 10 s apagado, en bucle (antes cada 5 s). Cargada: sin cambios.
 - Rama `claude/casco-fw-5-0-7`. Estado: compilado en CI, **no verificado en la placa**.
