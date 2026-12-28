@@ -140,6 +140,12 @@ final class WatchWifiModel {
     @ObservationIgnored private var cancelRequested = false
 
     var connected: Bool = false
+    /// Connected device is the BACK V5 helmet (chest + back in one ESP32-S3, firmware 5.x) rather than the Waveshare chest.
+    var isCasco: Bool = false
+    /// Girth link reported live in TELEMETRY v2 (girthPresent at offset 78, girthLost u32 at 79; Android Messages.kt
+    /// TelemetryV2). nil until a telemetry arrives. The current firmware does not say WHICH girth (only present/lost).
+    var girthPresent: Bool? = nil
+    var girthLost: Int64? = nil
     /// Back (GNSS RTK) battery from TELEMETRY v2 (`backBatteryMv` at offset 49, `backStatusValid` at 52; same layout as
     /// Android core Messages.kt). nil until a valid telemetry arrives.
     var backBatteryMv: Int? = nil
@@ -226,8 +232,86 @@ final class WatchWifiModel {
         app.status = text
     }
 
+    // ---------------------------------------------------------------- search (like Android «Buscar chalecos»)
+    /// Devices found by «Buscar dispositivos», strongest first (live while scanning).
+    var found: [BleWatchFound] = []
+    var scanning: Bool = false
+    /// The scan ran at least once (to tell «nothing found» from «not searched yet»).
+    var scanned: Bool = false
+    var scanError: String? = nil
+    @ObservationIgnored private var scanTask: Task<Void, Never>? = nil
+    static let scanSeconds: TimeInterval = 10
+
+    /// Watch remembered by this iPad (the one «Conectar por Bluetooth» uses first).
+    var rememberedId: UUID? = IosWatchConnection.rememberedIdentifier
+
+    /// «Buscar dispositivos»: lists every AVO chest/helmet advertising the AVO service for scanSeconds.
     @MainActor
-    func connect() async {
+    func startScan() {
+        if scanning || connecting { return }
+        scanning = true
+        scanned = true
+        scanError = nil
+        found = []
+        scanTask = Task { @MainActor [weak self] in
+            do {
+                let r = try await IosBleCentral.shared.scan(duration: WatchWifiModel.scanSeconds, onUpdate: { (list: [BleWatchFound]) in
+                    Task { @MainActor in
+                        guard let self = self, self.scanning else { return }
+                        self.found = list
+                    }
+                })
+                self?.found = r
+            } catch is CancellationError {
+                // «Parar»: keep what was found
+            } catch {
+                self?.scanError = error.localizedDescription
+            }
+            self?.scanning = false
+            self?.scanTask = nil
+        }
+    }
+
+    @MainActor
+    func stopScan() {
+        scanTask?.cancel()
+    }
+
+    /// Tap on a found device: stop searching and connect to that one (it becomes the remembered device).
+    @MainActor
+    func connect(to w: BleWatchFound) async {
+        if scanning {
+            scanTask?.cancel()
+            await scanTask?.value
+        }
+        await connect(target: w)
+    }
+
+    /// «Olvidar»: the next «Conectar por Bluetooth» searches again instead of going to this device.
+    func forgetRemembered() {
+        IosWatchConnection.rememberedIdentifier = nil
+        rememberedId = nil
+        setStatus("Dispositivo olvidado. Pulsa «Buscar dispositivos» para elegir otro.", ok: true)
+    }
+
+    /// Firmware 5.x = casco BACK V5 (AVO_FW_NAME «AVO-CASCO», AVO_FW_VERSION «5.0.0»); 3.x = pecho Waveshare.
+    static func isCascoFirmware(_ fw: String) -> Bool {
+        let major = Int(fw.split(separator: ".").first.map { String($0.filter(\.isNumber)) } ?? "") ?? 0
+        return major >= 5
+    }
+
+    /// TELEMETRY v2 girth fields: girthPresent u8 at 78 and girthLost u32 LE at 79 (payload ≥ 83 bytes).
+    static func girthFromTelemetry(_ p: [UInt8]) -> (present: Bool, lost: Int64)? {
+        guard p.count >= 83 else { return nil }
+        let lost = Int64(p[79]) | Int64(p[80]) << 8 | Int64(p[81]) << 16 | Int64(p[82]) << 24
+        return (p[78] != 0, lost)
+    }
+
+    /// RSSI colour band of Android BleScanner: > −70 dBm good, > −85 fair, otherwise weak (0 = already connected to iOS).
+    static func signalLevel(_ rssi: Int) -> Int { rssi == 0 || rssi > -70 ? 2 : rssi > -85 ? 1 : 0 }
+
+    @MainActor
+    func connect(target picked: BleWatchFound? = nil) async {
         if connecting || busy { return }
         disconnect()
         connecting = true
@@ -243,10 +327,15 @@ final class WatchWifiModel {
             }
         }
         do {
-            let target: BleWatchFound? = try await WatchPicker.pick(progress: report, ask: { [weak self] (t: String, m: String, ok: String) async -> Bool in
-                guard let self = self else { return false }
-                return await self.ask(t, m, ok)
-            })
+            var target: BleWatchFound? = picked
+            if target == nil {
+                target = try await WatchPicker.pick(progress: report, ask: { [weak self] (t: String, m: String, ok: String) async -> Bool in
+                    guard let self = self else { return false }
+                    return await self.ask(t, m, ok)
+                })
+            } else if let p = picked {
+                report("Conectando con \(p.name)…")
+            }
             guard let w = target else {
                 connecting = false
                 setStatus("Conexión cancelada.", ok: true)
@@ -259,7 +348,12 @@ final class WatchWifiModel {
                 let p = m.payload
                 let mv: Int = Int(p[49]) | Int(p[50]) << 8
                 let valid: Bool = p[52] != 0
-                Task { @MainActor in self?.backBatteryMv = valid && mv > 0 ? mv : nil }
+                let g = WatchWifiModel.girthFromTelemetry(p)
+                Task { @MainActor in
+                    self?.backBatteryMv = valid && mv > 0 ? mv : nil
+                    self?.girthPresent = g?.present
+                    self?.girthLost = g?.lost
+                }
             }
             c.transport.onDisconnected = { [weak self, weak client] in
                 client?.onDisconnected()
@@ -297,6 +391,8 @@ final class WatchWifiModel {
             ble = b
             connected = true
             connecting = false
+            isCasco = WatchWifiModel.isCascoFirmware(c.info.firmware)
+            rememberedId = IosWatchConnection.rememberedIdentifier
             watchText = "\(w.name) · pecho \(c.info.firmware) · \(c.info.deviceId)"
             refreshWifiState()
             if supportsWifi {
@@ -372,6 +468,9 @@ final class WatchWifiModel {
         conn?.close()
         conn = nil
         backBatteryMv = nil
+        girthPresent = nil
+        girthLost = nil
+        isCasco = false
         manager = nil
         ble = nil
         connected = false

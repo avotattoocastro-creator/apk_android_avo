@@ -22,6 +22,8 @@ struct WatchWifiView: View {
                         WatchWifiHowCard()
                     }
                 }
+                WatchScanCard(w: w)
+                if w.connected { GirthLinkCard(w: w) }
                 WatchWifiListCard(w: w)
             }
             .padding(20)
@@ -146,6 +148,148 @@ private struct WatchWifiConnectCard: View {
             .accessibilityIdentifier("wifi.downloadAll")
         if w.busy {
             Button("Cancelar") { w.cancel() }.buttonStyle(.avoSecondary)
+        }
+    }
+}
+
+/// «Buscar dispositivos» (como «Buscar chalecos» en Android): lista los pechos y cascos AVO que anuncian el servicio
+/// AVO, con su señal, y conecta con el que se toque. iOS no da la MAC: se muestra el identificador del iPad.
+private struct WatchScanCard: View {
+    let w: WatchWifiModel
+
+    var body: some View {
+        AvoCard(title: "Buscar dispositivos",
+                subtitle: w.scanning ? "Buscando… (\(Int(WatchWifiModel.scanSeconds)) s)" : "Pechos y cascos AVO cerca del iPad") {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Button {
+                        w.startScan()
+                    } label: {
+                        Label(w.scanning ? "Buscando…" : "Buscar dispositivos", systemImage: "magnifyingglass")
+                    }
+                    .buttonStyle(.avoPrimary)
+                    .disabled(w.scanning || w.connecting || w.busy)
+                    .accessibilityIdentifier("scan.start")
+                    Button("Parar") { w.stopScan() }
+                        .buttonStyle(.avoSecondary)
+                        .disabled(!w.scanning)
+                    if w.scanning { ProgressView().tint(Avo.red) }
+                    Spacer(minLength: 0)
+                    if w.rememberedId != nil && !w.connected {
+                        Button("Olvidar el recordado") { w.forgetRemembered() }
+                            .buttonStyle(.avoSecondary)
+                            .disabled(w.connecting || w.busy)
+                    }
+                }
+                if let e = w.scanError {
+                    Label(e, systemImage: "exclamationmark.triangle")
+                        .font(.footnote).foregroundStyle(Avo.bad).fixedSize(horizontal: false, vertical: true)
+                }
+                if w.found.isEmpty {
+                    Text(w.scanning ? "Buscando dispositivos AVO… acerca el pecho o el casco al iPad."
+                         : w.scanned ? "No se encontró ningún dispositivo AVO. Enciéndelo y cierra la app del móvil si está conectada (admite una sola conexión)."
+                         : "Pulsa «Buscar dispositivos» y toca el que quieras conectar.")
+                        .font(.footnote).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(w.found, id: \.identifier) { d in
+                            row(d)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(_ d: BleWatchFound) -> some View {
+        Button {
+            Task { await w.connect(to: d) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "antenna.radiowaves.left.and.right").foregroundStyle(Avo.silver)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(d.name).font(.subheadline.weight(.semibold)).foregroundStyle(Avo.text)
+                        if d.identifier == w.rememberedId { AvoPill(text: "RECORDADO", color: Avo.cyan) }
+                    }
+                    Text("Id. en este iPad " + String(d.addressText.prefix(8)))
+                        .font(.caption).foregroundStyle(Avo.textDim)
+                }
+                Spacer(minLength: 8)
+                Text(d.rssi == 0 ? "conectado a iOS" : "\(d.rssi) dBm")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle([Avo.bad, Avo.warn, Avo.ok][WatchWifiModel.signalLevel(d.rssi)])
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Avo.textDim)
+            }
+            .padding(10)
+            .background(Avo.bg.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Avo.line))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(w.connecting || w.busy)
+        .accessibilityIdentifier("scan.device")
+    }
+}
+
+/// Cincha enlazada al casco BACK V5, en directo (TELEMETRY v2: cincha presente y paquetes perdidos). Decisión del
+/// usuario 28/12/2026: solo en la app y solo en directo; el firmware 5.0.x no dice QUÉ cincha ni deja cambiarla desde la
+/// app, así que se explican los pasos manuales.
+private struct GirthLinkCard: View {
+    let w: WatchWifiModel
+
+    var body: some View {
+        AvoCard(title: "Cincha enlazada", subtitle: w.isCasco ? "Casco BACK V5 conectado · en directo" : "Pecho conectado · en directo") {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    AvoPill(text: stateText, color: stateColor)
+                    if let lost = w.girthLost {
+                        Text("Paquetes perdidos desde que arrancó: \(lost)")
+                            .font(.footnote).foregroundStyle(Avo.textDim)
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text("El firmware actual solo dice si hay una cincha conectada, no cuál es (no envía su identificador).")
+                    .font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
+                Divider().overlay(Avo.line)
+                if w.isCasco {
+                    Text("Enlazar una cincha a este casco").font(.footnote.weight(.semibold)).foregroundStyle(Avo.text)
+                    step("1", "En la cincha: mantén BOOT 5 s. Olvida el casco o la espalda anterior y empieza a buscar uno nuevo.")
+                    step("2", "Enciende el casco cerca de la cincha. Si el casco aún no tiene cincha, se queda con esta y la recuerda.")
+                    step("3", "Comprueba aquí que la cincha pasa a «CONECTADA».")
+                    Label("Si el casco ya tenía otra cincha, el firmware 5.0.x no deja cambiarla todavía: se quedará con la primera. Cambiarla desde la app necesita un comando nuevo en el firmware (pendiente).",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.caption).foregroundStyle(Avo.warn).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("Con el pecho Waveshare, la cincha se enlaza con la espalda Heltec (BOOT 5 s en la cincha y USER 3 s en la espalda); aquí solo se ve si está conectada.")
+                        .font(.caption).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityIdentifier("girth.card")
+    }
+
+    private var stateText: String {
+        switch w.girthPresent {
+        case .some(true): return "CINCHA CONECTADA"
+        case .some(false): return "SIN CINCHA"
+        case .none: return "ESPERANDO DATOS"
+        }
+    }
+
+    private var stateColor: Color {
+        switch w.girthPresent {
+        case .some(true): return Avo.ok
+        case .some(false): return Avo.warn
+        case .none: return Avo.silver
+        }
+    }
+
+    private func step(_ n: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(n).font(.caption.weight(.bold)).foregroundStyle(.white)
+                .frame(width: 20, height: 20).background(Avo.red, in: Circle())
+            Text(text).font(.footnote).foregroundStyle(Avo.text).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
