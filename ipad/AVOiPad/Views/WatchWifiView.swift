@@ -22,6 +22,7 @@ struct WatchWifiView: View {
                         WatchWifiHowCard()
                     }
                 }
+                WatchScanCard(w: w)
                 WatchWifiListCard(w: w)
             }
             .padding(20)
@@ -147,6 +148,86 @@ private struct WatchWifiConnectCard: View {
         if w.busy {
             Button("Cancelar") { w.cancel() }.buttonStyle(.avoSecondary)
         }
+    }
+}
+
+/// «Buscar dispositivos» (como «Buscar chalecos» en Android): lista los pechos y cascos AVO que anuncian el servicio
+/// AVO, con su señal, y conecta con el que se toque. iOS no da la MAC: se muestra el identificador del iPad.
+private struct WatchScanCard: View {
+    let w: WatchWifiModel
+
+    var body: some View {
+        AvoCard(title: "Buscar dispositivos",
+                subtitle: w.scanning ? "Buscando… (\(Int(WatchWifiModel.scanSeconds)) s)" : "Pechos y cascos AVO cerca del iPad") {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Button {
+                        w.startScan()
+                    } label: {
+                        Label(w.scanning ? "Buscando…" : "Buscar dispositivos", systemImage: "magnifyingglass")
+                    }
+                    .buttonStyle(.avoPrimary)
+                    .disabled(w.scanning || w.connecting || w.busy)
+                    .accessibilityIdentifier("scan.start")
+                    Button("Parar") { w.stopScan() }
+                        .buttonStyle(.avoSecondary)
+                        .disabled(!w.scanning)
+                    if w.scanning { ProgressView().tint(Avo.red) }
+                    Spacer(minLength: 0)
+                    if w.rememberedId != nil && !w.connected {
+                        Button("Olvidar el recordado") { w.forgetRemembered() }
+                            .buttonStyle(.avoSecondary)
+                            .disabled(w.connecting || w.busy)
+                    }
+                }
+                if let e = w.scanError {
+                    Label(e, systemImage: "exclamationmark.triangle")
+                        .font(.footnote).foregroundStyle(Avo.bad).fixedSize(horizontal: false, vertical: true)
+                }
+                if w.found.isEmpty {
+                    Text(w.scanning ? "Buscando dispositivos AVO… acerca el pecho o el casco al iPad."
+                         : w.scanned ? "No se encontró ningún dispositivo AVO. Enciéndelo y cierra la app del móvil si está conectada (admite una sola conexión)."
+                         : "Pulsa «Buscar dispositivos» y toca el que quieras conectar.")
+                        .font(.footnote).foregroundStyle(Avo.textDim).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(w.found, id: \.identifier) { d in
+                            row(d)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(_ d: BleWatchFound) -> some View {
+        Button {
+            Task { await w.connect(to: d) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "antenna.radiowaves.left.and.right").foregroundStyle(Avo.silver)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(d.name).font(.subheadline.weight(.semibold)).foregroundStyle(Avo.text)
+                        if d.identifier == w.rememberedId { AvoPill(text: "RECORDADO", color: Avo.cyan) }
+                    }
+                    Text("Id. en este iPad " + String(d.addressText.prefix(8)))
+                        .font(.caption).foregroundStyle(Avo.textDim)
+                }
+                Spacer(minLength: 8)
+                Text(d.rssi == 0 ? "conectado a iOS" : "\(d.rssi) dBm")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle([Avo.bad, Avo.warn, Avo.ok][WatchWifiModel.signalLevel(d.rssi)])
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Avo.textDim)
+            }
+            .padding(10)
+            .background(Avo.bg.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Avo.line))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(w.connecting || w.busy)
+        .accessibilityIdentifier("scan.device")
     }
 }
 

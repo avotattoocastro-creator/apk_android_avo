@@ -48,6 +48,8 @@ final class IosBleCentral: NSObject, CBCentralManagerDelegate {
     private var found: [UUID: BleWatchFound] = [:]
     private var scanning = false
     private var scanByName = false
+    /// Live list while scanning (strongest first), for the «Buscar dispositivos» card. Called on the BLE queue.
+    private var scanUpdate: (([BleWatchFound]) -> Void)? = nil
     private var known: [UUID: CBPeripheral] = [:]
     private var connectWaiters: [UUID: AvoOneShot<Void>] = [:]
     private var disconnectHandlers: [UUID: (Error?) -> Void] = [:]
@@ -121,12 +123,15 @@ final class IosBleCentral: NSObject, CBCentralManagerDelegate {
 
     // ------------------------------------------------------------------ scan
     /// Finds AVO watches advertising the AVO service (or, with byName, the name AVO_XXXX / AVO-XXXX), strongest first.
-    func scan(duration: TimeInterval, byName: Bool = false) async throws -> [BleWatchFound] {
+    /// onUpdate receives the list found so far each time a device appears or its signal changes (like Android BleScanner).
+    /// Cancelling the calling task stops the scan and throws CancellationError.
+    func scan(duration: TimeInterval, byName: Bool = false, onUpdate: (([BleWatchFound]) -> Void)? = nil) async throws -> [BleWatchFound] {
         try await waitPoweredOn()
         locked {
             found = [:]
             scanning = true
             scanByName = byName
+            scanUpdate = onUpdate
         }
         // watches already connected to this iPad by the system do not advertise
         for p in manager.retrieveConnectedPeripherals(withServices: [IosBleCentral.serviceUuid]) {
@@ -135,6 +140,8 @@ final class IosBleCentral: NSObject, CBCentralManagerDelegate {
                 found[p.identifier] = BleWatchFound(identifier: p.identifier, name: p.name ?? "AVO", rssi: 0)
             }
         }
+        let first: [BleWatchFound] = locked { found.values.sorted { $0.rssi > $1.rssi } }
+        if !first.isEmpty { onUpdate?(first) }
         manager.scanForPeripherals(withServices: byName ? nil : [IosBleCentral.serviceUuid],
                                    options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
         do {
@@ -149,7 +156,7 @@ final class IosBleCentral: NSObject, CBCentralManagerDelegate {
     }
 
     private func stopScan() {
-        lock.lock(); scanning = false; lock.unlock()
+        lock.lock(); scanning = false; scanUpdate = nil; lock.unlock()
         if manager.isScanning { manager.stopScan() }
     }
 
@@ -159,15 +166,19 @@ final class IosBleCentral: NSObject, CBCentralManagerDelegate {
         let name = local ?? peripheral.name ?? ""
         let services = (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID]) ?? []
         lock.lock()
-        defer { lock.unlock() }
-        guard scanning else { return }
+        guard scanning else { lock.unlock(); return }
         let avo = AvoGatt.isWatchName(name) || services.contains(IosBleCentral.serviceUuid) || !scanByName
-        if !avo { return }
+        if !avo { lock.unlock(); return }
         let rssi = RSSI.intValue == 127 ? -127 : RSSI.intValue      // 127 = not available
         known[peripheral.identifier] = peripheral
         let old = found[peripheral.identifier]
-        found[peripheral.identifier] = BleWatchFound(identifier: peripheral.identifier,
-                                                     name: name.isEmpty ? (old?.name ?? "AVO") : name, rssi: rssi)
+        let now = BleWatchFound(identifier: peripheral.identifier, name: name.isEmpty ? (old?.name ?? "AVO") : name, rssi: rssi)
+        found[peripheral.identifier] = now
+        // duplicates are on: notify only when the device is new or its signal moved by ≥ 3 dB (keeps the UI calm)
+        let notify: (([BleWatchFound]) -> Void)? = (old == nil || abs((old?.rssi ?? 0) - rssi) >= 3 || old?.name != now.name) ? scanUpdate : nil
+        let snapshot: [BleWatchFound] = notify == nil ? [] : found.values.sorted { $0.rssi > $1.rssi }
+        lock.unlock()
+        notify?(snapshot)
     }
 
     // ------------------------------------------------------------------ connect

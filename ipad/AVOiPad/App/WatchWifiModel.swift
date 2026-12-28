@@ -226,8 +226,73 @@ final class WatchWifiModel {
         app.status = text
     }
 
+    // ---------------------------------------------------------------- search (like Android «Buscar chalecos»)
+    /// Devices found by «Buscar dispositivos», strongest first (live while scanning).
+    var found: [BleWatchFound] = []
+    var scanning: Bool = false
+    /// The scan ran at least once (to tell «nothing found» from «not searched yet»).
+    var scanned: Bool = false
+    var scanError: String? = nil
+    @ObservationIgnored private var scanTask: Task<Void, Never>? = nil
+    static let scanSeconds: TimeInterval = 10
+
+    /// Watch remembered by this iPad (the one «Conectar por Bluetooth» uses first).
+    var rememberedId: UUID? = IosWatchConnection.rememberedIdentifier
+
+    /// «Buscar dispositivos»: lists every AVO chest/helmet advertising the AVO service for scanSeconds.
     @MainActor
-    func connect() async {
+    func startScan() {
+        if scanning || connecting { return }
+        scanning = true
+        scanned = true
+        scanError = nil
+        found = []
+        scanTask = Task { @MainActor [weak self] in
+            do {
+                let r = try await IosBleCentral.shared.scan(duration: WatchWifiModel.scanSeconds, onUpdate: { (list: [BleWatchFound]) in
+                    Task { @MainActor in
+                        guard let self = self, self.scanning else { return }
+                        self.found = list
+                    }
+                })
+                self?.found = r
+            } catch is CancellationError {
+                // «Parar»: keep what was found
+            } catch {
+                self?.scanError = error.localizedDescription
+            }
+            self?.scanning = false
+            self?.scanTask = nil
+        }
+    }
+
+    @MainActor
+    func stopScan() {
+        scanTask?.cancel()
+    }
+
+    /// Tap on a found device: stop searching and connect to that one (it becomes the remembered device).
+    @MainActor
+    func connect(to w: BleWatchFound) async {
+        if scanning {
+            scanTask?.cancel()
+            await scanTask?.value
+        }
+        await connect(target: w)
+    }
+
+    /// «Olvidar»: the next «Conectar por Bluetooth» searches again instead of going to this device.
+    func forgetRemembered() {
+        IosWatchConnection.rememberedIdentifier = nil
+        rememberedId = nil
+        setStatus("Dispositivo olvidado. Pulsa «Buscar dispositivos» para elegir otro.", ok: true)
+    }
+
+    /// RSSI colour band of Android BleScanner: > −70 dBm good, > −85 fair, otherwise weak (0 = already connected to iOS).
+    static func signalLevel(_ rssi: Int) -> Int { rssi == 0 || rssi > -70 ? 2 : rssi > -85 ? 1 : 0 }
+
+    @MainActor
+    func connect(target picked: BleWatchFound? = nil) async {
         if connecting || busy { return }
         disconnect()
         connecting = true
@@ -243,10 +308,15 @@ final class WatchWifiModel {
             }
         }
         do {
-            let target: BleWatchFound? = try await WatchPicker.pick(progress: report, ask: { [weak self] (t: String, m: String, ok: String) async -> Bool in
-                guard let self = self else { return false }
-                return await self.ask(t, m, ok)
-            })
+            var target: BleWatchFound? = picked
+            if target == nil {
+                target = try await WatchPicker.pick(progress: report, ask: { [weak self] (t: String, m: String, ok: String) async -> Bool in
+                    guard let self = self else { return false }
+                    return await self.ask(t, m, ok)
+                })
+            } else if let p = picked {
+                report("Conectando con \(p.name)…")
+            }
             guard let w = target else {
                 connecting = false
                 setStatus("Conexión cancelada.", ok: true)
@@ -297,6 +367,7 @@ final class WatchWifiModel {
             ble = b
             connected = true
             connecting = false
+            rememberedId = IosWatchConnection.rememberedIdentifier
             watchText = "\(w.name) · pecho \(c.info.firmware) · \(c.info.deviceId)"
             refreshWifiState()
             if supportsWifi {
