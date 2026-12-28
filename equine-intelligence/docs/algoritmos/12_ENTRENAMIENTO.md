@@ -236,6 +236,52 @@ lento → semana sin rápidos y tope de 450 m (75 % de 600).
   **Ejemplo (prueba `plan_ex9.below_threshold_in_fast_day_text`):** zancada 6,50 m en todas las sesiones y 6,35 m en la
   última → cambio −0,15 m ≤ −0,10 → BAJO_UMBRAL (solo 1 de 3 por debajo: A7 no salta); últimos 600 m 16,10 frente a
   16,00 → +0,10 < 0,20 → DENTRO. Con las 3 últimas a 6,35 m → ALERTA_ACTIVA.
+- **EX10, cumplimiento del plan (propuesto frente a hecho)** (TRAINING 1.35.0, KB 1.64.0, motor 2.0.0-dev77) [todo I;
+  contexto I-especie]: objeto `semana_siguiente.cumplimiento` (fuera de `explicacion`; se calcula aunque la capa 3 esté
+  apagada). Para cada una de las `semanas` (8) semanas naturales ya cerradas antes de la semana de la referencia se
+  **rehace la propuesta que se habría dado el domingo anterior** (historia hasta ese día, los 7 días siguientes, mismas
+  pautas P1–P7, RT1–RT3 y DM1–DM4) y se compara con lo realizado (tipo de cada día: CARRERA, RAPIDO con ≥ 100 m de
+  galope rápido, LENTO, LIBRE). Por semana:
+  - **coincidentes**: cada rápido propuesto se empareja con el rápido hecho más cercano a ±`tolerancia_dias` (1) sin
+    repetir; `mismo_dia` los que caen el mismo día;
+  - **cumplimiento_pct = 100 · coincidentes / máx(propuestos, hechos)** (100 si los dos son 0);
+  - **sobre el tope**: rápidos hechos con más metros que `rapido_max_m` propuesto (DM1 o P4/P7) × (1 + 10 %);
+  - **separaciones cortas**: rápidos hechos a menos días del anterior (también de la semana previa) que la pauta de
+    esa semana (3, o 7 en reincorporación);
+  - estado **SIGUE** (≥ 75 %, sin topes ni separaciones cortas), **DIFIERE**, **INCOMPLETA** (< 80 % de las sesiones con
+    bloque de carga GNSS: no se sabe qué rápidos hubo), **SIN_SESIONES** (descanso o sin grabar) o **SIN_PLAN** (sin
+    historia antes de la semana; las anteriores no se miran).
+  Global con las semanas SIGUE/DIFIERE: SIN_DATOS (0), POCAS_SEMANAS (< 4), **SIGUE** si ≥ 75 % de ellas siguen, si no
+  **DIFIERE**; `practica` MAS_RAPIDOS / MENOS_RAPIDOS si la mediana de rápidos hechos por semana difiere ≥ 1 de la
+  mediana del objetivo, si no COMO_LA_PAUTA. Con DIFIERE o práctica distinta, pauta `PLANIFICADOR_EX10` (si es la rutina
+  de la cuadra, ajustar `rapidos_semana_*`). `semanas_para_calibrar` = 8 − evaluadas (lo que pide EX2). Informativo y
+  sin calibrar: no cambia la propuesta ni el estado, no juzga al entrenador y no predice lesiones.
+  Campos: `regla` EX10, `estado`, `texto`, `semanas_pedidas`, `semanas_evaluadas`, `semanas_sigue`,
+  `semanas_para_calibrar`, `cumplimiento_medio_pct`, `rapidos_propuestos`, `rapidos_hechos`, `rapidos_coinciden`,
+  `rapidos_extra`, `rapidos_omitidos`, `rapidos_sobre_tope`, `separaciones_cortas`, `rapidos_semana_hechos_mediana`,
+  `rapidos_semana_objetivo_mediana`, `practica`, `semanas[]` (de la más reciente a la más antigua: `desde`, `hasta`,
+  `estado`, `motivo`, `fase`, `rapidos_objetivo`, `rapidos_propuestos`, `rapidos_hechos`, `rapidos_coinciden`,
+  `mismo_dia`, `carreras_previstas`, `carreras_hechas`, `libres_propuestos`, `libres_hechos`, `sesiones`,
+  `sesiones_con_carga`, `cobertura_carga`, `rapido_max_m`, `rapido_hecho_m`, `rapidos_sobre_tope`,
+  `separaciones_cortas`, `separacion_pauta_dias`, `separacion_min_hecha_dias`, `cumplimiento_pct`, `propuesta[7]`,
+  `hecho[7]`), `parametros` con etiquetas, `validado` false, `nota`.
+  | Parámetro (`planificador.cumplimiento`) | Defecto | Rango | Etiqueta |
+  |---|---|---|---|
+  | `semanas` (0 apaga) | 8 | 0–26 | I (las 8 semanas de EX2) |
+  | `tolerancia_dias` | 1 | 0–3 | I |
+  | `tolerancia_tope_pct` | 10 | 0–100 | I |
+  | `umbral_sigue_pct` | 75 | 0–100 | I |
+  | `cobertura_min` | 0,8 | 0–1 | I |
+  | `semanas_min` | 4 | 1–26 | I |
+  | `fraccion_semanas_sigue` | 0,75 | 0–1 | I |
+  | `diferencia_objetivo` | 1 | 0,5–4 | I |
+  Contexto: en otras especies lo planificado y lo realizado no siempre coinciden (Brink 2014 [E-r], Inoue 2022 [E];
+  ambos I-especie, sin ningún umbral); en PSI y árabes no hay estudios [NV].
+  **Ejemplo (prueba `plan_ex10.more_fast_days_than_plan`):** rápidos de 300 m lunes, miércoles y viernes. El domingo
+  anterior el último rápido fue el viernes (W−3) → propuesta lunes W y jueves W+3. Hechos W, W+2, W+4: W↔W (mismo día),
+  W+3↔W+2 (a 1 día) → 2 coincidentes de 3, 66,7 % < 75 %; separaciones 3, 2 y 2 días → 2 cortas → DIFIERE. Las 5
+  semanas igual → global DIFIERE, mediana 3 hechos frente a 2 → MAS_RAPIDOS y pauta EX10. Con martes y viernes
+  (`plan_ex10.follows_plan`): propuesta W y W+3, hechos W+1 y W+4 → 2 de 2 a 1 día, 100 %, separaciones 4 y 3 → SIGUE.
 - **Opción** `planificador.explicacion`: `false` o `{semanas, semanas_alta, semanas_media, cobertura_alta,
   cobertura_media, tope (ALTA|MEDIA|BAJA), cerca_fraccion, v200_dias, proyeccion_60d (bool), a6c_margen_cerca (0–0,4),
   carrera_fraccion_galope (0,5–1), horizonte_semanas (0–12), horizonte_a6b_cerca_dias (0–10), desviacion_dias (0–60; 0 apaga EX9)}`.

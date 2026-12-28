@@ -477,6 +477,15 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
 - Si es posible, un IMU en la cruz (o vídeo a ≥ 120 fps de frente y de lado) en 3 de esas sesiones para comprobar que el
   cambio de la cincha sigue al de la cruz. Anotar siempre la superficie y la valoración del jinete en la ficha.
 
+## 6 duotricies. Cumplimiento del plan (EX10), motor 2.0.0-dev77
+- Por caballo, ≥ 8 semanas seguidas con TODAS las salidas grabadas con la espalda RTK (también el trabajo lento), para
+  que cada semana tenga ≥ 80 % de sesiones con bloque de carga y EX10 no la marque INCOMPLETA.
+- Anotar en la ficha del iPad, por semana, si el entrenador miró la propuesta y por qué cambió un rápido de día (lluvia,
+  pista, herraje, carrera, caballo raro): separa «la propuesta no se siguió» de «la propuesta no era realista».
+- Con esas semanas: fijar `tolerancia_dias` (±1), `umbral_sigue_pct` (75 %) y `cobertura_min` (80 %), y comprobar si los
+  cortes de confianza de EX2 separan las semanas que se siguieron de las que no. Si la cuadra hace de forma estable otro
+  número de rápidos, decidir con el usuario si se cambia `rapidos_semana_*`.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

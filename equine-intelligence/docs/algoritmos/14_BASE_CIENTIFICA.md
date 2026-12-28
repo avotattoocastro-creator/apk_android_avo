@@ -807,6 +807,15 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 quinquatricies. Cumplimiento del plan EX10 (KB-1 1.64.0, motor 2.0.0-dev77)
+`PLANIFICADOR_EXPLICACION_EX1_EX3` sigue **PARCIAL** y añade EX10: en cada una de las 8 semanas cerradas se rehace la
+propuesta del domingo anterior y se compara con lo realizado (coincidentes a ±1 día, % sobre el máximo de propuestos y
+hechos, rápidos sobre el tope y separaciones más cortas que la pauta), con estado por semana y global y la práctica real
+de rápidos por semana frente al objetivo (`semana_siguiente.cumplimiento`). Cubre el «propuesto frente a hecho» que pedía
+la calibración de EX2; todos los cortes son de diseño [I]; contexto en otras especies (Brink 2014 [E-r], Inoue 2022 [E],
+I-especie, sin umbrales). INFO sin calibrar. Detalle en [12_ENTRENAMIENTO.md](12_ENTRENAMIENTO.md) (EX10); estudio
+`knowledge/estudios/2026-12-28_motor_cumplimiento_plan_ex10.md`.
+
 ## 3 quatertricies. Simetría de la cincha al trote SY1 y auditoría dominical (KB-1 1.63.0, motor 2.0.0-dev76)
 Regla nueva `SIMETRIA_TENDENCIA_SY1` (**PARCIAL**): la simetría de la señal vertical de la cincha al trote (ficha 09)
 frente a la línea base propia de la misma superficie, sin la primera sesión, con z robusto (1,4826·MAD con suelo), k = 2 y

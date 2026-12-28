@@ -1157,6 +1157,30 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
       if (P.dm4_from_m > P.dm4_to_m) { if (err) *err = "planificador: dm4_desde_m debe ser ≤ dm4_hasta_m"; return false; }
+      // EX10 (TRAINING 1.35.0): «cumplimiento»: false o un objeto
+      if (k.has("cumplimiento")) {
+        const json::Value& x = k["cumplimiento"];
+        if (x.type == json::Value::BOOL) P.adh_weeks = x.b ? std::max(P.adh_weeks, 1) : 0;
+        else if (x.type == json::Value::OBJ) {
+          const I ci[] = {{"semanas", &P.adh_weeks, 0, 26}, {"tolerancia_dias", &P.adh_tolerance_days, 0, 3},
+                          {"semanas_min", &P.adh_min_weeks, 1, 26}};
+          for (const auto& d : ci) {
+            if (!x.has(d.k)) continue;
+            const json::Value& y = x[d.k];
+            if (y.type != json::Value::NUM || y.n != std::floor(y.n) || y.n < d.lo || y.n > d.hi) { if (err) *err = std::string("opción fuera de rango: planificador.cumplimiento.") + d.k; return false; }
+            *d.p = (int)y.n;
+          }
+          const D cd[] = {{"tolerancia_tope_pct", &P.adh_cap_tolerance_pct, 0, 100}, {"umbral_sigue_pct", &P.adh_follow_pct, 0, 100},
+                          {"cobertura_min", &P.adh_min_coverage, 0, 1}, {"fraccion_semanas_sigue", &P.adh_follow_weeks_fraction, 0, 1},
+                          {"diferencia_objetivo", &P.adh_target_gap, 0.5, 4}};
+          for (const auto& d : cd) {
+            if (!x.has(d.k)) continue;
+            const json::Value& y = x[d.k];
+            if (y.type != json::Value::NUM || !(y.n >= d.lo && y.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: planificador.cumplimiento.") + d.k; return false; }
+            *d.p = y.n;
+          }
+        } else { if (err) *err = "planificador.cumplimiento debe ser true/false o un objeto"; return false; }
+      }
       // Capa 3 (TRAINING 1.22.0): «explicacion»: true/false o un objeto
       if (k.has("explicacion")) {
         const json::Value& x = k["explicacion"];
@@ -2297,6 +2321,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   kb_apply(r.kb, &r.level, &r.reasons);
   r.planner = planner_at(ok, kbdays, r.reference_day, first_day, c.kb);
   r.week = training_plan_week(ok, kbdays, r.reference_day, first_day, r.kb, c);
+  if (r.week.available) training_plan_adherence(&r.week, ok, kbdays, r.reference_day, c);   // EX10 (TRAINING 1.35.0)
   r.beach = training_beach_baseline(ok, r.reference_day, c);   // PL2–PL6 (TRAINING 1.5.0)
   r.hrkin = training_hr_kinetics(ok, r.reference_day, c);    // CF2, RC1, FW1, WU3 (TRAINING 1.6.0)
   r.cond = training_conditions(ok, r.reference_day, c);     // TC1–TC4, PC1–PC3, GO1 (TRAINING 1.7.0)

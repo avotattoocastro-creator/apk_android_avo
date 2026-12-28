@@ -48,6 +48,11 @@ struct WeekPlanCard: View {
                                       accent: plan.explanation.baseline.flagged ? Avo.warn : Avo.text)
                         }
                     }
+                    if plan.adherence.visible {
+                        AvoMetric(label: "¿Se sigue la propuesta?", value: plan.adherence.valueText,
+                                  caption: plan.adherence.caption,
+                                  accent: plan.adherence.flagged ? Avo.warn : Avo.text)
+                    }
                 }
                 Divider().overlay(Avo.line)
                 VStack(alignment: .leading, spacing: 4) {

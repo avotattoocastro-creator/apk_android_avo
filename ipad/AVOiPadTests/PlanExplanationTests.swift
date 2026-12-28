@@ -164,6 +164,45 @@ final class PlanExplanationTests: XCTestCase {
         XCTAssertFalse(old.semanaSiguiente.explanation.baseline.present)
     }
 
+    /// EX10 (motor 2.0.0-dev77, TRAINING 1.35.0): «semana_siguiente.cumplimiento» tal como lo escribe el motor en la prueba
+    /// plan_ex10.more_fast_days_than_plan: 0 de 5 semanas SIGUE, 66,7 %, 3 rápidos hechos por semana frente a 2.
+    func testPlanAdherence() throws {
+        let js: String = """
+        {"disponible":true,"dias":[],"pautas":[],"cumplimiento":{"regla":"EX10","estado":"DIFIERE","texto":"0 de 5 semanas",
+         "semanas_pedidas":8,"semanas_evaluadas":5,"semanas_sigue":0,"semanas_para_calibrar":3,"cumplimiento_medio_pct":66.6667,
+         "rapidos_propuestos":10,"rapidos_hechos":15,"rapidos_coinciden":10,"rapidos_extra":5,"rapidos_omitidos":0,
+         "rapidos_sobre_tope":0,"separaciones_cortas":10,"rapidos_semana_hechos_mediana":3,"rapidos_semana_objetivo_mediana":2,
+         "practica":"MAS_RAPIDOS","semanas":[{"desde":"2026-03-23","hasta":"2026-03-29","estado":"DIFIERE",
+         "motivo":"1 rápido(s) fuera de lo propuesto; 2 con menos de 3 días desde el anterior","fase":"NORMAL","rapidos_objetivo":2,
+         "rapidos_propuestos":2,"rapidos_hechos":3,"rapidos_coinciden":2,"mismo_dia":1,"cobertura_carga":1,"rapido_max_m":null,
+         "cumplimiento_pct":66.6667,"propuesta":["RAPIDO","SUAVE","LENTO","RAPIDO","SUAVE","LENTO","LIBRE"],
+         "hecho":["RAPIDO","LENTO","RAPIDO","LENTO","RAPIDO","LENTO","LIBRE"]},
+         {"desde":"2026-02-16","hasta":"2026-02-22","estado":"SIN_PLAN","motivo":"sin historia antes de la semana","fase":null,
+         "rapidos_objetivo":0,"rapidos_propuestos":0,"rapidos_hechos":2,"rapidos_coinciden":0,"cumplimiento_pct":null,"propuesta":[],
+         "hecho":["LENTO","RAPIDO","LENTO","LENTO","RAPIDO","LENTO","LIBRE"]}],"validado":false}}
+        """
+        let o = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(js.utf8)) as? [String: Any])
+        let a: WeekPlanAdherence = WeekPlan(o).adherence
+        XCTAssertTrue(a.present && a.visible && a.flagged)
+        XCTAssertEqual(a.weeks.count, 2)
+        XCTAssertEqual(a.weeks[0].planned.count, 7)
+        XCTAssertEqual(a.weeks[0].done[2], "RAPIDO")
+        XCTAssertTrue(a.weeks[0].evaluated)
+        XCTAssertFalse(a.weeks[1].evaluated)
+        XCTAssertNil(a.weeks[1].adherencePct)
+        XCTAssertEqual(a.valueText, "0 de 5 semanas · 67 % de rápidos en su día")
+        XCTAssertEqual(a.caption, "La cuadra hace 3 rápidos por semana; la pauta propone 2 · faltan 3 para calibrar · sin calibrar")
+        XCTAssertEqual(RuleText.friendly("PLANIFICADOR_EX10"), "La práctica de la cuadra difiere de la propuesta")
+        let none = WeekPlanAdherence(["regla": "EX10", "estado": "SIN_DATOS", "semanas_evaluadas": 0, "cumplimiento_medio_pct": NSNull(), "semanas": []])
+        XCTAssertTrue(none.visible)
+        XCTAssertFalse(none.flagged)
+        XCTAssertEqual(none.valueText, "sin datos")
+        XCTAssertEqual(none.caption, "Sin semanas cerradas con datos de carga GNSS")
+        XCTAssertFalse(WeekPlanAdherence(["estado": "DESACTIVADO"]).visible)
+        let old: TrainingAnalysisResult = try TrainingAnalysisResult.parse(try fixture("explain_training_history_psi"))
+        XCTAssertFalse(old.semanaSiguiente.adherence.present)
+    }
+
     func testMissingExplanation() throws {
         let e = WeekPlanExplanation(nil)
         XCTAssertFalse(e.present || e.available)

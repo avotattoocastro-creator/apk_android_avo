@@ -506,6 +506,18 @@ DENTRO_DEL_RUIDO | FUERA_DEL_RUIDO | `null`, `marca_suprimida`, `etiqueta`}; el 
 y `evidencia_error_tipico`. Opciones `cinetica_fc.error_tipico` (true), `te_tau_referencia_pct` (13,5; 0–50) y
 `suprimir_marcas_en_ruido` (false).
 
+**Training 1.35.0 (motor 2.0.0-dev77, KB 1.64.0):** `estado.planificador.semana_siguiente` añade el bloque
+`cumplimiento` (EX10, ficha 12): `regla` EX10, `estado` (SIN_DATOS | POCAS_SEMANAS | SIGUE | DIFIERE | DESACTIVADO),
+`texto`, `semanas_pedidas`, `semanas_evaluadas`, `semanas_sigue`, `semanas_para_calibrar`, `cumplimiento_medio_pct`,
+totales de rápidos (`propuestos`, `hechos`, `coinciden`, `extra`, `omitidos`, `sobre_tope`), `separaciones_cortas`,
+medianas de rápidos por semana hechos y objetivo, `practica` (MAS_RAPIDOS | MENOS_RAPIDOS | COMO_LA_PAUTA | `null`),
+`semanas[]` (por semana cerrada: fechas, `estado` SIGUE | DIFIERE | INCOMPLETA | SIN_SESIONES | SIN_PLAN, `motivo`,
+`fase`, contadores, `cobertura_carga`, `rapido_max_m`, `rapido_hecho_m`, separaciones, `cumplimiento_pct`, `propuesta[7]`
+y `hecho[7]`), `parametros` con etiquetas, `validado` false y `nota`. Pauta nueva `PLANIFICADOR_EX10`. Opción
+`planificador.cumplimiento` (false o `{semanas, tolerancia_dias, tolerancia_tope_pct, umbral_sigue_pct, cobertura_min,
+semanas_min, fraccion_semanas_sigue, diferencia_objetivo}`). Sin bloque de carga, el bloque no sale (planificador no
+disponible). Campos sin dato: `null`.
+
 **Training 1.34.0 (motor 2.0.0-dev76, KB 1.63.0):** bloque nuevo `estado.simetria_tendencia` (SY1, ficha 12): `regla`
 SY1, `activo`, `disponible`, `estado` (SIN_DATOS | POCOS_DATOS | ESTABLE | CAMBIO_PUNTUAL | CAMBIO_PERSISTENTE), `nivel`
 INFO, `cambia_estado` false, `validado` false, `aire` TROTE, `ultima` {`id`, `dia`, `superficie`, `ventanas`,

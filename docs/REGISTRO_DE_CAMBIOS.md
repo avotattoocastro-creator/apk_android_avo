@@ -24,6 +24,38 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-28 — Motor 2.0.0-dev77 (KB-1 1.64.0, training 1.35.0) · iPad — EX10, cumplimiento del plan semanal (propuesto frente a hecho)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-28` (desde `develop` `e78c38f`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:**
+- **EX10:** `estado.planificador.semana_siguiente.cumplimiento`. En cada una de las 8 semanas naturales ya cerradas se
+  rehace la propuesta que el planificador habría dado el domingo anterior (historia hasta ese día, 7 días siguientes,
+  mismas pautas) y se compara con lo realizado: rápidos coincidentes a ±1 día, cumplimiento = coincidentes /
+  máx(propuestos, hechos), rápidos por encima del tope propuesto (> 110 %) y separaciones más cortas que la pauta. Semana
+  SIGUE / DIFIERE / INCOMPLETA (< 80 % de sesiones con carga GNSS) / SIN_SESIONES / SIN_PLAN; global con ≥ 4 semanas
+  (SIGUE si ≥ 75 % siguen) y práctica MAS_RAPIDOS / MENOS_RAPIDOS frente al objetivo, con pauta `PLANIFICADOR_EX10`.
+  INFO sin calibrar: no cambia la propuesta ni el estado y no juzga al entrenador. Opción `planificador.cumplimiento`.
+- iPad: métrica «¿Se sigue la propuesta?» en la tarjeta del plan semanal (`WeekPlanAdherence`) y texto de la pauta EX10;
+  prueba `testPlanAdherence`.
+- Pruebas del motor: `tests/test_plan_adherence.cpp` (4 casos, valores a mano: 100 % y SIGUE; 66,7 %, 2 separaciones
+  cortas y MAS_RAPIDOS; potro con tope de 400 m; semanas incompletas, sin sesiones, pocas semanas, apagado y opciones).
+- KB: `PLANIFICADOR_EXPLICACION_EX1_EX3` sigue PARCIAL y añade EX10; fuentes nuevas `INOUE_2022_PLANIFICADO_PERCIBIDO`
+  (texto completo) y `BRINK_2014_ENTRENADORES_JUGADORES` (resumen), ambas solo contexto [I-especie]; parámetro
+  `ex10_cumplimiento_plan`; estudio `2026-12-28_motor_cumplimiento_plan_ex10.md`; fichas 12 y 14;
+  `docs/FORMATO_RESULTADOS.md`; protocolo de campo §6 duotricies.
+- Fixtures de Android regeneradas (solo versiones).
+**Por qué:** la calibración de EX2 y EX8 pide «≥ 8 semanas de práctica real, propuesto frente a hecho» y el motor no
+tenía forma de medirlo. Para el entrenador, dice si la propuesta se parece a lo que hace la cuadra. El resto del orden de
+prioridad ya está implementado y solo espera calibración.
+**Archivos:** `equine-intelligence/src/training/plan_adherence.cpp` (nuevo), `planner.cpp`, `training.cpp`,
+`include/avo_eq/training.h`, `knowledge.h`, `types.h`, `tests/test_plan_adherence.cpp` (nuevo), `tests/test_knowledge.cpp`,
+`knowledge/base_cientifica.json`, `knowledge/estudios/2026-12-28_*.md`, fichas 12 y 14, `docs/FORMATO_RESULTADOS.md`,
+`docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`, `ipad/AVOiPad/Core/WeekPlan.swift`,
+`AvoRelease.swift`, `ipad/AVOiPad/Views/WeekPlanCard.swift`, `ipad/AVOiPadTests/PlanExplanationTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 333 casos; fixtures); CI: ver PR; NO VERIFICADO con caballos reales.
+**Pendiente:** calibrar ±1 día, 75 % y la cobertura mínima con ≥ 8 semanas reales por caballo (protocolo §6 duotricies);
+usar EX10 para ajustar los cortes de EX2; Android y Windows.
+
 ## 2026-12-27 — Motor 2.0.0-dev76 (KB-1 1.63.0, training 1.34.0) · iPad — SY1, simetría de la cincha al trote en la historia, y auditoría dominical
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-27` (desde `develop` `b6795cc`, sin PR de motor abiertos) · **Commits:** `571d89b` (PR #184) · **CI:** `build-equine-engine.yml` run 167 ✅ (`571d89b`; linux repetido una vez por un apagado del runner, sin cambios de código) · `build-avo-ipad.yml` run 355 con `testflight=false`: compilación y pruebas unitarias ✅
 **Qué cambia:**
