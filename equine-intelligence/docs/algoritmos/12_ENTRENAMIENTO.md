@@ -721,6 +721,39 @@ Código `src/training/symmetry_trend.cpp`; pruebas `tests/test_symmetry_trend.cp
 
 Estudio: `knowledge/estudios/2026-12-27_motor_simetria_trote_sy1.md`. Calibración: protocolo de campo §6 untricies.
 
+## FF1: respuesta propia a la carga, modelo forma–fatiga de Banister (TRAINING 1.36.0, KB-1 1.65.0, motor 2.0.0-dev78)
+Código `src/training/fitness_fatigue.cpp`; pruebas `tests/test_fitness_fatigue.cpp`; salida `estado.respuesta_carga`.
+- **Modelo** (Banister; ecuación 1 de Sports Med Open 2022 y Scarf 2019 [I-especie]):
+  F(d) = Σ_{j: día_j < d} w_j·e^(−(d − día_j)/τ1), G(d) = Σ_{j: día_j < d} w_j·e^(−(d − día_j)/τ2) y
+  V200(d) = p0 + k1·F(d) − k2·G(d). La carga del mismo día de la V200 no entra.
+- **Carga w:** TRIMP de CG1 (FC del ECG de la cincha, recalculado con la FC de referencia de la historia) si ≥ 80 % de
+  las sesiones lo tiene (`min_fraccion_trimp`, [I]); las que no, con la carga externa × mediana propia TRIMP/externa [I].
+  Si no, carga externa por aires (GNSS). Opción `fuente` = AUTO | TRIMP | EXTERNA.
+- **Ajuste:** τ1 = 42 d y τ2 = 7 d fijas (valores humanos habituales [I-especie]; en caballos [NV]); p0, k1 y k2 por
+  mínimos cuadrados lineales con ≥ 8 V200 utilizables (ECG BUENA o UTILIZABLE) en ≥ 28 d [I]. AJUSTADO solo con k1 > 0,
+  k2 > 0 y |r(F, G)| ≤ 0,95 [I]; si no, NO_IDENTIFICABLE (la carga no varía lo bastante para separar forma y fatiga).
+  Se informan los errores estándar de k1 y k2, R² y RMSE.
+- **Hoy y pico sin carga:** V200 prevista mañana = p0 + k1·F − k2·G con F, G de hoy. Proyección sin carga a 1–21 días
+  (`horizonte_dias`): V200(t) = p0 + k1·F·e^(−(t−1)/τ1) − k2·G·e^(−(t−1)/τ2); el día de la más alta es el «pico sin
+  carga» (continuo: t* = τ1·τ2/(τ1 − τ2)·ln(k2·G·τ1/(k1·F·τ2))). Orienta el afinamiento; no es una predicción de carrera.
+- **Ejemplo (a mano):** p0 9 m/s, k1 0,0004, k2 0,0012, F 1000 y G 300 → mañana 9 + 0,4 − 0,36 = 9,04 m/s;
+  t* = 8,4·ln(0,0012·300·42/(0,0004·1000·7)) = 8,4·ln 5,4 = 14,17 d → el pico entero sale el día 15 con 9,24 m/s (+0,20).
+  En la prueba, datos sintéticos que cumplen el modelo devuelven p0 = 9, k1 = 0,002 y k2 = 0,006 exactos (R² = 1).
+- INFO **sin calibrar**: nunca cambia el estado ni la propuesta del planificador. Scarf 2019 [I-especie] avisa de que las
+  constantes cambian mucho entre individuos y que el modelo discreto no sirve para optimizar el calendario: por eso el
+  pico es orientativo y τ quedan como opción.
+
+| Opción `respuesta_carga` | Defecto | Etiqueta |
+|---|---|---|
+| `tau_forma_d`, `tau_fatiga_d` | 42, 7 | I-especie |
+| `dias_ajuste`, `dias_carga` | 365, 365 | I |
+| `min_v200`, `min_dias` | 8, 28 | I |
+| `r_max` | 0,95 | I |
+| `horizonte_dias` | 21 | I |
+| `min_fraccion_trimp`, `fuente` | 0,8, AUTO | I |
+
+Estudio: `knowledge/estudios/2026-12-29_motor_respuesta_carga_ff1.md`. Calibración: protocolo de campo §6 tertricies.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|

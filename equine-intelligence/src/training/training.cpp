@@ -1390,6 +1390,37 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       if (P.min_baseline > P.max_baseline) { if (err) *err = "coste_cardiaco: min_comparables no puede superar a max_comparables"; return false; }
     } else { if (err) *err = "«coste_cardiaco» debe ser true/false o un objeto"; return false; }
   }
+  // FF1 (TRAINING 1.36.0): «respuesta_carga»: true/false o un objeto.
+  if (v.has("respuesta_carga")) {
+    const json::Value& k = v["respuesta_carga"];
+    auto& P = c->ff;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activo"].boolean(true);
+      const D kd[] = {{"tau_forma_d", &P.tau_fitness_d, 5, 120}, {"tau_fatiga_d", &P.tau_fatigue_d, 1, 30},
+                      {"r_max", &P.max_corr, 0.5, 0.999}, {"min_fraccion_trimp", &P.min_trimp_fraction, 0, 1}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: respuesta_carga.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ajuste", &P.fit_days, 28, 1095}, {"dias_carga", &P.load_days, 28, 1095}, {"min_v200", &P.min_points, 4, 100},
+                      {"min_dias", &P.min_span_days, 0, 365}, {"horizonte_dias", &P.horizon_days, 1, 60}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: respuesta_carga.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (k.has("fuente")) {
+        std::string f = k["fuente"].str();
+        if (f != "AUTO" && f != "TRIMP" && f != "EXTERNA") { if (err) *err = "respuesta_carga.fuente debe ser AUTO, TRIMP o EXTERNA"; return false; }
+        P.load_source = f;
+      }
+      if (!(P.tau_fatigue_d < P.tau_fitness_d)) { if (err) *err = "respuesta_carga: tau_fatiga_d debe ser menor que tau_forma_d"; return false; }
+    } else { if (err) *err = "«respuesta_carga» debe ser true/false o un objeto"; return false; }
+  }
   // ZT2 (TRAINING 1.24.0): «zancada_tendencia»: true/false o un objeto.
   if (v.has("zancada_tendencia")) {
     const json::Value& k = v["zancada_tendencia"];
@@ -2372,6 +2403,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
     r.cg = cg_evaluate(ok, r.reference_day, first_day, c, &per);
     for (size_t i = 0; i < r.sessions.size() && i < per.size(); i++) r.sessions[i].cg_trimp = per[i];
   }
+  r.ff = training_fitness_fatigue(r.sessions, r.reference_day, c);         // FF1 (TRAINING 1.36.0), con el TRIMP de CG1
   if (!std::isnan(r.current.acwr) && r.current.acwr < c.acwr_low)
     r.reasons.push_back("carga reciente baja respecto a la habitual (ACWR " + num(r.current.acwr) + "): descarga o parada");
   if (r.days_since_last > c.rest_watch_days)
@@ -2517,6 +2549,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"going\":" << training_going_json(r.going, c);
   o << ",\"mano_galope\":" << training_lead_trend_json(r.lead, c);
   o << ",\"coste_cardiaco\":" << training_cardiac_cost_json(r.cc, c);
+  o << ",\"respuesta_carga\":" << training_fitness_fatigue_json(r.ff, c);
   o << ",\"zancada_tendencia\":" << training_stride_trend_json(r.zt, c);
   o << ",\"saturacion_cincha\":" << training_saturation_trend_json(r.sat2, c);
   o << ",\"simetria_tendencia\":" << training_symmetry_trend_json(r.sy1, c);

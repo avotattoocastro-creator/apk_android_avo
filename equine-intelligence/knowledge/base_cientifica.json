@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.64.0",
-  "fecha": "2026-12-28",
+  "version": "1.65.0",
+  "fecha": "2026-12-29",
   "razas": [
     "PSI",
     "ARABE"
@@ -332,6 +332,11 @@
       "fecha": "2026-12-28",
       "titulo": "Motor nocturno 28/12: cumplimiento del plan semanal, propuesto frente a hecho (EX10)",
       "archivo": "estudios/2026-12-28_motor_cumplimiento_plan_ex10.md"
+    },
+    {
+      "fecha": "2026-12-29",
+      "titulo": "Motor nocturno 29/12: respuesta propia a la carga, modelo forma–fatiga de Banister (FF1)",
+      "archivo": "estudios/2026-12-29_motor_respuesta_carga_ff1.md"
     }
   ],
   "fuentes": [
@@ -4898,6 +4903,41 @@
       "raza_fuente": "humanos [I-especie]",
       "verificado_fecha": "2026-12-28",
       "nota": "33 futbolistas juveniles, 2.446 sesiones en una temporada: correlación entrenador–jugador débil (intensidad r = 0,24; carga r = 0,41); en días previstos como suaves o intermedios los jugadores percibieron más y en los duros menos. Uso en EX10: contexto [E-r, I-especie]; ningún umbral"
+    },
+    {
+      "id": "SCARF_2019_BANISTER_CICLISMO",
+      "cita": "Scarf P, Shrahili M, Alotaibi N, Jobson S, Passfield L 2019, arXiv:1902.02061 (estimación de los parámetros del modelo de Banister con datos de campo en ciclistas)",
+      "url": "https://arxiv.org/abs/1902.02061",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-29",
+      "nota": "10 ciclistas, 88–251 sesiones por ciclista; carga = duración × FC media; rendimiento como variable aleatoria cuya media depende de forma − fatiga; τ ajustadas muy distintas entre ciclistas y métricas (forma ≈ 16–201 d), errores estándar grandes; conclusión: parámetros individuales por medida y el modelo discreto no sirve para optimizar el calendario antes de una competición. Uso en FF1: forma del modelo, individualización y prudencia [I-especie]; ningún umbral"
+    },
+    {
+      "id": "SPORTSMED_OPEN_2022_FFM_LIMITES",
+      "cita": "Sports Medicine – Open 2022, doi 10.1186/s40798-022-00426-x (modelos de respuesta a la carga: ecuación de Banister y sus límites); autores [NV] en la página leída",
+      "url": "https://link.springer.com/article/10.1186/s40798-022-00426-x",
+      "doi": "10.1186/s40798-022-00426-x",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "[NV]",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-29",
+      "nota": "Ecuación 1: p̂(n) = p* + k1·Σ ω(i)·e^(−(n−i)/τ1) − k2·Σ ω(i)·e^(−(n−i)/τ2) con i < n; límites: modelo univariante (solo la carga), supuestos simplificados, confusores ignorados y riesgo de sobreajuste. Uso en FF1: fórmula exacta y advertencias [I-especie]"
+    },
+    {
+      "id": "CLARKE_SKIBA_2013_MODELOS",
+      "cita": "Clarke DC, Skiba PF 2013, Adv Physiol Educ 37(2):134–152 (fundamentos y recursos para enseñar los modelos matemáticos del entrenamiento)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23728131/",
+      "doi": "10.1152/advan.00078.2011",
+      "acceso": "SIN_AUDITAR",
+      "pais": "Estados Unidos",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-29",
+      "nota": "solo título y PMID confirmados en la búsqueda (la página de PubMed no cargó); referencia docente habitual de τ1 ≈ 42 d y τ2 ≈ 7 d [NV en esta lectura]; no sostiene ningún cambio de lógica (AU1) hasta leerla"
     }
   ],
   "parametros": [
@@ -7112,6 +7152,31 @@
       "estado": "IMPLEMENTADO",
       "opcion": "planificador.cumplimiento (false u objeto)",
       "nota": "motor 2.0.0-dev77; INFO sin calibrar"
+    },
+    {
+      "id": "ff1_respuesta_carga",
+      "valor": {
+        "tau_forma_d": 42,
+        "tau_fatiga_d": 7,
+        "dias_ajuste": 365,
+        "dias_carga": 365,
+        "min_v200": 8,
+        "min_dias": 28,
+        "r_max": 0.95,
+        "horizonte_dias": 21,
+        "min_fraccion_trimp": 0.8,
+        "fuente": "AUTO"
+      },
+      "evidencia": "I-especie (modelo de Banister y τ humanas habituales: Scarf 2019, Sports Med Open 2022) / I (mínimos, r máxima, horizonte y relleno del TRIMP) / NV (constantes en caballos)",
+      "fuentes": [
+        "SCARF_2019_BANISTER_CICLISMO",
+        "SPORTSMED_OPEN_2022_FFM_LIMITES",
+        "MORTON_BANISTER_1990_TRIMP",
+        "MUNSTERS_2020_ACWR"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "respuesta_carga (false u objeto)",
+      "nota": "motor 2.0.0-dev78; INFO sin calibrar"
     }
   ],
   "reglas": [
@@ -7983,6 +8048,21 @@
       "nota": "KB 1.63.0 (estudio 2026-12-27); INFO sin calibrar: indicador de la señal, nunca cambia el estado ni da lado, extremidad ni diagnóstico; la colocación de la cincha y el suelo también lo mueven",
       "implementacion": "motor 2.0.0-dev76 (training 1.34.0): src/training/symmetry_trend.cpp → estado.simetria_tendencia; resumen compacto simetria_trote; opción simetria_tendencia; pruebas tests/test_symmetry_trend.cpp",
       "falta": "calibrar k y los suelos con el PROTOTIPO (cincha 0.4.x/0.5.0: ≥ 5 sesiones de trote en recta de 2 min por caballo en la misma pista en ≤ 3 semanas, con la cincha recolocada cada día, para medir la dispersión propia entre sesiones y el efecto de la colocación); comprobar con vídeo o con un IMU en la cruz que el cambio de la cincha sigue al de la cruz; mostrarlo en Android y Windows"
+    },
+    {
+      "id": "RESPUESTA_CARGA_FF1",
+      "umbral": "Historia (estado.respuesta_carga): V200(d) = p0 + k1·F(d) − k2·G(d) con F y G = Σ carga·e^(−Δd/τ) de las sesiones ANTERIORES (τ1 42 d, τ2 7 d); carga = TRIMP de CG1 si ≥ 80 % de las sesiones lo tiene (resto rellenado con la carga externa × mediana propia TRIMP/externa) o carga externa GNSS; p0, k1, k2 por mínimos cuadrados con ≥ 8 V200 utilizables (BUENA/UTILIZABLE) en ≥ 28 d; AJUSTADO solo con k1 > 0, k2 > 0 y |r(F, G)| ≤ 0,95 (si no, NO_IDENTIFICABLE); V200 prevista mañana y pico previsto sin carga en 1–21 días",
+      "evidencia": "I-especie (modelo y τ de humanos: Scarf 2019 texto completo, Sports Med Open 2022 texto completo) / I (mínimos y cortes) / NV (τ, k1, k2 en PSI o árabes: sin publicar; Munsters 2020 usa el TRIMP de Banister en caballos de completo pero no el modelo de rendimiento)",
+      "fuentes": [
+        "SCARF_2019_BANISTER_CICLISMO",
+        "SPORTSMED_OPEN_2022_FFM_LIMITES",
+        "MORTON_BANISTER_1990_TRIMP",
+        "MUNSTERS_2020_ACWR"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.65.0 (estudio 2026-12-29); INFO sin calibrar: nunca cambia el estado ni la propuesta del planificador y no es una predicción de carrera ni de lesiones",
+      "implementacion": "motor 2.0.0-dev78 (training 1.36.0): src/training/fitness_fatigue.cpp → estado.respuesta_carga; opción respuesta_carga; pruebas tests/test_fitness_fatigue.cpp (6 casos)",
+      "falta": "calibrar con el PROTOTIPO (≥ 12 semanas por caballo con ECG de la cincha 0.5.0 en todas las sesiones y una prueba de V200 estandarizada cada 5–7 días, con al menos una descarga de 7–10 días); ajustar τ1/τ2 propias por rejilla cuando haya ≥ 20 V200; validación cruzada (dejar una fuera) antes de dar por bueno el pico previsto; mostrarlo en Android y Windows (iPad: tarjeta «Respuesta a la carga» desde dev78)"
     }
   ],
   "pendiente_motor": [
@@ -8023,7 +8103,8 @@
     "RB1-CF (estudio 2026-12-25, KB 1.61.0): TE propio de τ, THR100 y FC del tramo fijo con los bloques de RB1 y clase de ruido de las marcas CF2/RC1/FW1 (pendiente de la ficha 15 §8 «faltan el TE propio de τ y THR100») · HECHO PARCIAL en 2.0.0-dev74 (estado.error_tipico y estado.cinetica_fc.ultima.metricas[].error_tipico, INFO sin calibrar); falta el TE real con bloques del PROTOTIPO, decidir si las marcas dentro del ruido se suprimen por defecto y Android/Windows",
     "SAT2 y EX9 (estudio 2026-12-26, KB 1.62.0): saturación de la cincha en la historia con el criterio de ±16 g para la BETA, y desviación de la última sesión frente a la línea base de A7/A8 en el porqué de cada rápido propuesto · HECHOS PARCIALES en 2.0.0-dev75 (estado.saturacion_cincha y explicacion.desviacion_linea_base, INFO sin calibrar); falta medir la saturación en campo con el PROTOTIPO y decidir con el usuario si EX9 recorta el rápido",
     "SY1 (estudio 2026-12-27, KB 1.63.0): tendencia propia de la simetría de la señal de la cincha al trote (ln(A1/A2) y asimetría temporal) frente a comparables de la misma superficie, con persistencia · HECHO PARCIAL en 2.0.0-dev76 (estado.simetria_tendencia, INFO sin calibrar); falta calibrar k y suelos con sesiones de trote repetidas del PROTOTIPO y mostrarlo en Android y Windows",
-    "EX10 (estudio 2026-12-28, KB 1.64.0): cumplimiento del plan, propuesto frente a hecho, en las semanas cerradas (pendiente explícito de PLANIFICADOR_EXPLICACION_EX1_EX3 «≥ 8 semanas de práctica real, propuesto frente a hecho») · HECHO PARCIAL en 2.0.0-dev77 (semana_siguiente.cumplimiento, INFO sin calibrar); falta calibrar los cortes con ≥ 8 semanas reales del PROTOTIPO y usarlo para ajustar los cortes de EX2"
+    "EX10 (estudio 2026-12-28, KB 1.64.0): cumplimiento del plan, propuesto frente a hecho, en las semanas cerradas (pendiente explícito de PLANIFICADOR_EXPLICACION_EX1_EX3 «≥ 8 semanas de práctica real, propuesto frente a hecho») · HECHO PARCIAL en 2.0.0-dev77 (semana_siguiente.cumplimiento, INFO sin calibrar); falta calibrar los cortes con ≥ 8 semanas reales del PROTOTIPO y usarlo para ajustar los cortes de EX2",
+    "FF1 (estudio 2026-12-29, KB 1.65.0): respuesta propia a la carga con el modelo forma–fatiga de Banister sobre la V200 del ECG de la cincha y pico previsto sin carga · HECHO PARCIAL en 2.0.0-dev78 (estado.respuesta_carga, INFO sin calibrar); falta τ propias, validación cruzada y apps"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8135,7 +8216,8 @@
     "SO3: ganancia de peso de PSI y árabes de 2 años EN ENTRENAMIENTO (kg/semana, por estación) en fuente primaria; Takahashi 2017 (BMC Vet Res 13:257) en texto completo para la amplitud estacional; error típico de la báscula de la cuadra",
     "GO2–GO4: efecto del going en la zancada en arena y tierra (no césped) a igual velocidad en PSI o árabes; escala y error típico de los penetrómetros de cuadra; cifra de Good 3 (BUENO_FIRME) en Morrice-West; going efectivo deducido del rendimiento propio",
     "CC1: coste cardíaco (latidos/m) o FC a velocidad fija antes y después del entrenamiento en PSI y árabes de llano, y su error típico; tabla del apéndice de Poinsard 2026 con el SEM; efecto de la temperatura en la FC submáxima en pista (no solo en cinta); Vermeulen & Evans 2006 en texto completo para la pendiente FC–velocidad individual (Wiley no accesible el 10/12)",
-    "PL4B: pendiente del pico vertical del tronco (cincha/esternón) frente a la velocidad al galope en PSI o árabes (leer las figuras de Pfau 2006 y Parsons 2008 o pedir los datos); efecto de la arena húmeda/seca en la aceleración del tronco al galope (solo hay casco y trote en trotones, Chateau 2011 [I-raza]); TE del pico de la cincha entre sesiones"
+    "PL4B: pendiente del pico vertical del tronco (cincha/esternón) frente a la velocidad al galope en PSI o árabes (leer las figuras de Pfau 2006 y Parsons 2008 o pedir los datos); efecto de la arena húmeda/seca en la aceleración del tronco al galope (solo hay casco y trote en trotones, Chateau 2011 [I-raza]); TE del pico de la cincha entre sesiones",
+    "FF1: constantes de tiempo (τ forma/fatiga) o cualquier modelo impulso–respuesta ajustado en caballos de carreras (PSI, árabe, trotón) con V200 o tiempos; Clarke & Skiba 2013 en texto completo (τ docentes 42/7 d) (29/12)"
   ],
   "historial": [
     {
@@ -8462,6 +8544,11 @@
       "version": "1.64.0",
       "fecha": "2026-12-28",
       "cambio": "EX10 dentro de PLANIFICADOR_EXPLICACION_EX1_EX3 (sigue PARCIAL), implementado en el motor 2.0.0-dev77 (training 1.35.0): cumplimiento del plan en las 8 semanas cerradas, con la propuesta rehecha el domingo anterior frente a lo realizado (coincidentes a ±1 día, topes y separaciones), estado global y práctica MAS/MENOS_RAPIDOS; fuentes nuevas INOUE_2022_PLANIFICADO_PERCIBIDO y BRINK_2014_ENTRENADORES_JUGADORES (contexto I-especie); parámetro ex10_cumplimiento_plan; INFO sin calibrar"
+    },
+    {
+      "version": "1.65.0",
+      "fecha": "2026-12-29",
+      "cambio": "regla nueva RESPUESTA_CARGA_FF1 (PARCIAL), implementada en el motor 2.0.0-dev78 (training 1.36.0): modelo forma–fatiga de Banister ajustado a la V200 propia con el TRIMP de CG1 o la carga externa, V200 prevista y pico previsto sin carga; fuentes SCARF_2019_BANISTER_CICLISMO y SPORTSMED_OPEN_2022_FFM_LIMITES (texto completo, I-especie) y CLARKE_SKIBA_2013_MODELOS (SIN_AUDITAR); parámetro ff1_respuesta_carga; INFO sin calibrar"
     }
   ]
 }

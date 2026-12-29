@@ -807,6 +807,14 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 sexatricies. Respuesta propia a la carga FF1 (KB-1 1.65.0, motor 2.0.0-dev78)
+Regla nueva `RESPUESTA_CARGA_FF1` (**PARCIAL**): modelo forma–fatiga de Banister ajustado a la V200 del propio caballo,
+con el TRIMP de CG1 (ECG de la cincha) o la carga externa GNSS; τ1 42 d y τ2 7 d humanas [I-especie], mínimos [I] y
+constantes en caballos [NV]. Da la V200 prevista mañana y el día del pico previsto sin carga (1–21 d). Fuentes nuevas
+`SCARF_2019_BANISTER_CICLISMO` y `SPORTSMED_OPEN_2022_FFM_LIMITES` (texto completo) y `CLARKE_SKIBA_2013_MODELOS`
+(SIN_AUDITAR, no sostiene lógica). INFO sin calibrar. Detalle en [12_ENTRENAMIENTO.md](12_ENTRENAMIENTO.md) (FF1);
+estudio `knowledge/estudios/2026-12-29_motor_respuesta_carga_ff1.md`.
+
 ## 3 quinquatricies. Cumplimiento del plan EX10 (KB-1 1.64.0, motor 2.0.0-dev77)
 `PLANIFICADOR_EXPLICACION_EX1_EX3` sigue **PARCIAL** y añade EX10: en cada una de las 8 semanas cerradas se rehace la
 propuesta del domingo anterior y se compara con lo realizado (coincidentes a ±1 día, % sobre el máximo de propuestos y
