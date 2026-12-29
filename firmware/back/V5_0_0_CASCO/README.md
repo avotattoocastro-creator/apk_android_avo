@@ -1,8 +1,56 @@
-# AVO CASCO BACK V5 — firmware 5.0.0 (pecho + espalda en un solo ESP32-S3)
+# AVO CASCO BACK V5 — firmware 5.0.7 (pecho + espalda en un solo ESP32-S3)
 
 **Estado:** IMPLEMENTADO · compilado en local (arduino-esp32 3.3.12, 1 391 296 B) · pruebas de ordenador correctas ·
-CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · **NO VERIFICADO en la placa** (las PCB del PROTOTIPO A están en fabricación, pedido
-W2026112308485306).
+CI: workflow `build-casco-v500-fw.yml` pendiente del permiso del usuario · la **5.0.0 arrancó en una placa
+real** el 22/12/2026 (solo USB); la **5.0.1 está NO VERIFICADA**.
+
+## 5.0.7 (28/12/2026) — encendido y apagado con pulsación larga
+- **Encender:** se mantiene el táctil. El anillo se enciende en blanco y los LED pasan a verde uno a uno; a los 2 s desde el
+  arranque queda encendido. Si se suelta antes, el casco se vuelve a apagar (con USB/DOCK, a sueño profundo).
+  - Solo al despertar por el táctil. Un arranque por USB/pogo (carga) o un reinicio por OTA o watchdog no lo pide.
+  - Con todos en verde espera a que se suelte el dedo, para que el mismo toque no cuente como apagado, y el verde se
+    queda encendido hasta que el anillo pasa al modo que toque (GNSS, carga, etc.).
+- **Apagar:** al mantener el táctil, todos en blanco y pasan a rojo uno a uno; con todos en rojo se apaga (3 s, como antes).
+- **Cargando:** barrido naranja de 2 s y 10 s apagado, en bucle hasta la carga completa (antes, cada 5 s). Cargada: igual.
+- Compilado en CI. **No verificado en la placa.**
+
+## 5.0.6 (24/12/2026) — barrido de carga más lento
+- El barrido naranja de la carga dura **2 s** (250 ms por LED), cada 5 s. Petición del usuario.
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
+
+## 5.0.5 (23/12/2026) — anillo: verde + GPS en LED alternos
+- **Estado normal:** pares **verde**, impares **color del GPS**: rojo sin fix (o sin ZED), azul fix 3D o RTK float,
+  verde RTK FIX. Fijo.
+- **Grabando (geocerca o app):** el mismo dibujo, pero se **intercambian cada segundo**.
+- Sin el LED azul del móvil (se confundía con el azul del GPS); la conexión se ve en la app.
+- La batería baja sigue marcándose con un LED rojo parpadeando (posición 4).
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
+
+## 5.0.4 (23/12/2026) — animación de carga
+- **Cargando (USB o DOCK):** cada 5 s un barrido naranja, LED a LED (120 ms cada uno); el resto del tiempo, apagado.
+- **Cargada (cargador en reposo y ≥ 95 %):** todos en verde, de 0 a 100 % del brillo elegido en 3 s y de vuelta en 3 s.
+- Se aplica en «solo carga» y con el casco despierto y el USB puesto, salvo en modo banco o grabando (ahí manda el GNSS).
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
+
+## 5.0.3 (23/12/2026) — 2 toques = brillo del anillo
+- **2 toques rápidos:** brillo 25 → 50 → 75 → 100 % del máximo seguro (`LED_MAX_BRIGHT` = 30 %: 7,5 / 15 / 22,5 / 30 %
+  real). El anillo muestra el nivel 1,2 s en blanco (2/4/6/8 LED) y lo guarda en NVS (`avo_ui/lvl`).
+- **Ya no se empieza ni se para la sesión con toques:** la grabación la llevan la geocerca y la app (decisión del usuario).
+- **Apagado con toque largo:** el casco se volvía a encender si el dedo seguía en el táctil al terminar (el TTP223
+  mantiene la alimentación y el sueño profundo despertaba al instante con el táctil). Ahora espera a que se suelte.
+- Sin cambios: 1 toque (anillo, autorizar móvil, modo banco con USB), 3 toques (conectar móvil), mantener = apagar.
+- **Estado:** pruebas estáticas ✅ · CI: ver el registro · NO VERIFICADA en la placa.
+
+## 5.0.2 (23/12/2026) — el ZED no se encendía
+- **Fallo (5.0.0 y 5.0.1):** `digitalWrite(PIN_ZED_EN, …)` no hacía nada. En arduino-esp32 3.x `digitalWrite` solo escribe
+  en pines dados de alta con `pinMode()`, y ZED_EN (GPIO10) se configura con `gpio_set_direction` en `initVariant()`.
+  El EN del RT9080 (U7) se quedaba a 0 y la URTK1.2 nunca recibía 3,3 V. Medido en la placa el 23/12: VIN 3,5 V,
+  EN 0,1 V, TP9 (3V3_ZED) 0,17 V.
+- **Corrección:** ZED_EN y SD_PWR_N con `gpio_set_level`. ZED_EN en modo entrada/salida para poder leerlo.
+- **Diagnóstico nuevo cada 5 s:** `ZED_EN pin 0/1 | reposo por carga SI/no | apagado final SI/no`, y el nivel leído al
+  encender el ZED.
+- Prueba estática: ningún `digitalWrite` sobre ZED_EN, ZED_TX2 ni PWR_HOLD.
+- **Estado:** pruebas estáticas ✅ en local · sin compilar (falta el workflow de CI) · NO VERIFICADA en la placa.
 
 ## Qué es
 El casco hace lo que hoy hacen el pecho (Waveshare) y la espalda (Heltec + ZED-F9P) juntos, con un solo ESP32-S3:
@@ -53,7 +101,7 @@ ven un pecho con su espalda conectada. La radio ESP-NOW queda solo para las cinc
 ## Uso
 | Táctil | Acción |
 |---|---|
-| 1 toque | Autorizar el móvil que lo pide (anillo morado parpadeando) · confirmar la parada de una sesión · encender/apagar el anillo |
+| 1 toque | Autorizar el móvil que lo pide (anillo morado parpadeando) · confirmar la parada de una sesión · encender el anillo (nunca lo apaga) · **con el USB puesto: modo banco** |
 | 2 toques | Empezar una sesión manual · con una sesión en marcha: pedir confirmación para pararla (1 toque en 5 s la para) |
 | 3 toques | Modo «conectar un móvil» (2 min) |
 | Mantener 3 s | Apagar (el anillo se llena de blanco y luego se apaga en rojo) |
@@ -75,6 +123,10 @@ ven un pecho con su espalda conectada. La radio ESP-NOW queda solo para las cinc
 | Azul girando | Actualización OTA |
 | Naranja (tantos LED como %) / verde fijo | Cargando / cargado (modo solo carga) |
 
+**Modo banco (5.0.1):** un toque con el USB puesto deja el casco despierto y el ZED encendido hasta desenchufar. Sin ese
+toque, con USB y sin grabar el ZED se apaga. **El táctil se alimenta de la batería** (+3V3_AON desde VBAT): sin batería no
+funciona. **El módulo WROOM-1U no tiene antena propia:** sin la antena de 2,4 GHz en su conector, el Bluetooth casi no llega.
+
 ## Reglas de la revisión de la placa que cumple (comprobadas por `tests_test_casco_v500.py`)
 1. PWR_HOLD a 1 lo primero y retenido. 2. TX hacia el ZED a 0 antes de bajar ZED_EN. 3. Líneas de la microSD en entrada
 antes de cortarla. 4. Encendido escalonado (microSD → ZED a 1,5 s → anillo a 2,5 s); corte por batería del pecho
@@ -94,3 +146,15 @@ al revés (marca de imagen `AVOCASCO-IMG-V1:BACK-V5`). AVO Update todavía no co
 - AVO Update y las apps: reconocer «AVO-CASCO» (el USB AVO1 sigue diciendo `"name":"AVO-CHEST"` y añade
   `"model":"CASCO-V5"`, para no romper las apps).
 - Potencia de radio adaptativa de la espalda (`avo_tx_power`): no se aplica; la radio solo habla con las cinchas.
+
+## 5.1.0 — Configuración del casco desde las apps (29/12/2026)
+
+Contrato **CASCO_CFG v1** (blob de 52 B; campos en `src/casco_cfg.h`), el mismo en los dos transportes:
+
+- **BLE 0x65 `CASCO_CFG`** (con autorización de app): `u8 acción` — 1 leer · 2 escribir + blob · 3 valores de fábrica.
+  La respuesta OK lleva el blob guardado (ya corregido). Un pecho o casco anterior responde `UNKNOWN_TYPE`.
+- **USB AVO1:** `AVO1 CCFG GET`, `AVO1 CCFG SET <104 hex>`, `AVO1 CCFG RESET` → `#AVO1 CCFG <104 hex>`.
+
+Apps: Android (Ajustes › Configuración del casco), iPad (Configuración › Reloj y conexiones) y Windows (Inicio › Configurar
+casco, por USB). Los cuatro códecs comparten los vectores de `core/src/test/.../casco/CascoConfigTest.kt`.
+Valores de fábrica = comportamiento de la 5.0.7. Siempre queda «Conectar móvil» en algún toque.

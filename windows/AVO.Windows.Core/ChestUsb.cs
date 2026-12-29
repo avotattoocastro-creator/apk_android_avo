@@ -96,6 +96,20 @@ public sealed class ChestUsbClient(IChestLink link)
         return h;
     }
 
+    /// <summary>Casco 5.1.0+: configuración de LEDs, toques y apagado. action = GET, SET (con el blob) o RESET.</summary>
+    public CascoConfig CascoCfg(string action, CascoConfig? value = null)
+    {
+        link.WriteLine(action == "SET" && value is not null ? "AVO1 CCFG SET " + CascoConfig.Hex(value.Encode()) : "AVO1 CCFG " + action);
+        string a;
+        try { a = Answer("CCFG", ShortTimeout); }
+        catch (ChestUsbException ex) when (ex.Code == "cmd")
+        {
+            throw new ChestUsbException("CCFG", "cmd", "El equipo USB no es un casco con firmware 5.1.0 o posterior");
+        }
+        var blob = a.StartsWith("CCFG ", StringComparison.Ordinal) ? CascoConfig.Unhex(a[5..].Trim()) : null;
+        return (blob is null ? null : CascoConfig.Decode(blob)) ?? throw new ChestUsbException("CCFG", "protocol", "Configuración del casco ilegible");
+    }
+
     public List<ChestTraining> List()
     {
         link.WriteLine("AVO1 LIST");

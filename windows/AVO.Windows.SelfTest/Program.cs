@@ -220,6 +220,7 @@ try
     Avo.Windows.SelfTest.CloudTests.Run(Assert);     // Nube AVO
     Avo.Windows.SelfTest.StableTests.Run(dir, Assert);
     Avo.Windows.SelfTest.WatchTests.Run(dir, Assert);
+    Avo.Windows.SelfTest.CascoConfigTests.Run(Assert);   // configuración del casco 5.1.0
     UsbTests();
     Console.WriteLine($"TODAS LAS PRUEBAS CORRECTAS: {passed}");
 }

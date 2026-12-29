@@ -72,6 +72,7 @@ fun SettingsScreen(c: AppContainer, go: (String) -> Unit) {
             SettingsEntry("bluetooth", "Reloj y Bluetooth"),
             SettingsEntry("ntrip", "Correcciones RTK (NTRIP)"),
             SettingsEntry("dispositivos", "Dispositivos"),
+            SettingsEntry("casco", "Configuración del casco"),
         ),
         "Entrenamiento" to listOf(
             SettingsEntry("lugar", "Lugar de entrenamiento"),

@@ -168,6 +168,7 @@
                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                 <Button Content="Sincronizar reloj" Style="{StaticResource AvoPrimaryButton}" Command="{Binding UsbSyncCommand}" Padding="12,5"/>
                                 <Button Content="Abrir carpeta" Command="{Binding UsbFolderCommand}" Padding="12,5" Margin="8,0,0,0"/>
+                                <Button Content="Configurar casco" Command="{Binding CascoConfigCommand}" Padding="12,5" Margin="8,0,0,0" ToolTip="Brillo, colores, toques y apagado del casco V5 por USB (firmware 5.1.0+)"/>
                             </StackPanel>
                             <TextBlock Text="{Binding UsbFolder}" Style="{StaticResource AvoCaption}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                         </StackPanel>

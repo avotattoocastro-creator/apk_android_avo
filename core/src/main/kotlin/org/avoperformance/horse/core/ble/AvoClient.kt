@@ -195,6 +195,9 @@ class AvoClient(
 
     suspend fun getConfig(): ByteArray = requestOk(MsgType.GET_CONFIG, timeoutMs = 5000)
     suspend fun setConfig(blob: ByteArray): BleMessage = request(MsgType.SET_CONFIG, blob, Idempotency.STATE_CHANGING, 8000)
+    /** Casco 5.1.0+: CASCO_CFG (1 leer · 2 escribir + blob · 3 fábrica). La respuesta OK trae el blob guardado. */
+    suspend fun cascoConfig(req: ByteArray): BleMessage = request(MsgType.CASCO_CFG, req,
+        if (req.firstOrNull()?.toInt() == 1) Idempotency.READ_ONLY else Idempotency.STATE_CHANGING, 5000)
     suspend fun setFence(req: ByteArray): BleMessage = request(MsgType.SET_FENCE, req, Idempotency.STATE_CHANGING, 8000)
     suspend fun setActiveFences(mask: Int, auto: Boolean): BleStatus = request(MsgType.SET_ACTIVE_FENCES, Requests.setActiveFences(mask, auto), Idempotency.STATE_CHANGING).statusEnum
     suspend fun timeSet(unixMs: Long): BleStatus = request(MsgType.TIME_SET, Requests.timeSet(unixMs), Idempotency.STATE_CHANGING).statusEnum

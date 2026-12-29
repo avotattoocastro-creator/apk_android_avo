@@ -28,6 +28,8 @@ static std::atomic<uint32_t> s_batches{0}, s_overruns{0};
 
 bool present() { return s_present; }
 uint32_t batches() { return s_batches; }
+static std::atomic<uint32_t> s_last_motion{0};
+uint32_t last_motion_ms() { return s_last_motion; }
 uint32_t overruns() { return s_overruns; }
 
 static bool wr(uint8_t reg, uint8_t v) {
@@ -100,6 +102,8 @@ static void task(void*) {
         else if (tag == TAG_GY) { memcpy(gyr, v, sizeof(gyr)); new_gy = true; }
         if (!(new_xl && new_gy)) continue;
         new_xl = new_gy = false;
+        // 5.1.0: movimiento para el apagado automático: suma de |giro| > 15 °/s (70 mdps/LSB → 214 LSB)
+        if (abs(gyr[0]) + abs(gyr[1]) + abs(gyr[2]) > 214) s_last_motion = millis();
         if (n == 0) {   // hora de la primera muestra del lote: la última de la ráfaga es «ahora»
           const uint16_t k = w / 2;
           t0 = now_us - (uint32_t)(samples_now > k ? (samples_now - 1 - k) : 0) * HEAD_PERIOD_US;

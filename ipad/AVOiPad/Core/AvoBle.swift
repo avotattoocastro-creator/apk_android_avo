@@ -31,6 +31,7 @@ enum MsgType: UInt8 {
     case listSessions = 0x40, readFile = 0x41, fileSha256 = 0x42, fileData = 0x46
     /// V3.7.4: Wi-Fi download (1 start, 2 stop, 3 status, 4 regenerate password). Not in AVO Windows (it used USB).
     case wifiSync = 0x64
+    case cascoCfg = 0x65
     case nack = 0x7E, ack = 0x7F, telemetry = 0x80, event = 0x81
 
     /// Name as the C# enum prints it (used in error messages).
@@ -56,6 +57,7 @@ enum MsgType: UInt8 {
         case .fileSha256: return "FileSha256"
         case .fileData: return "FileData"
         case .wifiSync: return "WifiSync"
+        case .cascoCfg: return "CascoCfg"
         case .nack: return "Nack"
         case .ack: return "Ack"
         case .telemetry: return "Telemetry"

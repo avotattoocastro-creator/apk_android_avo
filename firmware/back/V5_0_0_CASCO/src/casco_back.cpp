@@ -41,7 +41,9 @@ static SemaphoreHandle_t s_air_sent = nullptr;
 static volatile bool s_air_ok = false;
 static std::atomic<uint16_t> s_batt_mv{0};
 static std::atomic<uint32_t> s_drop_chest{0}, s_drop_air{0};
-static volatile bool s_zed_on = false, s_parked = false, s_park_req = false, s_unpark_req = false;
+static volatile bool s_zed_on = false, s_parked = false;
+static volatile bool s_charge_hold = false;   // 5.0.1: carga por USB sin grabar (lo decide uart_link.cpp)
+static volatile bool s_final_off = false;     // apagado del casco en curso: el ZED no vuelve a encenderse
 static uint32_t s_pair_id = 0;
 static char s_dev_id[16] = {0};
 static BackCore* s_core = nullptr;
@@ -149,15 +151,19 @@ class CascoPlatform : public BackPlatform {
   void save_girth(const uint8_t mac[6]) override { s_prefs.putBytes("girth", mac, 6); }
   uint32_t random32() override { return esp_random(); }
   void reboot() override { delay(50); ESP.restart(); }
-  // BACK_SLEEP del pecho: carga por USB sin grabar o apagado. La espalda de verdad se dormía; aquí se apaga solo el ZED.
-  void request_sleep() override { s_park_req = true; }
+  // BACK_SLEEP del pecho: la espalda de verdad se dormía. En el casco no hace falta: el reposo del ZED lo da
+  // charge_hold() y el apagado, power_off_peripherals(). (5.0.0: la orden llegaba antes de encender el ZED y se perdía.)
+  void request_sleep() override {}
 };
 static CascoPlatform s_plat;
 
 // ---------------------------------------------------------------- ZED: encender y apagar (reglas 2 y 6 de la revisión)
 static void zed_power_on() {
   gpio_hold_dis((gpio_num_t)PIN_ZED_TX);
-  digitalWrite(PIN_ZED_EN, HIGH);   // RT9080: 3,3 V del ZED y de la antena activa
+  // 5.0.2: gpio_set_level, NO digitalWrite. En arduino-esp32 3.x digitalWrite solo escribe en pines dados de alta con
+  // pinMode(); ZED_EN se configura con gpio_set_direction en initVariant() y digitalWrite no hacía nada («IO 10 is not
+  // set as GPIO»): el EN del RT9080 se quedaba a 0 y el ZED nunca se encendía (medido en la placa el 23/12: EN 0,1 V).
+  gpio_set_level((gpio_num_t)PIN_ZED_EN, 1);   // RT9080: 3,3 V del ZED y de la antena activa
   delay(50);
   ZED.setRxBufferSize(8192);
   ZED.setTxBufferSize(4096);
@@ -165,7 +171,7 @@ static void zed_power_on() {
   ZED.setRxTimeout(1);
   s_zed_on = true;
   s_parked = false;
-  Serial.println("[AVO CASCO] ZED encendido (ZED_EN = 1, UART1 RX 5 / TX 6)");
+  Serial.printf("[AVO CASCO] ZED encendido (ZED_EN leido = %d, UART1 RX 5 / TX 6)\n", gpio_get_level((gpio_num_t)PIN_ZED_EN));
 }
 
 static void zed_power_off(const char* why) {
@@ -177,18 +183,21 @@ static void zed_power_off(const char* why) {
   gpio_set_direction((gpio_num_t)PIN_ZED_TX, GPIO_MODE_OUTPUT);
   esp_rom_gpio_connect_out_signal(PIN_ZED_TX, SIG_GPIO_OUT_IDX, false, false);
   gpio_set_level((gpio_num_t)PIN_ZED_TX2, 0);
-  digitalWrite(PIN_ZED_EN, LOW);
+  gpio_set_level((gpio_num_t)PIN_ZED_EN, 0);   // 5.0.2: ver zed_power_on()
   s_parked = true;
   Serial.printf("[AVO CASCO] ZED apagado: %s\n", why);
 }
 
+void charge_hold(bool on) { s_charge_hold = on; }
+
 void power_off_peripherals() {
+  s_final_off = true;
   ui::casco_ring_off();
   zed_power_off("apagado del casco");
   // Regla 3: líneas de la microSD en entrada antes de cortar su alimentación (la sesión ya está cerrada).
   const int sd[] = {PIN_SD_CLK, PIN_SD_CMD, PIN_SD_D0, PIN_SD_D1, PIN_SD_D2, PIN_SD_D3};
   for (int p : sd) pinMode(p, INPUT);
-  digitalWrite(PIN_SD_PWR_N, HIGH);
+  gpio_set_level((gpio_num_t)PIN_SD_PWR_N, 1);   // 5.0.2: como ZED_EN, sin depender de pinMode
 }
 
 void set_battery_mv(uint16_t mv) { s_batt_mv = mv; }
@@ -204,7 +213,6 @@ static bool put(MessageBufferHandle_t mb, const uint8_t* mac, int8_t rssi, const
 }
 
 bool to_back(const uint8_t* d, size_t n) {
-  if (s_parked) s_unpark_req = true;   // el pecho vuelve a hablar (fin de la carga o grabación): ZED otra vez
   if (put(s_from_chest, kVirtualChest, -20, d, n)) return true;
   s_drop_chest++;
   return false;
@@ -246,6 +254,9 @@ static void print_status() {
                 s_core->girth().paired() ? "emparejada" : "sin pareja", bs.girth_connected ? " y conectada" : "",
                 (unsigned)s_batt_mv.load(), (unsigned long)s_drop_chest.load(), (unsigned long)s_drop_air.load(),
                 s_parked ? " | ZED en reposo (carga)" : "");
+  // 5.0.2: diagnóstico del encendido del ZED (EN leído en el pin y orden de reposo por carga)
+  Serial.printf("[AVO CASCO] ZED_EN pin %d | reposo por carga %s | apagado final %s\n", gpio_get_level((gpio_num_t)PIN_ZED_EN),
+                s_charge_hold ? "SI" : "no", s_final_off ? "SI" : "no");
 }
 
 static void task(void*) {
@@ -254,13 +265,15 @@ static void task(void*) {
   static uint8_t zb[512];
   const uint32_t t0 = millis();
   uint32_t last_print = 0;
-  bool zed_started = false;
   for (;;) {
     bool worked = false;
     const uint32_t now = millis();
-    if (!zed_started && now - t0 >= ZED_ON_DELAY_MS) { zed_started = true; zed_power_on(); }
-    if (s_park_req) { s_park_req = false; if (s_zed_on) zed_power_off("el pecho interno lo pide (carga por USB sin grabar)"); }
-    if (s_unpark_req) { s_unpark_req = false; if (zed_started && !s_zed_on) zed_power_on(); }
+    if (!s_final_off) {   // 5.0.1: estado deseado del ZED; vale también si la carga empieza antes de encenderlo
+      const bool hold = s_charge_hold;
+      if (hold && s_zed_on) zed_power_off("carga por USB sin grabar");
+      else if (hold && !s_parked) { s_parked = true; Serial.println("[AVO CASCO] ZED sin encender: carga por USB sin grabar"); }
+      else if (!hold && !s_zed_on && now - t0 >= ZED_ON_DELAY_MS) zed_power_on();
+    }
     size_t got;
     for (int k = 0; k < 16 && (got = xMessageBufferReceive(s_from_chest, buf, sizeof(buf), 0)) > 7; k++) {
       s_core->on_radio(buf, buf + 7, got - 7, (int8_t)buf[6]);
