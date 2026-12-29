@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-29 — Motor 2.0.0-dev78 (KB-1 1.65.0, training 1.36.0) · iPad — FF1, respuesta propia a la carga (modelo forma–fatiga de Banister)
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-29` (desde `develop` `ae2108a`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-29` (desde `develop` `ae2108a`, sin PR de motor abiertos) · **Commits:** `81344bc` (PR #187) · **CI:** `build-equine-engine.yml` run 171 ✅ (`81344bc`; linux repetido 3 veces por apagados del runner durante la compilación, sin cambios de código); iPad run 360 (sin TestFlight): ver PR
 **Qué cambia:**
 - **FF1:** bloque nuevo `estado.respuesta_carga`. Forma F y fatiga G = suma de la carga de las sesiones anteriores con
   e^(−Δd/τ) (τ1 42 d, τ2 7 d [I-especie]); V200 = p0 + k1·F − k2·G ajustado por mínimos cuadrados a las V200 propias
@@ -53,7 +53,7 @@ caballo a su carga y orienta el afinamiento. El resto del orden de prioridad ya 
 `ipad/AVOiPad/Core/TrainingLoadResponse.swift` (nuevo), `TrainingAnalytics.swift`, `ipad/AVOiPad/Views/LoadResponseCard.swift`
 (nuevo), `HorseHistoryView.swift`, `ipad/AVOiPadTests/LoadResponseTests.swift` (nuevo).
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios; Android y Windows.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 339 casos; fixtures); CI: ver PR; NO VERIFICADO con caballos reales.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 339 casos; fixtures); CI del motor run 171 ✅; NO VERIFICADO con caballos reales.
 **Pendiente:** τ propias por rejilla con ≥ 20 V200, validación cruzada y descarga de 7–10 días (protocolo §6 tertricies);
 leer Clarke & Skiba 2013; tarjeta en Android y Windows.
 
