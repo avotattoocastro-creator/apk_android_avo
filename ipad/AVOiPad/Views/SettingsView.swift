@@ -15,6 +15,7 @@ private struct SettingsContent: View {
     @Environment(AppModel.self) private var app
     @Bindable var model: TrainingListModel
     @AppStorage(AvoAppearance.key) private var appearance: String = AvoAppearance.dark.rawValue
+    @State private var cascoSheet = false
 
     var body: some View {
         ScrollView {
@@ -76,6 +77,10 @@ private struct SettingsContent: View {
                             app.page = .geofences
                         }
                         .accessibilityIdentifier("nav.Geofences")
+                        settingButton("lightbulb.led", "Configuración del casco", "Brillo, colores, toques y apagado del casco V5 (Bluetooth)") {
+                            cascoSheet = true
+                        }
+                        .accessibilityIdentifier("nav.CascoConfig")
                         settingButton("server.rack", "Servidor AVO", "Panel web y descarga HTTPS de .avo") {
                             app.page = .server
                         }
@@ -89,6 +94,7 @@ private struct SettingsContent: View {
         }
         .background(Avo.bg)
         .accessibilityIdentifier("page.settings")
+        .sheet(isPresented: $cascoSheet) { CascoConfigSheet() }
         .fileImporter(isPresented: $model.pickingFolder, allowedContentTypes: [UTType.folder], allowsMultipleSelection: false) { result in
             switch result {
             case .success(let urls):

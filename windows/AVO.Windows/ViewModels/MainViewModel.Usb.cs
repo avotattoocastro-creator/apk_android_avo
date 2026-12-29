@@ -22,12 +22,19 @@ public sealed partial class MainViewModel
     public string UsbFolder => WatchLibrary.DefaultFolder;
     public ICommand UsbSyncCommand { get; private set; } = null!;
     public ICommand UsbFolderCommand { get; private set; } = null!;
+    /// <summary>Casco V5 5.1.0+: ventana de configuración (brillo, colores, toques, apagado) por USB.</summary>
+    public ICommand CascoConfigCommand { get; private set; } = null!;
     /// <summary>Disabled in the CI capture mode (no watch, no registry probing noise).</summary>
     public bool UsbEnabled { get; set; } = true;
 
     private void InitUsb()
     {
         UsbSyncCommand = new AsyncCommand(_ => UsbScanAsync(true), Fail);
+        CascoConfigCommand = new RelayCommand(() =>
+        {
+            if (_usbBusy) { UsbStatus = "Espera a que termine la descarga del reloj para configurar el casco."; return; }
+            new Views.CascoConfigWindow { Owner = System.Windows.Application.Current?.MainWindow }.ShowDialog();
+        });
         UsbFolderCommand = new RelayCommand(() =>
         {
             try
@@ -53,7 +60,7 @@ public sealed partial class MainViewModel
 
     public async Task UsbScanAsync(bool manual)
     {
-        if (_usbBusy) return;
+        if (_usbBusy || Views.CascoConfigWindow.IsOpen) return;   // la ventana del casco usa el puerto
         List<string> ports;
         try { ports = await Task.Run(ChestPortFinder.Find); }
         catch (Exception ex) { if (manual) UsbStatus = "No se pudieron leer los puertos USB: " + ex.Message; return; }

@@ -368,7 +368,7 @@ private val tabs = listOf(
 
 private val titles = mapOf(
     "configuracion" to "Ajustes", "nfc" to "Tarjetas NFC", "bluetooth" to "Reloj y Bluetooth", "ntrip" to "NTRIP", "geocercas" to "Geocercas", "sincronizacion" to "Descarga del reloj",
-    "diagnosticos" to "Diagnósticos", "dispositivos" to "Dispositivos", "almacenamiento" to "Almacenamiento", "jinetes" to "Jinetes", "compartir" to "Compartir y sincronizar", "lugar" to "Lugar de entrenamiento", "nomolestar" to "No molestar", "favoritos" to "WhatsApp · favoritos",
+    "diagnosticos" to "Diagnósticos", "dispositivos" to "Dispositivos", "casco" to "Configuración del casco", "almacenamiento" to "Almacenamiento", "jinetes" to "Jinetes", "compartir" to "Compartir y sincronizar", "lugar" to "Lugar de entrenamiento", "nomolestar" to "No molestar", "favoritos" to "WhatsApp · favoritos",
     "copias" to "Copias de seguridad", "acerca" to "Acerca de", "licencia" to "Licencia", "caballo/{code}" to "Caballo", "jinete/{code}" to "Jinete", "detalle/{id}" to "Análisis", "comparar/{a}/{b}" to "Comparativa",
 )
 
@@ -455,6 +455,7 @@ fun AvoNav(c: AppContainer, incomingAvo: Uri? = null, onImportHandled: () -> Uni
             composable("geocercas") { if (LicenseFeature.GRABAR in features) { GeofencesScreen(c) } else LockedFeature(c, go(nav)) }
             composable("sincronizacion") { if (LicenseFeature.GRABAR in features) { SyncScreen(c) } else LockedFeature(c, go(nav)) }
             composable("diagnosticos") { if (LicenseFeature.DIAGNOSTICO in features) { DiagnosticsScreen(c) } else LockedFeature(c, go(nav)) }
+            composable("casco") { if (LicenseFeature.GRABAR in features) { org.avoperformance.horse.ui.screens.CascoConfigScreen(c) } else LockedFeature(c, go(nav)) }
             composable("dispositivos") { if (LicenseFeature.GRABAR in features) { DeviceManagerScreen(c) } else LockedFeature(c, go(nav)) }
             composable("almacenamiento") { if (LicenseFeature.AJUSTES in features) { StorageScreen(c) } else LockedFeature(c, go(nav)) }
             composable("jinetes") { if (LicenseFeature.AJUSTES in features) { RidersScreen(c, go(nav)) } else LockedFeature(c, go(nav)) }
