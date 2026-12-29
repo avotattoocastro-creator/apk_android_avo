@@ -486,6 +486,15 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   cortes de confianza de EX2 separan las semanas que se siguieron de las que no. Si la cuadra hace de forma estable otro
   número de rápidos, decidir con el usuario si se cambia `rapidos_semana_*`.
 
+## 6 tertricies. Respuesta propia a la carga (FF1), motor 2.0.0-dev78
+- Por caballo, ≥ 12 semanas seguidas con la cincha 0.5.0 (ECG) en TODAS las salidas, también el trabajo lento, para que
+  FF1 use el TRIMP y no la carga externa.
+- Una V200 de referencia cada 5–7 días (misma pista, franja y going, calentamiento fijo de WU1), y al menos una descarga
+  de 7–10 días con trabajo suave dentro de esas semanas: sin cambios de carga, forma y fatiga no se separan.
+- Con ≥ 20 V200: ajustar τ1 y τ2 propias por rejilla (opción `tau_forma_d`, `tau_fatiga_d`), validar dejando una fuera y
+  comprobar si el pico sin carga coincide con la mejor V200 tras la descarga. Solo después decidir con el usuario si la
+  tarjeta del iPad deja de decir «sin calibrar» y se lleva a Android y Windows.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

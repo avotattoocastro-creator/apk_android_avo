@@ -518,6 +518,15 @@ y `hecho[7]`), `parametros` con etiquetas, `validado` false y `nota`. Pauta nuev
 semanas_min, fraccion_semanas_sigue, diferencia_objetivo}`). Sin bloque de carga, el bloque no sale (planificador no
 disponible). Campos sin dato: `null`.
 
+**Training 1.36.0 (motor 2.0.0-dev78, KB 1.65.0):** bloque nuevo `estado.respuesta_carga` (FF1, ficha 12): `regla` FF1,
+`activo`, `disponible`, `estado` (DESACTIVADO | SIN_DATOS | POCOS_DATOS | NO_IDENTIFICABLE | AJUSTADO), `fuente_carga`
+(TRIMP | CARGA_EXTERNA), `v200_puntos`, `dias_cubiertos`, `sesiones_trimp_rellenadas`, `p0_m_s`, `k1`, `k2`, `ee_k1`,
+`ee_k2`, `r2`, `rmse_m_s`, `r_forma_fatiga`, `forma_hoy`, `fatiga_hoy`, `efecto_neto_m_s`, `v200_prevista_m_s`,
+`v200_ultima_m_s`, `pico_sin_carga` {`dias`, `v200_m_s`, `ganancia_m_s`}, `proyeccion[]` {`dias`, `v200_m_s`},
+`serie[]` {`fecha`, `id`, `v200_m_s`, `forma`, `fatiga`, `ajustada_m_s`}, `texto`, `notas`, `parametros` (con
+`etiquetas`), `evidencia` y `nota`. Opción nueva `respuesta_carga` (false o `{tau_forma_d, tau_fatiga_d, dias_ajuste,
+dias_carga, min_v200, min_dias, r_max, horizonte_dias, min_fraccion_trimp, fuente}`). Campos sin dato: `null`.
+
 **Training 1.34.0 (motor 2.0.0-dev76, KB 1.63.0):** bloque nuevo `estado.simetria_tendencia` (SY1, ficha 12): `regla`
 SY1, `activo`, `disponible`, `estado` (SIN_DATOS | POCOS_DATOS | ESTABLE | CAMBIO_PUNTUAL | CAMBIO_PERSISTENTE), `nivel`
 INFO, `cambia_estado` false, `validado` false, `aire` TROTE, `ultima` {`id`, `dia`, `superficie`, `ventanas`,

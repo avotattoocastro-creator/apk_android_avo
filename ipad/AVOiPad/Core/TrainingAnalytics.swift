@@ -843,6 +843,8 @@ struct TrainingAnalysisResult: Equatable {
     var zancadaTendencia: TrainingStrideTrend
     /// «estado.simetria_tendencia» (SY1; motor 2.0.0-dev76): simetría de la cincha al trote frente a lo habitual, sin calibrar.
     var simetriaTendencia: TrainingSymmetryTrend
+    /// «estado.respuesta_carga» (FF1; motor 2.0.0-dev78): modelo forma–fatiga ajustado a la V200 propia, sin calibrar.
+    var respuestaCarga: TrainingLoadResponse
     /// OB2–OB3 (motor 2.0.0-dev69): carga y reparación del hueso del modelo, en sombra
     var modeloOseoB: TrainingBoneModel
     /// «estado.coeficientes_propios» (TC5 y PC4; motor 2.0.0-dev57): efecto propio del calor y del peso del jinete, sin calibrar.
@@ -899,6 +901,7 @@ struct TrainingAnalysisResult: Equatable {
         costeCardiaco = TrainingCardiacCost(TJ.obj(e, "coste_cardiaco"))
         zancadaTendencia = TrainingStrideTrend(TJ.obj(e, "zancada_tendencia"))
         simetriaTendencia = TrainingSymmetryTrend(TJ.obj(e, "simetria_tendencia"))
+        respuestaCarga = TrainingLoadResponse(TJ.obj(e, "respuesta_carga"))
         modeloOseoB = TrainingBoneModel(TJ.obj(e, "modelo_oseo_b"))
         coeficientesPropios = TrainingOwnCoefficients(TJ.obj(e, "coeficientes_propios"))
         ectopia = TrainingEctopy(TJ.obj(e, "ectopia"))

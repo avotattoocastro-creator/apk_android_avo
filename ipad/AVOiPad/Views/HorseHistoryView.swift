@@ -104,6 +104,9 @@ struct HorseHistoryView: View {
         if r.simetriaTendencia.available {
             SymmetryTrendCard(trend: r.simetriaTendencia)
         }
+        if r.respuestaCarga.available {
+            LoadResponseCard(resp: r.respuestaCarga)
+        }
         if r.modeloOseoB.available {
             BoneModelCard(bone: r.modeloOseoB)
         }

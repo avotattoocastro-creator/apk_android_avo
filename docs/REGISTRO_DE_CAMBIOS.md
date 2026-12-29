@@ -24,6 +24,39 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-29 — Motor 2.0.0-dev78 (KB-1 1.65.0, training 1.36.0) · iPad — FF1, respuesta propia a la carga (modelo forma–fatiga de Banister)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-29` (desde `develop` `ae2108a`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:**
+- **FF1:** bloque nuevo `estado.respuesta_carga`. Forma F y fatiga G = suma de la carga de las sesiones anteriores con
+  e^(−Δd/τ) (τ1 42 d, τ2 7 d [I-especie]); V200 = p0 + k1·F − k2·G ajustado por mínimos cuadrados a las V200 propias
+  (ECG BUENA/UTILIZABLE, ≥ 8 en ≥ 28 d). Carga = TRIMP de CG1 si ≥ 80 % de sesiones lo tiene (resto rellenado con la
+  carga externa × razón propia) o carga externa GNSS. AJUSTADO solo con k1 > 0, k2 > 0 y |r(F, G)| ≤ 0,95; si no,
+  NO_IDENTIFICABLE / POCOS_DATOS / SIN_DATOS. Da la V200 prevista mañana, la proyección sin carga de 21 días y el día del
+  pico previsto. INFO sin calibrar: no cambia el estado ni el planificador. Opción `respuesta_carga`.
+- Pruebas: `tests/test_fitness_fatigue.cpp` (6 casos: F y G a mano 84,6482 y 36,7879; recuperación exacta p0 9,
+  k1 0,002, k2 0,006 y pico frente a t* analítico; fuente TRIMP/externa y relleno; k1 < 0 y r > máximo; sin datos,
+  pocos datos, apagado; opciones; bloque en la historia).
+- KB: regla `RESPUESTA_CARGA_FF1` (PARCIAL); fuentes `SCARF_2019_BANISTER_CICLISMO`, `SPORTSMED_OPEN_2022_FFM_LIMITES`
+  (texto completo, I-especie) y `CLARKE_SKIBA_2013_MODELOS` (SIN_AUDITAR); parámetro `ff1_respuesta_carga`; pendiente y
+  cola de investigación; estudio `2026-12-29_motor_respuesta_carga_ff1.md`; fichas 12 y 14; `FORMATO_RESULTADOS.md`;
+  protocolo de campo §6 tertricies.
+- iPad: tarjeta «Respuesta a la carga» en la historia del caballo (`TrainingLoadResponse`, `LoadResponseCard`: modelo,
+  V200 prevista mañana, «más alta si afloja» y gráfica medida frente a modelo); prueba `LoadResponseTests` con un bloque
+  escrito por el motor.
+- Fixtures de Android regeneradas (solo versiones).
+**Por qué:** el motor describía la carga (ACWR, monotonía, strain) y la V200 por separado; FF1 dice cómo responde ESTE
+caballo a su carga y orienta el afinamiento. El resto del orden de prioridad ya está implementado y solo espera calibración.
+**Archivos:** `equine-intelligence/src/training/fitness_fatigue.cpp` (nuevo), `training.cpp`, `include/avo_eq/training.h`,
+`knowledge.h`, `types.h`, `tests/test_fitness_fatigue.cpp` (nuevo), `tests/test_knowledge.cpp`,
+`knowledge/base_cientifica.json`, `knowledge/estudios/2026-12-29_*.md`, fichas 12 y 14, `docs/FORMATO_RESULTADOS.md`,
+`docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
+`ipad/AVOiPad/Core/TrainingLoadResponse.swift` (nuevo), `TrainingAnalytics.swift`, `ipad/AVOiPad/Views/LoadResponseCard.swift`
+(nuevo), `HorseHistoryView.swift`, `ipad/AVOiPadTests/LoadResponseTests.swift` (nuevo).
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios; Android y Windows.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 339 casos; fixtures); CI: ver PR; NO VERIFICADO con caballos reales.
+**Pendiente:** τ propias por rejilla con ≥ 20 V200, validación cruzada y descarga de 7–10 días (protocolo §6 tertricies);
+leer Clarke & Skiba 2013; tarjeta en Android y Windows.
+
 ## 2026-12-28 — Motor 2.0.0-dev77 (KB-1 1.64.0, training 1.35.0) · iPad — EX10, cumplimiento del plan semanal (propuesto frente a hecho)
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-28` (desde `develop` `e78c38f`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
 **Qué cambia:**
