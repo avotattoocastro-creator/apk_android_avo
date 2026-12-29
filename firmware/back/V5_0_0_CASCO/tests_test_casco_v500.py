@@ -59,7 +59,7 @@ assert "static PowerKey s_pwr(3000);" in c
 
 # Identidad y contratos
 v = (L / "avo_version.h").read_text()
-assert '"AVO-CASCO"' in v and '"5.0.7"' in v and "0x050007" in v
+assert '"AVO-CASCO"' in v and '"5.1.0"' in v and "0x050100" in v
 assert re.fullmatch(r"\d+\.\d+\.\d+", re.search(r'AVO_FW_VERSION "([^"]+)"', v).group(1)), "versión X.Y.Z sin sufijos"
 o = src["ota.cpp"]
 assert '"AVO_CASCO_V5_ESP32S3"' in o and "AVOCHEST-IMG" not in o
@@ -97,20 +97,36 @@ for name, t in src.items():   # pines que solo se configuran con gpio_set_direct
         assert ("digitalWrite(%s" % p_) not in t, "%s: digitalWrite(%s) sin pinMode" % (name, p_)
 # 5.0.3: 2 toques = brillo; la sesión ya no se empieza con toques (geocerca y app)
 _d = c[c.index("case BootButton::DOUBLE:"):c.index("case BootButton::LONG:")]
-assert "ui::casco_next_brightness();" in _d and "SessionCmd::START" not in _d.split("#endif")[0]
-assert "(s_level + 1) / 4.0f * LED_MAX_BRIGHT" in ui and "#define LED_MAX_BRIGHT 77" in pins
+assert "casco_action(casco_cfg::get().tap[1], now);" in _d and "SessionCmd::START" not in _d.split("#endif")[0]
+assert "casco_cfg::get().brightness / 100.0f * LED_MAX_BRIGHT" in ui and "#define LED_MAX_BRIGHT 77" in pins
 # 5.0.3: el apagado espera a que se suelte el táctil antes del sueño profundo (si no, se volvía a encender)
 _po = hal[hal.index("void pmu_power_off()"):]
 assert _po.index("gpio_set_level((gpio_num_t)PIN_PWR_HOLD, 0)") < _po.index("while (digitalRead(PIN_TOUCH) == HIGH")
 # 5.0.4: animación de carga (barrido naranja cada 5 s; verde 0→100→0 % en 3 + 3 s al terminar)
 assert "now % 12000" in ui and "now % 6000" in ui and "2000 / LED_COUNT" in ui
 # 5.0.5: alternos verde / GPS de 3 colores; grabando se intercambian cada segundo; sin el LED azul del móvil
-assert "now / 1000" in ui and "(i + phase) % 2" in ui and "px[0] = scale(BLUE" not in ui
+assert "(i + phase) % 2" in ui and "px[0] = scale(BLUE" not in ui
 # 5.0.7: encender con pulsación larga y apagado blanco → rojo
 assert "casco_power_on_hold" in ui and "ESP_RST_POWERON" in ui and "pmu_poweron_status() & 0x01" in ui
-assert "i < n ? RED : WHITE" in ui and "i < n ? GREEN : WHITE" in ui
+assert "i < n ? casco_cfg::C_POWER_OFF : casco_cfg::C_HOLD" in ui and "i < n ? casco_cfg::C_POWER_ON : casco_cfg::C_HOLD" in ui
 am = src["app_main.cpp"]
 assert am.index("ui::casco_power_on_hold()") < am.index("casco_back::init()"), "la confirmacion va antes del ZED"
 assert "esp_deep_sleep_start()" in am
-assert "s_boot_green ? scale(GREEN, 0.7f) : OFF" in ui and "if (!s_boot_green)" in ui   # verde hasta el modo normal
-print("PASS: casco 5.0.7 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")
+assert "s_boot_green ? scale(cc(casco_cfg::C_POWER_ON), 0.7f) : OFF" in ui and "if (!s_boot_green)" in ui   # verde hasta el modo normal
+# 5.1.0: configuración desde las apps (CASCO_CFG 0x65 por BLE, «AVO1 CCFG» por USB)
+cf = src["casco_cfg.cpp"]; ch = src["casco_cfg.h"]
+assert "BLOB_LEN = 52" in ch and "BLE_MSG = 0x65" in ch
+assert "if (!pair) c->tap[2] = A_PAIR;" in cf, "siempre debe quedar una forma de conectar un movil"
+bp = (pathlib.Path("lib/avo_core/src") / "avo_ble_proto.h").read_text()
+assert "CASCO_CFG = 0x65" in bp
+bs = src["ble_service.cpp"]; us = src["usb_sync.cpp"]
+assert "case BleMsg::CASCO_CFG:" in bs and "casco_cfg::decode(r.cur(), r.remaining(), &c)" in bs
+assert '"#AVO1 CCFG %s"' in us and 'cmd_ccfg(t[2], k == 4 ? t[3] : nullptr)' in us
+_s = c[c.index("case BootButton::SHORT:"):c.index("case BootButton::TRIPLE:")]
+assert _s.index("ble::claim_pending()") < _s.index("casco_action(casco_cfg::get().tap[0], now)"), "confirmar el movil va antes"
+assert "s_pwr = PowerKey(casco_cfg::get().off_hold_ms)" in c and 'controlled_shutdown("auto off")' in c
+assert "casco_cfg::get().on_hold_ms" in ui and "casco_imu::last_motion_ms()" in c
+# el blob: mismas posiciones que documentan las apps
+import re
+assert re.search(r"put16\(out \+ 10, c\.on_hold_ms\)", cf) and "memcpy(out + 16, c.rgb" in cf
+print("PASS: casco 5.1.0 — reglas de la placa y contratos (estático; no sustituye a la prueba en la placa)")

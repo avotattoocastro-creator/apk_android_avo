@@ -28,5 +28,6 @@ bool init();          // después de board::i2c_init: arranca la tarea; si la IM
 bool present();
 uint32_t batches();   // lotes enviados
 uint32_t overruns();  // muestras perdidas (la tarea no llegó a tiempo)
+uint32_t last_motion_ms();   // 5.1.0: millis() del último giro > ~15 °/s (apagado automático); 0 = nunca
 
 }  // namespace casco_imu
