@@ -24,6 +24,86 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-29 — Casco BACK V5 firmware 5.1.0 · Android 2.17-casco-cfg-dev1 · iPad · Windows — Configuración del casco
+**Autor:** Claude · **Rama:** `claude/casco-config-apps` (firmware en `claude/casco-fw-5-1-0`, encima de la cadena 5.0.1–5.0.7 del PR #178) · **CI:** casco run 52483273182 ✅ (artefacto `AVO-CASCO-V5-FW-NO-VERIFICADO` 18129590572); apps: ver PR
+**Qué cambia:**
+- **Contrato nuevo CASCO_CFG v1** (blob de 52 B, little-endian; detalle en `firmware/back/V5_0_0_CASCO/src/casco_cfg.h`): brillo 5–100 % (100 % = máximo seguro actual, 30 % de la potencia de los LED), patrón (alterno, fijo, giro, respiración), velocidad 0,2–5 s, anillo (siempre, apagado al grabar, apagado), acciones de 1/2/3 toques (nada, brillo, grabar/parar, marca, ver batería, anillo sí/no, conectar móvil), ms para encender (0,5–5 s) y apagar (1–8 s), apagado automático 0–240 min sin moverse y 11 colores RGB. Siempre queda «Conectar móvil» en algún toque. Transporte: **BLE 0x65** (1 leer · 2 escribir + blob · 3 fábrica; responde el blob guardado) y **USB «AVO1 CCFG GET | SET <hex> | RESET»**.
+- **Firmware casco 5.1.0** (0x050100): `casco_cfg.cpp` en NVS `avo_casco/cfg` (migra el brillo de `avo_ui/lvl`); `ui.cpp` usa brillo, colores, patrón, velocidad y modo de anillo configurados; acciones de toque nuevas (ver batería 3 s, anillo sí/no); tiempos de encendido y apagado configurables; apagado automático con la IMU de la cabeza (sin IMU, nunca); valores de fábrica = comportamiento de la 5.0.7.
+- **Android:** `core/.../casco/CascoConfig.kt` + pruebas; `MsgType.CASCO_CFG`; pantalla «Configuración del casco» (Ajustes › Conexión) con barra de brillo que se aplica al soltar, selector de color (paleta + R/G/B), patrón, velocidad, anillo, toques, tiempos, apagado automático y valores de fábrica. Versión 2.17-casco-cfg-dev1 (vc 51).
+- **iPad:** `Core/CascoConfig.swift` + `CascoConfigTests`; `MsgType.cascoCfg`; hoja «Configuración del casco» en Configuración › Reloj y conexiones (Bluetooth).
+- **Windows:** `CascoConfig.cs` + autoprueba (mismos vectores y casco simulado por USB); `ChestUsbClient.CascoCfg`; ventana «Configurar casco» (Inicio › Reloj de pecho USB); la descarga automática por USB se pausa con la ventana abierta.
+- Los cuatro códecs comparten dos vectores hexadecimales (valores de fábrica y uno personalizado).
+**Por qué:** petición del usuario (29/12, 09:30): configurador completo del casco en iOS y Android (y Windows).
+**No se ha tocado:** firmas, `Info.plist`, número de build de TestFlight. El PR incluye `.github/workflows/build-casco-v5-fw.yml` de la cadena del casco (ya en el PR #178).
+**Validación:** firmware COMPILADO / CI ✅ y prueba estática ✅; apps: ver CI del PR. **NO VERIFICADO** en el casco real ni en móviles.
+**Pendiente:** probar en la placa 56 mm: brillo, colores, toques, apagado automático y que «Conectar móvil» nunca se pierde.
+
+## 2026-12-24 — Casco BACK V5 firmware 5.0.6 — barrido de carga de 2 s
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
+**Qué cambia:** el barrido naranja de la carga pasa de ≈ 1 s a 2 s (250 ms por LED). Versión 5.0.6 (0x050006).
+**Por qué:** petición del usuario (24/12, 08:10).
+**Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa.
+
+---
+
+## 2026-12-23 — Casco BACK V5 firmware 5.0.5 — anillo mientras graba
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
+**Qué cambia:** anillo en LED alternos: pares verde, impares GPS (rojo sin fix, azul fix 3D o float, verde RTK FIX);
+grabando, se intercambian cada segundo. Sin el LED azul del móvil. Versión 5.0.5 (0x050005).
+**Por qué:** petición del usuario (23/12, 19:00–19:03).
+**Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa.
+
+---
+
+## 2026-12-23 — Casco BACK V5 firmware 5.0.4 — animación de carga
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
+**Qué cambia:** con USB o DOCK cargando, barrido naranja LED a LED cada 5 s; con la batería cargada, verde de 0 a 100 %
+en 3 s y vuelta. En modo banco o grabando se sigue viendo el estado GNSS. Versión 5.0.4 (0x050004).
+**Por qué:** petición del usuario (23/12, 18:46).
+**Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa.
+
+---
+
+## 2026-12-23 — Casco BACK V5 firmware 5.0.3 — 2 toques = brillo del anillo (4 niveles)
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2`
+**Qué cambia:** 2 toques cambian el brillo del anillo en 4 niveles (25/50/75/100 % del máximo seguro de 30 %), con
+aviso de 1,2 s y guardado en NVS. Los 2 toques ya no empiezan ni paran la sesión: la grabación va por geocerca y app.
+Además, el apagado con toque largo ya no vuelve a encender el casco: `pmu_power_off()` espera a que se suelte el
+táctil antes del sueño profundo (antes despertaba al instante con el dedo puesto y PWR_HOLD volvía a 1).
+Versión 5.0.3 (0x050003).
+**Por qué:** petición del usuario (23/12) y fallo observado por el usuario (18:01: «el toque largo hace las luces
+blancas pero se queda encendido otra vez»).
+**Validación:** pruebas estáticas ✅ · CI (ver run) · NO VERIFICADO en la placa. **La 5.0.2 ya está verificada en la
+placa en lo que corrige:** la URTK1.2 recibe 3,3 V y el anillo pasa a ámbar (UART con el ZED correcta).
+
+---
+
+## 2026-12-23 — Casco BACK V5 firmware 5.0.2 — el ZED no se encendía (ZED_EN)
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-2` (desde `claude/casco-fw-5-0-1` `0c2871f`)
+**Qué cambia:** `casco_back.cpp` enciende y apaga el ZED con `gpio_set_level` (antes `digitalWrite`, que en
+arduino-esp32 3.x no escribe en pines sin `pinMode`: EN del RT9080 siempre a 0); `hal_board.cpp` deja ZED_EN en
+entrada/salida para leerlo; nueva línea de diagnóstico cada 5 s; SD_PWR_N al apagar también con `gpio_set_level`.
+Versión 5.0.2 (0x050002). Pruebas estáticas ampliadas.
+**Por qué:** en la placa del usuario (23/12) la URTK1.2 no recibía alimentación: VIN 3,5 V, EN 0,1 V, TP9 0,17 V.
+**No se ha tocado:** contratos binarios, PCB, apps.
+**Validación:** pruebas estáticas ✅ (local) · compilado: pendiente del workflow de CI · NO VERIFICADO en la placa.
+
+---
+
+## 2026-12-22 — Casco BACK V5 firmware 5.0.1 — toque, reposo del ZED al cargar, medidor y modo banco
+**Autor:** Claude · **Rama:** `claude/casco-fw-5-0-1` (desde `develop` `2c4131b`) · **CI:** sin workflow (pendiente del permiso del usuario)
+**Qué cambia:** (1) un toque ya no deja el anillo apagado; (2) con USB y sin grabar el ZED queda apagado de verdad: ahora
+es un estado (`casco_back::charge_hold`), no una orden que se perdía si llegaba antes de encenderlo; tampoco puede volver a
+encenderse durante el apagado; (3) el MAX17048 se busca cada 5 s si no respondió al arrancar; (4) modo banco: un toque con
+el USB puesto deja el casco despierto y el ZED encendido hasta desenchufar; (5) el monitor dice si el anuncio BLE arrancó.
+**Por qué:** primer arranque de la 5.0.0 en una placa real del PROTOTIPO A (tres capturas del monitor serie, 22/12).
+**No se ha tocado:** contratos binarios, OTA, pecho, espalda Heltec, cincha, workflows.
+**Validación:** 5.0.0 PROBADA FÍSICAMENTE solo en arranque por USB (placa 84C7BB615C78, sin batería ni URTK1.2): PSRAM, I²C,
+IMU, MAX17048 y microSD responden, 90 s sin reinicios. 5.0.1: compilada en local (1 398 543 B), comprobaciones estáticas y
+8 casos del enlace interno correctos · **NO VERIFICADA** en la placa. Imagen completa SHA-256 `a9424f9a…fcde4`.
+**Pendiente:** táctil (necesita batería), BLE con antena de 2,4 GHz, carga, ZED/PPS/RTK, cinchas, grabación en microSD.
+
+
 ## 2026-12-29 — Motor 2.0.0-dev78 (KB-1 1.65.0, training 1.36.0) · iPad — FF1, respuesta propia a la carga (modelo forma–fatiga de Banister)
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-29` (desde `develop` `ae2108a`, sin PR de motor abiertos) · **Commits:** `81344bc` (PR #187) · **CI:** `build-equine-engine.yml` run 171 ✅ (`81344bc`; linux repetido 3 veces por apagados del runner durante la compilación, sin cambios de código); iPad run 360 (sin TestFlight): compilación y pruebas unitarias ✅ (capturas en curso al cerrar)
 **Qué cambia:**
@@ -6486,3 +6566,12 @@ GPIO33/GPIO35 (alternando); con más de 64 bytes recibidos se guarda el orden en
 holds de los dos pines.
 **Por qué:** el usuario dice que el GPS no funciona y pide invertir RX/TX por si los soldó al revés.
 **Validación:** IMPLEMENTADO · **NO VERIFICADO**.
+
+## 28/12/2026 · Casco V5 firmware 5.0.7 · encendido y apagado con pulsación larga
+- Encender: al despertar por el táctil, el anillo se pone en blanco y los LED pasan a verde uno a uno mientras se mantiene
+  el dedo; a los 2 s queda encendido. Si se suelta antes, se vuelve a apagar.
+  - No se pide al arrancar por USB/pogo ni tras un reinicio por OTA o watchdog.
+  - Con todos en verde, el anillo se queda así hasta que pasa al modo que toque.
+- Apagar: todos en blanco y pasan a rojo uno a uno; con todos en rojo se apaga.
+- Cargando: barrido naranja de 2 s y 10 s apagado, en bucle (antes cada 5 s). Cargada: sin cambios.
+- Rama `claude/casco-fw-5-0-7`. Estado: compilado en CI, **no verificado en la placa**.
