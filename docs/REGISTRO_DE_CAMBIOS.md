@@ -50,7 +50,7 @@ el modelo no predijera mejor que la media del caballo. El resto del orden de pri
 `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
 `ipad/AVOiPad/Core/TrainingLoadResponse.swift`, `ipad/AVOiPad/Views/LoadResponseCard.swift`, `ipad/AVOiPadTests/LoadResponseTests.swift`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios; Android y Windows.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 345 casos, ASan 107 s y 1,1 GB de memoria máxima; fixtures); CI: compilación Android/Windows ✅, linux sin resultado por apagado del runner; iPad sin compilar en local (sin macOS); NO VERIFICADO con caballos reales.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 345 casos, ASan 107 s y 1,1 GB de memoria máxima; fixtures); CI: compilación Android/Windows ✅, linux sin resultado por apagado del runner; iPad sin compilar en local (sin macOS), pero el CI del iPad, run 363 (`078d28c`, sin TestFlight), compila y pasa las pruebas unitarias ✅; NO VERIFICADO con caballos reales.
 **Pendiente:** revisar por qué el runner linux se apaga en el paso de ASan (también en `develop`; no se ha tocado el workflow); ≥ 20 V200 reales por caballo y estabilidad de τ entre bloques (protocolo §6 quattuortricies); decidir con
 el usuario si `aplicar` pasa a true; leer Hellard 2006 completo; tarjeta en Android y Windows.
 
