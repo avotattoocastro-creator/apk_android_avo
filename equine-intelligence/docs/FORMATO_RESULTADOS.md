@@ -518,6 +518,16 @@ y `hecho[7]`), `parametros` con etiquetas, `validado` false y `nota`. Pauta nuev
 semanas_min, fraccion_semanas_sigue, diferencia_objetivo}`). Sin bloque de carga, el bloque no sale (planificador no
 disponible). Campos sin dato: `null`.
 
+**Training 1.37.0 (motor 2.0.0-dev79, KB 1.66.0):** `estado.respuesta_carga` añade (FF2, ficha 12): `tau_usadas`
+{`forma_d`, `fatiga_d`, `origen` POR_DEFECTO | PROPIAS}; `validacion_cruzada` {`metodo` DEJAR_UNA_FUERA, `rmse_loo_m_s`,
+`rmse_loo_media_m_s`, `mejora_frente_media_pct`, `pico_validado`, `mejora_minima_pct`, `etiqueta`}; y `tau_propias`
+{`regla` FF2, `activo`, `estado` (DESACTIVADO | SIN_DATOS | POCOS_DATOS | SIN_AJUSTE | EN_BORDE | SIN_MEJORA | PROPIAS),
+`aplicadas`, `en_borde`, `parejas_probadas`, `parejas_validas`, `parejas_zona`, `tau_forma_d`, `tau_fatiga_d`,
+`intervalo_forma_d` [mín, máx], `intervalo_fatiga_d`, `p0_m_s`, `k1`, `k2`, `rmse_loo_m_s`, `rmse_loo_defecto_m_s`,
+`mejora_pct`, `texto`, `parametros` (con `etiquetas`), `evidencia`, `nota`}. Opción nueva `respuesta_carga.tau_propias`
+(false o `{activo, min_v200, tau_forma_min_d, tau_forma_max_d, paso_forma_d, tau_fatiga_min_d, tau_fatiga_max_d,
+paso_fatiga_d, mejora_minima_pct, zona_pct, aplicar}`; rejilla ≤ 2000 parejas). Campos sin dato: `null`.
+
 **Training 1.36.0 (motor 2.0.0-dev78, KB 1.65.0):** bloque nuevo `estado.respuesta_carga` (FF1, ficha 12): `regla` FF1,
 `activo`, `disponible`, `estado` (DESACTIVADO | SIN_DATOS | POCOS_DATOS | NO_IDENTIFICABLE | AJUSTADO), `fuente_carga`
 (TRIMP | CARGA_EXTERNA), `v200_puntos`, `dias_cubiertos`, `sesiones_trimp_rellenadas`, `p0_m_s`, `k1`, `k2`, `ee_k1`,

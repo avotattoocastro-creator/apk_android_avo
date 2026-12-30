@@ -2,7 +2,8 @@ import Charts
 import SwiftUI
 
 /// Respuesta propia a la carga (FF1; motor 2.0.0-dev78) en la historia del caballo: modelo forma–fatiga ajustado a su
-/// V200. Informativo y sin calibrar: no cambia el estado ni el plan y no es una predicción de carrera.
+/// V200. Informativo y sin calibrar: no cambia el estado ni el plan y no es una predicción de carrera. FF2 (dev79): si el
+/// modelo predice mejor que la media del caballo (validación cruzada) y sus constantes propias.
 struct LoadResponseCard: View {
     let resp: TrainingLoadResponse
 
@@ -16,6 +17,12 @@ struct LoadResponseCard: View {
                           caption: "última medida " + TrainingLoadResponse.speedText(resp.v200Last), accent: Avo.text)
                 AvoMetric(label: "Más alta si afloja", value: resp.peakText, caption: "proyección sin carga, 21 días",
                           accent: Avo.text)
+                if resp.cvPresent {
+                    AvoMetric(label: "¿Predice mejor que su media?", value: resp.validationText,
+                              caption: resp.validationCaption, accent: Avo.text)
+                    AvoMetric(label: "Constantes propias (forma / fatiga)", value: resp.ownTauText,
+                              caption: resp.ownApplied ? "aplicadas al modelo" : "en sombra, no se aplican", accent: Avo.text)
+                }
             }
             if resp.fitted && resp.series.filter({ $0.v200 != nil }).count >= 3 {
                 chart

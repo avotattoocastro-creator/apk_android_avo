@@ -495,6 +495,15 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   comprobar si el pico sin carga coincide con la mejor V200 tras la descarga. Solo después decidir con el usuario si la
   tarjeta del iPad deja de decir «sin calibrar» y se lleva a Android y Windows.
 
+## 6 quattuortricies. τ propias y validación cruzada (FF2), motor 2.0.0-dev79
+- Las mismas sesiones de §6 tertricies, con ≥ 20 V200 por caballo (unas 20–28 semanas a una V200 por semana, o 12 semanas
+  con dos por semana).
+- Mirar `respuesta_carga.tau_propias`: anotar estado, τ y su intervalo cada 4 semanas. Las τ son útiles solo si el
+  intervalo es estrecho y se repiten entre dos bloques de 8 semanas; si sale EN_BORDE, ampliar la rejilla con la opción.
+- Tras la descarga de 7–10 días, comparar la mejor V200 medida con el pico sin carga con τ por defecto y con τ propias
+  (`aplicar` = true en un análisis aparte). Solo con `pico_validado` = true en ≥ 2 caballos decidir con el usuario si se
+  aplican por defecto y si `mejora_minima_pct` (5 %) se mantiene.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

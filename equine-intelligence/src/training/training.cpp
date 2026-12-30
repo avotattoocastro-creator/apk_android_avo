@@ -1419,6 +1419,32 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         P.load_source = f;
       }
       if (!(P.tau_fatigue_d < P.tau_fitness_d)) { if (err) *err = "respuesta_carga: tau_fatiga_d debe ser menor que tau_forma_d"; return false; }
+      // FF2 (TRAINING 1.37.0): «tau_propias»: true/false o un objeto.
+      if (k.has("tau_propias")) {
+        const json::Value& u = k["tau_propias"];
+        if (u.type == json::Value::BOOL) P.own_tau = u.b;
+        else if (u.type == json::Value::OBJ) {
+          P.own_tau = u["activo"].boolean(true);
+          P.apply_own_tau = u["aplicar"].boolean(P.apply_own_tau);
+          const D ud[] = {{"tau_forma_min_d", &P.tau1_min_d, 2, 365}, {"tau_forma_max_d", &P.tau1_max_d, 2, 365}, {"paso_forma_d", &P.tau1_step_d, 0.5, 60},
+                          {"tau_fatiga_min_d", &P.tau2_min_d, 0.5, 120}, {"tau_fatiga_max_d", &P.tau2_max_d, 0.5, 120}, {"paso_fatiga_d", &P.tau2_step_d, 0.25, 30},
+                          {"mejora_minima_pct", &P.min_improvement_pct, 0, 90}, {"zona_pct", &P.near_pct, 0, 100}};
+          for (const auto& d : ud) {
+            if (!u.has(d.k)) continue;
+            const json::Value& x = u[d.k];
+            if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: respuesta_carga.tau_propias.") + d.k; return false; }
+            *d.p = x.n;
+          }
+          if (u.has("min_v200")) {
+            const json::Value& x = u["min_v200"];
+            if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < 8 || x.n > 200) { if (err) *err = "opción fuera de rango: respuesta_carga.tau_propias.min_v200"; return false; }
+            P.own_min_points = (int)x.n;
+          }
+          if (!(P.tau1_min_d < P.tau1_max_d) || !(P.tau2_min_d < P.tau2_max_d)) { if (err) *err = "respuesta_carga.tau_propias: cada mínimo debe ser menor que su máximo"; return false; }
+          double combos = (std::floor((P.tau1_max_d - P.tau1_min_d) / P.tau1_step_d) + 1) * (std::floor((P.tau2_max_d - P.tau2_min_d) / P.tau2_step_d) + 1);
+          if (combos > 2000) { if (err) *err = "respuesta_carga.tau_propias: la rejilla supera 2000 parejas"; return false; }
+        } else { if (err) *err = "«respuesta_carga.tau_propias» debe ser true/false o un objeto"; return false; }
+      }
     } else { if (err) *err = "«respuesta_carga» debe ser true/false o un objeto"; return false; }
   }
   // ZT2 (TRAINING 1.24.0): «zancada_tendencia»: true/false o un objeto.

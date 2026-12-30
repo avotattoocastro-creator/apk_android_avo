@@ -807,6 +807,14 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 septentricies. τ propias y validación cruzada FF2 (KB-1 1.66.0, motor 2.0.0-dev79)
+Regla nueva `RESPUESTA_CARGA_TAU_PROPIAS_FF2` (**PARCIAL**), que cierra dos pendientes de FF1: validación cruzada dejando
+una fuera del ajuste (PRESS en forma cerrada; `pico_validado` si mejora a la media propia en ≥ 5 % [I]) y τ propias por
+rejilla (τ1 14–84 d, τ2 2–21 d) con ≥ 20 V200, intervalo de la zona casi igual de buena y estados PROPIAS / SIN_MEJORA /
+EN_BORDE. En sombra: solo se aplican con la opción `aplicar`. Fuente nueva `HELLARD_2006_LIMITES_BANISTER` (resumen,
+I-especie: IC de τ muy anchos y parámetros correlacionados); Scarf 2019 (texto completo) para la amplitud de la rejilla.
+Detalle en [12_ENTRENAMIENTO.md](12_ENTRENAMIENTO.md) (FF2); estudio `knowledge/estudios/2026-12-30_motor_tau_propias_ff2.md`.
+
 ## 3 sexatricies. Respuesta propia a la carga FF1 (KB-1 1.65.0, motor 2.0.0-dev78)
 Regla nueva `RESPUESTA_CARGA_FF1` (**PARCIAL**): modelo forma–fatiga de Banister ajustado a la V200 del propio caballo,
 con el TRIMP de CG1 (ECG de la cincha) o la carga externa GNSS; τ1 42 d y τ2 7 d humanas [I-especie], mínimos [I] y

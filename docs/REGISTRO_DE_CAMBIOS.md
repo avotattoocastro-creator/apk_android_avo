@@ -24,6 +24,36 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-30 — Motor 2.0.0-dev79 (KB-1 1.66.0, training 1.37.0) · iPad — FF2, τ propias y validación cruzada de la respuesta a la carga
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-30` (desde `develop` `dba9de5`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:**
+- **FF2** en `estado.respuesta_carga`: validación cruzada dejando una fuera del ajuste de FF1 con la fórmula cerrada del
+  PRESS (`validacion_cruzada`: RMSE_LOO del modelo frente al de la media propia; `pico_validado` si mejora ≥ 5 % [I]; si
+  no, el texto avisa de que el pico no está validado). Con ≥ 20 V200, τ propias por rejilla (τ1 14–84 d, τ2 2–21 d, 211
+  parejas) con el PRESS mínimo entre ajustes válidos, intervalo de la zona casi igual de buena y estados PROPIAS /
+  SIN_MEJORA / EN_BORDE / SIN_AJUSTE / POCOS_DATOS (`tau_propias`); `tau_usadas` dice qué τ se usaron. En sombra: solo
+  se aplican con `respuesta_carga.tau_propias.aplicar`. INFO sin calibrar: no cambia el estado ni el planificador.
+- Pruebas: `tests/test_fitness_fatigue_ff2.cpp` (6 casos: PRESS cerrado = 24 reajustes; τ 28/4 recuperadas y aplicadas
+  con p0, k1, k2 exactos; SIN_MEJORA, EN_BORDE y POCOS_DATOS; ruido sin validar; opciones; bloque en la historia).
+- KB: regla `RESPUESTA_CARGA_TAU_PROPIAS_FF2` (PARCIAL); `RESPUESTA_CARGA_FF1` sigue PARCIAL con esos dos pendientes
+  cerrados; fuente `HELLARD_2006_LIMITES_BANISTER` (resumen, I-especie); parámetro `ff2_tau_propias`; pendiente, cola e
+  historial; estudio `2026-12-30_motor_tau_propias_ff2.md`; fichas 12 y 14; `FORMATO_RESULTADOS.md`; protocolo §6
+  quattuortricies.
+- iPad: tarjeta «Respuesta a la carga» con «¿Predice mejor que su media?» y «Constantes propias»; prueba
+  `testCrossValidationAndOwnTau`.
+- Fixtures de Android regeneradas (solo versiones).
+**Por qué:** eran los dos pendientes explícitos de FF1; sin validación cruzada la tarjeta mostraba un pico previsto aunque
+el modelo no predijera mejor que la media del caballo. El resto del orden de prioridad ya está implementado.
+**Archivos:** `equine-intelligence/src/training/fitness_fatigue.cpp`, `training.cpp`, `include/avo_eq/training.h`,
+`knowledge.h`, `types.h`, `tests/test_fitness_fatigue_ff2.cpp` (nuevo), `tests/test_knowledge.cpp`,
+`knowledge/base_cientifica.json`, `knowledge/estudios/2026-12-30_*.md`, fichas 12 y 14, `docs/FORMATO_RESULTADOS.md`,
+`docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
+`ipad/AVOiPad/Core/TrainingLoadResponse.swift`, `ipad/AVOiPad/Views/LoadResponseCard.swift`, `ipad/AVOiPadTests/LoadResponseTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios; Android y Windows.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 345 casos; fixtures); iPad sin compilar en local (sin macOS); NO VERIFICADO con caballos reales.
+**Pendiente:** ≥ 20 V200 reales por caballo y estabilidad de τ entre bloques (protocolo §6 quattuortricies); decidir con
+el usuario si `aplicar` pasa a true; leer Hellard 2006 completo; tarjeta en Android y Windows.
+
 ## 2026-12-29 — Motor 2.0.0-dev78 (KB-1 1.65.0, training 1.36.0) · iPad — FF1, respuesta propia a la carga (modelo forma–fatiga de Banister)
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-29` (desde `develop` `ae2108a`, sin PR de motor abiertos) · **Commits:** `81344bc` (PR #187) · **CI:** `build-equine-engine.yml` run 171 ✅ (`81344bc`; linux repetido 3 veces por apagados del runner durante la compilación, sin cambios de código); iPad run 360 (sin TestFlight): compilación y pruebas unitarias ✅ (capturas en curso al cerrar)
 **Qué cambia:**
