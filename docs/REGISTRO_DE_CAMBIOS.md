@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-30 — Motor 2.0.0-dev79 (KB-1 1.66.0, training 1.37.0) · iPad — FF2, τ propias y validación cruzada de la respuesta a la carga
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-30` (desde `develop` `dba9de5`, sin PR de motor abiertos) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-30` (desde `develop` `dba9de5`, sin PR de motor abiertos) · **Commits:** `060998b` (PR #189) · **CI:** `build-equine-engine.yml` run 173 (`060998b`): android ×3 y windows ✅; linux ❌ en 8 intentos, siempre por «The runner has received a shutdown signal» (exit 143) en el paso «Tests con ASan/UBSan», sin ningún FALLO de prueba en el registro; el mismo fallo tiene `develop` en el run 172 (`dba9de5`, antes de este cambio)
 **Qué cambia:**
 - **FF2** en `estado.respuesta_carga`: validación cruzada dejando una fuera del ajuste de FF1 con la fórmula cerrada del
   PRESS (`validacion_cruzada`: RMSE_LOO del modelo frente al de la media propia; `pico_validado` si mejora ≥ 5 % [I]; si
@@ -50,8 +50,8 @@ el modelo no predijera mejor que la media del caballo. El resto del orden de pri
 `docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
 `ipad/AVOiPad/Core/TrainingLoadResponse.swift`, `ipad/AVOiPad/Views/LoadResponseCard.swift`, `ipad/AVOiPadTests/LoadResponseTests.swift`.
 **No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios; Android y Windows.
-**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 345 casos; fixtures); iPad sin compilar en local (sin macOS); NO VERIFICADO con caballos reales.
-**Pendiente:** ≥ 20 V200 reales por caballo y estabilidad de τ entre bloques (protocolo §6 quattuortricies); decidir con
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 345 casos, ASan 107 s y 1,1 GB de memoria máxima; fixtures); CI: compilación Android/Windows ✅, linux sin resultado por apagado del runner; iPad sin compilar en local (sin macOS); NO VERIFICADO con caballos reales.
+**Pendiente:** revisar por qué el runner linux se apaga en el paso de ASan (también en `develop`; no se ha tocado el workflow); ≥ 20 V200 reales por caballo y estabilidad de τ entre bloques (protocolo §6 quattuortricies); decidir con
 el usuario si `aplicar` pasa a true; leer Hellard 2006 completo; tarjeta en Android y Windows.
 
 ## 2026-12-29 — Motor 2.0.0-dev78 (KB-1 1.65.0, training 1.36.0) · iPad — FF1, respuesta propia a la carga (modelo forma–fatiga de Banister)
