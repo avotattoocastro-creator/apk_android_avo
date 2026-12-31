@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2026-12-31 — Motor 2.0.0-dev80 (KB-1 1.67.0, training 1.38.0, velocidad_duracion 1.0.0) · iPad — VD1–VD2, velocidad media máxima por duración y velocidad crítica aparente
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-31` (desde `claude/motor-noche-2026-12-30`, PR #189 sin fusionar) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-31` (desde `claude/motor-noche-2026-12-30`, PR #189 sin fusionar) · **Commits:** `b4f7e3d` (PR #190) · **CI:** `build-equine-engine.yml` **run 174** (`b4f7e3d`): android ×3 y windows ✅; **linux ❌ en 2 intentos**, otra vez por «The runner has received a shutdown signal» durante el paso «Tests con ASan/UBSan», sin ningún FALLO de prueba en el registro. Es el mismo fallo de `develop` (run 172) y del PR #189 (run 173): no lo causa esta rama. En local ASan/UBSan pasa los 350 casos. No he tocado el workflow. `build-avo-ipad.yml` **run 364** (`testflight=false`): compilación, pruebas y capturas ✅; TestFlight omitido.
 **Qué cambia:**
 - **VD1** (bloque nuevo `velocidad_duracion` del análisis, `src/gnss/speed_duration.cpp`): velocidad media máxima por
   duración (10, 20, 30, 45, 60, 90, 120, 180, 240 y 300 s [I]) sobre la distancia GNSS acumulada de la espalda, sin huecos
