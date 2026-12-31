@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.66.0",
-  "fecha": "2026-12-30",
+  "version": "1.67.0",
+  "fecha": "2026-12-31",
   "razas": [
     "PSI",
     "ARABE"
@@ -342,6 +342,11 @@
       "fecha": "2026-12-30",
       "titulo": "Motor nocturno 30/12: τ propias de forma y fatiga y validación cruzada del modelo de Banister (FF2)",
       "archivo": "estudios/2026-12-30_motor_tau_propias_ff2.md"
+    },
+    {
+      "fecha": "2026-12-31",
+      "titulo": "Motor nocturno 31/12: velocidad media máxima por duración y velocidad crítica aparente (VD1–VD2)",
+      "archivo": "estudios/2026-12-31_motor_velocidad_critica_vd.md"
     }
   ],
   "fuentes": [
@@ -4955,6 +4960,78 @@
       "raza_fuente": "humanos [I-especie]",
       "verificado_fecha": "2026-12-30",
       "nota": "9 nadadores de élite, una temporada; IC al 95 % por remuestreo muy anchos (τ de la forma 38 d, IC 17–59; τ de la fatiga 19 d, IC 6–32), R² 0,79 ± 0,13; algunos parámetros tan correlacionados que su interpretación «no vale»; ajuste estable al quitar una actuación al azar. Uso en FF2: justificar τ individuales solo con validación cruzada, intervalo de τ y en sombra [I-especie]; ningún umbral"
+    },
+    {
+      "id": "LAUDERDALE_1999_HIPERBOLA_CABALLOS",
+      "cita": "Lauderdale MA, Hinchcliff KW 1999, Equine Vet J Suppl 30:586–590 (relación hiperbólica entre el tiempo hasta la fatiga y la carga de trabajo; trotones en cinta)",
+      "url": "https://doi.org/10.1111/j.2042-3306.1999.tb05289.x",
+      "doi": "10.1111/j.2042-3306.1999.tb05289.x",
+      "acceso": "RESUMEN",
+      "pais": "EE. UU.",
+      "idioma": "en",
+      "raza_fuente": "Standardbred [I-raza]",
+      "verificado_fecha": "2026-12-31",
+      "nota": "8 trotones en cinta; 5–6 pruebas hasta la fatiga por caballo con intensidades elegidas para durar 30–240 s, en orden aleatorio; el modelo hiperbólico ajustó mejor que el lineal y el exponencial; expresado en potencia (W′ ≈ 47 kJ, CP ≈ 2,5 kW), no en velocidad; R² y CS en m/s [NV]. Uso en VD2: forma del modelo y rango de duraciones por defecto (30–240 s)"
+    },
+    {
+      "id": "BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES",
+      "cita": "Burnley M 2023, Comp Biochem Physiol A 279:111387 (revisión invitada: la relación velocidad–duración en el reino animal)",
+      "url": "https://doi.org/10.1016/j.cbpa.2023.111387",
+      "doi": "10.1016/j.cbpa.2023.111387",
+      "acceso": "TEXTO_COMPLETO_PARCIAL",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "PSI (récords de carreras con jinete)",
+      "verificado_fecha": "2026-12-31",
+      "nota": "ajuste distancia–tiempo con los récords de cinco carreras británicas en llano de ≈ 1 a > 4 km: CS ≈ 14,4 m/s y D′ ≈ 297 m (sin corregir el jinete); recomienda ≥ 3 pruebas (ideal 4–6) en el dominio severo; la figura con los tiempos exactos no se pudo leer [NV]. Uso en VD2: contexto (nunca umbral) y mínimo de duraciones"
+    },
+    {
+      "id": "SMYTH_2020_CS_DATOS_ENTRENAMIENTO",
+      "cita": "Smyth B, Muniz-Pumares D 2020, Med Sci Sports Exerc 52(12):2637–2645 (velocidad crítica a partir de datos brutos de entrenamiento en maratonianos aficionados)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7664951/",
+      "doi": "10.1249/MSS.0000000000002412",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Irlanda / Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-31",
+      "nota": "≈ 31 000 corredores con 16 semanas de datos; mejores esfuerzos de entrenamiento en varias distancias (≥ 3); los autores no pueden comprobar que los esfuerzos fueran máximos y advierten de que la CS puede salir infraestimada. Uso en VD2: CS «aparente» con trabajos de entrenamiento"
+    },
+    {
+      "id": "LIPKOVA_2025_CS_CAMPO_REVISION",
+      "cita": "Lipková L et al. 2025, Front Sports Act Living 7:1520914 (revisión sistemática de pruebas de campo de la velocidad crítica en corredores)",
+      "url": "https://doi.org/10.3389/fspor.2025.1520914",
+      "doi": "10.3389/fspor.2025.1520914",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Eslovaquia",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-31",
+      "nota": "pruebas de 2–15 min (recomienda 3–12), mínimo 2 y mejor 3; los modelos lineales dan una CS algo mayor; con datos de carrera o entrenamiento no se verifica el esfuerzo máximo. Uso en VD2: mínimo de 3 duraciones y advertencia de esfuerzos no máximos"
+    },
+    {
+      "id": "GALBRAITH_2014_CS_CAMPO",
+      "cita": "Galbraith A, Hopker J, Lelliott S, Diddams L, Passfield L 2014, Int J Sports Physiol Perform 9(6):931–935 (prueba de campo de una sola visita de la velocidad crítica)",
+      "url": "https://doi.org/10.1123/ijspp.2013-0507",
+      "doi": "10.1123/ijspp.2013-0507",
+      "acceso": "RESUMEN",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "humanos [I-especie]",
+      "verificado_fecha": "2026-12-31",
+      "nota": "10 corredores; CS de campo con CV ≈ 0,4 % y r 0,82–0,89 frente a la cinta; D′ con CV ≈ 13 % y sin correlación con la cinta. Uso en VD2: D′ mucho menos repetible que la CS; corte de cambio del 5 % como diseño"
+    },
+    {
+      "id": "SPENCE_2012_VELOCIDAD_PSI",
+      "cita": "Spence AJ, Thurman AS, Maher MJ, Wilson AM 2012, Biol Lett 8(4):678–681 (velocidad, estrategia de ritmo y rebufo en carreras de PSI)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3391435/",
+      "doi": "10.1098/rsbl.2011.1120",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "PSI",
+      "verificado_fecha": "2026-12-31",
+      "nota": "44 803 salidas con seguimiento por radio a ≈ 1 Hz en carreras de 1006–4225 m; percentil 98 de la velocidad máxima 19,05 m/s; no calcula CS. Uso en VD1: límite físico de 21 m/s para descartar artefactos"
     }
   ],
   "parametros": [
@@ -7218,6 +7295,49 @@
       "estado": "IMPLEMENTADO",
       "opcion": "respuesta_carga.tau_propias (false u objeto)",
       "nota": "motor 2.0.0-dev79; en sombra y sin calibrar; mejora_minima_pct también fija pico_validado de FF1"
+    },
+    {
+      "id": "vd_velocidad_critica",
+      "valor": {
+        "vd1": {
+          "activa": true,
+          "duraciones_s": [
+            10,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120,
+            180,
+            240,
+            300
+          ],
+          "hueco_max_s": 2,
+          "v_fisica_max_m_s": 21
+        },
+        "vd2": {
+          "activa": true,
+          "dias_ventana": 42,
+          "ajuste_min_s": 30,
+          "ajuste_max_s": 240,
+          "min_puntos": 3,
+          "r2_min": 0.98,
+          "v_min_m_s": 8,
+          "cambio_pct": 5,
+          "dias_marcas": 14
+        }
+      },
+      "evidencia": "I (duraciones, hueco, ventana, R², v mínima, cambio, días) / E-r (≥ 3 puntos) / I-raza (30–240 s de Lauderdale 1999) / E (21 m/s por encima del p98 de 19,05 m/s de Spence 2012)",
+      "fuentes": [
+        "LAUDERDALE_1999_HIPERBOLA_CABALLOS",
+        "BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES",
+        "LIPKOVA_2025_CS_CAMPO_REVISION",
+        "SPENCE_2012_VELOCIDAD_PSI"
+      ],
+      "estado": "IMPLEMENTADO",
+      "opcion": "velocidad_duracion (análisis) y velocidad_critica (historia), false u objeto",
+      "nota": "motor 2.0.0-dev80; INFO sin calibrar"
     }
   ],
   "reglas": [
@@ -8118,6 +8238,23 @@
       "nota": "KB 1.66.0 (estudio 2026-12-30); en sombra y sin calibrar: no cambia el estado, ni el planificador, ni (por defecto) el ajuste de FF1; no es una predicción de carrera ni de lesiones",
       "implementacion": "motor 2.0.0-dev79 (training 1.37.0): src/training/fitness_fatigue.cpp → estado.respuesta_carga.tau_propias, .tau_usadas y .validacion_cruzada; opción respuesta_carga.tau_propias; pruebas tests/test_fitness_fatigue_ff2.cpp (6 casos)",
       "falta": "calibrar con ≥ 20 V200 reales por caballo del PROTOTIPO (protocolo §6 quattuortricies): comprobar si las τ propias son estables entre bloques de 8 semanas y si el pico sin carga con τ propias coincide con la mejor V200 tras una descarga de 7–10 días; decidir con el usuario si se aplican por defecto; tarjeta en Android y Windows"
+    },
+    {
+      "id": "VELOCIDAD_CRITICA_VD1_VD2",
+      "umbral": "Sesión (velocidad_duracion, VD1): v media máxima por duración (10, 20, 30, 45, 60, 90, 120, 180, 240 y 300 s) = máx [d(t0 + D) − d(t0)]/D sobre la trayectoria GNSS, en tramos sin huecos > 2 s, descartando ventanas > 21 m/s. Historia (estado.velocidad_critica, VD2): envolvente de 42 d y ajuste d = CS·t + D′ con los puntos de 30–240 s y v ≥ 8 m/s (≥ 3); VALIDO con R² ≥ 0,98, CS > 0 y D′ ≥ 0; tendencia frente a los 42 d anteriores, MAYOR/MENOR con |Δ CS| ≥ 5 % y marca INFO si la última curva es de ≤ 14 d",
+      "evidencia": "E-r (modelo hiperbólico en caballos: Lauderdale 1999, resumen, trotones en cinta [I-raza]) / E (contexto de PSI con récords de carreras: Burnley 2023, CS ≈ 14,4 m/s, D′ ≈ 297 m) / E-r (≥ 3 duraciones; CS con datos de entrenamiento infraestimada; D′ poco repetible: Lipková 2025, Smyth 2020, Galbraith 2014 [I-especie]) / I (ventana, rango, R², v mínima, cambio) / NV (CS en PSI o árabes con GNSS de entrenamiento)",
+      "fuentes": [
+        "LAUDERDALE_1999_HIPERBOLA_CABALLOS",
+        "BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES",
+        "SMYTH_2020_CS_DATOS_ENTRENAMIENTO",
+        "LIPKOVA_2025_CS_CAMPO_REVISION",
+        "GALBRAITH_2014_CS_CAMPO",
+        "SPENCE_2012_VELOCIDAD_PSI"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.67.0 (estudio 2026-12-31); CS APARENTE: los trabajos no son pruebas máximas; INFO sin calibrar, no cambia el estado ni el planificador; no es una predicción de carrera ni de lesiones",
+      "implementacion": "motor 2.0.0-dev80 (velocidad_duracion 1.0.0, training 1.38.0): src/gnss/speed_duration.cpp → bloque velocidad_duracion del análisis (opción velocidad_duracion); src/training/speed_duration_trend.cpp → estado.velocidad_critica (opción velocidad_critica); pruebas tests/test_speed_duration.cpp (5 casos) y test_capi_store",
+      "falta": "calibrar con el PROTOTIPO (espalda RTK): ≥ 3 trabajos a fondo de duraciones distintas (≈ 30, 60–90 y 150–240 s) en ≤ 14 d por caballo, repetidos en dos bloques, para medir el TE propio de la CS y de D′ y el corte de cambio; comprobar cuánto baja la CS aparente con trabajos normales frente a esa prueba; separar arena de playa y pista; tarjeta en iPad, Android y Windows"
     }
   ],
   "pendiente_motor": [
@@ -8160,7 +8297,8 @@
     "SY1 (estudio 2026-12-27, KB 1.63.0): tendencia propia de la simetría de la señal de la cincha al trote (ln(A1/A2) y asimetría temporal) frente a comparables de la misma superficie, con persistencia · HECHO PARCIAL en 2.0.0-dev76 (estado.simetria_tendencia, INFO sin calibrar); falta calibrar k y suelos con sesiones de trote repetidas del PROTOTIPO y mostrarlo en Android y Windows",
     "EX10 (estudio 2026-12-28, KB 1.64.0): cumplimiento del plan, propuesto frente a hecho, en las semanas cerradas (pendiente explícito de PLANIFICADOR_EXPLICACION_EX1_EX3 «≥ 8 semanas de práctica real, propuesto frente a hecho») · HECHO PARCIAL en 2.0.0-dev77 (semana_siguiente.cumplimiento, INFO sin calibrar); falta calibrar los cortes con ≥ 8 semanas reales del PROTOTIPO y usarlo para ajustar los cortes de EX2",
     "FF1 (estudio 2026-12-29, KB 1.65.0): respuesta propia a la carga con el modelo forma–fatiga de Banister sobre la V200 del ECG de la cincha y pico previsto sin carga · HECHO PARCIAL en 2.0.0-dev78 (estado.respuesta_carga, INFO sin calibrar); falta τ propias, validación cruzada y apps",
-    "FF2 (estudio 2026-12-30, KB 1.66.0): τ propias de forma y fatiga por rejilla con validación cruzada dejando una fuera, y validación cruzada del pico previsto de FF1 (pendiente explícito de RESPUESTA_CARGA_FF1) · HECHO PARCIAL en 2.0.0-dev79 (respuesta_carga.tau_propias, .validacion_cruzada, en sombra y sin calibrar); falta calibrar con ≥ 20 V200 reales del PROTOTIPO, estabilidad entre bloques, decidir si se aplican por defecto y Android/Windows"
+    "FF2 (estudio 2026-12-30, KB 1.66.0): τ propias de forma y fatiga por rejilla con validación cruzada dejando una fuera, y validación cruzada del pico previsto de FF1 (pendiente explícito de RESPUESTA_CARGA_FF1) · HECHO PARCIAL en 2.0.0-dev79 (respuesta_carga.tau_propias, .validacion_cruzada, en sombra y sin calibrar); falta calibrar con ≥ 20 V200 reales del PROTOTIPO, estabilidad entre bloques, decidir si se aplican por defecto y Android/Windows",
+    "VD1–VD2 (estudio 2026-12-31, KB 1.67.0): curva de velocidad media máxima por duración de cada sesión con el GNSS de la espalda y modelo velocidad–duración en la historia (velocidad crítica aparente y D′) con tendencia frente a la ventana anterior · HECHO PARCIAL en 2.0.0-dev80 (velocidad_duracion y estado.velocidad_critica, INFO sin calibrar); falta la prueba de campo del PROTOTIPO para el TE propio de CS y D′, separar playa y pista y las tarjetas de las apps"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8611,6 +8749,11 @@
       "version": "1.66.0",
       "fecha": "2026-12-30",
       "cambio": "regla nueva RESPUESTA_CARGA_TAU_PROPIAS_FF2 (PARCIAL), implementada en el motor 2.0.0-dev79 (training 1.37.0): validación cruzada dejando una fuera del ajuste de FF1 (pico_validado) y τ propias por rejilla con intervalo y comparación con 42/7, en sombra; fuente HELLARD_2006_LIMITES_BANISTER (resumen, I-especie); parámetro ff2_tau_propias; RESPUESTA_CARGA_FF1 sigue PARCIAL"
+    },
+    {
+      "version": "1.67.0",
+      "fecha": "2026-12-31",
+      "cambio": "regla nueva VELOCIDAD_CRITICA_VD1_VD2 (PARCIAL), implementada en el motor 2.0.0-dev80 (velocidad_duracion 1.0.0, training 1.38.0): curva de velocidad media máxima por duración de la sesión (VD1) y velocidad crítica aparente y D′ con su tendencia en la historia (VD2), INFO sin calibrar; fuentes LAUDERDALE_1999_HIPERBOLA_CABALLOS, BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES, SMYTH_2020_CS_DATOS_ENTRENAMIENTO, LIPKOVA_2025_CS_CAMPO_REVISION, GALBRAITH_2014_CS_CAMPO y SPENCE_2012_VELOCIDAD_PSI; parámetro vd_velocidad_critica"
     }
   ]
 }

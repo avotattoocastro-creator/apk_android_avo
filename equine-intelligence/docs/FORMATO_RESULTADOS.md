@@ -518,6 +518,21 @@ y `hecho[7]`), `parametros` con etiquetas, `validado` false y `nota`. Pauta nuev
 semanas_min, fraccion_semanas_sigue, diferencia_objetivo}`). Sin bloque de carga, el bloque no sale (planificador no
 disponible). Campos sin dato: `null`.
 
+**Velocidad–duración 1.0.0 y training 1.38.0 (motor 2.0.0-dev80, KB 1.67.0, VD1–VD2) — ficha 13:** bloque nuevo
+`velocidad_duracion` en el análisis, siempre presente: `regla` VD1, `version`, `algoritmo` AVO_SPEED_DURATION_V1,
+`presente`, `activa`, `nivel` INFO, `validado` false, `cambia_estado` false, `motivo`, `parametros` (`duraciones_s`,
+`hueco_max_s`, `v_fisica_max_m_s`, `etiquetas`), `tramo_continuo_max_s`, `ventanas_descartadas`, `curva[]` {`duracion_s`,
+`v_media_max_m_s`, `distancia_m`, `t_inicio_s`} y `nota`; opción `velocidad_duracion` (false u objeto; fuera de rango =
+error 5). El resumen de la sesión añade `velocidad_duracion` [[duración s, v m/s], …]. La historia añade
+`estado.velocidad_critica` {`regla` VD2, `algoritmo` AVO_CRITICAL_SPEED_V1, `activa`, `disponible`, `nivel` INFO,
+`validado` false, `cambia_estado` false, `estado` (SIN_DATOS | POCOS_PUNTOS | AJUSTE_NO_VALIDO | VALIDO), `tendencia`
+(SIN_REFERENCIA | DENTRO_DEL_UMBRAL | MAYOR | MENOR), `ultima_sesion`, `ultima_fecha`, `cs_m_s`, `d_prima_m`, `d_prima_s`,
+`r2`, `cambio_cs_pct`, `cambio_d_prima_pct`, `ventana` y `ventana_anterior` {`estado`, `desde`, `hasta`, `sesiones`,
+`puntos_ajuste`, `cs_m_s`, `d_prima_m`, `d_prima_s`, `r2`, `de_residuos_m`, `envolvente[]` {`duracion_s`,
+`v_media_max_m_s`, `fecha`, `sesion`, `en_ajuste`, `residuo_m`}}, `contexto` (Burnley 2023, solo contexto), `parametros`
+(con `etiquetas`), `marcas[]`, `notas[]`, `texto`, `evidencia`, `nota`}; opción `velocidad_critica` (false u objeto).
+Ningún otro número cambia. Campos sin dato: `null`.
+
 **Training 1.37.0 (motor 2.0.0-dev79, KB 1.66.0):** `estado.respuesta_carga` añade (FF2, ficha 12): `tau_usadas`
 {`forma_d`, `fatiga_d`, `origen` POR_DEFECTO | PROPIAS}; `validacion_cruzada` {`metodo` DEJAR_UNA_FUERA, `rmse_loo_m_s`,
 `rmse_loo_media_m_s`, `mejora_frente_media_pct`, `pico_validado`, `mejora_minima_pct`, `etiqueta`}; y `tau_propias`

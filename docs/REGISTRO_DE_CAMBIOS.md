@@ -24,6 +24,35 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2026-12-31 — Motor 2.0.0-dev80 (KB-1 1.67.0, training 1.38.0, velocidad_duracion 1.0.0) · iPad — VD1–VD2, velocidad media máxima por duración y velocidad crítica aparente
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-31` (desde `claude/motor-noche-2026-12-30`, PR #189 sin fusionar) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:**
+- **VD1** (bloque nuevo `velocidad_duracion` del análisis, `src/gnss/speed_duration.cpp`): velocidad media máxima por
+  duración (10, 20, 30, 45, 60, 90, 120, 180, 240 y 300 s [I]) sobre la distancia GNSS acumulada de la espalda, sin huecos
+  > 2 s [I] y descartando ventanas > 21 m/s (Spence 2012: p98 19,05 m/s en PSI [E]). Opción `velocidad_duracion`.
+- **VD2** (`estado.velocidad_critica`, `src/training/speed_duration_trend.cpp`): envolvente de 42 d [I] y ajuste
+  d = CS·t + D′ con 30–240 s [I-raza] (Lauderdale 1999) y v ≥ 8 m/s [I], ≥ 3 duraciones [E-r]; VALIDO con R² ≥ 0,98 [I];
+  tendencia frente a los 42 d anteriores con |Δ CS| ≥ 5 % [I] y marca INFO. CS **aparente** (trabajos no máximos: Smyth
+  2020 [E-r]); contexto de PSI con récords de carreras CS ≈ 14,4 m/s y D′ ≈ 297 m (Burnley 2023 [E]). INFO sin calibrar:
+  no cambia el estado ni el planificador. Opción `velocidad_critica`. El resumen de sesión guarda la curva.
+- Pruebas: `tests/test_speed_duration.cpp` (5 casos: curva a mano con 13 m/s en 60 s; huecos, interpolación y artefactos;
+  CS 14 / D′ 300 m / +5,26 % MAYOR; POCOS_PUNTOS, D′ < 0, trote, una sesión, desactivado; resumen y opciones) y opciones de
+  la API C en `test_capi_store`.
+- KB: regla `VELOCIDAD_CRITICA_VD1_VD2` (PARCIAL), parámetro `vd_velocidad_critica`, 6 fuentes nuevas (Lauderdale 1999,
+  Burnley 2023, Smyth 2020, Lipková 2025, Galbraith 2014, Spence 2012), pendiente, estudio e historial; fichas 13 y 14;
+  `FORMATO_RESULTADOS.md`; protocolo §6 quinquatricies.
+- iPad: tarjeta «Velocidad crítica» en la historia (`TrainingCriticalSpeed.swift`, `CriticalSpeedCard.swift`) y prueba
+  `CriticalSpeedTests` con un bloque escrito por el motor.
+- Fixtures de Android regeneradas (`synthetic_analysis.json`, `sample_analysis.json`): solo el bloque nuevo, las versiones y
+  el hash de parámetros.
+**Por qué:** las prioridades a)–g) ya estaban implementadas a la espera de calibración; faltaba una métrica de capacidad
+entre sesiones que salga del GNSS RTK que ya graba el PROTOTIPO sin una prueba específica.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ASan/UBSan 350 casos ✅ y Release 350 casos ✅; fixtures ✅; iPad sin
+compilar en local (sin macOS). **NO VERIFICADO** con caballos reales.
+**Pendiente:** calibrar con el PROTOTIPO (bloque de tres trabajos a fondo de ≈ 30, 60–90 y 150–240 s en ≤ 14 d, repetido);
+separar playa y pista; tarjetas en Android y Windows.
+
 ## 2026-12-30 — Motor 2.0.0-dev79 (KB-1 1.66.0, training 1.37.0) · iPad — FF2, τ propias y validación cruzada de la respuesta a la carga
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-30` (desde `develop` `dba9de5`, sin PR de motor abiertos) · **Commits:** `060998b` (PR #189) · **CI:** `build-equine-engine.yml` run 173 (`060998b`): android ×3 y windows ✅; linux ❌ en 8 intentos, siempre por «The runner has received a shutdown signal» (exit 143) en el paso «Tests con ASan/UBSan», sin ningún FALLO de prueba en el registro; el mismo fallo tiene `develop` en el run 172 (`dba9de5`, antes de este cambio)
 **Qué cambia:**

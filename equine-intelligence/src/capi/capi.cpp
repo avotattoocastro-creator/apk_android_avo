@@ -382,6 +382,34 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
       z.per_bin = (int)std::lround(per_bin); z.min_bins = (int)std::lround(min_bins);
     } else { *err = "«perfil_aceleracion» debe ser true/false o un objeto"; return false; }
   }
+  // VD1 (KB 1.67.0): "velocidad_duracion": false | {"activa", "duraciones_s": [s…], "hueco_max_s", "v_fisica_max_m_s"}. [I], solo informativo.
+  if (v.has("velocidad_duracion")) {
+    const auto& k = v["velocidad_duracion"];
+    auto& z = o->cfg.speed_duration;
+    if (k.type == avoeq::json::Value::BOOL) z.enabled = k.b;
+    else if (k.type == avoeq::json::Value::OBJ) {
+      z.enabled = k["activa"].boolean(true);
+      struct D { const char* k; double* p; double lo, hi; };
+      const D kd[] = {{"hueco_max_s", &z.max_gap_s, 0.1, 30}, {"v_fisica_max_m_s", &z.physical_max_m_s, 5, 30}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const auto& x = k[d.k];
+        if (x.type != avoeq::json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { *err = std::string("opción fuera de rango: velocidad_duracion.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (k.has("duraciones_s")) {
+        const auto& a = k["duraciones_s"];
+        if (a.type != avoeq::json::Value::ARR || a.a.empty() || a.a.size() > 30) { *err = "velocidad_duracion.duraciones_s debe ser una lista de 1 a 30 duraciones"; return false; }
+        std::vector<double> ds;
+        for (const auto& x : a.a) {
+          if (x.type != avoeq::json::Value::NUM || !(x.n >= 1 && x.n <= 3600)) { *err = "opción fuera de rango: velocidad_duracion.duraciones_s (1–3600 s)"; return false; }
+          ds.push_back(x.n);
+        }
+        std::sort(ds.begin(), ds.end()); ds.erase(std::unique(ds.begin(), ds.end()), ds.end());
+        z.durations_s = ds;
+      }
+    } else { *err = "«velocidad_duracion» debe ser true/false o un objeto"; return false; }
+  }
   // PD1 (KB 1.39.0): "pendiente": false | {"activa", "solo_fix", "vacc_max_m", "llano_pct", "ondulado_pct", "ventana_m",
   // "distancia_min_m", "cobertura_min", "histeresis_m", "suavizado_m", "fc_lpm_por_pct", "v_movimiento_m_s"}. [I] sin calibrar.
   if (v.has("pendiente")) {

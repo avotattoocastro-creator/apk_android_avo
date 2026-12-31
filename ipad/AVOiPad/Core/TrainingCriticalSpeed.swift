@@ -1,0 +1,111 @@
+import Foundation
+
+/// Velocidad crítica aparente (VD2; motor 2.0.0-dev80, TRAINING 1.38.0, KB-1 1.67.0): bloque «estado.velocidad_critica»
+/// de «avo-training-analysis». Envolvente de la velocidad media máxima por duración (VD1 de cada sesión) en 42 días y
+/// ajuste distancia–tiempo d = CS·t + D′ con las duraciones de 30–240 s: CS = velocidad que el caballo sostiene, D′ =
+/// metros que puede recorrer por encima de ella. Es APARENTE (los trabajos no son pruebas máximas) y está sin calibrar:
+/// nunca cambia el estado ni el plan. Ficha: equine-intelligence/docs/algoritmos/13_TRABAJO_PISTA.md (VD1–VD2). Sin dato = nil.
+struct CriticalSpeedPoint: Identifiable, Equatable {
+    var durationS: Double
+    var speed: Double?
+    var date: String
+    var session: String
+    var inFit: Bool
+    var id: Double { durationS }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        durationS = J.num(o, "duracion_s") ?? 0
+        speed = KbText.finite(J.num(o, "v_media_max_m_s"))
+        date = J.str(o, "fecha")
+        session = J.str(o, "sesion")
+        inFit = J.bool(o, "en_ajuste")
+    }
+}
+
+struct TrainingCriticalSpeed: Equatable {
+    var present: Bool
+    var active: Bool
+    var available: Bool
+    /// SIN_DATOS | POCOS_PUNTOS | AJUSTE_NO_VALIDO | VALIDO
+    var state: String
+    /// SIN_REFERENCIA | DENTRO_DEL_UMBRAL | MAYOR | MENOR
+    var trend: String
+    var cs: Double?
+    var dPrimeM: Double?
+    var dPrimeS: Double?
+    var r2: Double?
+    var changeCsPct: Double?
+    var previousCs: Double?
+    var sessions: Int
+    var fitPoints: Int
+    var windowDays: Int
+    var envelope: [CriticalSpeedPoint]
+    var marks: [String]
+    var notes: [String]
+    var text: String
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        present = o != nil
+        active = J.bool(o, "activa")
+        available = J.bool(o, "disponible")
+        let s = J.str(o, "estado")
+        state = s.isEmpty ? "SIN_DATOS" : s
+        let t = J.str(o, "tendencia")
+        trend = t.isEmpty ? "SIN_REFERENCIA" : t
+        cs = KbText.finite(J.num(o, "cs_m_s"))
+        dPrimeM = KbText.finite(J.num(o, "d_prima_m"))
+        dPrimeS = KbText.finite(J.num(o, "d_prima_s"))
+        r2 = KbText.finite(J.num(o, "r2"))
+        changeCsPct = KbText.finite(J.num(o, "cambio_cs_pct"))
+        let w = J.obj(o, "ventana"), p = J.obj(o, "ventana_anterior")
+        previousCs = KbText.finite(J.num(p, "cs_m_s"))
+        sessions = J.int(J.num(w, "sesiones") ?? 0)
+        fitPoints = J.int(J.num(w, "puntos_ajuste") ?? 0)
+        windowDays = J.int(J.num(J.obj(o, "parametros"), "dias_ventana") ?? 42)
+        envelope = J.objs(w, "envolvente").map { CriticalSpeedPoint($0) }
+        marks = J.objs(o, "marcas").map { J.str($0, "texto") }.filter { !$0.isEmpty }
+        notes = J.arr(o, "notas").compactMap { $0 as? String }
+        text = J.str(o, "texto")
+    }
+
+    var valid: Bool { state == "VALIDO" }
+
+    /// «14,00 m/s» o «sin datos» (solo con ajuste válido).
+    var csText: String { valid ? KbText.ms(cs, 2) : KbText.noData }
+
+    /// «300 m (21 s por encima)» o «sin datos».
+    var dPrimeText: String {
+        guard valid, let d = dPrimeM else { return KbText.noData }
+        return AvoFormat.f(d, 0) + " m" + (dPrimeS.map { " (" + AvoFormat.f($0, 0) + " s por encima)" } ?? "")
+    }
+
+    var stateText: String {
+        switch state {
+        case "VALIDO": return "Ajustada"
+        case "POCOS_PUNTOS": return "Faltan esfuerzos de distintas duraciones"
+        case "AJUSTE_NO_VALIDO": return "Ajuste no válido"
+        default: return KbText.noData
+        }
+    }
+
+    /// «+5,3 % frente a 13,30 m/s» o el motivo.
+    var trendText: String {
+        switch trend {
+        case "MAYOR", "MENOR", "DENTRO_DEL_UMBRAL":
+            guard let c = changeCsPct else { return KbText.noData }
+            return (c < 0 ? "−" : "+") + AvoFormat.f(abs(c), 1) + " %" + (previousCs.map { " frente a " + AvoFormat.f($0, 2) + " m/s" } ?? "")
+        default: return "Sin ventana anterior"
+        }
+    }
+
+    var trendCaption: String {
+        switch trend {
+        case "MAYOR": return "mayor que en los \(windowDays) días anteriores"
+        case "MENOR": return "menor que en los \(windowDays) días anteriores"
+        case "DENTRO_DEL_UMBRAL": return "parecida a los \(windowDays) días anteriores"
+        default: return "hacen falta otros \(windowDays) días con datos"
+        }
+    }
+}

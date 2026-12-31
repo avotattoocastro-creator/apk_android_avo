@@ -379,6 +379,51 @@ En cada sesión el caballo acelera muchas veces a distintas velocidades. La **en
   objeto: `dias_ventana`, `min_comparables`, `max_comparables`, `dif_vmax_pct`, `te_defecto_pct`). INFO, nunca cambia el
   estado del caballo.
 
+## Velocidad media máxima por duración VD1 y velocidad crítica aparente VD2 (motor 2.0.0-dev80, velocidad_duracion 1.0.0, training 1.38.0, KB-1 1.67.0)
+La **velocidad crítica** (CS) es la asíntota de la relación velocidad–duración: por encima de ella el caballo solo puede
+recorrer una distancia limitada, **D′**. En caballos la relación tiempo hasta la fatiga–intensidad es hiperbólica
+(Lauderdale 1999, 8 trotones en cinta, pruebas de 30–240 s [E-r, I-raza]); con los récords de cinco carreras británicas en
+llano de ≈ 1–4 km (PSI con jinete) sale CS ≈ 14,4 m/s y D′ ≈ 297 m (Burnley 2023 [E], **solo contexto**). No hay CS de PSI
+ni de árabes medida con GNSS de entrenamiento [NV].
+
+**VD1 — sesión** (`src/gnss/speed_duration.cpp`, bloque `velocidad_duracion` del análisis):
+v_max(D) = máx sobre t0 de [d(t0 + D) − d(t0)] / D, con d(t) = distancia GNSS acumulada entre épocas utilizables,
+interpolada linealmente, y la ventana entera dentro de un tramo sin huecos > `hueco_max_s`.
+
+| Parámetro | Defecto | Etiqueta |
+|---|---|---|
+| `duraciones_s` | 10, 20, 30, 45, 60, 90, 120, 180, 240, 300 | I |
+| `hueco_max_s` (hueco máximo entre épocas dentro de una ventana) | 2 s | I |
+| `v_fisica_max_m_s` (ventana descartada como artefacto) | 21 m/s | E/I (p98 de la v máxima de PSI 19,05 m/s, Spence 2012) |
+
+Ejemplo (prueba `vd1_reference_by_hand`): 60 s a 10 m/s, 30 s a 16 m/s y 60 s a 10 m/s, a 1 Hz → v_max(10 s) = v_max(30 s)
+= 16 m/s; v_max(60 s) = (30·16 + 30·10)/60 = **13 m/s** (780 m); 90 s → 12; 120 s → 11,5; 150 s → 11,2; 180 s → `null`.
+
+**VD2 — historia** (`src/training/speed_duration_trend.cpp`, `estado.velocidad_critica`):
+1. envolvente de los últimos `dias_ventana` (42 d [I]): para cada duración, la mayor v de las sesiones, con su sesión;
+2. ajuste por mínimos cuadrados **d = CS·t + D′** (d = v·t) con los puntos de `ajuste_min_s`–`ajuste_max_s` (30–240 s
+   [I-raza], Lauderdale 1999; en personas 2–15 min, Lipková 2025 [E-r]) y v ≥ `v_min_m_s` (8 m/s [I]: fuera paso y trote);
+   ≥ `min_puntos` (3 [E-r], Burnley 2023; Lipková 2025); **VALIDO** con R² ≥ `r2_min` (0,98 [I]), CS > 0 y D′ ≥ 0; si no
+   POCOS_PUNTOS o AJUSTE_NO_VALIDO; D′/CS en segundos;
+3. tendencia: Δ CS % frente a la ventana anterior del mismo largo; MAYOR / MENOR con |Δ| ≥ `cambio_pct` (5 % [I]; CV de la
+   CS de campo ≈ 0,4 % en personas, Galbraith 2014 [E-r]), si no DENTRO_DEL_UMBRAL; marca INFO `VD2` si la última sesión
+   con curva es de los últimos `dias_marcas` (14 d [I]).
+
+Ejemplo (prueba `vd2_reference_fit_and_trend`): envolvente v(t) = 14 + 300/t (las duraciones cortas de una sesión y las
+largas de otra) → d = 14·t + 300 en 30, 45, 60, 90, 120, 180 y 240 s: **CS = 14 m/s, D′ = 300 m, D′/CS = 21,4 s, R² = 1**;
+ventana anterior v = 13,3 + 300/t → Δ CS = 0,7/13,3 = **+5,26 %** → MAYOR y marca INFO.
+
+Opciones: `velocidad_duracion` (análisis; true/false u objeto `{activa, duraciones_s, hueco_max_s, v_fisica_max_m_s}`) y
+`velocidad_critica` (historia; true/false u objeto `{activa, dias_ventana, ajuste_min_s, ajuste_max_s, min_puntos, r2_min,
+v_min_m_s, cambio_pct, dias_marcas}`).
+
+**INFO sin calibrar.** Es una CS **APARENTE**: los trabajos de entrenamiento no son pruebas máximas y con datos de
+entrenamiento la CS sale por debajo de la real (Smyth 2020 [E-r, personas]); D′ es mucho menos repetible que la CS
+(Galbraith 2014: CV ≈ 13 %; Karsten 2014 [E-r, personas]). Depende de lo que pida el jinete y de la superficie (la playa no
+se separa todavía). Nunca cambia el estado del caballo ni es una predicción de carrera o de lesiones. **Calibración con el
+PROTOTIPO** (protocolo §6 quinquatricies): ≥ 3 trabajos a fondo de duraciones distintas (≈ 30, 60–90 y 150–240 s) en ≤ 14 d
+por caballo, repetidos en dos bloques, para el TE propio de CS y D′ y el corte de cambio. NO VERIFICADO con caballos reales.
+
 ## Saturación de la cincha en galope SAT1 (motor 2.0.0-dev63, trabajo_pista 1.3.0, KB-1 1.51.0)
 El BNO085 de la cincha PROTOTIPO mide ±8 g (hoja de datos BNO080 rev 1.3, §1 [E]). No hay picos del tronco de PSI al
 galope publicados en g ni informes de saturación a ±8 g [NV] (Parkes 2019 usó ±20 g en el sacro de PSI, indicio

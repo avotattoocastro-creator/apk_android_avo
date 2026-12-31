@@ -504,6 +504,15 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   (`aplicar` = true en un análisis aparte). Solo con `pico_validado` = true en ≥ 2 caballos decidir con el usuario si se
   aplican por defecto y si `mejora_minima_pct` (5 %) se mantiene.
 
+## 6 quinquatricies. Velocidad media máxima por duración y velocidad crítica aparente (VD1–VD2), motor 2.0.0-dev80
+- Espalda RTK (Heltec + ZED-F9P) con fix en todo el trabajo; misma pista y superficie (la playa aparte), mismo jinete.
+- Bloque de prueba por caballo: en ≤ 14 d, tres trabajos a fondo de duraciones distintas (≈ 30 s, 60–90 s y 150–240 s),
+  separados ≥ 72 h (RT1), con calentamiento completo. Repetir el bloque 4–6 semanas después.
+- Anotar `velocidad_critica.cs_m_s`, `d_prima_m` y `r2` con solo esos trabajos (prueba) y con toda la ventana de 42 d
+  (trabajos normales), para medir cuánto baja la CS aparente con trabajos normales.
+- Con los dos bloques: TE propio de la CS y de D′ (Hopkins 2000), y decidir con el usuario el corte de `cambio_pct` (5 %),
+  el rango de ajuste (30–240 s) y si la playa necesita su propia ventana.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

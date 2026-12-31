@@ -104,7 +104,7 @@ std::vector<std::pair<std::string, std::string>> algorithm_versions() {
   return {{"motor", ENGINE_VERSION}, {"gnss", "1.1.0"}, {"aceleracion", KINEMATICS_VERSION}, {"curvas", CURVES_VERSION},
           {"cadencia", CADENCE_VERSION}, {GAIT_V1_ID, "1.0.1"}, {GAIT_V2_ID, "2.0.0"}, {"fusion", FUSION_VERSION},
           {"rendimiento", PERFORMANCE_VERSION}, {"eventos", EVENTS_VERSION}, {"simetria", SYMMETRY_VERSION}, {"trabajo_pista", RACING_VERSION},
-          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}, {"pendiente", SLOPE_VERSION}, {"ppk_aplicado", "1.1.0"}, {"zancada_tramos", STRIDE_SEGMENTS_VERSION}, {"relleno_imu", IMU_GAP_FILL_VERSION}, {"perfil_aceleracion", ACCEL_PROFILE_VERSION}};
+          {"base_cientifica", KNOWLEDGE_VERSION}, {"cardio", CARDIO_VERSION}, {"playa", BEACH_VERSION}, {"calidad_velocidad", SPEED_QUALITY_VERSION}, {"pendiente", SLOPE_VERSION}, {"ppk_aplicado", "1.1.0"}, {"zancada_tramos", STRIDE_SEGMENTS_VERSION}, {"relleno_imu", IMU_GAP_FILL_VERSION}, {"perfil_aceleracion", ACCEL_PROFILE_VERSION}, {"velocidad_duracion", SPEED_DURATION_VERSION}};
 }
 
 std::string params_hash(const EngineConfig& c) {
@@ -146,6 +146,10 @@ std::string params_hash(const EngineConfig& c) {
   { const AccelProfileConfig& z = c.accel_profile; char x[200];
     snprintf(x, sizeof(x), "|PA1|%d|%g|%g|%d|%g|%g|%g|%g|%g|%d|%g|%g", z.enabled ? 1 : 0, z.min_speed_m_s, z.bin_m_s, z.per_bin, z.min_sep_s,
              z.sigma_max_m_s2, z.physical_max_m_s2, z.outlier_z, z.power_min_speed_m_s, z.min_bins, z.min_span_m_s, z.r2_warn); all += x; }
+  { const SpeedDurationConfig& z = c.speed_duration; std::string x = "|VD1|" + std::to_string(z.enabled ? 1 : 0);
+    char y[64]; snprintf(y, sizeof(y), "|%g|%g|", z.max_gap_s, z.physical_max_m_s); x += y;
+    for (double dd : z.durations_s) { snprintf(y, sizeof(y), "%g,", dd); x += y; }
+    all += x; }
   { const SlopeConfig& p = c.slope; char x[200];
     snprintf(x, sizeof(x), "|PD1|%d|%d|%g|%g|%g|%g|%g|%g|%g|%g|%g|%g", p.enabled ? 1 : 0, p.fixed_only ? 1 : 0, p.vacc_max_m, p.flat_pct, p.rolling_pct,
              p.window_m, p.min_distance_m, p.min_coverage, p.gain_hysteresis_m, p.smooth_m, p.hr_bpm_per_pct, p.moving_min_m_s); all += x; }
@@ -222,6 +226,7 @@ Analysis analyse(const Session& s, const EngineConfig& c, const std::string& whe
   a.stride_segments = analyse_stride_segments(a.gnss, a.fusion, c.stride_segments, c.racing.speed_quality, c.cadence.window_s, &a.racing.strides);   // ZT1 (KB 1.50.0)
   a.imu_gap_fill = analyse_imu_gap_fill(a.gnss, a.fusion, c.imu_gap_fill);   // RI1 (KB 1.53.0)
   a.accel_profile = analyse_accel_profile(a.gnss, c.accel_profile);         // PA1 (KB 1.54.0)
+  a.speed_duration = analyse_speed_duration(a.gnss, c.speed_duration);      // VD1 (KB 1.67.0)
   a.cardio = analyse_cardio(s, a.chest_to_gnss, a.gnss.t, a.gnss.speed, c.sync, c.cardio, a.speed_quality.present ? &a.speed_quality.low : nullptr,
                             c.racing.speed_quality.plateau_low_fraction, c.racing.speed_quality.exclude_v200_plateaus); step();
   a.speed_quality.v200_plateaus = a.cardio.gn1_plateaus; a.speed_quality.v200_plateaus_low = a.cardio.gn1_plateaus_low;
@@ -477,6 +482,7 @@ std::string to_json(const Analysis& a, const Session& s, const EngineConfig& c, 
   o << ",\"zancada_tramos\":" << stride_segments_json(a.stride_segments, c.stride_segments);
   o << ",\"relleno_imu\":" << imu_gap_fill_json(a.imu_gap_fill, c.imu_gap_fill);
   o << ",\"perfil_aceleracion\":" << accel_profile_json(a.accel_profile, c.accel_profile);
+  o << ",\"velocidad_duracion\":" << speed_duration_json(a.speed_duration, c.speed_duration);
   o << ",\"pendiente\":" << slope_json(a.slope, c.slope);
   if (a.beach.present) o << ",\"entorno\":" << beach_json(a.beach);
   if (series) write_series(o, a, c);
