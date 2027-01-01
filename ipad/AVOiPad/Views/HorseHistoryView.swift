@@ -107,6 +107,9 @@ struct HorseHistoryView: View {
         if r.respuestaCarga.available {
             LoadResponseCard(resp: r.respuestaCarga)
         }
+        if r.velocidadCritica.available {
+            CriticalSpeedCard(cs: r.velocidadCritica)
+        }
         if r.modeloOseoB.available {
             BoneModelCard(bone: r.modeloOseoB)
         }

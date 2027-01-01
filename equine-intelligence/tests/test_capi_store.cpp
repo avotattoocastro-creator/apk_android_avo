@@ -112,6 +112,17 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(json::parse(out, &v) && v["perfil_aceleracion"]["presente"].boolean(true) == false && v["perfil_aceleracion"]["motivo"].str() == "desactivado"); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"perfil_aceleracion\":{\"puntos_por_banda\":0}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"perfil_aceleracion\":7}", nullptr, &out) == 5); avo_eq_free(out);
+  // VD1 (KB 1.67.0): opción velocidad_duracion (objeto o booleano; fuera de rango = error)
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"duraciones_s\":[60,30,30],\"hueco_max_s\":3}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["velocidad_duracion"]["regla"].str() == "VD1" && v["velocidad_duracion"]["parametros"]["hueco_max_s"].num() == 3 &&
+        v["velocidad_duracion"]["parametros"]["duraciones_s"].a.size() == 2 && v["velocidad_duracion"]["curva"].a.size() == 2 &&
+        v["velocidad_duracion"]["curva"][0]["duracion_s"].num() == 30); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":false}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["velocidad_duracion"]["presente"].boolean(true) == false); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"duraciones_s\":[0]}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"duraciones_s\":[]}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"v_fisica_max_m_s\":2}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":7}", nullptr, &out) == 5); avo_eq_free(out);
   // SAT1 (KB 1.51.0): opción sat1 (objeto o booleano; fuera de rango = error)
   CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":{\"umbral_g\":7.5,\"limite_tramo_pct\":0.5}}", nullptr, &out) == 0);
   CHECK(json::parse(out, &v) && v["trabajo_pista"]["cincha"]["saturacion_galope"]["limite_tramo_pct"].num() == 0.5 &&

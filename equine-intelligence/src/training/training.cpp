@@ -457,6 +457,13 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
     s.pa_a0 = nnum(pa["lineal"]["a0_m_s2"]); s.pa_s0 = nnum(pa["lineal"]["s0_m_s"]);
     s.pa_power = nnum(pa["potencia"]["p_envolvente_w_kg"]); s.pa_vmax = nnum(pa["v_max_observada_m_s"]);
   }
+  // VD1 (motor 2.0.0-dev80): curva de velocidad media máxima por duración, para VD2 (TRAINING 1.38.0)
+  { const json::Value& vd = a["velocidad_duracion"];
+    if (vd.type == json::Value::OBJ && vd["presente"].boolean(false))
+      for (const auto& p : vd["curva"].a) {
+        const double D = nnum(p["duracion_s"]), vv = nnum(p["v_media_max_m_s"]);
+        if (std::isfinite(D) && D > 0 && std::isfinite(vv) && vv > 0) s.vd.push_back({D, vv});
+      } }
   if (s.gnss_quality == "NO_UTILIZABLE") s.warnings.push_back("GNSS no utilizable: distancias y velocidades no fiables");
   if (!s.has_imu) s.warnings.push_back("sesión sin cincha: sin cadencia ni regularidad");
   *out = s;
@@ -567,6 +574,11 @@ std::string training_summary_to_json(const SessionSummary& s) {
   }
   if (std::isfinite(s.pa_power) || std::isfinite(s.pa_a0))   // PA2: [A0 m/s², S0 m/s, p W/kg, v máxima observada m/s]
     o << ",\"perfil_aceleracion\":[" << num(s.pa_a0) << "," << num(s.pa_s0) << "," << num(s.pa_power) << "," << num(s.pa_vmax) << "]";
+  if (!s.vd.empty()) {   // VD2: [[duración s, v media máxima m/s], …] de VD1
+    o << ",\"velocidad_duracion\":[";
+    for (size_t i = 0; i < s.vd.size(); i++) o << (i ? "," : "") << "[" << num(s.vd[i].first) << "," << num(s.vd[i].second) << "]";
+    o << "]";
+  }
   if (s.zpairs.n > 0) {   // PL3B: [n, v media, l media, f media, Sxx, Sxl, Sxf] de las zancadas de galope (centradas en la sesión)
     const StridePairStats& Z = s.zpairs;
     o << ",\"zancadas_pares\":[" << Z.n << "," << num(Z.v_mean) << "," << num(Z.l_mean) << "," << num(Z.f_mean) << "," << num(Z.sxx) << "," << num(Z.sxl) << "," << num(Z.sxf) << "]";
@@ -707,6 +719,11 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
   }
   { const json::Value& z = v["perfil_aceleracion"];   // PA2
     if (z.a.size() >= 4) { s.pa_a0 = nnum(z[0]); s.pa_s0 = nnum(z[1]); s.pa_power = nnum(z[2]); s.pa_vmax = nnum(z[3]); } }
+  for (const auto& p : v["velocidad_duracion"].a) {   // VD2
+    if (p.a.size() < 2) continue;
+    const double D = nnum(p[0]), vv = nnum(p[1]);
+    if (std::isfinite(D) && D > 0 && std::isfinite(vv) && vv > 0) s.vd.push_back({D, vv});
+  }
   { const json::Value& z = v["zancadas_pares"];   // PL3B
     if (z.a.size() >= 7 && z[0].num(0) > 0) {
       StridePairStats& Z = s.zpairs;
@@ -1419,6 +1436,32 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         P.load_source = f;
       }
       if (!(P.tau_fatigue_d < P.tau_fitness_d)) { if (err) *err = "respuesta_carga: tau_fatiga_d debe ser menor que tau_forma_d"; return false; }
+      // FF2 (TRAINING 1.37.0): «tau_propias»: true/false o un objeto.
+      if (k.has("tau_propias")) {
+        const json::Value& u = k["tau_propias"];
+        if (u.type == json::Value::BOOL) P.own_tau = u.b;
+        else if (u.type == json::Value::OBJ) {
+          P.own_tau = u["activo"].boolean(true);
+          P.apply_own_tau = u["aplicar"].boolean(P.apply_own_tau);
+          const D ud[] = {{"tau_forma_min_d", &P.tau1_min_d, 2, 365}, {"tau_forma_max_d", &P.tau1_max_d, 2, 365}, {"paso_forma_d", &P.tau1_step_d, 0.5, 60},
+                          {"tau_fatiga_min_d", &P.tau2_min_d, 0.5, 120}, {"tau_fatiga_max_d", &P.tau2_max_d, 0.5, 120}, {"paso_fatiga_d", &P.tau2_step_d, 0.25, 30},
+                          {"mejora_minima_pct", &P.min_improvement_pct, 0, 90}, {"zona_pct", &P.near_pct, 0, 100}};
+          for (const auto& d : ud) {
+            if (!u.has(d.k)) continue;
+            const json::Value& x = u[d.k];
+            if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: respuesta_carga.tau_propias.") + d.k; return false; }
+            *d.p = x.n;
+          }
+          if (u.has("min_v200")) {
+            const json::Value& x = u["min_v200"];
+            if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < 8 || x.n > 200) { if (err) *err = "opción fuera de rango: respuesta_carga.tau_propias.min_v200"; return false; }
+            P.own_min_points = (int)x.n;
+          }
+          if (!(P.tau1_min_d < P.tau1_max_d) || !(P.tau2_min_d < P.tau2_max_d)) { if (err) *err = "respuesta_carga.tau_propias: cada mínimo debe ser menor que su máximo"; return false; }
+          double combos = (std::floor((P.tau1_max_d - P.tau1_min_d) / P.tau1_step_d) + 1) * (std::floor((P.tau2_max_d - P.tau2_min_d) / P.tau2_step_d) + 1);
+          if (combos > 2000) { if (err) *err = "respuesta_carga.tau_propias: la rejilla supera 2000 parejas"; return false; }
+        } else { if (err) *err = "«respuesta_carga.tau_propias» debe ser true/false o un objeto"; return false; }
+      }
     } else { if (err) *err = "«respuesta_carga» debe ser true/false o un objeto"; return false; }
   }
   // ZT2 (TRAINING 1.24.0): «zancada_tendencia»: true/false o un objeto.
@@ -1576,6 +1619,62 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
       }
       if (P.min_baseline > P.max_baseline) { if (err) *err = "perfil_aceleracion_tendencia: min_comparables no puede superar a max_comparables"; return false; }
     } else { if (err) *err = "«perfil_aceleracion_tendencia» debe ser true/false o un objeto"; return false; }
+  }
+  // VD2 (TRAINING 1.38.0): «velocidad_critica»: true/false o un objeto.
+  if (v.has("velocidad_critica")) {
+    const json::Value& k = v["velocidad_critica"];
+    auto& P = c->vd;
+    if (k.type == json::Value::BOOL) P.enabled = k.b;
+    else if (k.type == json::Value::OBJ) {
+      P.enabled = k["activa"].boolean(true);
+      const D kd[] = {{"ajuste_min_s", &P.fit_min_s, 5, 1800}, {"ajuste_max_s", &P.fit_max_s, 10, 3600}, {"r2_min", &P.r2_min, 0, 1},
+                      {"v_min_m_s", &P.min_speed_m_s, 0, 20}, {"cambio_pct", &P.change_pct, 0.5, 50}};
+      for (const auto& d : kd) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: velocidad_critica.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      const I ki[] = {{"dias_ventana", &P.window_days, 7, 365}, {"min_puntos", &P.min_points, 2, 30}, {"dias_marcas", &P.marks_days, 1, 365}};
+      for (const auto& d : ki) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < d.lo || x.n > d.hi) { if (err) *err = std::string("opción fuera de rango: velocidad_critica.") + d.k; return false; }
+        *d.p = (int)x.n;
+      }
+      if (!(P.fit_min_s < P.fit_max_s)) { if (err) *err = "velocidad_critica: ajuste_min_s debe ser menor que ajuste_max_s"; return false; }
+      // VD3 (TRAINING 1.39.0): uso de la D′ y distancias modeladas
+      if (k.has("uso_d_prima")) {
+        if (k["uso_d_prima"].type != json::Value::BOOL) { if (err) *err = "velocidad_critica.uso_d_prima debe ser true/false"; return false; }
+        P.d_use_enabled = k["uso_d_prima"].b;
+      }
+      const D ku[] = {{"corte_moderado_pct", &P.d_use_moderate_pct, 0, 200}, {"corte_fuerte_pct", &P.d_use_strong_pct, 0, 200}, {"corte_maximo_pct", &P.d_use_max_pct, 0, 200},
+                      {"v_max_modelada_m_s", &P.model_v_max_m_s, 10, 30}};
+      for (const auto& d : ku) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: velocidad_critica.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (!(P.d_use_moderate_pct < P.d_use_strong_pct && P.d_use_strong_pct < P.d_use_max_pct)) {
+        if (err) *err = "velocidad_critica: corte_moderado_pct < corte_fuerte_pct < corte_maximo_pct"; return false;
+      }
+      if (k.has("dias_fuertes")) {
+        const json::Value& x = k["dias_fuertes"];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < 1 || x.n > 60) { if (err) *err = "opción fuera de rango: velocidad_critica.dias_fuertes"; return false; }
+        P.strong_days = (int)x.n;
+      }
+      if (k.has("distancias_m")) {
+        const json::Value& a = k["distancias_m"];
+        if (a.type != json::Value::ARR || a.a.size() > 20) { if (err) *err = "velocidad_critica.distancias_m debe ser una lista de hasta 20 distancias"; return false; }
+        std::vector<double> ds;
+        for (const auto& x : a.a) {
+          if (x.type != json::Value::NUM || !(x.n >= 50 && x.n <= 10000)) { if (err) *err = "opción fuera de rango: velocidad_critica.distancias_m (50–10000 m)"; return false; }
+          ds.push_back(x.n);
+        }
+        P.distances_m = ds;
+      }
+    } else { if (err) *err = "«velocidad_critica» debe ser true/false o un objeto"; return false; }
   }
   // EC1 (TRAINING 1.21.0): «ectopia_tendencia»: true/false o un objeto.
   if (v.has("ectopia_tendencia")) {
@@ -2377,6 +2476,7 @@ TrainingResult analyse_training(std::vector<SessionSummary> sessions, const std:
   r.sat2 = training_saturation_trend(ok, r.reference_day, c);            // SAT2 (TRAINING 1.33.0)
   r.sy1 = training_symmetry_trend(ok, r.reference_day, c);              // SY1 (TRAINING 1.34.0)
   r.pa = training_accel_trend(ok, r.reference_day, c);                   // PA2 (TRAINING 1.25.0)
+  r.vd = training_speed_duration(ok, r.reference_day, c);                // VD2 (TRAINING 1.38.0)
   r.zf = training_bone_cadence(ok, r.reference_day, c);                  // ZF2 (TRAINING 1.27.0)
   r.ob = training_bone_b(ok, r.reference_day, c);                        // OB2–OB3 (TRAINING 1.28.0)
   // Activado por el usuario (22/12/2026): ZF2 en el índice óseo oficial y OB2 en el estado del caballo.
@@ -2554,6 +2654,7 @@ std::string training_to_json(const TrainingResult& r, const TrainingConfig& c) {
   o << ",\"saturacion_cincha\":" << training_saturation_trend_json(r.sat2, c);
   o << ",\"simetria_tendencia\":" << training_symmetry_trend_json(r.sy1, c);
   o << ",\"perfil_aceleracion\":" << training_accel_trend_json(r.pa, c);
+  o << ",\"velocidad_critica\":" << training_speed_duration_json(r.vd, c);
   o << ",\"cadencia_osea\":" << training_bone_cadence_json(r.zf, c);
   o << ",\"modelo_oseo_b\":" << training_bone_b_json(r.ob, c);
   o << ",\"coeficientes_propios\":" << training_own_coefficients_json(r.coef, c);

@@ -47,5 +47,29 @@ final class LoadResponseTests: XCTestCase {
         XCTAssertEqual(few.peakText, KbText.noData)
         let off = TrainingLoadResponse(["regla": "FF1", "activo": false, "estado": "DESACTIVADO"])
         XCTAssertFalse(off.available)
+        // motor anterior a dev79: sin validación cruzada ni τ propias
+        XCTAssertFalse(few.cvPresent)
+        XCTAssertEqual(few.validationText, KbText.noData)
+        XCTAssertEqual(few.ownTauText, KbText.noData)
+    }
+
+    /// FF2 (motor 2.0.0-dev79): bloques «validacion_cruzada» y «tau_propias» con los nombres del motor (datos con τ 28/4).
+    func testCrossValidationAndOwnTau() throws {
+        let json = #"{"regla":"FF1","activo":true,"disponible":true,"estado":"AJUSTADO","v200_puntos":30,"tau_usadas":{"forma_d":42,"fatiga_d":7,"origen":"POR_DEFECTO"},"validacion_cruzada":{"metodo":"DEJAR_UNA_FUERA","rmse_loo_m_s":0.031,"rmse_loo_media_m_s":0.047,"mejora_frente_media_pct":34.04,"pico_validado":true,"mejora_minima_pct":5,"etiqueta":"I"},"tau_propias":{"regla":"FF2","activo":true,"estado":"PROPIAS","aplicadas":false,"en_borde":false,"parejas_probadas":211,"parejas_validas":150,"parejas_zona":1,"tau_forma_d":28,"tau_fatiga_d":4,"intervalo_forma_d":[28,28],"intervalo_fatiga_d":[4,4],"mejora_pct":99.9,"texto":"τ propias (FF2, sin calibrar): forma 28 d (28–28) y fatiga 4 d (4–4); no se aplican (en sombra)"}}"#
+        let r = TrainingLoadResponse(try XCTUnwrap(AvoJSON.object(Data(json.utf8))))
+        XCTAssertTrue(r.cvPresent && r.peakValidated)
+        XCTAssertEqual(r.cvImprovementPct ?? 0, 34.04, accuracy: 1e-9)
+        XCTAssertEqual(r.validationText, "Validado")
+        XCTAssertEqual(r.validationCaption, "mejora 34 % frente a su media")
+        XCTAssertEqual(r.ownState, "PROPIAS")
+        XCTAssertEqual(r.ownTauText, "28 / 4 días")
+        XCTAssertFalse(r.ownApplied)
+        XCTAssertTrue(r.ownText.contains("en sombra"))
+        let bad = TrainingLoadResponse(["regla": "FF1", "activo": true, "disponible": true, "estado": "AJUSTADO",
+                                        "validacion_cruzada": ["pico_validado": false, "mejora_frente_media_pct": -12.0] as [String: Any],
+                                        "tau_propias": ["estado": "EN_BORDE"] as [String: Any]])
+        XCTAssertEqual(bad.validationText, "Sin validar")
+        XCTAssertEqual(bad.validationCaption, "empeora 12 % frente a su media")
+        XCTAssertEqual(bad.ownTauText, "Fuera de rango")
     }
 }

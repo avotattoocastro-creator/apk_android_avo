@@ -4,6 +4,8 @@ import Foundation
 /// «avo-training-analysis». Modelo forma–fatiga de Banister ajustado a la V200 del propio caballo: V200 prevista mañana y
 /// día del pico previsto si se afloja la carga. INFO y sin calibrar (τ humanas): nunca cambia el estado ni el plan y no es
 /// una predicción de carrera. Ficha: equine-intelligence/docs/algoritmos/12_ENTRENAMIENTO.md (FF1). Sin dato = nil.
+/// FF2 (motor 2.0.0-dev79, TRAINING 1.37.0, KB-1 1.66.0): validación cruzada dejando una fuera («validacion_cruzada»:
+/// ¿predice mejor que la media del caballo?) y τ propias por rejilla («tau_propias», en sombra).
 struct LoadResponsePoint: Identifiable, Equatable {
     var index: Int
     var id: String
@@ -35,6 +37,16 @@ struct TrainingLoadResponse: Equatable {
     var text: String
     var series: [LoadResponsePoint]
     var projection: [LoadResponseProjection]
+    // FF2: validación cruzada y τ propias (nil con un motor anterior a dev79).
+    var cvPresent: Bool
+    var peakValidated: Bool
+    var cvImprovementPct: Double?
+    /// DESACTIVADO | SIN_DATOS | POCOS_DATOS | SIN_AJUSTE | EN_BORDE | SIN_MEJORA | PROPIAS (vacío con un motor anterior)
+    var ownState: String
+    var ownTauFitness: Double?
+    var ownTauFatigue: Double?
+    var ownApplied: Bool
+    var ownText: String
 
     init(_ o: [String: Any]?) {
         typealias J = EngineJSON
@@ -64,6 +76,42 @@ struct TrainingLoadResponse: Equatable {
             pr.append(LoadResponseProjection(days: J.int(J.num(p, "dias") ?? 0), v200: KbText.finite(J.num(p, "v200_m_s"))))
         }
         projection = pr
+        let cv = J.obj(o, "validacion_cruzada")
+        cvPresent = cv != nil
+        peakValidated = J.bool(cv, "pico_validado")
+        cvImprovementPct = KbText.finite(J.num(cv, "mejora_frente_media_pct"))
+        let ot = J.obj(o, "tau_propias")
+        ownState = J.str(ot, "estado")
+        ownTauFitness = KbText.finite(J.num(ot, "tau_forma_d"))
+        ownTauFatigue = KbText.finite(J.num(ot, "tau_fatiga_d"))
+        ownApplied = J.bool(ot, "aplicadas")
+        ownText = J.str(ot, "texto")
+    }
+
+    /// «Validado» / «Sin validar» (dejando cada V200 fuera, ¿predice mejor que la media del caballo?).
+    var validationText: String {
+        guard cvPresent, fitted else { return KbText.noData }
+        return peakValidated ? "Validado" : "Sin validar"
+    }
+
+    /// «mejora 34 % frente a su media».
+    var validationCaption: String {
+        guard cvPresent, let m = cvImprovementPct else { return "dejando cada V200 fuera" }
+        return (m >= 0 ? "mejora " : "empeora ") + AvoFormat.f(abs(m), 0) + " % frente a su media"
+    }
+
+    /// «28 / 4 días» con PROPIAS; si no, el motivo.
+    var ownTauText: String {
+        switch ownState {
+        case "PROPIAS":
+            guard let a = ownTauFitness, let b = ownTauFatigue else { return KbText.noData }
+            return AvoFormat.f(a, 0) + " / " + AvoFormat.f(b, 0) + " días"
+        case "SIN_MEJORA": return "Las de por defecto"
+        case "EN_BORDE": return "Fuera de rango"
+        case "SIN_AJUSTE": return "Sin ajuste"
+        case "POCOS_DATOS": return "Faltan V200"
+        default: return KbText.noData
+        }
     }
 
     /// La tarjeta sale con el bloque presente y activo, aunque falten datos (dice cuántas V200 faltan).

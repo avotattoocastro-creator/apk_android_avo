@@ -518,6 +518,43 @@ y `hecho[7]`), `parametros` con etiquetas, `validado` false y `nota`. Pauta nuev
 semanas_min, fraccion_semanas_sigue, diferencia_objetivo}`). Sin bloque de carga, el bloque no sale (planificador no
 disponible). Campos sin dato: `null`.
 
+**Training 1.39.0 (motor 2.0.0-dev81, KB 1.68.0, VD3) — ficha 13:** `estado.velocidad_critica` añade `uso_d_prima`
+{`regla` VD3, `algoritmo` AVO_D_PRIME_USE_V1, `activa`, `disponible`, `nivel` INFO, `validado` false, `cambia_estado`
+false, `ultima_clase` (SUAVE | MODERADO | FUERTE | CERCA_DEL_MAXIMO), `sesiones_fuertes_recientes`, `sesiones[]`
+{`sesion`, `fecha`, `d_prima_usada_m`, `d_prima_usada_pct`, `duracion_mejor_tramo_s`, `v_mejor_tramo_m_s`,
+`esfuerzo_relativo_pct`, `clase`}, `distancias_modeladas[]` {`distancia_m`, `tiempo_s`, `v_media_m_s`, `estado`
+(DENTRO_DEL_AJUSTE | FUERA_DEL_AJUSTE | MENOR_QUE_D_PRIMA | VELOCIDAD_NO_FISICA | SIN_MODELO)}, `parametros`
+(`corte_moderado_pct`, `corte_fuerte_pct`, `corte_maximo_pct`, `dias_fuertes`, `v_max_modelada_m_s`, `distancias_m`,
+`etiquetas`), `texto`, `evidencia`, `nota`};
+`marcas[]` puede traer la regla `VD3`. Opciones nuevas dentro de `velocidad_critica`: `uso_d_prima`, `corte_moderado_pct`,
+`corte_fuerte_pct`, `corte_maximo_pct`, `dias_fuertes`, `distancias_m`, `v_max_modelada_m_s`. Sin CS válida: `disponible` false,
+`ultima_clase` y `sesiones_fuertes_recientes` `null`, listas vacías. Ningún otro número cambia.
+
+**Velocidad–duración 1.0.0 y training 1.38.0 (motor 2.0.0-dev80, KB 1.67.0, VD1–VD2) — ficha 13:** bloque nuevo
+`velocidad_duracion` en el análisis, siempre presente: `regla` VD1, `version`, `algoritmo` AVO_SPEED_DURATION_V1,
+`presente`, `activa`, `nivel` INFO, `validado` false, `cambia_estado` false, `motivo`, `parametros` (`duraciones_s`,
+`hueco_max_s`, `v_fisica_max_m_s`, `etiquetas`), `tramo_continuo_max_s`, `ventanas_descartadas`, `curva[]` {`duracion_s`,
+`v_media_max_m_s`, `distancia_m`, `t_inicio_s`} y `nota`; opción `velocidad_duracion` (false u objeto; fuera de rango =
+error 5). El resumen de la sesión añade `velocidad_duracion` [[duración s, v m/s], …]. La historia añade
+`estado.velocidad_critica` {`regla` VD2, `algoritmo` AVO_CRITICAL_SPEED_V1, `activa`, `disponible`, `nivel` INFO,
+`validado` false, `cambia_estado` false, `estado` (SIN_DATOS | POCOS_PUNTOS | AJUSTE_NO_VALIDO | VALIDO), `tendencia`
+(SIN_REFERENCIA | DENTRO_DEL_UMBRAL | MAYOR | MENOR), `ultima_sesion`, `ultima_fecha`, `cs_m_s`, `d_prima_m`, `d_prima_s`,
+`r2`, `cambio_cs_pct`, `cambio_d_prima_pct`, `ventana` y `ventana_anterior` {`estado`, `desde`, `hasta`, `sesiones`,
+`puntos_ajuste`, `cs_m_s`, `d_prima_m`, `d_prima_s`, `r2`, `de_residuos_m`, `envolvente[]` {`duracion_s`,
+`v_media_max_m_s`, `fecha`, `sesion`, `en_ajuste`, `residuo_m`}}, `contexto` (Burnley 2023, solo contexto), `parametros`
+(con `etiquetas`), `marcas[]`, `notas[]`, `texto`, `evidencia`, `nota`}; opción `velocidad_critica` (false u objeto).
+Ningún otro número cambia. Campos sin dato: `null`.
+
+**Training 1.37.0 (motor 2.0.0-dev79, KB 1.66.0):** `estado.respuesta_carga` añade (FF2, ficha 12): `tau_usadas`
+{`forma_d`, `fatiga_d`, `origen` POR_DEFECTO | PROPIAS}; `validacion_cruzada` {`metodo` DEJAR_UNA_FUERA, `rmse_loo_m_s`,
+`rmse_loo_media_m_s`, `mejora_frente_media_pct`, `pico_validado`, `mejora_minima_pct`, `etiqueta`}; y `tau_propias`
+{`regla` FF2, `activo`, `estado` (DESACTIVADO | SIN_DATOS | POCOS_DATOS | SIN_AJUSTE | EN_BORDE | SIN_MEJORA | PROPIAS),
+`aplicadas`, `en_borde`, `parejas_probadas`, `parejas_validas`, `parejas_zona`, `tau_forma_d`, `tau_fatiga_d`,
+`intervalo_forma_d` [mín, máx], `intervalo_fatiga_d`, `p0_m_s`, `k1`, `k2`, `rmse_loo_m_s`, `rmse_loo_defecto_m_s`,
+`mejora_pct`, `texto`, `parametros` (con `etiquetas`), `evidencia`, `nota`}. Opción nueva `respuesta_carga.tau_propias`
+(false o `{activo, min_v200, tau_forma_min_d, tau_forma_max_d, paso_forma_d, tau_fatiga_min_d, tau_fatiga_max_d,
+paso_fatiga_d, mejora_minima_pct, zona_pct, aplicar}`; rejilla ≤ 2000 parejas). Campos sin dato: `null`.
+
 **Training 1.36.0 (motor 2.0.0-dev78, KB 1.65.0):** bloque nuevo `estado.respuesta_carga` (FF1, ficha 12): `regla` FF1,
 `activo`, `disponible`, `estado` (DESACTIVADO | SIN_DATOS | POCOS_DATOS | NO_IDENTIFICABLE | AJUSTADO), `fuente_carga`
 (TRIMP | CARGA_EXTERNA), `v200_puntos`, `dias_cubiertos`, `sesiones_trimp_rellenadas`, `p0_m_s`, `k1`, `k2`, `ee_k1`,

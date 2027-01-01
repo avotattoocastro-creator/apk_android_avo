@@ -24,8 +24,96 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2027-01-01 — Motor 2.0.0-dev81 (KB-1 1.68.0, training 1.39.0) · iPad — VD3, uso de la D′ aparente por sesión y distancias modeladas
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-01` (desde `claude/motor-noche-2026-12-31`, PR #190 sin fusionar) · **Commits:** `cb9c095` (PR #191) · **CI:** `build-equine-engine.yml` **run 175** (`cb9c095`): linux (ASan/UBSan, Release, fixtures, JNI), android ×3 y windows ✅; iPad `build-avo-ipad.yml` **run 365** (sin TestFlight): compilación, pruebas unitarias y capturas ✅
+**Qué cambia:**
+- **VD3** en `estado.velocidad_critica.uso_d_prima` (`src/training/speed_duration_trend.cpp`), solo con la CS y D′
+  VÁLIDAS de VD2: D′ usada por cada sesión de la ventana = máx (v_D − CS)·D sobre su curva VD1 (solo lo que va por encima
+  de la CS gasta D′: Jones & Vanhatalo 2017 [E-r, personas]); % de D′ y clase SUAVE < 25 % ≤ MODERADO < 60 % ≤ FUERTE
+  < 90 % ≤ CERCA_DEL_MAXIMO [I]; esfuerzo relativo máx v_D/(CS + D′/D); trabajos FUERTE o CERCA_DEL_MAXIMO en 7 d [I];
+  distancias modeladas (400–2000 m [I]) con t = (d − D′)/CS solo entre las duraciones que entraron en el ajuste (sin
+  extrapolar) y con v ≤ 21 m/s (Spence 2012 [E]; si no, VELOCIDAD_NO_FISICA); marca INFO `VD3` si el último trabajo es
+  CERCA_DEL_MAXIMO. Opciones nuevas en `velocidad_critica`: `uso_d_prima`, `corte_moderado_pct`, `corte_fuerte_pct`,
+  `corte_maximo_pct`, `dias_fuertes`, `distancias_m`, `v_max_modelada_m_s`. INFO sin calibrar: no cambia el estado ni el
+  planificador; los tiempos modelados no son una predicción de carrera.
+- Pruebas: `tests/test_speed_duration.cpp` + 3 casos (`vd3_d_prime_use_reference`: 60 m = 20 % SUAVE, 80 % FUERTE,
+  1000 m → 50 s, 800 m no físico; `vd3_history_and_json`; `vd3_options`) y ajuste de los casos VD2 por la marca VD3.
+- KB: regla `USO_D_PRIMA_VD3` (PARCIAL), parámetro `vd_velocidad_critica.vd3`, fuentes nuevas
+  `JONES_VANHATALO_2017_CP_CONCEPTO` (texto completo, PMC5371646) y `SKIBA_TESIS_EXETER_W_BAL` (resumen), pendiente, estudio
+  `2027-01-01_motor_uso_d_prima_vd3.md` e historial; fichas 13 y 14; `FORMATO_RESULTADOS.md`; protocolo §6 quinquatricies.
+- iPad: la tarjeta «Velocidad crítica» añade «Último trabajo» (clase y % de D′), «Trabajos fuertes (7 días)» y las medias
+  del modelo por distancia (`TrainingCriticalSpeed.swift`, `CriticalSpeedCard.swift`); pruebas en `CriticalSpeedTests`
+  con un bloque escrito por el motor.
+- Fixtures de Android regeneradas: solo versiones (motor y base científica).
+**Por qué:** VD2 dejó la CS y D′ aparentes sin traducirlas a algo de uso diario; VD3 dice cuánto se apretó cada trabajo
+frente a lo mejor del propio caballo y qué media daría su modelo a una distancia, con lo que ya graba la espalda RTK.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ASan/UBSan y Release (353 casos) ✅; fixtures ✅; iPad sin compilar en local
+(sin macOS). **NO VERIFICADO** con caballos reales.
+**Pendiente:** calibrar los cortes con la valoración del jinete y la FC de pico del ECG, y las medias por distancia con
+trabajos cronometrados (protocolo §6 quinquatricies); balance de D′ dentro de la sesión; Android y Windows.
+
+## 2026-12-31 — Motor 2.0.0-dev80 (KB-1 1.67.0, training 1.38.0, velocidad_duracion 1.0.0) · iPad — VD1–VD2, velocidad media máxima por duración y velocidad crítica aparente
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-31` (desde `claude/motor-noche-2026-12-30`, PR #189 sin fusionar) · **Commits:** `b4f7e3d` (PR #190) · **CI:** `build-equine-engine.yml` **run 174** (`b4f7e3d`): android ×3 y windows ✅; **linux ❌ en 2 intentos**, otra vez por «The runner has received a shutdown signal» durante el paso «Tests con ASan/UBSan», sin ningún FALLO de prueba en el registro. Es el mismo fallo de `develop` (run 172) y del PR #189 (run 173): no lo causa esta rama. En local ASan/UBSan pasa los 350 casos. No he tocado el workflow. `build-avo-ipad.yml` **run 364** (`testflight=false`): compilación, pruebas y capturas ✅; TestFlight omitido.
+**Qué cambia:**
+- **VD1** (bloque nuevo `velocidad_duracion` del análisis, `src/gnss/speed_duration.cpp`): velocidad media máxima por
+  duración (10, 20, 30, 45, 60, 90, 120, 180, 240 y 300 s [I]) sobre la distancia GNSS acumulada de la espalda, sin huecos
+  > 2 s [I] y descartando ventanas > 21 m/s (Spence 2012: p98 19,05 m/s en PSI [E]). Opción `velocidad_duracion`.
+- **VD2** (`estado.velocidad_critica`, `src/training/speed_duration_trend.cpp`): envolvente de 42 d [I] y ajuste
+  d = CS·t + D′ con 30–240 s [I-raza] (Lauderdale 1999) y v ≥ 8 m/s [I], ≥ 3 duraciones [E-r]; VALIDO con R² ≥ 0,98 [I];
+  tendencia frente a los 42 d anteriores con |Δ CS| ≥ 5 % [I] y marca INFO. CS **aparente** (trabajos no máximos: Smyth
+  2020 [E-r]); contexto de PSI con récords de carreras CS ≈ 14,4 m/s y D′ ≈ 297 m (Burnley 2023 [E]). INFO sin calibrar:
+  no cambia el estado ni el planificador. Opción `velocidad_critica`. El resumen de sesión guarda la curva.
+- Pruebas: `tests/test_speed_duration.cpp` (5 casos: curva a mano con 13 m/s en 60 s; huecos, interpolación y artefactos;
+  CS 14 / D′ 300 m / +5,26 % MAYOR; POCOS_PUNTOS, D′ < 0, trote, una sesión, desactivado; resumen y opciones) y opciones de
+  la API C en `test_capi_store`.
+- KB: regla `VELOCIDAD_CRITICA_VD1_VD2` (PARCIAL), parámetro `vd_velocidad_critica`, 6 fuentes nuevas (Lauderdale 1999,
+  Burnley 2023, Smyth 2020, Lipková 2025, Galbraith 2014, Spence 2012), pendiente, estudio e historial; fichas 13 y 14;
+  `FORMATO_RESULTADOS.md`; protocolo §6 quinquatricies.
+- iPad: tarjeta «Velocidad crítica» en la historia (`TrainingCriticalSpeed.swift`, `CriticalSpeedCard.swift`) y prueba
+  `CriticalSpeedTests` con un bloque escrito por el motor.
+- Fixtures de Android regeneradas (`synthetic_analysis.json`, `sample_analysis.json`): solo el bloque nuevo, las versiones y
+  el hash de parámetros.
+**Por qué:** las prioridades a)–g) ya estaban implementadas a la espera de calibración; faltaba una métrica de capacidad
+entre sesiones que salga del GNSS RTK que ya graba el PROTOTIPO sin una prueba específica.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ASan/UBSan 350 casos ✅ y Release 350 casos ✅; fixtures ✅; iPad sin
+compilar en local (sin macOS). **NO VERIFICADO** con caballos reales.
+**Pendiente:** calibrar con el PROTOTIPO (bloque de tres trabajos a fondo de ≈ 30, 60–90 y 150–240 s en ≤ 14 d, repetido);
+separar playa y pista; tarjetas en Android y Windows.
+
+## 2026-12-30 — Motor 2.0.0-dev79 (KB-1 1.66.0, training 1.37.0) · iPad — FF2, τ propias y validación cruzada de la respuesta a la carga
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-30` (desde `develop` `dba9de5`, sin PR de motor abiertos) · **Commits:** `060998b` (PR #189) · **CI:** `build-equine-engine.yml` run 173 (`060998b`): android ×3 y windows ✅; linux ❌ en 8 intentos, siempre por «The runner has received a shutdown signal» (exit 143) en el paso «Tests con ASan/UBSan», sin ningún FALLO de prueba en el registro; el mismo fallo tiene `develop` en el run 172 (`dba9de5`, antes de este cambio)
+**Qué cambia:**
+- **FF2** en `estado.respuesta_carga`: validación cruzada dejando una fuera del ajuste de FF1 con la fórmula cerrada del
+  PRESS (`validacion_cruzada`: RMSE_LOO del modelo frente al de la media propia; `pico_validado` si mejora ≥ 5 % [I]; si
+  no, el texto avisa de que el pico no está validado). Con ≥ 20 V200, τ propias por rejilla (τ1 14–84 d, τ2 2–21 d, 211
+  parejas) con el PRESS mínimo entre ajustes válidos, intervalo de la zona casi igual de buena y estados PROPIAS /
+  SIN_MEJORA / EN_BORDE / SIN_AJUSTE / POCOS_DATOS (`tau_propias`); `tau_usadas` dice qué τ se usaron. En sombra: solo
+  se aplican con `respuesta_carga.tau_propias.aplicar`. INFO sin calibrar: no cambia el estado ni el planificador.
+- Pruebas: `tests/test_fitness_fatigue_ff2.cpp` (6 casos: PRESS cerrado = 24 reajustes; τ 28/4 recuperadas y aplicadas
+  con p0, k1, k2 exactos; SIN_MEJORA, EN_BORDE y POCOS_DATOS; ruido sin validar; opciones; bloque en la historia).
+- KB: regla `RESPUESTA_CARGA_TAU_PROPIAS_FF2` (PARCIAL); `RESPUESTA_CARGA_FF1` sigue PARCIAL con esos dos pendientes
+  cerrados; fuente `HELLARD_2006_LIMITES_BANISTER` (resumen, I-especie); parámetro `ff2_tau_propias`; pendiente, cola e
+  historial; estudio `2026-12-30_motor_tau_propias_ff2.md`; fichas 12 y 14; `FORMATO_RESULTADOS.md`; protocolo §6
+  quattuortricies.
+- iPad: tarjeta «Respuesta a la carga» con «¿Predice mejor que su media?» y «Constantes propias»; prueba
+  `testCrossValidationAndOwnTau`.
+- Fixtures de Android regeneradas (solo versiones).
+**Por qué:** eran los dos pendientes explícitos de FF1; sin validación cruzada la tarjeta mostraba un pico previsto aunque
+el modelo no predijera mejor que la media del caballo. El resto del orden de prioridad ya está implementado.
+**Archivos:** `equine-intelligence/src/training/fitness_fatigue.cpp`, `training.cpp`, `include/avo_eq/training.h`,
+`knowledge.h`, `types.h`, `tests/test_fitness_fatigue_ff2.cpp` (nuevo), `tests/test_knowledge.cpp`,
+`knowledge/base_cientifica.json`, `knowledge/estudios/2026-12-30_*.md`, fichas 12 y 14, `docs/FORMATO_RESULTADOS.md`,
+`docs/PROTOCOLO_PRUEBAS_CAMPO_PROTOTIPO.md`, `core/src/test/resources/equine/*.json`,
+`ipad/AVOiPad/Core/TrainingLoadResponse.swift`, `ipad/AVOiPad/Views/LoadResponseCard.swift`, `ipad/AVOiPadTests/LoadResponseTests.swift`.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios; Android y Windows.
+**Validación:** IMPLEMENTADO; pruebas locales ✅ (ASan/UBSan y Release, 345 casos, ASan 107 s y 1,1 GB de memoria máxima; fixtures); CI: compilación Android/Windows ✅, linux sin resultado por apagado del runner; iPad sin compilar en local (sin macOS), pero el CI del iPad, run 363 (`078d28c`, sin TestFlight), compila y pasa las pruebas unitarias ✅; NO VERIFICADO con caballos reales.
+**Pendiente:** revisar por qué el runner linux se apaga en el paso de ASan (también en `develop`; no se ha tocado el workflow); ≥ 20 V200 reales por caballo y estabilidad de τ entre bloques (protocolo §6 quattuortricies); decidir con
+el usuario si `aplicar` pasa a true; leer Hellard 2006 completo; tarjeta en Android y Windows.
+
 ## 2026-12-29 — Motor 2.0.0-dev78 (KB-1 1.65.0, training 1.36.0) · iPad — FF1, respuesta propia a la carga (modelo forma–fatiga de Banister)
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-29` (desde `develop` `ae2108a`, sin PR de motor abiertos) · **Commits:** `81344bc` (PR #187) · **CI:** `build-equine-engine.yml` run 171 ✅ (`81344bc`; linux repetido 3 veces por apagados del runner durante la compilación, sin cambios de código); iPad run 360 (sin TestFlight): compilación y pruebas unitarias ✅ (capturas en curso al cerrar)
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-29` (desde `develop` `ae2108a`, sin PR de motor abiertos) · **Commits:** `81344bc` (PR #187) · **CI:** `build-equine-engine.yml` run 171 ✅ (`81344bc`; linux repetido 3 veces por apagados del runner durante la compilación, sin cambios de código); iPad run 360 (sin TestFlight): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**
 - **FF1:** bloque nuevo `estado.respuesta_carga`. Forma F y fatiga G = suma de la carga de las sesiones anteriores con
   e^(−Δd/τ) (τ1 42 d, τ2 7 d [I-especie]); V200 = p0 + k1·F − k2·G ajustado por mínimos cuadrados a las V200 propias

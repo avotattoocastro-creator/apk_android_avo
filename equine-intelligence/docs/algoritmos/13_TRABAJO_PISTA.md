@@ -379,6 +379,84 @@ En cada sesión el caballo acelera muchas veces a distintas velocidades. La **en
   objeto: `dias_ventana`, `min_comparables`, `max_comparables`, `dif_vmax_pct`, `te_defecto_pct`). INFO, nunca cambia el
   estado del caballo.
 
+## Velocidad media máxima por duración VD1 y velocidad crítica aparente VD2 (motor 2.0.0-dev80, velocidad_duracion 1.0.0, training 1.38.0, KB-1 1.67.0)
+La **velocidad crítica** (CS) es la asíntota de la relación velocidad–duración: por encima de ella el caballo solo puede
+recorrer una distancia limitada, **D′**. En caballos la relación tiempo hasta la fatiga–intensidad es hiperbólica
+(Lauderdale 1999, 8 trotones en cinta, pruebas de 30–240 s [E-r, I-raza]); con los récords de cinco carreras británicas en
+llano de ≈ 1–4 km (PSI con jinete) sale CS ≈ 14,4 m/s y D′ ≈ 297 m (Burnley 2023 [E], **solo contexto**). No hay CS de PSI
+ni de árabes medida con GNSS de entrenamiento [NV].
+
+**VD1 — sesión** (`src/gnss/speed_duration.cpp`, bloque `velocidad_duracion` del análisis):
+v_max(D) = máx sobre t0 de [d(t0 + D) − d(t0)] / D, con d(t) = distancia GNSS acumulada entre épocas utilizables,
+interpolada linealmente, y la ventana entera dentro de un tramo sin huecos > `hueco_max_s`.
+
+| Parámetro | Defecto | Etiqueta |
+|---|---|---|
+| `duraciones_s` | 10, 20, 30, 45, 60, 90, 120, 180, 240, 300 | I |
+| `hueco_max_s` (hueco máximo entre épocas dentro de una ventana) | 2 s | I |
+| `v_fisica_max_m_s` (ventana descartada como artefacto) | 21 m/s | E/I (p98 de la v máxima de PSI 19,05 m/s, Spence 2012) |
+
+Ejemplo (prueba `vd1_reference_by_hand`): 60 s a 10 m/s, 30 s a 16 m/s y 60 s a 10 m/s, a 1 Hz → v_max(10 s) = v_max(30 s)
+= 16 m/s; v_max(60 s) = (30·16 + 30·10)/60 = **13 m/s** (780 m); 90 s → 12; 120 s → 11,5; 150 s → 11,2; 180 s → `null`.
+
+**VD2 — historia** (`src/training/speed_duration_trend.cpp`, `estado.velocidad_critica`):
+1. envolvente de los últimos `dias_ventana` (42 d [I]): para cada duración, la mayor v de las sesiones, con su sesión;
+2. ajuste por mínimos cuadrados **d = CS·t + D′** (d = v·t) con los puntos de `ajuste_min_s`–`ajuste_max_s` (30–240 s
+   [I-raza], Lauderdale 1999; en personas 2–15 min, Lipková 2025 [E-r]) y v ≥ `v_min_m_s` (8 m/s [I]: fuera paso y trote);
+   ≥ `min_puntos` (3 [E-r], Burnley 2023; Lipková 2025); **VALIDO** con R² ≥ `r2_min` (0,98 [I]), CS > 0 y D′ ≥ 0; si no
+   POCOS_PUNTOS o AJUSTE_NO_VALIDO; D′/CS en segundos;
+3. tendencia: Δ CS % frente a la ventana anterior del mismo largo; MAYOR / MENOR con |Δ| ≥ `cambio_pct` (5 % [I]; CV de la
+   CS de campo ≈ 0,4 % en personas, Galbraith 2014 [E-r]), si no DENTRO_DEL_UMBRAL; marca INFO `VD2` si la última sesión
+   con curva es de los últimos `dias_marcas` (14 d [I]).
+
+Ejemplo (prueba `vd2_reference_fit_and_trend`): envolvente v(t) = 14 + 300/t (las duraciones cortas de una sesión y las
+largas de otra) → d = 14·t + 300 en 30, 45, 60, 90, 120, 180 y 240 s: **CS = 14 m/s, D′ = 300 m, D′/CS = 21,4 s, R² = 1**;
+ventana anterior v = 13,3 + 300/t → Δ CS = 0,7/13,3 = **+5,26 %** → MAYOR y marca INFO.
+
+Opciones: `velocidad_duracion` (análisis; true/false u objeto `{activa, duraciones_s, hueco_max_s, v_fisica_max_m_s}`) y
+`velocidad_critica` (historia; true/false u objeto `{activa, dias_ventana, ajuste_min_s, ajuste_max_s, min_puntos, r2_min,
+v_min_m_s, cambio_pct, dias_marcas}`).
+
+**INFO sin calibrar.** Es una CS **APARENTE**: los trabajos de entrenamiento no son pruebas máximas y con datos de
+entrenamiento la CS sale por debajo de la real (Smyth 2020 [E-r, personas]); D′ es mucho menos repetible que la CS
+(Galbraith 2014: CV ≈ 13 %; Karsten 2014 [E-r, personas]). Depende de lo que pida el jinete y de la superficie (la playa no
+se separa todavía). Nunca cambia el estado del caballo ni es una predicción de carrera o de lesiones. **Calibración con el
+PROTOTIPO** (protocolo §6 quinquatricies): ≥ 3 trabajos a fondo de duraciones distintas (≈ 30, 60–90 y 150–240 s) en ≤ 14 d
+por caballo, repetidos en dos bloques, para el TE propio de CS y D′ y el corte de cambio. NO VERIFICADO con caballos reales.
+
+### VD3 — uso de la D′ aparente por sesión y distancias modeladas (motor 2.0.0-dev81, training 1.39.0, KB-1 1.68.0)
+Bloque `estado.velocidad_critica.uso_d_prima` (`src/training/speed_duration_trend.cpp`), solo con la CS y D′ **VALIDO**
+de VD2:
+1. **D′ usada** por cada sesión de la ventana = máx sobre su curva VD1 de **(v_D − CS)·D** (solo lo que va por encima de la
+   CS gasta D′ y por debajo se recupera: Jones & Vanhatalo 2017 [E-r, personas]; balance de W′, tesis de Skiba [E-r]);
+   **% de D′** = D′ usada / D′ · 100; clase **SUAVE** < `corte_moderado_pct` (25 % [I]) ≤ **MODERADO** <
+   `corte_fuerte_pct` (60 % [I]) ≤ **FUERTE** < `corte_maximo_pct` (90 % [I]) ≤ **CERCA_DEL_MAXIMO**;
+2. **esfuerzo relativo** = máx v_D / (CS + D′/D) en el rango del ajuste (30–240 s, v ≥ 8 m/s);
+3. **sesiones fuertes recientes** = FUERTE o CERCA_DEL_MAXIMO en los últimos `dias_fuertes` (7 d [I]);
+4. **distancias modeladas** (`distancias_m`, 400–2000 m [I]): **t = (d − D′)/CS** y v = d/t (álgebra del modelo lineal),
+   solo si t cae entre la duración más corta y la más larga que entraron de verdad en el ajuste (DENTRO_DEL_AJUSTE);
+   fuera, FUERA_DEL_AJUSTE sin cifra (no se extrapola); d ≤ D′, MENOR_QUE_D_PRIMA; v > `v_max_modelada_m_s` (21 m/s,
+   por encima del p98 de 19,05 m/s de la v máxima en carreras de PSI, Spence 2012 [E]), VELOCIDAD_NO_FISICA (el modelo
+   de dos parámetros sobreestima la velocidad en los esfuerzos más cortos);
+5. marca INFO `VD3` si la última sesión es CERCA_DEL_MAXIMO y de los últimos `dias_marcas` (14 d).
+
+Ejemplo (pruebas `vd3_d_prime_use_reference` y `vd3_history_and_json`): CS 14 m/s y D′ 300 m; sesión con 16 m/s en 30 s,
+15 en 60 s, 14,5 en 120 s y 12 en 240 s → (v − 14)·D = 60, 60, 60 y −480 m → **D′ usada 60 m = 20 % → SUAVE**; esfuerzo
+relativo 14,5/(14 + 300/120) = **87,9 %**; 18 m/s en 60 s → 240 m = **80 % → FUERTE**. Distancias: 1000 m →
+t = 700/14 = **50 s (20 m/s)**; 1600 m → 92,9 s (17,23 m/s); 800 m → 35,7 s pero 22,4 m/s → VELOCIDAD_NO_FISICA;
+600 m → 21,4 s < 30 s → FUERA_DEL_AJUSTE; 200 m ≤ D′ → MENOR_QUE_D_PRIMA. (Cifras sintéticas; las CS reales de PSI rondan 14,4 m/s con D′ ≈ 297 m, Burnley 2023 [E], solo contexto.)
+
+Opciones en `velocidad_critica`: `uso_d_prima` (true/false), `corte_moderado_pct`, `corte_fuerte_pct`, `corte_maximo_pct`
+(0–200, estrictamente crecientes), `dias_fuertes` (1–60), `distancias_m` (lista de ≤ 20, 50–10 000 m) y
+`v_max_modelada_m_s` (10–30).
+
+**INFO sin calibrar.** Es un «cuánto se apretó» relativo a lo mejor del propio caballo en 42 d con una CS y D′
+**aparentes**: un caballo que no ha hecho nada fuerte tendrá una D′ baja y sus sesiones saldrán «fuertes». Los tiempos
+modelados no son una predicción de carrera. No cambia el estado ni el planificador. D′ usada y recuperación de D′ en
+caballos: [NV]. **Calibración con el PROTOTIPO** (protocolo §6 quinquatricies): comparar la clase con la valoración del
+jinete (ficha del iPad) y con la FC de pico del ECG de la cincha, y los tiempos modelados con trabajos reales a distancia
+fija con la espalda RTK. NO VERIFICADO con caballos reales.
+
 ## Saturación de la cincha en galope SAT1 (motor 2.0.0-dev63, trabajo_pista 1.3.0, KB-1 1.51.0)
 El BNO085 de la cincha PROTOTIPO mide ±8 g (hoja de datos BNO080 rev 1.3, §1 [E]). No hay picos del tronco de PSI al
 galope publicados en g ni informes de saturación a ±8 g [NV] (Parkes 2019 usó ±20 g en el sacro de PSI, indicio

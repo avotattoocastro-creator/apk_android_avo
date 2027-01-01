@@ -754,6 +754,40 @@ Código `src/training/fitness_fatigue.cpp`; pruebas `tests/test_fitness_fatigue.
 
 Estudio: `knowledge/estudios/2026-12-29_motor_respuesta_carga_ff1.md`. Calibración: protocolo de campo §6 tertricies.
 
+## FF2: τ propias de forma y fatiga y validación cruzada del pico (TRAINING 1.37.0, KB-1 1.66.0, motor 2.0.0-dev79)
+Código `src/training/fitness_fatigue.cpp`; pruebas `tests/test_fitness_fatigue_ff2.cpp`; salida
+`estado.respuesta_carga.validacion_cruzada`, `.tau_propias` y `.tau_usadas`.
+- **Validación cruzada dejando una fuera** del ajuste de FF1, sin reajustar n veces (fórmula cerrada del PRESS [I]):
+  e_(i) = e_i/(1 − h_ii), con h_ii = 1/n + (S_GG·ΔF_i² − 2·S_FG·ΔF_i·ΔG_i + S_FF·ΔG_i²)/det (ΔF, ΔG centrados; det =
+  S_FF·S_GG − S_FG²); RMSE_LOO = √(Σ e_(i)²/n). Se compara con la media propia dejando una fuera,
+  RMSE_LOO,media = √(S_yy/n)·n/(n − 1). `pico_validado` = AJUSTADO y mejora ≥ `mejora_minima_pct` (5 % [I]); si no, el
+  texto de FF1 añade «el pico no pasa la validación cruzada».
+- **τ propias** (con ≥ 20 V200, `min_v200` [I]): rejilla τ1 = 14–84 d (paso 7) × τ2 = 2–21 d (paso 1) con τ2 < τ1
+  (211 parejas). Para cada pareja, ajuste de FF1 y PRESS; válidas solo con k1 > 0, k2 > 0 y |r| ≤ `r_max`. Se elige el
+  PRESS mínimo; la zona con PRESS ≤ mínimo·(1 + 5 %) (`zona_pct` [I]) da el intervalo de τ1 y τ2 (cuánto se sabe).
+  Estados: PROPIAS (no está en el borde y mejora el RMSE_LOO de 42/7 en ≥ 5 %), SIN_MEJORA, EN_BORDE (la mejor cae en
+  un extremo: la τ real puede estar fuera), SIN_AJUSTE, POCOS_DATOS, DESACTIVADO.
+- **En sombra:** las τ propias solo entran en el ajuste, la V200 prevista y la proyección con `aplicar` = true y estado
+  PROPIAS (`tau_usadas.origen` = PROPIAS). Las amplitudes de la rejilla salen de la variabilidad humana (Scarf 2019:
+  forma ≈ 16–201 d; Hellard 2006: τ de la fatiga 19 d, IC 6–32) [I-especie]; en caballos [NV].
+- **Ejemplo (a mano):** un residuo e = 0,020 m/s con palanca h = 0,30 da e_(i) = 0,020/0,70 = 0,0286 m/s. Si el
+  RMSE_LOO del modelo es 0,040 m/s y el de la media 0,060 m/s, la mejora es (0,060 − 0,040)/0,060 = 33,3 % ≥ 5 % →
+  pico validado. Con τ propias 28/4 y RMSE_LOO 0,031 frente a 0,047 con 42/7, la mejora es 34,0 % → PROPIAS. En la
+  prueba, datos generados con τ 28/4 dan la pareja 28/4 con PRESS 0, intervalo [28, 28] × [4, 4], y con `aplicar`
+  el ajuste recupera p0 9, k1 0,002 y k2 0,006 exactos; la fórmula cerrada coincide con 24 reajustes (≤ 1e-9).
+
+| Opción `respuesta_carga.tau_propias` | Defecto | Etiqueta |
+|---|---|---|
+| `activo` | true | — |
+| `min_v200` | 20 | I |
+| `tau_forma_min_d`, `tau_forma_max_d`, `paso_forma_d` | 14, 84, 7 | I-especie / I |
+| `tau_fatiga_min_d`, `tau_fatiga_max_d`, `paso_fatiga_d` | 2, 21, 1 | I-especie / I |
+| `mejora_minima_pct` (también fija `pico_validado`) | 5 | I |
+| `zona_pct` | 5 | I |
+| `aplicar` | false | I |
+
+Estudio: `knowledge/estudios/2026-12-30_motor_tau_propias_ff2.md`. Calibración: protocolo de campo §6 quattuortricies.
+
 ## Parámetros (opciones JSON)
 | Opción | Defecto | Opción | Defecto |
 |---|---|---|---|
