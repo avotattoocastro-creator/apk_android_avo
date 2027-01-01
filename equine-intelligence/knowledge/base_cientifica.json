@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.67.0",
-  "fecha": "2026-12-31",
+  "version": "1.68.0",
+  "fecha": "2027-01-01",
   "razas": [
     "PSI",
     "ARABE"
@@ -347,6 +347,11 @@
       "fecha": "2026-12-31",
       "titulo": "Motor nocturno 31/12: velocidad media máxima por duración y velocidad crítica aparente (VD1–VD2)",
       "archivo": "estudios/2026-12-31_motor_velocidad_critica_vd.md"
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Motor nocturno 01/01: uso de la D′ aparente por sesión y distancias modeladas (VD3)",
+      "archivo": "estudios/2027-01-01_motor_uso_d_prima_vd3.md"
     }
   ],
   "fuentes": [
@@ -5032,6 +5037,30 @@
       "raza_fuente": "PSI",
       "verificado_fecha": "2026-12-31",
       "nota": "44 803 salidas con seguimiento por radio a ≈ 1 Hz en carreras de 1006–4225 m; percentil 98 de la velocidad máxima 19,05 m/s; no calcula CS. Uso en VD1: límite físico de 21 m/s para descartar artefactos"
+    },
+    {
+      "id": "JONES_VANHATALO_2017_CP_CONCEPTO",
+      "cita": "Jones AM, Vanhatalo A 2017, Sports Med 47(Suppl 1):65–78 (el concepto de potencia crítica: aplicaciones al rendimiento, con foco en el ejercicio intermitente de alta intensidad)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5371646/",
+      "doi": "10.1007/s40279-017-0688-0",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "personas [I-especie]",
+      "verificado_fecha": "2027-01-01",
+      "nota": "Revisión en acceso abierto (PMC5371646; leídos ≈ 100 000 de 126 000 caracteres). CP/CS = la mayor intensidad sostenible sin ir gastando W′/D′; W′ es una cantidad finita de trabajo (D′ en metros para correr) por encima de la CP; el trabajo frente al tiempo es una recta de pendiente CP y ordenada W′; solo el ejercicio por encima de la CP gasta W′ y por debajo se reconstituye; con CP, W′ y su recuperación se pueden prescribir mejor intensidades y duraciones. Uso en VD3: D′ usada = (v − CS)·D y t = (d − D′)/CS (álgebra del modelo lineal)"
+    },
+    {
+      "id": "SKIBA_TESIS_EXETER_W_BAL",
+      "cita": "Skiba PF, tesis doctoral «The kinetics of the work capacity above critical power», Universidad de Exeter (director AM Jones); resume Skiba et al. 2012 y siguientes",
+      "url": "https://ore.exeter.ac.uk/repository/handle/10871/15727",
+      "doi": null,
+      "acceso": "RESUMEN",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "raza_fuente": "personas [I-especie]",
+      "verificado_fecha": "2027-01-01",
+      "nota": "Leído solo el resumen del repositorio institucional: el balance de W′ (W′BAL) estimó el gasto con un error medio de −1,6 ± 1,1 kJ; en campo, W′BAL en el agotamiento 0,5 ± 1,3 kJ y AUC 0,91 para distinguir esfuerzos hasta el agotamiento. Uso en VD3: respaldo [E-r] de que el gasto de la capacidad por encima de la CS describe lo cerca que quedó un esfuerzo del máximo; no se usa la recuperación (τ) por falta de datos en caballos [NV]"
     }
   ],
   "parametros": [
@@ -7326,14 +7355,33 @@
           "v_min_m_s": 8,
           "cambio_pct": 5,
           "dias_marcas": 14
+        },
+        "vd3": {
+          "activa": true,
+          "corte_moderado_pct": 25,
+          "corte_fuerte_pct": 60,
+          "corte_maximo_pct": 90,
+          "dias_fuertes": 7,
+          "distancias_m": [
+            400,
+            600,
+            800,
+            1000,
+            1200,
+            1600,
+            2000
+          ],
+          "v_max_modelada_m_s": 21
         }
       },
-      "evidencia": "I (duraciones, hueco, ventana, R², v mínima, cambio, días) / E-r (≥ 3 puntos) / I-raza (30–240 s de Lauderdale 1999) / E (21 m/s por encima del p98 de 19,05 m/s de Spence 2012)",
+      "evidencia": "I (duraciones, hueco, ventana, R², v mínima, cambio, días) / E-r (≥ 3 puntos) / I-raza (30–240 s de Lauderdale 1999) / E (21 m/s por encima del p98 de 19,05 m/s de Spence 2012) / VD3: E-r (D′ usada y t = (d − D′)/CS, Jones & Vanhatalo 2017 [I-especie]) / I (cortes 25/60/90 %, 7 d, distancias)",
       "fuentes": [
         "LAUDERDALE_1999_HIPERBOLA_CABALLOS",
         "BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES",
         "LIPKOVA_2025_CS_CAMPO_REVISION",
-        "SPENCE_2012_VELOCIDAD_PSI"
+        "SPENCE_2012_VELOCIDAD_PSI",
+        "JONES_VANHATALO_2017_CP_CONCEPTO",
+        "SKIBA_TESIS_EXETER_W_BAL"
       ],
       "estado": "IMPLEMENTADO",
       "opcion": "velocidad_duracion (análisis) y velocidad_critica (historia), false u objeto",
@@ -8253,8 +8301,24 @@
       ],
       "estado": "PARCIAL",
       "nota": "KB 1.67.0 (estudio 2026-12-31); CS APARENTE: los trabajos no son pruebas máximas; INFO sin calibrar, no cambia el estado ni el planificador; no es una predicción de carrera ni de lesiones",
-      "implementacion": "motor 2.0.0-dev80 (velocidad_duracion 1.0.0, training 1.38.0): src/gnss/speed_duration.cpp → bloque velocidad_duracion del análisis (opción velocidad_duracion); src/training/speed_duration_trend.cpp → estado.velocidad_critica (opción velocidad_critica); pruebas tests/test_speed_duration.cpp (5 casos) y test_capi_store",
+      "implementacion": "motor 2.0.0-dev80 (velocidad_duracion 1.0.0, training 1.38.0): src/gnss/speed_duration.cpp → bloque velocidad_duracion del análisis (opción velocidad_duracion); src/training/speed_duration_trend.cpp → estado.velocidad_critica (opción velocidad_critica); pruebas tests/test_speed_duration.cpp (5 casos) y test_capi_store · motor 2.0.0-dev81 (training 1.39.0): VD3, uso de la D′ y distancias modeladas (regla USO_D_PRIMA_VD3)",
       "falta": "calibrar con el PROTOTIPO (espalda RTK): ≥ 3 trabajos a fondo de duraciones distintas (≈ 30, 60–90 y 150–240 s) en ≤ 14 d por caballo, repetidos en dos bloques, para medir el TE propio de la CS y de D′ y el corte de cambio; comprobar cuánto baja la CS aparente con trabajos normales frente a esa prueba; separar arena de playa y pista; tarjeta en iPad, Android y Windows"
+    },
+    {
+      "id": "USO_D_PRIMA_VD3",
+      "umbral": "VD3, con la CS y D′ VÁLIDAS de VD2: D′ usada por sesión = máx sobre la curva VD1 de (v_D − CS)·D; % de D′ y clase SUAVE < 25 % ≤ MODERADO < 60 % ≤ FUERTE < 90 % ≤ CERCA_DEL_MAXIMO; esfuerzo relativo = máx v_D/(CS + D′/D) en 30–240 s; sesiones FUERTE o CERCA_DEL_MAXIMO en los últimos 7 d; distancias modeladas (400–2000 m) con t = (d − D′)/CS solo si t cae entre las duraciones que entraron en el ajuste (sin extrapolar) y v ≤ 21 m/s (si no, VELOCIDAD_NO_FISICA); marca INFO «VD3» si la última sesión es CERCA_DEL_MAXIMO y de ≤ 14 d",
+      "evidencia": "E-r (solo lo que va por encima de la CS gasta D′ y el modelo lineal da t = (d − D′)/CS: Jones & Vanhatalo 2017, personas [I-especie]; balance de W′: tesis de Skiba, resumen) / E (modelo velocidad–duración en PSI con récords: Burnley 2023, solo contexto) / I (cortes 25/60/90 %, 7 d, distancias, sin extrapolar) / NV (D′ usada y recuperación de D′ en caballos) / E (tope de 21 m/s sobre el p98 de 19,05 m/s de Spence 2012)",
+      "fuentes": [
+        "JONES_VANHATALO_2017_CP_CONCEPTO",
+        "SKIBA_TESIS_EXETER_W_BAL",
+        "BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES",
+        "LAUDERDALE_1999_HIPERBOLA_CABALLOS",
+        "SPENCE_2012_VELOCIDAD_PSI"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.68.0 (estudio 2027-01-01); relativo a lo mejor del propio caballo en 42 d (CS y D′ aparentes); los tiempos modelados no son una predicción de carrera; INFO sin calibrar, no cambia el estado ni el planificador; nunca una predicción de lesiones",
+      "implementacion": "motor 2.0.0-dev81 (training 1.39.0): src/training/speed_duration_trend.cpp → estado.velocidad_critica.uso_d_prima (sesiones con d_prima_usada_m/pct, esfuerzo_relativo_pct y clase; ultima_clase; sesiones_fuertes_recientes; distancias_modeladas) y marca INFO VD3; opciones velocidad_critica.uso_d_prima, corte_moderado_pct, corte_fuerte_pct, corte_maximo_pct, dias_fuertes y distancias_m; pruebas tests/test_speed_duration.cpp (vd3_d_prime_use_reference, vd3_history_and_json, vd3_options)",
+      "falta": "calibrar con el PROTOTIPO (espalda RTK): ≥ 3 trabajos a fondo de duraciones distintas por caballo para fijar una CS y D′ de referencia y comprobar si la clase que da VD3 coincide con la valoración del jinete (ficha de campo del iPad) y con la FC de pico del ECG de la cincha; recuperación de D′ entre rápidos de la misma sesión (W′BAL; necesita la serie de velocidad, no solo la curva) [NV en caballos]; comparar los tiempos modelados con tiempos reales de trabajos a distancia fija; llevar las sesiones FUERTES al planificador solo tras calibrar; tarjeta en iPad, Android y Windows"
     }
   ],
   "pendiente_motor": [
@@ -8298,7 +8362,8 @@
     "EX10 (estudio 2026-12-28, KB 1.64.0): cumplimiento del plan, propuesto frente a hecho, en las semanas cerradas (pendiente explícito de PLANIFICADOR_EXPLICACION_EX1_EX3 «≥ 8 semanas de práctica real, propuesto frente a hecho») · HECHO PARCIAL en 2.0.0-dev77 (semana_siguiente.cumplimiento, INFO sin calibrar); falta calibrar los cortes con ≥ 8 semanas reales del PROTOTIPO y usarlo para ajustar los cortes de EX2",
     "FF1 (estudio 2026-12-29, KB 1.65.0): respuesta propia a la carga con el modelo forma–fatiga de Banister sobre la V200 del ECG de la cincha y pico previsto sin carga · HECHO PARCIAL en 2.0.0-dev78 (estado.respuesta_carga, INFO sin calibrar); falta τ propias, validación cruzada y apps",
     "FF2 (estudio 2026-12-30, KB 1.66.0): τ propias de forma y fatiga por rejilla con validación cruzada dejando una fuera, y validación cruzada del pico previsto de FF1 (pendiente explícito de RESPUESTA_CARGA_FF1) · HECHO PARCIAL en 2.0.0-dev79 (respuesta_carga.tau_propias, .validacion_cruzada, en sombra y sin calibrar); falta calibrar con ≥ 20 V200 reales del PROTOTIPO, estabilidad entre bloques, decidir si se aplican por defecto y Android/Windows",
-    "VD1–VD2 (estudio 2026-12-31, KB 1.67.0): curva de velocidad media máxima por duración de cada sesión con el GNSS de la espalda y modelo velocidad–duración en la historia (velocidad crítica aparente y D′) con tendencia frente a la ventana anterior · HECHO PARCIAL en 2.0.0-dev80 (velocidad_duracion y estado.velocidad_critica, INFO sin calibrar); falta la prueba de campo del PROTOTIPO para el TE propio de CS y D′, separar playa y pista y las tarjetas de las apps"
+    "VD1–VD2 (estudio 2026-12-31, KB 1.67.0): curva de velocidad media máxima por duración de cada sesión con el GNSS de la espalda y modelo velocidad–duración en la historia (velocidad crítica aparente y D′) con tendencia frente a la ventana anterior · HECHO PARCIAL en 2.0.0-dev80 (velocidad_duracion y estado.velocidad_critica, INFO sin calibrar); falta la prueba de campo del PROTOTIPO para el TE propio de CS y D′, separar playa y pista y las tarjetas de las apps",
+    "VD3 (estudio 2027-01-01, KB 1.68.0): uso de la D′ aparente por sesión (clase de esfuerzo frente a lo mejor del propio caballo), sesiones fuertes recientes y distancias modeladas con la CS y D′ de VD2 (pendiente de VELOCIDAD_CRITICA_VD1_VD2 «tarjeta» y de la prescripción con CS/D′ de Jones & Vanhatalo 2017) · HECHO PARCIAL en 2.0.0-dev81 (estado.velocidad_critica.uso_d_prima, INFO sin calibrar); falta calibrar con el PROTOTIPO, W′BAL dentro de la sesión y las tarjetas de las apps"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8754,6 +8819,11 @@
       "version": "1.67.0",
       "fecha": "2026-12-31",
       "cambio": "regla nueva VELOCIDAD_CRITICA_VD1_VD2 (PARCIAL), implementada en el motor 2.0.0-dev80 (velocidad_duracion 1.0.0, training 1.38.0): curva de velocidad media máxima por duración de la sesión (VD1) y velocidad crítica aparente y D′ con su tendencia en la historia (VD2), INFO sin calibrar; fuentes LAUDERDALE_1999_HIPERBOLA_CABALLOS, BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES, SMYTH_2020_CS_DATOS_ENTRENAMIENTO, LIPKOVA_2025_CS_CAMPO_REVISION, GALBRAITH_2014_CS_CAMPO y SPENCE_2012_VELOCIDAD_PSI; parámetro vd_velocidad_critica"
+    },
+    {
+      "version": "1.68.0",
+      "fecha": "2027-01-01",
+      "cambio": "regla nueva USO_D_PRIMA_VD3 (PARCIAL), implementada en el motor 2.0.0-dev81 (training 1.39.0): D′ aparente usada por sesión con su clase (SUAVE/MODERADO/FUERTE/CERCA_DEL_MAXIMO), esfuerzo relativo, sesiones fuertes en 7 d y distancias modeladas sin extrapolar, INFO sin calibrar; fuentes nuevas JONES_VANHATALO_2017_CP_CONCEPTO y SKIBA_TESIS_EXETER_W_BAL; parámetro vd_velocidad_critica.vd3"
     }
   ]
 }

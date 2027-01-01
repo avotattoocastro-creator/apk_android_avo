@@ -807,6 +807,16 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 novemtricies. Uso de la D′ aparente por sesión y distancias modeladas VD3 (KB-1 1.68.0, motor 2.0.0-dev81)
+Regla nueva `USO_D_PRIMA_VD3` (**PARCIAL**) y parámetro `vd_velocidad_critica.vd3`: con la CS y D′ válidas de VD2, D′
+usada por sesión = máx (v_D − CS)·D sobre la curva VD1, su % y clase SUAVE / MODERADO / FUERTE / CERCA_DEL_MAXIMO (cortes
+25/60/90 % [I]), esfuerzo relativo, sesiones fuertes en 7 d y distancias modeladas t = (d − D′)/CS sin extrapolar fuera de
+30–240 s. Fuentes nuevas `JONES_VANHATALO_2017_CP_CONCEPTO` (texto completo, PMC5371646 [E-r, I-especie]: solo el trabajo
+por encima de la CS gasta D′; recta trabajo–tiempo de pendiente CP y ordenada W′) y `SKIBA_TESIS_EXETER_W_BAL` (resumen:
+balance de W′, error −1,6 ± 1,1 kJ, AUC 0,91 para el agotamiento en campo). D′ usada en caballos [NV]. INFO sin
+calibrar. Detalle en [13_TRABAJO_PISTA.md](13_TRABAJO_PISTA.md) (VD3); estudio
+`knowledge/estudios/2027-01-01_motor_uso_d_prima_vd3.md`.
+
 ## 3 octotricies. Velocidad media máxima por duración y velocidad crítica aparente VD1–VD2 (KB-1 1.67.0, motor 2.0.0-dev80)
 Regla nueva `VELOCIDAD_CRITICA_VD1_VD2` (**PARCIAL**) y parámetro `vd_velocidad_critica`: curva de velocidad media máxima
 por duración de cada sesión con la trayectoria GNSS de la espalda (VD1) y, en la historia, ajuste d = CS·t + D′ sobre la

@@ -24,6 +24,35 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2027-01-01 — Motor 2.0.0-dev81 (KB-1 1.68.0, training 1.39.0) · iPad — VD3, uso de la D′ aparente por sesión y distancias modeladas
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-01` (desde `claude/motor-noche-2026-12-31`, PR #190 sin fusionar) · **Commits:** ver PR · **CI:** ver PR
+**Qué cambia:**
+- **VD3** en `estado.velocidad_critica.uso_d_prima` (`src/training/speed_duration_trend.cpp`), solo con la CS y D′
+  VÁLIDAS de VD2: D′ usada por cada sesión de la ventana = máx (v_D − CS)·D sobre su curva VD1 (solo lo que va por encima
+  de la CS gasta D′: Jones & Vanhatalo 2017 [E-r, personas]); % de D′ y clase SUAVE < 25 % ≤ MODERADO < 60 % ≤ FUERTE
+  < 90 % ≤ CERCA_DEL_MAXIMO [I]; esfuerzo relativo máx v_D/(CS + D′/D); trabajos FUERTE o CERCA_DEL_MAXIMO en 7 d [I];
+  distancias modeladas (400–2000 m [I]) con t = (d − D′)/CS solo entre las duraciones que entraron en el ajuste (sin
+  extrapolar) y con v ≤ 21 m/s (Spence 2012 [E]; si no, VELOCIDAD_NO_FISICA); marca INFO `VD3` si el último trabajo es
+  CERCA_DEL_MAXIMO. Opciones nuevas en `velocidad_critica`: `uso_d_prima`, `corte_moderado_pct`, `corte_fuerte_pct`,
+  `corte_maximo_pct`, `dias_fuertes`, `distancias_m`, `v_max_modelada_m_s`. INFO sin calibrar: no cambia el estado ni el
+  planificador; los tiempos modelados no son una predicción de carrera.
+- Pruebas: `tests/test_speed_duration.cpp` + 3 casos (`vd3_d_prime_use_reference`: 60 m = 20 % SUAVE, 80 % FUERTE,
+  1000 m → 50 s, 800 m no físico; `vd3_history_and_json`; `vd3_options`) y ajuste de los casos VD2 por la marca VD3.
+- KB: regla `USO_D_PRIMA_VD3` (PARCIAL), parámetro `vd_velocidad_critica.vd3`, fuentes nuevas
+  `JONES_VANHATALO_2017_CP_CONCEPTO` (texto completo, PMC5371646) y `SKIBA_TESIS_EXETER_W_BAL` (resumen), pendiente, estudio
+  `2027-01-01_motor_uso_d_prima_vd3.md` e historial; fichas 13 y 14; `FORMATO_RESULTADOS.md`; protocolo §6 quinquatricies.
+- iPad: la tarjeta «Velocidad crítica» añade «Último trabajo» (clase y % de D′), «Trabajos fuertes (7 días)» y las medias
+  del modelo por distancia (`TrainingCriticalSpeed.swift`, `CriticalSpeedCard.swift`); pruebas en `CriticalSpeedTests`
+  con un bloque escrito por el motor.
+- Fixtures de Android regeneradas: solo versiones (motor y base científica).
+**Por qué:** VD2 dejó la CS y D′ aparentes sin traducirlas a algo de uso diario; VD3 dice cuánto se apretó cada trabajo
+frente a lo mejor del propio caballo y qué media daría su modelo a una distancia, con lo que ya graba la espalda RTK.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ASan/UBSan y Release (353 casos) ✅; fixtures ✅; iPad sin compilar en local
+(sin macOS). **NO VERIFICADO** con caballos reales.
+**Pendiente:** calibrar los cortes con la valoración del jinete y la FC de pico del ECG, y las medias por distancia con
+trabajos cronometrados (protocolo §6 quinquatricies); balance de D′ dentro de la sesión; Android y Windows.
+
 ## 2026-12-31 — Motor 2.0.0-dev80 (KB-1 1.67.0, training 1.38.0, velocidad_duracion 1.0.0) · iPad — VD1–VD2, velocidad media máxima por duración y velocidad crítica aparente
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2026-12-31` (desde `claude/motor-noche-2026-12-30`, PR #189 sin fusionar) · **Commits:** `b4f7e3d` (PR #190) · **CI:** `build-equine-engine.yml` **run 174** (`b4f7e3d`): android ×3 y windows ✅; **linux ❌ en 2 intentos**, otra vez por «The runner has received a shutdown signal» durante el paso «Tests con ASan/UBSan», sin ningún FALLO de prueba en el registro. Es el mismo fallo de `develop` (run 172) y del PR #189 (run 173): no lo causa esta rama. En local ASan/UBSan pasa los 350 casos. No he tocado el workflow. `build-avo-ipad.yml` **run 364** (`testflight=false`): compilación, pruebas y capturas ✅; TestFlight omitido.
 **Qué cambia:**

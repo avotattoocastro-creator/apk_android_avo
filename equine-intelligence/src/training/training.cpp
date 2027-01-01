@@ -1643,6 +1643,37 @@ bool training_config_from_json(const json::Value& v, TrainingConfig* c, std::str
         *d.p = (int)x.n;
       }
       if (!(P.fit_min_s < P.fit_max_s)) { if (err) *err = "velocidad_critica: ajuste_min_s debe ser menor que ajuste_max_s"; return false; }
+      // VD3 (TRAINING 1.39.0): uso de la D′ y distancias modeladas
+      if (k.has("uso_d_prima")) {
+        if (k["uso_d_prima"].type != json::Value::BOOL) { if (err) *err = "velocidad_critica.uso_d_prima debe ser true/false"; return false; }
+        P.d_use_enabled = k["uso_d_prima"].b;
+      }
+      const D ku[] = {{"corte_moderado_pct", &P.d_use_moderate_pct, 0, 200}, {"corte_fuerte_pct", &P.d_use_strong_pct, 0, 200}, {"corte_maximo_pct", &P.d_use_max_pct, 0, 200},
+                      {"v_max_modelada_m_s", &P.model_v_max_m_s, 10, 30}};
+      for (const auto& d : ku) {
+        if (!k.has(d.k)) continue;
+        const json::Value& x = k[d.k];
+        if (x.type != json::Value::NUM || !(x.n >= d.lo && x.n <= d.hi)) { if (err) *err = std::string("opción fuera de rango: velocidad_critica.") + d.k; return false; }
+        *d.p = x.n;
+      }
+      if (!(P.d_use_moderate_pct < P.d_use_strong_pct && P.d_use_strong_pct < P.d_use_max_pct)) {
+        if (err) *err = "velocidad_critica: corte_moderado_pct < corte_fuerte_pct < corte_maximo_pct"; return false;
+      }
+      if (k.has("dias_fuertes")) {
+        const json::Value& x = k["dias_fuertes"];
+        if (x.type != json::Value::NUM || x.n != std::floor(x.n) || x.n < 1 || x.n > 60) { if (err) *err = "opción fuera de rango: velocidad_critica.dias_fuertes"; return false; }
+        P.strong_days = (int)x.n;
+      }
+      if (k.has("distancias_m")) {
+        const json::Value& a = k["distancias_m"];
+        if (a.type != json::Value::ARR || a.a.size() > 20) { if (err) *err = "velocidad_critica.distancias_m debe ser una lista de hasta 20 distancias"; return false; }
+        std::vector<double> ds;
+        for (const auto& x : a.a) {
+          if (x.type != json::Value::NUM || !(x.n >= 50 && x.n <= 10000)) { if (err) *err = "opción fuera de rango: velocidad_critica.distancias_m (50–10000 m)"; return false; }
+          ds.push_back(x.n);
+        }
+        P.distances_m = ds;
+      }
     } else { if (err) *err = "«velocidad_critica» debe ser true/false o un objeto"; return false; }
   }
   // EC1 (TRAINING 1.21.0): «ectopia_tendencia»: true/false o un objeto.

@@ -1,4 +1,4 @@
-// VD1 (velocidad_duracion 1.0.0) y VD2 (TRAINING 1.38.0, KB 1.67.0): velocidad media máxima por duración y modelo
+// VD1 (velocidad_duracion 1.0.0), VD2 (TRAINING 1.38.0, KB 1.67.0) y VD3 (TRAINING 1.39.0, KB 1.68.0): velocidad media máxima por duración y modelo
 // velocidad–duración (CS aparente y D′). Valores de referencia calculados a mano sobre datos sintéticos (no validación física).
 #include <cmath>
 #include <string>
@@ -123,18 +123,18 @@ EQ_TEST(velocidad_duracion, vd2_reference_fit_and_trend) {
   CHECK_NEAR(t.prev.cs_m_s, 13.3, 1e-9);
   CHECK_NEAR(t.change_cs_pct, 0.7 / 13.3 * 100.0, 1e-9);
   CHECK_NEAR(t.change_d_prime_pct, 0.0, 1e-6);
-  CHECK(t.trend == "MAYOR" && t.marks.size() == 1 && t.marks[0].rule == "VD2");
+  CHECK(t.trend == "MAYOR" && t.marks.size() == 2 && t.marks[0].rule == "VD2" && t.marks[1].rule == "VD3");  // VD3: V4 gasta el 100 % de D′
   // con un corte del 6 % queda dentro del umbral y sin marca
   TrainingConfig c; c.vd.change_pct = 6;
   TrainingResult r2 = analyse_training(h, "", c);
-  CHECK(r2.vd.trend == "DENTRO_DEL_UMBRAL" && r2.vd.marks.empty());
+  CHECK(r2.vd.trend == "DENTRO_DEL_UMBRAL" && r2.vd.marks.size() == 1 && r2.vd.marks[0].rule == "VD3");
   json::Value v; std::string err;
   CHECK(json::parse(training_speed_duration_json(r.vd, TrainingConfig()), &v, &err));
   CHECK(v["regla"].str() == "VD2" && v["estado"].str() == "VALIDO" && v["tendencia"].str() == "MAYOR" && v["nivel"].str() == "INFO");
   CHECK(!v["validado"].boolean(true) && !v["cambia_estado"].boolean(true));
   CHECK_NEAR(v["cs_m_s"].num(), 14.0, 1e-9);
   CHECK_NEAR(v["d_prima_m"].num(), 300.0, 1e-6);
-  CHECK(v["ventana"]["envolvente"].a.size() == 10 && v["marcas"].a.size() == 1);
+  CHECK(v["ventana"]["envolvente"].a.size() == 10 && v["marcas"].a.size() == 2);
   CHECK(v["parametros"]["etiquetas"]["cs_en_psi_o_arabes"].str() == "NV" && v["contexto"]["cs_m_s"].num() == 14.4);
   json::Value w;
   CHECK(json::parse(training_to_json(r, TrainingConfig()), &w, &err));
@@ -161,7 +161,8 @@ EQ_TEST(velocidad_duracion, vd2_edge_cases) {
   CHECK(r3.vd.now.state == "POCOS_PUNTOS" && r3.vd.now.points == 0);
   // una sola sesión válida: nota y sin ventana anterior
   TrainingResult r4 = analyse_training({sess(0, 0, 14, 300)}, "", TrainingConfig());
-  CHECK(r4.vd.now.state == "VALIDO" && r4.vd.prev.state == "SIN_DATOS" && r4.vd.trend == "SIN_REFERENCIA" && r4.vd.marks.empty());
+  CHECK(r4.vd.now.state == "VALIDO" && r4.vd.prev.state == "SIN_DATOS" && r4.vd.trend == "SIN_REFERENCIA");
+  for (const auto& m : r4.vd.marks) CHECK(m.rule != "VD2");   // sin marca VD2 (VD3 sí: la sesión es la envolvente, 100 % de D′)
   bool note = false; for (const auto& n : r4.vd.notes) note = note || n.find("una sola sesión") != std::string::npos;
   CHECK(note);
   // la ventana anterior queda fuera: sesión de hace 100 d no cuenta en ninguna de las dos (42 + 42 = 84 d)
@@ -208,5 +209,118 @@ EQ_TEST(velocidad_duracion, vd2_summary_roundtrip_and_options) {
   CHECK(json::parse("{\"velocidad_critica\":false}", &v, &err));
   TrainingConfig o2; CHECK(training_config_from_json(v, &o2, &err) && !o2.vd.enabled);
   CHECK(json::parse("{\"velocidad_critica\":\"si\"}", &v, &err));
+  CHECK(!training_config_from_json(v, &o2, &err));
+}
+
+// VD3: uso de la D′ aparente por sesión y distancias modeladas. CS 14 m/s y D′ 300 m (envolvente v = 14 + 300/t).
+//  Sesión B: 16 m/s en 30 s, 15 en 60 s, 14,5 en 120 s, 12 en 240 s → (v − 14)·D = 60, 60, 60, −480 → D′ usada 60 m (el
+//  primer máximo, 30 s), 20 % → SUAVE; esfuerzo relativo = máx v/(14 + 300/D): 16/24 = 66,67 %, 15/19 = 78,95 %,
+//  14,5/16,5 = 87,88 %, 12/15,25 = 78,69 % → 87,88 %.
+//  Sesión C: 18 m/s en 60 s → (18 − 14)·60 = 240 m, 80 % → FUERTE.
+//  Distancias: 200 m ≤ D′ → MENOR_QUE_D_PRIMA; 600 m → 300/14 = 21,43 s < 30 s → FUERA_DEL_AJUSTE; 1000 m → 700/14 = 50 s,
+//  20 m/s; 1600 m → 1300/14 = 92,857 s, 17,231 m/s; 4000 m → 3700/14 = 264,3 s > 240 s → FUERA_DEL_AJUSTE;
+//  800 m → 35,71 s pero 22,4 m/s > 21 m/s → VELOCIDAD_NO_FISICA.
+EQ_TEST(velocidad_duracion, vd3_d_prime_use_reference) {
+  TrainingConfig c;
+  SpeedDurationStatus::DUse b = training_vd_d_use({{30, 16}, {60, 15}, {120, 14.5}, {240, 12}}, 14, 300, c);
+  CHECK_NEAR(b.d_used_m, 60.0, 1e-9);
+  CHECK_NEAR(b.d_used_pct, 20.0, 1e-9);
+  CHECK_NEAR(b.duration_s, 30.0, 1e-12);
+  CHECK_NEAR(b.v_m_s, 16.0, 1e-12);
+  CHECK_NEAR(b.effort_pct, 14.5 / 16.5 * 100.0, 1e-9);
+  CHECK(b.cls == "SUAVE");
+  SpeedDurationStatus::DUse cc = training_vd_d_use({{60, 18}}, 14, 300, c);
+  CHECK_NEAR(cc.d_used_pct, 80.0, 1e-9); CHECK(cc.cls == "FUERTE");
+  CHECK(training_vd_d_use({{60, 15.5}}, 14, 300, c).cls == "MODERADO");           // 90 m = 30 %
+  CHECK(training_vd_d_use({{60, 18.5}}, 14, 300, c).cls == "CERCA_DEL_MAXIMO");   // 270 m = 90 %
+  // todo por debajo de la CS: 0 m, SUAVE; esfuerzo relativo sin puntos ≥ 8 m/s en el rango → null
+  SpeedDurationStatus::DUse slow = training_vd_d_use({{60, 6}, {120, 5}}, 14, 300, c);
+  CHECK_NEAR(slow.d_used_m, 0.0, 1e-12); CHECK(slow.cls == "SUAVE" && std::isnan(slow.effort_pct) && std::isnan(slow.duration_s));
+  // sin curva o sin modelo: sin clase
+  CHECK(training_vd_d_use({}, 14, 300, c).cls.empty());
+  CHECK(training_vd_d_use({{60, 18}}, 14, 0, c).cls.empty());
+  // distancias
+  CHECK(training_vd_distance(200, 14, 300, 30, 240, c).state == "MENOR_QUE_D_PRIMA");
+  SpeedDurationStatus::DistanceModel m600 = training_vd_distance(600, 14, 300, 30, 240, c);
+  CHECK(m600.state == "FUERA_DEL_AJUSTE" && std::isnan(m600.time_s) && std::isnan(m600.v_m_s));
+  SpeedDurationStatus::DistanceModel m1000 = training_vd_distance(1000, 14, 300, 30, 240, c);
+  CHECK(m1000.state == "DENTRO_DEL_AJUSTE"); CHECK_NEAR(m1000.time_s, 50.0, 1e-9); CHECK_NEAR(m1000.v_m_s, 20.0, 1e-9);
+  SpeedDurationStatus::DistanceModel m1600 = training_vd_distance(1600, 14, 300, 30, 240, c);
+  CHECK_NEAR(m1600.time_s, 1300.0 / 14.0, 1e-9); CHECK_NEAR(m1600.v_m_s, 1600.0 / (1300.0 / 14.0), 1e-9);
+  CHECK(training_vd_distance(4000, 14, 300, 30, 240, c).state == "FUERA_DEL_AJUSTE");
+  CHECK(training_vd_distance(1000, NAN, 300, 30, 240, c).state == "SIN_MODELO");
+  // 800 m → 500/14 = 35,71 s → 22,4 m/s > 21 m/s → VELOCIDAD_NO_FISICA; con solo 60–240 s en el ajuste, 1000 m (50 s) queda fuera
+  CHECK(training_vd_distance(800, 14, 300, 30, 240, c).state == "VELOCIDAD_NO_FISICA");
+  CHECK(training_vd_distance(1000, 14, 300, 60, 240, c).state == "FUERA_DEL_AJUSTE");
+  CHECK(training_vd_distance(1000, 14, 300, NAN, NAN, c).state == "SIN_MODELO");
+}
+
+// VD3 en la historia: envolvente de V0 (v = 14 + 300/t, día 0) y dos sesiones posteriores: V1 (día 3, SUAVE, 20 %) y
+// V2 (día 5, FUERTE, 80 %). Referencia = día 5: 7 d → V0 (hace 5 d, CERCA_DEL_MAXIMO) y V2 FUERTE cuentan → 2.
+// Última clase FUERTE → sin marca VD3 (solo CERCA_DEL_MAXIMO la da).
+EQ_TEST(velocidad_duracion, vd3_history_and_json) {
+  SessionSummary v1 = sess(1, 3, 14, 300, {}); v1.vd = {{30, 16}, {60, 15}, {120, 14.5}, {240, 12}};
+  SessionSummary v2 = sess(2, 5, 14, 300, {}); v2.vd = {{60, 18}};
+  std::vector<SessionSummary> h = {sess(0, 0, 14, 300), v1, v2};
+  TrainingResult r = analyse_training(h, "", TrainingConfig());
+  const SpeedDurationStatus& t = r.vd;
+  CHECK(t.now.state == "VALIDO");
+  CHECK_NEAR(t.now.cs_m_s, 14.0, 1e-9);
+  CHECK(t.use_available && t.uses.size() == 3);
+  CHECK(t.uses[0].cls == "CERCA_DEL_MAXIMO" && t.uses[1].cls == "SUAVE" && t.uses[2].cls == "FUERTE");
+  CHECK_NEAR(t.uses[0].d_used_pct, 100.0, 1e-6);
+  CHECK(t.last_use_class == "FUERTE" && t.strong_recent == 2);
+  bool vd3 = false; for (const auto& m : t.marks) vd3 = vd3 || m.rule == "VD3";
+  CHECK(!vd3);
+  CHECK(t.distances.size() == 7);                // 400, 600, 800, 1000, 1200, 1600, 2000
+  CHECK(t.distances[0].state == "FUERA_DEL_AJUSTE");  // 100/14 = 7,1 s
+  CHECK_NEAR(t.distances[3].time_s, 50.0, 1e-6);
+  json::Value v; std::string err;
+  CHECK(json::parse(training_speed_duration_json(t, TrainingConfig()), &v, &err));
+  const json::Value& u = v["uso_d_prima"];
+  CHECK(u["regla"].str() == "VD3" && u["disponible"].boolean(false) && u["nivel"].str() == "INFO" && !u["cambia_estado"].boolean(true));
+  CHECK(u["ultima_clase"].str() == "FUERTE" && u["sesiones_fuertes_recientes"].num() == 2);
+  CHECK(u["sesiones"].a.size() == 3 && u["sesiones"][1]["clase"].str() == "SUAVE");
+  CHECK_NEAR(u["sesiones"][1]["d_prima_usada_m"].num(), 60.0, 1e-9);
+  CHECK(u["distancias_modeladas"][0]["tiempo_s"].is_null() && u["distancias_modeladas"][0]["estado"].str() == "FUERA_DEL_AJUSTE");
+  CHECK_NEAR(u["distancias_modeladas"][3]["v_media_m_s"].num(), 20.0, 1e-6);
+  CHECK(u["parametros"]["etiquetas"]["d_prima_usada"].str() == "E-r" && u["parametros"]["etiquetas"]["corte_fuerte_pct"].str() == "I");
+  // una sesión posterior cercana al máximo → marca INFO VD3
+  SessionSummary v3 = sess(3, 6, 14, 300, {}); v3.vd = {{60, 19}};   // 300 m = 100 %
+  h.push_back(v3);
+  TrainingResult r2 = analyse_training(h, "", TrainingConfig());
+  vd3 = false; for (const auto& m : r2.vd.marks) vd3 = vd3 || m.rule == "VD3";
+  CHECK(vd3 && r2.vd.last_use_class == "CERCA_DEL_MAXIMO" && r2.vd.strong_recent == 3);
+  // sin modelo válido: no disponible, JSON con nulls
+  TrainingResult r3 = analyse_training({sess(0, 0, 14, 300, {10, 20, 30, 45})}, "", TrainingConfig());
+  CHECK(!r3.vd.use_available && r3.vd.uses.empty() && r3.vd.strong_recent == -1);
+  CHECK(json::parse(training_speed_duration_json(r3.vd, TrainingConfig()), &v, &err));
+  CHECK(!v["uso_d_prima"]["disponible"].boolean(true) && v["uso_d_prima"]["ultima_clase"].is_null() && v["uso_d_prima"]["sesiones_fuertes_recientes"].is_null());
+  // desactivado por opción
+  TrainingConfig off; off.vd.d_use_enabled = false;
+  TrainingResult r4 = analyse_training(h, "", off);
+  CHECK(!r4.vd.use_available && r4.vd.uses.empty());
+  CHECK(json::parse(training_speed_duration_json(r4.vd, off), &v, &err));
+  CHECK(!v["uso_d_prima"]["activa"].boolean(true));
+}
+
+// Opciones JSON de VD3
+EQ_TEST(velocidad_duracion, vd3_options) {
+  json::Value v; std::string err; TrainingConfig o;
+  CHECK(json::parse("{\"velocidad_critica\":{\"uso_d_prima\":true,\"corte_moderado_pct\":20,\"corte_fuerte_pct\":50,\"corte_maximo_pct\":85,"
+                    "\"dias_fuertes\":10,\"distancias_m\":[1000,1400],\"v_max_modelada_m_s\":20}}", &v, &err));
+  CHECK(training_config_from_json(v, &o, &err));
+  CHECK(o.vd.d_use_enabled && o.vd.strong_days == 10 && o.vd.distances_m.size() == 2);
+  CHECK_NEAR(o.vd.model_v_max_m_s, 20.0, 1e-12);
+  CHECK_NEAR(o.vd.d_use_strong_pct, 50.0, 1e-12); CHECK_NEAR(o.vd.distances_m[1], 1400.0, 1e-12);
+  TrainingConfig o2;
+  CHECK(json::parse("{\"velocidad_critica\":{\"corte_moderado_pct\":70}}", &v, &err));   // 70 ≥ 60
+  CHECK(!training_config_from_json(v, &o2, &err));
+  TrainingConfig o3;
+  CHECK(json::parse("{\"velocidad_critica\":{\"distancias_m\":[10]}}", &v, &err));
+  CHECK(!training_config_from_json(v, &o3, &err) && err.find("distancias_m") != std::string::npos);
+  CHECK(json::parse("{\"velocidad_critica\":{\"uso_d_prima\":1}}", &v, &err));
+  CHECK(!training_config_from_json(v, &o2, &err));
+  CHECK(json::parse("{\"velocidad_critica\":{\"dias_fuertes\":0}}", &v, &err));
   CHECK(!training_config_from_json(v, &o2, &err));
 }

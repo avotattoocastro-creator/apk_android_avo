@@ -23,6 +23,54 @@ struct CriticalSpeedPoint: Identifiable, Equatable {
     }
 }
 
+/// VD3 (motor 2.0.0-dev81, TRAINING 1.39.0, KB-1 1.68.0): D′ aparente usada por una sesión de la ventana.
+struct CriticalSpeedUse: Identifiable, Equatable {
+    var session: String
+    var date: String
+    var dUsedM: Double?
+    var dUsedPct: Double?
+    var effortPct: Double?
+    /// SUAVE | MODERADO | FUERTE | CERCA_DEL_MAXIMO
+    var cls: String
+    var id: String { session + date }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        session = J.str(o, "sesion")
+        date = J.str(o, "fecha")
+        dUsedM = KbText.finite(J.num(o, "d_prima_usada_m"))
+        dUsedPct = KbText.finite(J.num(o, "d_prima_usada_pct"))
+        effortPct = KbText.finite(J.num(o, "esfuerzo_relativo_pct"))
+        cls = J.str(o, "clase")
+    }
+}
+
+/// VD3: tiempo y velocidad media del modelo para una distancia (solo DENTRO_DEL_AJUSTE trae cifras).
+struct CriticalSpeedDistance: Identifiable, Equatable {
+    var distanceM: Double
+    var timeS: Double?
+    var speed: Double?
+    /// DENTRO_DEL_AJUSTE | FUERA_DEL_AJUSTE | MENOR_QUE_D_PRIMA | VELOCIDAD_NO_FISICA | SIN_MODELO
+    var state: String
+    var id: Double { distanceM }
+
+    init(_ o: [String: Any]?) {
+        typealias J = EngineJSON
+        distanceM = J.num(o, "distancia_m") ?? 0
+        timeS = KbText.finite(J.num(o, "tiempo_s"))
+        speed = KbText.finite(J.num(o, "v_media_m_s"))
+        state = J.str(o, "estado")
+    }
+
+    var inModel: Bool { state == "DENTRO_DEL_AJUSTE" && timeS != nil && speed != nil }
+
+    /// «1000 m · 50,0 s · 20,00 m/s»
+    var rowText: String {
+        guard inModel, let t = timeS else { return AvoFormat.f(distanceM, 0) + " m · " + KbText.noData }
+        return AvoFormat.f(distanceM, 0) + " m · " + AvoFormat.f(t, 1) + " s · " + KbText.ms(speed, 2)
+    }
+}
+
 struct TrainingCriticalSpeed: Equatable {
     var present: Bool
     var active: Bool
@@ -44,6 +92,15 @@ struct TrainingCriticalSpeed: Equatable {
     var marks: [String]
     var notes: [String]
     var text: String
+    // VD3 (dev81): uso de la D′ y distancias modeladas (vacío con un motor anterior).
+    var usePresent: Bool
+    var useAvailable: Bool
+    var lastClass: String
+    var strongRecent: Int?
+    var strongDays: Int
+    var uses: [CriticalSpeedUse]
+    var distances: [CriticalSpeedDistance]
+    var useText: String
 
     init(_ o: [String: Any]?) {
         typealias J = EngineJSON
@@ -68,7 +125,41 @@ struct TrainingCriticalSpeed: Equatable {
         marks = J.objs(o, "marcas").map { J.str($0, "texto") }.filter { !$0.isEmpty }
         notes = J.arr(o, "notas").compactMap { $0 as? String }
         text = J.str(o, "texto")
+        let u = J.obj(o, "uso_d_prima")
+        usePresent = u != nil
+        useAvailable = J.bool(u, "disponible")
+        lastClass = J.str(u, "ultima_clase")
+        strongRecent = J.num(u, "sesiones_fuertes_recientes").map { J.int($0) }
+        strongDays = J.int(J.num(J.obj(u, "parametros"), "dias_fuertes") ?? 7)
+        uses = J.objs(u, "sesiones").map { CriticalSpeedUse($0) }
+        distances = J.objs(u, "distancias_modeladas").map { CriticalSpeedDistance($0) }
+        useText = J.str(u, "texto")
     }
+
+    /// Clase del último trabajo en palabras del entrenador.
+    static func classText(_ c: String) -> String {
+        switch c {
+        case "SUAVE": return "Suave"
+        case "MODERADO": return "Moderado"
+        case "FUERTE": return "Fuerte"
+        case "CERCA_DEL_MAXIMO": return "Cerca de su máximo"
+        default: return KbText.noData
+        }
+    }
+
+    var lastClassText: String { useAvailable ? TrainingCriticalSpeed.classText(lastClass) : KbText.noData }
+
+    /// «91 % de la reserva D′» (última sesión con curva).
+    var lastUseCaption: String {
+        guard useAvailable, let p = uses.last?.dUsedPct else { return "frente a lo mejor de sus últimas semanas" }
+        return AvoFormat.f(p, 0) + " % de la reserva D′"
+    }
+
+    /// «1» o «sin datos».
+    var strongText: String { useAvailable ? (strongRecent.map { String($0) } ?? KbText.noData) : KbText.noData }
+
+    /// Distancias con cifra del modelo (sin extrapolar).
+    var modeledDistances: [CriticalSpeedDistance] { distances.filter { $0.inModel } }
 
     var valid: Bool { state == "VALIDO" }
 

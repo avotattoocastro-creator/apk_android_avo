@@ -16,6 +16,17 @@
 // debajo de la real (Smyth 2020 [E-r, personas]); D′ es mucho menos repetible que la CS (Galbraith 2014; Karsten 2014
 // [E-r, personas]). Todo INFO y SIN CALIBRAR: depende de lo que pida el jinete; nunca cambia el estado del caballo ni es
 // una predicción de lesiones. NO VERIFICADO con caballos reales.
+// VD3 (TRAINING 1.39.0, KB 1.68.0, motor 2.0.0-dev81): con la CS y D′ VALIDOS de la ventana,
+//  a) D′ usada por cada sesión de la ventana = máx_D (v_D − CS)·D sobre su curva VD1 (solo lo que va por encima de la CS
+//     gasta D′ y por debajo se recupera: Jones & Vanhatalo 2017 [E-r, personas]; balance de W′, Skiba 2012 [E-r]);
+//     % = D′ usada / D′ · 100 y clase SUAVE < 25 % ≤ MODERADO < 60 % ≤ FUERTE < 90 % ≤ CERCA_DEL_MAXIMO [I]; esfuerzo
+//     relativo = máx v_D / (CS + D′/D) en el rango del ajuste; recuento de sesiones FUERTE o CERCA_DEL_MAXIMO en 7 d [I];
+//  b) distancias modeladas: t = (d − D′)/CS y v = d/t (álgebra del modelo lineal), solo si t queda dentro del rango
+//     de duraciones que entraron en el ajuste (sin extrapolar): fuera, FUERA_DEL_AJUSTE sin cifra; d ≤ D′,
+//     MENOR_QUE_D_PRIMA; v > 21 m/s (por encima del p98 de 19,05 m/s de Spence 2012 [E]), VELOCIDAD_NO_FISICA.
+//  Es un «cuánto se apretó» aparente frente a lo mejor del propio caballo en 42 d, no una prueba ni un tiempo de carrera.
+//  Ejemplo: CS 14 m/s, D′ 300 m; curva con 16 m/s en 30 s, 15 en 60 s y 14,5 en 120 s → D′ usada 60 m (20 %, SUAVE);
+//  1000 m → t = 700/14 = 50 s (20 m/s); 600 m → 21,4 s < 30 s → FUERA_DEL_AJUSTE.
 // Ejemplo (tests/test_speed_duration.cpp): envolvente v(t) = 14 + 300/t en 30, 60, 120 y 240 s → d = 14·t + 300:
 // CS = 14 m/s, D′ = 300 m, D′/CS = 21,4 s, R² = 1.
 #include <algorithm>
@@ -47,7 +58,45 @@ const char* const EV_VD2 = "VD2: modelo de dos parámetros d = CS·t + D′; en 
                            "entrenamiento la CS sale por debajo (Smyth 2020 [E-r, personas]); D′ poco repetible (Galbraith 2014, Karsten 2014 "
                            "[E-r, personas]). Ventana, rango, R² y cortes [I], sin calibrar";
 
+const char* const EV_VD3 = "VD3: solo el esfuerzo por encima de la velocidad/potencia crítica gasta la capacidad finita D′/W′ y por debajo se "
+                           "recupera (Jones & Vanhatalo 2017, Sports Med 47 S1:65–78 [E-r, personas]; balance de W′, tesis de Skiba, resumen [E-r]); "
+                           "t = (d − D′)/CS es el álgebra del modelo lineal; cortes de clase, 7 d y distancias [I], sin calibrar en caballos";
+
 }  // namespace
+
+SpeedDurationStatus::DUse training_vd_d_use(const std::vector<std::pair<double, double>>& curve, double cs, double d_prime, const TrainingConfig& c) {
+  const auto& P = c.vd;
+  SpeedDurationStatus::DUse u;
+  if (curve.empty() || !(cs > 0) || !(d_prime > 0)) return u;
+  double best = 0, bestD = NAN, bestV = NAN, eff = NAN;
+  for (const auto& p : curve) {
+    const double D = p.first, v = p.second;
+    if (!(D > 0) || !(v > 0)) continue;
+    const double over = (v - cs) * D;
+    if (over > best) { best = over; bestD = D; bestV = v; }
+    if (D >= P.fit_min_s - 1e-9 && D <= P.fit_max_s + 1e-9 && v >= P.min_speed_m_s) {
+      const double r = v / (cs + d_prime / D) * 100.0;
+      if (!std::isfinite(eff) || r > eff) eff = r;
+    }
+  }
+  u.d_used_m = best; u.duration_s = bestD; u.v_m_s = bestV; u.effort_pct = eff;
+  u.d_used_pct = best / d_prime * 100.0;
+  u.cls = u.d_used_pct >= P.d_use_max_pct ? "CERCA_DEL_MAXIMO" : u.d_used_pct >= P.d_use_strong_pct ? "FUERTE"
+        : u.d_used_pct >= P.d_use_moderate_pct ? "MODERADO" : "SUAVE";
+  return u;
+}
+
+SpeedDurationStatus::DistanceModel training_vd_distance(double distance_m, double cs, double d_prime, double t_min_s, double t_max_s, const TrainingConfig& c) {
+  const auto& P = c.vd;
+  SpeedDurationStatus::DistanceModel m; m.distance_m = distance_m;
+  if (!(cs > 0) || !(d_prime >= 0) || !(distance_m > 0) || !(t_min_s > 0) || !(t_max_s >= t_min_s)) { m.state = "SIN_MODELO"; return m; }
+  if (distance_m <= d_prime) { m.state = "MENOR_QUE_D_PRIMA"; return m; }
+  const double t = (distance_m - d_prime) / cs;
+  if (t < t_min_s - 1e-9 || t > t_max_s + 1e-9) { m.state = "FUERA_DEL_AJUSTE"; return m; }
+  if (distance_m / t > P.model_v_max_m_s + 1e-9) { m.state = "VELOCIDAD_NO_FISICA"; return m; }
+  m.time_s = t; m.v_m_s = distance_m / t; m.state = "DENTRO_DEL_AJUSTE";
+  return m;
+}
 
 bool training_vd_fit_line(const std::vector<double>& t, const std::vector<double>& d, double* cs, double* dp, double* r2, double* sd) {
   const size_t n = std::min(t.size(), d.size());
@@ -101,7 +150,8 @@ VdFit training_vd_window(const std::vector<SessionSummary>& ok, long from_day, l
   return f;
 }
 
-SpeedDurationStatus training_speed_duration(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c) {
+namespace {
+SpeedDurationStatus vd2_core(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c) {
   const auto& P = c.vd;
   SpeedDurationStatus r; r.enabled = P.enabled;
   if (!P.enabled) { r.text = "Desactivado por opción."; return r; }
@@ -158,6 +208,52 @@ SpeedDurationStatus training_speed_duration(const std::vector<SessionSummary>& o
   return r;
 }
 
+}  // namespace
+
+SpeedDurationStatus training_speed_duration(const std::vector<SessionSummary>& ok, long at, const TrainingConfig& c) {
+  SpeedDurationStatus r = vd2_core(ok, at, c);
+  const auto& P = c.vd;
+  if (!P.enabled || !P.d_use_enabled) return r;
+  if (r.now.state != "VALIDO") {
+    r.use_text = "Uso de la D′ (VD3, sin calibrar): sin velocidad crítica aparente válida en la ventana.";
+    return r;
+  }
+  const double cs = r.now.cs_m_s, dp = r.now.d_prime_m;
+  if (!(dp > 0)) { r.use_text = "Uso de la D′ (VD3, sin calibrar): D′ aparente nula; no se puede repartir."; return r; }
+  r.use_available = true;
+  r.strong_recent = 0;
+  for (const auto& s : ok) {
+    if (s.day > at) break;
+    if (s.day < r.now.from_day || s.vd.empty()) continue;
+    SpeedDurationStatus::DUse u = training_vd_d_use(s.vd, cs, dp, c);
+    u.id = s.id; u.day = s.day;
+    if (u.cls.empty()) continue;
+    if (at - s.day < P.strong_days && (u.cls == "FUERTE" || u.cls == "CERCA_DEL_MAXIMO")) r.strong_recent++;
+    r.uses.push_back(u);
+  }
+  double tmin = NAN, tmax = NAN;   // duraciones que entraron de verdad en el ajuste
+  for (const auto& e : r.now.envelope) if (e.used) { tmin = std::isfinite(tmin) ? std::min(tmin, e.duration_s) : e.duration_s; tmax = std::isfinite(tmax) ? std::max(tmax, e.duration_s) : e.duration_s; }
+  for (double d : P.distances_m) r.distances.push_back(training_vd_distance(d, cs, dp, tmin, tmax, c));
+  char b[600];
+  if (!r.uses.empty()) {
+    const auto& L = r.uses.back();
+    r.last_use_class = L.cls;
+    snprintf(b, sizeof(b), "Uso de la D′ aparente (VD3, sin calibrar): la última sesión con curva (%s) gastó ≈ %s m sobre la CS (%s %% de D′, %s; "
+             "mejor tramo de %s s a %s m/s). Sesiones fuertes en los últimos %d d: %d. Es relativo a lo mejor del propio caballo en %ld d, no una prueba.",
+             training_day_text(L.day).c_str(), es(L.d_used_m, 0).c_str(), es(L.d_used_pct, 0).c_str(), L.cls.c_str(), es(L.duration_s, 0).c_str(),
+             es(L.v_m_s, 2).c_str(), P.strong_days, r.strong_recent, (long)P.window_days);
+    r.use_text = b;
+    if (L.cls == "CERCA_DEL_MAXIMO" && at - L.day <= P.marks_days) {
+      snprintf(b, sizeof(b), "trabajo cercano al máximo aparente del caballo (%s %% de la D′ de %s m sobre CS %s m/s); tenerlo en cuenta en la recuperación "
+               "de los días siguientes; sin calibrar, no cambia el estado", es(L.d_used_pct, 0).c_str(), es(dp, 0).c_str(), es(cs, 2).c_str());
+      r.marks.push_back({L.day, "VD3", b, EV_VD3});
+    }
+  } else {
+    r.use_text = "Uso de la D′ aparente (VD3, sin calibrar): sin sesiones con curva en la ventana.";
+  }
+  return r;
+}
+
 namespace {
 std::string fit_json(const VdFit& f) {
   std::ostringstream o;
@@ -171,6 +267,38 @@ std::string fit_json(const VdFit& f) {
       << ",\"sesion\":" << q(e.id) << ",\"en_ajuste\":" << (e.used ? "true" : "false") << ",\"residuo_m\":" << num(e.residual_m, 1) << "}";
   }
   o << "]}";
+  return o.str();
+}
+}  // namespace
+
+namespace {
+std::string vd3_json(const SpeedDurationStatus& t, const TrainingConfig& c) {
+  const auto& P = c.vd;
+  std::ostringstream o;
+  o << "{\"regla\":\"VD3\",\"algoritmo\":\"AVO_D_PRIME_USE_V1\",\"activa\":" << (P.enabled && P.d_use_enabled ? "true" : "false")
+    << ",\"disponible\":" << (t.use_available ? "true" : "false") << ",\"nivel\":\"INFO\",\"validado\":false,\"cambia_estado\":false"
+    << ",\"ultima_clase\":" << q(t.last_use_class) << ",\"sesiones_fuertes_recientes\":" << (t.strong_recent >= 0 ? std::to_string(t.strong_recent) : std::string("null"))
+    << ",\"sesiones\":[";
+  for (size_t i = 0; i < t.uses.size(); i++) {
+    const auto& u = t.uses[i];
+    o << (i ? "," : "") << "{\"sesion\":" << q(u.id) << ",\"fecha\":" << q(training_day_text(u.day)) << ",\"d_prima_usada_m\":" << num(u.d_used_m, 1)
+      << ",\"d_prima_usada_pct\":" << num(u.d_used_pct, 1) << ",\"duracion_mejor_tramo_s\":" << num(u.duration_s) << ",\"v_mejor_tramo_m_s\":" << num(u.v_m_s, 3)
+      << ",\"esfuerzo_relativo_pct\":" << num(u.effort_pct, 1) << ",\"clase\":" << q(u.cls) << "}";
+  }
+  o << "],\"distancias_modeladas\":[";
+  for (size_t i = 0; i < t.distances.size(); i++) {
+    const auto& m = t.distances[i];
+    o << (i ? "," : "") << "{\"distancia_m\":" << num(m.distance_m) << ",\"tiempo_s\":" << num(m.time_s, 2) << ",\"v_media_m_s\":" << num(m.v_m_s, 3)
+      << ",\"estado\":" << q(m.state) << "}";
+  }
+  o << "],\"parametros\":{\"corte_moderado_pct\":" << num(P.d_use_moderate_pct) << ",\"corte_fuerte_pct\":" << num(P.d_use_strong_pct)
+    << ",\"corte_maximo_pct\":" << num(P.d_use_max_pct) << ",\"dias_fuertes\":" << P.strong_days << ",\"v_max_modelada_m_s\":" << num(P.model_v_max_m_s) << ",\"distancias_m\":[";
+  for (size_t i = 0; i < P.distances_m.size(); i++) o << (i ? "," : "") << num(P.distances_m[i]);
+  o << "],\"etiquetas\":{\"d_prima_usada\":\"E-r\",\"tiempo_modelado\":\"E-r\",\"corte_moderado_pct\":\"I\",\"corte_fuerte_pct\":\"I\",\"corte_maximo_pct\":\"I\","
+       "\"dias_fuertes\":\"I\",\"distancias_m\":\"I\",\"sin_extrapolar\":\"I\",\"v_max_modelada_m_s\":\"E\"}}"
+    << ",\"texto\":" << q(t.use_text) << ",\"evidencia\":" << q(EV_VD3)
+    << ",\"nota\":\"relativo a lo mejor del propio caballo en la ventana (CS y D′ aparentes); los tiempos modelados no son una predicción de carrera; "
+       "sin calibrar, no cambia el estado ni el planificador\"}";
   return o.str();
 }
 }  // namespace
@@ -191,6 +319,7 @@ std::string training_speed_duration_json(const SpeedDurationStatus& t, const Tra
     << ",\"dias_marcas\":" << P.marks_days
     << ",\"etiquetas\":{\"modelo\":\"E-r\",\"dias_ventana\":\"I\",\"ajuste_min_s\":\"I-raza\",\"ajuste_max_s\":\"I-raza\",\"min_puntos\":\"E-r\",\"r2_min\":\"I\","
        "\"v_min_m_s\":\"I\",\"cambio_pct\":\"I\",\"dias_marcas\":\"I\",\"cs_en_psi_o_arabes\":\"NV\"}}"
+    << ",\"uso_d_prima\":" << vd3_json(t, c)
     << ",\"marcas\":[";
   for (size_t i = 0; i < t.marks.size(); i++)
     o << (i ? "," : "") << "{\"fecha\":" << q(training_day_text(t.marks[i].day)) << ",\"regla\":" << q(t.marks[i].rule) << ",\"nivel\":\"INFO\",\"texto\":"

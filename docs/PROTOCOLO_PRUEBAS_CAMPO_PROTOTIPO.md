@@ -512,6 +512,11 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   (trabajos normales), para medir cuánto baja la CS aparente con trabajos normales.
 - Con los dos bloques: TE propio de la CS y de D′ (Hopkins 2000), y decidir con el usuario el corte de `cambio_pct` (5 %),
   el rango de ajuste (30–240 s) y si la playa necesita su propia ventana.
+- **VD3 (motor 2.0.0-dev81):** en cada trabajo de la ventana, anotar en la ficha del iPad la valoración del jinete
+  («suave / normal / fuerte / a tope») y guardar el ECG de la cincha (FC de pico); comparar con
+  `velocidad_critica.uso_d_prima.sesiones[].clase` para calibrar los cortes de 25/60/90 %. Hacer ≥ 2 trabajos a distancia
+  fija (p. ej. 800 y 1200 m) a fondo cronometrados con la espalda RTK y compararlos con `distancias_modeladas` (error en
+  segundos). Hasta entonces VD3 es INFO sin calibrar.
 
 ## 7. Registro
 

@@ -518,6 +518,18 @@ y `hecho[7]`), `parametros` con etiquetas, `validado` false y `nota`. Pauta nuev
 semanas_min, fraccion_semanas_sigue, diferencia_objetivo}`). Sin bloque de carga, el bloque no sale (planificador no
 disponible). Campos sin dato: `null`.
 
+**Training 1.39.0 (motor 2.0.0-dev81, KB 1.68.0, VD3) — ficha 13:** `estado.velocidad_critica` añade `uso_d_prima`
+{`regla` VD3, `algoritmo` AVO_D_PRIME_USE_V1, `activa`, `disponible`, `nivel` INFO, `validado` false, `cambia_estado`
+false, `ultima_clase` (SUAVE | MODERADO | FUERTE | CERCA_DEL_MAXIMO), `sesiones_fuertes_recientes`, `sesiones[]`
+{`sesion`, `fecha`, `d_prima_usada_m`, `d_prima_usada_pct`, `duracion_mejor_tramo_s`, `v_mejor_tramo_m_s`,
+`esfuerzo_relativo_pct`, `clase`}, `distancias_modeladas[]` {`distancia_m`, `tiempo_s`, `v_media_m_s`, `estado`
+(DENTRO_DEL_AJUSTE | FUERA_DEL_AJUSTE | MENOR_QUE_D_PRIMA | VELOCIDAD_NO_FISICA | SIN_MODELO)}, `parametros`
+(`corte_moderado_pct`, `corte_fuerte_pct`, `corte_maximo_pct`, `dias_fuertes`, `v_max_modelada_m_s`, `distancias_m`,
+`etiquetas`), `texto`, `evidencia`, `nota`};
+`marcas[]` puede traer la regla `VD3`. Opciones nuevas dentro de `velocidad_critica`: `uso_d_prima`, `corte_moderado_pct`,
+`corte_fuerte_pct`, `corte_maximo_pct`, `dias_fuertes`, `distancias_m`, `v_max_modelada_m_s`. Sin CS válida: `disponible` false,
+`ultima_clase` y `sesiones_fuertes_recientes` `null`, listas vacías. Ningún otro número cambia.
+
 **Velocidad–duración 1.0.0 y training 1.38.0 (motor 2.0.0-dev80, KB 1.67.0, VD1–VD2) — ficha 13:** bloque nuevo
 `velocidad_duracion` en el análisis, siempre presente: `regla` VD1, `version`, `algoritmo` AVO_SPEED_DURATION_V1,
 `presente`, `activa`, `nivel` INFO, `validado` false, `cambia_estado` false, `motivo`, `parametros` (`duraciones_s`,
