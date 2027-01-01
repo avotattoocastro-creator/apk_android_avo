@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2027-01-01 — Motor 2.0.0-dev81 (KB-1 1.68.0, training 1.39.0) · iPad — VD3, uso de la D′ aparente por sesión y distancias modeladas
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-01` (desde `claude/motor-noche-2026-12-31`, PR #190 sin fusionar) · **Commits:** ver PR · **CI:** ver PR
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-01` (desde `claude/motor-noche-2026-12-31`, PR #190 sin fusionar) · **Commits:** `cb9c095` (PR #191) · **CI:** `build-equine-engine.yml` **run 175** (`cb9c095`): linux (ASan/UBSan, Release, fixtures, JNI), android ×3 y windows ✅; iPad `build-avo-ipad.yml` **run 365** (sin TestFlight): compilación y pruebas unitarias ✅ (capturas en curso al cerrar)
 **Qué cambia:**
 - **VD3** en `estado.velocidad_critica.uso_d_prima` (`src/training/speed_duration_trend.cpp`), solo con la CS y D′
   VÁLIDAS de VD2: D′ usada por cada sesión de la ventana = máx (v_D − CS)·D sobre su curva VD1 (solo lo que va por encima
