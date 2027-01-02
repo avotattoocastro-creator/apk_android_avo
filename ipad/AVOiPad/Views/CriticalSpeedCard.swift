@@ -4,7 +4,8 @@ import SwiftUI
 /// Velocidad crítica aparente (VD2; motor 2.0.0-dev80) en la historia del caballo: la velocidad que sostiene y los metros
 /// que puede ir por encima, con la mejor velocidad media por duración de las últimas semanas. Informativo y sin calibrar:
 /// no cambia el estado ni el plan y no es una predicción de carrera. VD3 (dev81): clase del último trabajo frente a su D′,
-/// trabajos fuertes de la semana y media del modelo por distancia.
+/// trabajos fuertes de la semana y media del modelo por distancia. VD4 (dev82): «Reserva en la sesión», el balance de D′
+/// del último trabajo con la recuperación entre rápidos (solo si el análisis lo trae).
 struct CriticalSpeedCard: View {
     let cs: TrainingCriticalSpeed
 
@@ -18,6 +19,9 @@ struct CriticalSpeedCard: View {
                 AvoMetric(label: "Frente a la ventana anterior", value: cs.trendText, caption: cs.trendCaption, accent: Avo.text)
                 if cs.usePresent {
                     AvoMetric(label: "Último trabajo", value: cs.lastClassText, caption: cs.lastUseCaption, accent: Avo.text)
+                    if cs.hasLastBalance {
+                        AvoMetric(label: "Reserva en la sesión", value: cs.lastBalanceText, caption: cs.lastBalanceCaption, accent: Avo.text)
+                    }
                     AvoMetric(label: "Trabajos fuertes (\(cs.strongDays) días)", value: cs.strongText,
                               caption: "fuertes o cerca de su máximo", accent: Avo.text)
                 }

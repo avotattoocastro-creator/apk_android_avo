@@ -147,7 +147,8 @@ std::string params_hash(const EngineConfig& c) {
     snprintf(x, sizeof(x), "|PA1|%d|%g|%g|%d|%g|%g|%g|%g|%g|%d|%g|%g", z.enabled ? 1 : 0, z.min_speed_m_s, z.bin_m_s, z.per_bin, z.min_sep_s,
              z.sigma_max_m_s2, z.physical_max_m_s2, z.outlier_z, z.power_min_speed_m_s, z.min_bins, z.min_span_m_s, z.r2_warn); all += x; }
   { const SpeedDurationConfig& z = c.speed_duration; std::string x = "|VD1|" + std::to_string(z.enabled ? 1 : 0);
-    char y[64]; snprintf(y, sizeof(y), "|%g|%g|", z.max_gap_s, z.physical_max_m_s); x += y;
+    char y[160]; snprintf(y, sizeof(y), "|%g|%g|VD4|%d|%g|%g|%g|%g|%g|%g|", z.max_gap_s, z.physical_max_m_s, z.balance_enabled ? 1 : 0, z.cs_m_s, z.d_prime_m,
+                          z.min_excursion_s, z.cut_moderate_pct, z.cut_strong_pct, z.cut_max_pct); x += y;
     for (double dd : z.durations_s) { snprintf(y, sizeof(y), "%g,", dd); x += y; }
     all += x; }
   { const SlopeConfig& p = c.slope; char x[200];

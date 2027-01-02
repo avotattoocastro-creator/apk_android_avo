@@ -518,6 +518,16 @@ y `hecho[7]`), `parametros` con etiquetas, `validado` false y `nota`. Pauta nuev
 semanas_min, fraccion_semanas_sigue, diferencia_objetivo}`). Sin bloque de carga, el bloque no sale (planificador no
 disponible). Campos sin dato: `null`.
 
+**Velocidad–duración 1.1.0 (motor 2.0.0-dev82, KB 1.69.0, VD4) — ficha 13:** el bloque `velocidad_duracion` del análisis
+añade `balance_d_prima` {`regla` VD4, `modelo` SKIBA_DIFERENCIAL_VELOCIDAD, `presente`, `activo`, `nivel` INFO,
+`validado` false, `cambia_estado` false, `motivo`, `cs_m_s`, `d_prima_m`, `parametros` (`tramo_min_s`,
+`corte_moderado_pct`, `corte_fuerte_pct`, `corte_maximo_pct`, `etiquetas`), `minimo_m`, `minimo_pct`, `t_minimo_s`,
+`d_prima_usada_max_pct`, `final_m`, `final_pct`, `tiempo_sobre_cs_s`, `distancia_sobre_cs_m`, `tramos_sobre_cs`,
+`tramo_sobre_cs_max_s`, `tiempo_en_huecos_s`, `intervalos_descartados`, `superado`, `clase` (SUAVE | MODERADO | FUERTE |
+CERCA_DEL_MAXIMO | SUPERADO) y `nota`}. Sin `cs_m_s` y `d_prima_m` en la opción `velocidad_duracion` (los de
+`estado.velocidad_critica` de la historia), `presente` false y todos los campos calculados `null`. Opciones nuevas:
+`cs_m_s`, `d_prima_m`, `balance_d_prima`, `tramo_min_s` y los tres cortes. Ningún otro número cambia.
+
 **Training 1.39.0 (motor 2.0.0-dev81, KB 1.68.0, VD3) — ficha 13:** `estado.velocidad_critica` añade `uso_d_prima`
 {`regla` VD3, `algoritmo` AVO_D_PRIME_USE_V1, `activa`, `disponible`, `nivel` INFO, `validado` false, `cambia_estado`
 false, `ultima_clase` (SUAVE | MODERADO | FUERTE | CERCA_DEL_MAXIMO), `sesiones_fuertes_recientes`, `sesiones[]`

@@ -97,4 +97,25 @@ final class CriticalSpeedTests: XCTestCase {
         XCTAssertEqual(noFit.lastClassText, KbText.noData)
         XCTAssertEqual(TrainingCriticalSpeed.classText("FUERTE"), "Fuerte")
     }
+
+    func testVd4SessionBalance() throws {
+        var block = vd3Block
+        block = block.replacingOccurrences(of: #""esfuerzo_relativo_pct":97.7,"clase":"CERCA_DEL_MAXIMO"}"#,
+                                           with: #""esfuerzo_relativo_pct":97.7,"clase":"CERCA_DEL_MAXIMO","balance_d_prima_usada_pct":85.2,"balance_clase":"FUERTE","balance_cs_m_s":14.2,"balance_d_prima_m":290}"#)
+        let r = TrainingCriticalSpeed(try XCTUnwrap(AvoJSON.object(Data(block.utf8))))
+        XCTAssertTrue(r.hasLastBalance)
+        XCTAssertEqual(r.uses[2].balanceUsedPct ?? 0, 85.2, accuracy: 1e-9)
+        XCTAssertEqual(r.uses[2].balanceCls, "FUERTE")
+        XCTAssertEqual(r.uses[1].balanceCls, "")
+        XCTAssertNil(r.uses[1].balanceUsedPct)
+        XCTAssertEqual(r.lastBalanceText, "Fuerte")
+        XCTAssertEqual(r.lastBalanceCaption, "hasta el 85 % de la reserva, contando lo que recuperó entre rápidos")
+        let sup = TrainingCriticalSpeed(try XCTUnwrap(AvoJSON.object(Data(block.replacingOccurrences(of: #""balance_clase":"FUERTE""#, with: #""balance_clase":"SUPERADO""#).utf8))))
+        XCTAssertEqual(sup.lastBalanceText, "Por encima de su modelo")
+        XCTAssertTrue(sup.lastBalanceCaption.contains("rehacer"))
+        // sin balance (motor anterior o sin CS al analizar)
+        let none = TrainingCriticalSpeed(try XCTUnwrap(AvoJSON.object(Data(vd3Block.utf8))))
+        XCTAssertFalse(none.hasLastBalance)
+        XCTAssertEqual(none.lastBalanceText, KbText.noData)
+    }
 }

@@ -2,8 +2,8 @@
   "formato": "avo-base-cientifica",
   "version_formato": 1,
   "base": "AVO_KB_1",
-  "version": "1.68.0",
-  "fecha": "2027-01-01",
+  "version": "1.69.0",
+  "fecha": "2027-01-02",
   "razas": [
     "PSI",
     "ARABE"
@@ -352,6 +352,11 @@
       "fecha": "2027-01-01",
       "titulo": "Motor nocturno 01/01: uso de la D′ aparente por sesión y distancias modeladas (VD3)",
       "archivo": "estudios/2027-01-01_motor_uso_d_prima_vd3.md"
+    },
+    {
+      "fecha": "2027-01-02",
+      "titulo": "Motor nocturno 02/01: balance de D′ dentro de la sesión (VD4)",
+      "archivo": "estudios/2027-01-02_motor_balance_d_prima_vd4.md"
     }
   ],
   "fuentes": [
@@ -5061,6 +5066,30 @@
       "raza_fuente": "personas [I-especie]",
       "verificado_fecha": "2027-01-01",
       "nota": "Leído solo el resumen del repositorio institucional: el balance de W′ (W′BAL) estimó el gasto con un error medio de −1,6 ± 1,1 kJ; en campo, W′BAL en el agotamiento 0,5 ± 1,3 kJ y AUC 0,91 para distinguir esfuerzos hasta el agotamiento. Uso en VD3: respaldo [E-r] de que el gasto de la capacidad por encima de la CS describe lo cerca que quedó un esfuerzo del máximo; no se usa la recuperación (τ) por falta de datos en caballos [NV]"
+    },
+    {
+      "id": "VASSALLO_2019_W_BAL_CARRERA_SUELO",
+      "cita": "Vassallo C, Gray A, Cummins C, Murphy A, Waldron M 2020 (en línea 2019), Eur J Appl Physiol 120(1):219–230 (tolerancia al ejercicio en carrera intermitente sobre suelo llano: gasto y reconstitución del trabajo por encima de la potencia crítica)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6969867",
+      "doi": "10.1007/s00421-019-04266-8",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Reino Unido / Australia",
+      "idioma": "en",
+      "raza_fuente": "personas [I-especie]",
+      "verificado_fecha": "2027-01-02",
+      "nota": "Leído en PMC (hasta el 96 % del texto): compara el modelo integral de Skiba 2012 (τ = 546·e^(−0,01·DCP) + 316), el diferencial de Skiba 2015 (reconstitución W′0 − W′exp·e^(−DCP·t/W′0)) y uno propio para carrera (τ = 372·e^(−0,02·DCP) + 102) en 9 varones de deportes de equipo; en la prueba 30–15 el tiempo real hasta el agotamiento fue 968 ± 117 s, el integral lo subestimó (848 ± 91 s, P = 0,001) y el diferencial no difirió (938 ± 84 s, P > 0,1); τ medidos 119–336 s según la intensidad de la recuperación. Base de la forma diferencial de VD4 [E-r, personas]"
+    },
+    {
+      "id": "RAIMUNDO_2022_D_PRIMA_NATACION",
+      "cita": "Raimundo JAG, De Aguiar RA, Lisbôa FD, Ribeiro G, Caputo F 2022, Front Physiol 13:952818 (gasto y reconstitución de la distancia por encima de la velocidad crítica en dos sesiones de series de natación)",
+      "url": "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2022.952818/full",
+      "doi": "10.3389/fphys.2022.952818",
+      "acceso": "TEXTO_COMPLETO",
+      "pais": "Brasil",
+      "idioma": "en",
+      "raza_fuente": "personas [I-especie]",
+      "verificado_fecha": "2027-01-02",
+      "nota": "Leído en el editor (las ecuaciones no salieron en la extracción de texto [NV] en su forma exacta): el balance de D′ en unidades de velocidad y distancia con el modelo de Skiba 2012; 13 nadadores; D′ al final −10,8 ± 35,8 m (series 2:1) y −2,6 ± 7,4 m (4:1); tiempo hasta el agotamiento muy subestimado en 2:1 (261 ± 71 s frente a 653 ± 267 s) y CV intraindividual de τD′ del 306 %: el balance es poco fiable a nivel individual; sostiene que VD4 sea solo INFO [E-r, personas]"
     }
   ],
   "parametros": [
@@ -7372,16 +7401,27 @@
             2000
           ],
           "v_max_modelada_m_s": 21
+        },
+        "vd4": {
+          "balance_d_prima": true,
+          "cs_m_s": null,
+          "d_prima_m": null,
+          "tramo_min_s": 3,
+          "corte_moderado_pct": 25,
+          "corte_fuerte_pct": 60,
+          "corte_maximo_pct": 90
         }
       },
-      "evidencia": "I (duraciones, hueco, ventana, R², v mínima, cambio, días) / E-r (≥ 3 puntos) / I-raza (30–240 s de Lauderdale 1999) / E (21 m/s por encima del p98 de 19,05 m/s de Spence 2012) / VD3: E-r (D′ usada y t = (d − D′)/CS, Jones & Vanhatalo 2017 [I-especie]) / I (cortes 25/60/90 %, 7 d, distancias)",
+      "evidencia": "I (duraciones, hueco, ventana, R², v mínima, cambio, días) / E-r (≥ 3 puntos) / I-raza (30–240 s de Lauderdale 1999) / E (21 m/s por encima del p98 de 19,05 m/s de Spence 2012) / VD3: E-r (D′ usada y t = (d − D′)/CS, Jones & Vanhatalo 2017 [I-especie]) / I (cortes 25/60/90 %, 7 d, distancias) / VD4: E-r (modelo diferencial de Skiba en carrera y con velocidad: Vassallo 2019, Raimundo 2022 [I-especie]) / I (tramo 3 s, cortes)",
       "fuentes": [
         "LAUDERDALE_1999_HIPERBOLA_CABALLOS",
         "BURNLEY_2023_VELOCIDAD_DURACION_ANIMALES",
         "LIPKOVA_2025_CS_CAMPO_REVISION",
         "SPENCE_2012_VELOCIDAD_PSI",
         "JONES_VANHATALO_2017_CP_CONCEPTO",
-        "SKIBA_TESIS_EXETER_W_BAL"
+        "SKIBA_TESIS_EXETER_W_BAL",
+        "VASSALLO_2019_W_BAL_CARRERA_SUELO",
+        "RAIMUNDO_2022_D_PRIMA_NATACION"
       ],
       "estado": "IMPLEMENTADO",
       "opcion": "velocidad_duracion (análisis) y velocidad_critica (historia), false u objeto",
@@ -8318,7 +8358,22 @@
       "estado": "PARCIAL",
       "nota": "KB 1.68.0 (estudio 2027-01-01); relativo a lo mejor del propio caballo en 42 d (CS y D′ aparentes); los tiempos modelados no son una predicción de carrera; INFO sin calibrar, no cambia el estado ni el planificador; nunca una predicción de lesiones",
       "implementacion": "motor 2.0.0-dev81 (training 1.39.0): src/training/speed_duration_trend.cpp → estado.velocidad_critica.uso_d_prima (sesiones con d_prima_usada_m/pct, esfuerzo_relativo_pct y clase; ultima_clase; sesiones_fuertes_recientes; distancias_modeladas) y marca INFO VD3; opciones velocidad_critica.uso_d_prima, corte_moderado_pct, corte_fuerte_pct, corte_maximo_pct, dias_fuertes y distancias_m; pruebas tests/test_speed_duration.cpp (vd3_d_prime_use_reference, vd3_history_and_json, vd3_options)",
-      "falta": "calibrar con el PROTOTIPO (espalda RTK): ≥ 3 trabajos a fondo de duraciones distintas por caballo para fijar una CS y D′ de referencia y comprobar si la clase que da VD3 coincide con la valoración del jinete (ficha de campo del iPad) y con la FC de pico del ECG de la cincha; recuperación de D′ entre rápidos de la misma sesión (W′BAL; necesita la serie de velocidad, no solo la curva) [NV en caballos]; comparar los tiempos modelados con tiempos reales de trabajos a distancia fija; llevar las sesiones FUERTES al planificador solo tras calibrar; tarjeta en iPad, Android y Windows"
+      "falta": "calibrar con el PROTOTIPO (espalda RTK): ≥ 3 trabajos a fondo de duraciones distintas por caballo para fijar una CS y D′ de referencia y comprobar si la clase que da VD3 coincide con la valoración del jinete (ficha de campo del iPad) y con la FC de pico del ECG de la cincha; recuperación de D′ entre rápidos de la misma sesión: HECHA en el análisis como VD4 (motor 2.0.0-dev82, BALANCE_D_PRIMA_VD4); falta llevarla a la historia; comparar los tiempos modelados con tiempos reales de trabajos a distancia fija; llevar las sesiones FUERTES al planificador solo tras calibrar; tarjeta en iPad, Android y Windows"
+    },
+    {
+      "id": "BALANCE_D_PRIMA_VD4",
+      "umbral": "VD4 en el análisis, con la CS y D′ propias que la app pasa por opción (velocidad_duracion.cs_m_s y d_prima_m, de estado.velocidad_critica VALIDO): balance de D′ sobre la velocidad GNSS Δd/Δt entre épocas utilizables; por encima de la CS D′bal −= (v − CS)·Δt; por debajo D′ − D′bal ← (D′ − D′bal)·exp(−(CS − v)·Δt/D′) (modelo diferencial de Skiba, paso exacto); huecos > 2 s sin cambio; intervalos > 21 m/s descartados; mínimo (m, %, segundo), D′ usada máx = 100 − mínimo %, final, tiempo y distancia sobre la CS, tramos ≥ 3 s; clase SUAVE < 25 % ≤ MODERADO < 60 % ≤ FUERTE < 90 % ≤ CERCA_DEL_MAXIMO, y SUPERADO si el balance baja de 0 (el modelo se queda corto)",
+      "evidencia": "E-r (forma diferencial en carrera sobre suelo: Vassallo 2019; balance de D′ con velocidad: Raimundo 2022; ambos personas [I-especie]) / I-raza (sin validación en caballos; constantes de personas) / I (tramo 3 s, cortes 25/60/90 %) / NV (recuperación de D′ en caballos)",
+      "fuentes": [
+        "VASSALLO_2019_W_BAL_CARRERA_SUELO",
+        "RAIMUNDO_2022_D_PRIMA_NATACION",
+        "SKIBA_TESIS_EXETER_W_BAL",
+        "JONES_VANHATALO_2017_CP_CONCEPTO"
+      ],
+      "estado": "PARCIAL",
+      "nota": "KB 1.69.0 (estudio 2027-01-02); depende de la CS y D′ aparentes de VD2 (relativas a lo mejor del propio caballo); SUPERADO no es agotamiento sino que el modelo se queda corto; INFO sin calibrar, no cambia el estado ni el planificador; nunca una predicción de lesiones",
+      "implementacion": "motor 2.0.0-dev82 (velocidad_duracion 1.1.0): src/gnss/speed_duration.cpp → velocidad_duracion.balance_d_prima del análisis (minimo_m/pct, t_minimo_s, d_prima_usada_max_pct, final_m/pct, tiempo_sobre_cs_s, distancia_sobre_cs_m, tramos_sobre_cs, tramo_sobre_cs_max_s, tiempo_en_huecos_s, intervalos_descartados, superado, clase); opciones velocidad_duracion.cs_m_s, d_prima_m, balance_d_prima, tramo_min_s, corte_moderado_pct, corte_fuerte_pct, corte_maximo_pct; pruebas tests/test_speed_duration.cpp (vd4_balance_reference_by_hand, vd4_classes_and_exceeded, vd4_edge_cases) y tests/test_capi_store.cpp",
+      "falta": "que las apps pasen la CS y D′ de la historia al analizar; llevar el balance mínimo de cada sesión a la historia (VD3 usa todavía la curva); calibrar con el PROTOTIPO: series de rápidos con recuperaciones cronometradas y la FC del ECG de la cincha para ver si el balance mínimo sigue a la valoración del jinete y a la FC de pico; τ de recuperación propia del caballo [NV]; tarjeta en iPad, Android y Windows"
     }
   ],
   "pendiente_motor": [
@@ -8363,7 +8418,8 @@
     "FF1 (estudio 2026-12-29, KB 1.65.0): respuesta propia a la carga con el modelo forma–fatiga de Banister sobre la V200 del ECG de la cincha y pico previsto sin carga · HECHO PARCIAL en 2.0.0-dev78 (estado.respuesta_carga, INFO sin calibrar); falta τ propias, validación cruzada y apps",
     "FF2 (estudio 2026-12-30, KB 1.66.0): τ propias de forma y fatiga por rejilla con validación cruzada dejando una fuera, y validación cruzada del pico previsto de FF1 (pendiente explícito de RESPUESTA_CARGA_FF1) · HECHO PARCIAL en 2.0.0-dev79 (respuesta_carga.tau_propias, .validacion_cruzada, en sombra y sin calibrar); falta calibrar con ≥ 20 V200 reales del PROTOTIPO, estabilidad entre bloques, decidir si se aplican por defecto y Android/Windows",
     "VD1–VD2 (estudio 2026-12-31, KB 1.67.0): curva de velocidad media máxima por duración de cada sesión con el GNSS de la espalda y modelo velocidad–duración en la historia (velocidad crítica aparente y D′) con tendencia frente a la ventana anterior · HECHO PARCIAL en 2.0.0-dev80 (velocidad_duracion y estado.velocidad_critica, INFO sin calibrar); falta la prueba de campo del PROTOTIPO para el TE propio de CS y D′, separar playa y pista y las tarjetas de las apps",
-    "VD3 (estudio 2027-01-01, KB 1.68.0): uso de la D′ aparente por sesión (clase de esfuerzo frente a lo mejor del propio caballo), sesiones fuertes recientes y distancias modeladas con la CS y D′ de VD2 (pendiente de VELOCIDAD_CRITICA_VD1_VD2 «tarjeta» y de la prescripción con CS/D′ de Jones & Vanhatalo 2017) · HECHO PARCIAL en 2.0.0-dev81 (estado.velocidad_critica.uso_d_prima, INFO sin calibrar); falta calibrar con el PROTOTIPO, W′BAL dentro de la sesión y las tarjetas de las apps"
+    "VD3 (estudio 2027-01-01, KB 1.68.0): uso de la D′ aparente por sesión (clase de esfuerzo frente a lo mejor del propio caballo), sesiones fuertes recientes y distancias modeladas con la CS y D′ de VD2 (pendiente de VELOCIDAD_CRITICA_VD1_VD2 «tarjeta» y de la prescripción con CS/D′ de Jones & Vanhatalo 2017) · HECHO PARCIAL en 2.0.0-dev81 (estado.velocidad_critica.uso_d_prima, INFO sin calibrar); falta calibrar con el PROTOTIPO, W′BAL dentro de la sesión y las tarjetas de las apps",
+    "VD4 (estudio 2027-01-02, KB 1.69.0): balance de D′ dentro de la sesión (modelo diferencial de Skiba con la velocidad GNSS) con la CS y D′ propias de VD2 · HECHO PARCIAL en 2.0.0-dev82 (velocidad_duracion.balance_d_prima del análisis, INFO sin calibrar); faltan que las apps pasen la CS y D′, llevarlo a la historia y calibrar"
   ],
   "cola_investigacion": [
     "Texto completo de Verheyen 2006 (Bone, DOI 10.1016/j.bone.2006.05.025): ORs, cortes, límite inferior del canter, ventana de 60 d",
@@ -8824,6 +8880,11 @@
       "version": "1.68.0",
       "fecha": "2027-01-01",
       "cambio": "regla nueva USO_D_PRIMA_VD3 (PARCIAL), implementada en el motor 2.0.0-dev81 (training 1.39.0): D′ aparente usada por sesión con su clase (SUAVE/MODERADO/FUERTE/CERCA_DEL_MAXIMO), esfuerzo relativo, sesiones fuertes en 7 d y distancias modeladas sin extrapolar, INFO sin calibrar; fuentes nuevas JONES_VANHATALO_2017_CP_CONCEPTO y SKIBA_TESIS_EXETER_W_BAL; parámetro vd_velocidad_critica.vd3"
+    },
+    {
+      "version": "1.69.0",
+      "fecha": "2027-01-02",
+      "cambio": "regla nueva BALANCE_D_PRIMA_VD4 (PARCIAL), implementada en el motor 2.0.0-dev82 (velocidad_duracion 1.1.0): balance de D′ dentro de la sesión con el modelo diferencial de Skiba sobre la velocidad GNSS y la CS y D′ propias pasadas por opción, INFO sin calibrar; fuentes nuevas VASSALLO_2019_W_BAL_CARRERA_SUELO y RAIMUNDO_2022_D_PRIMA_NATACION; parámetro vd_velocidad_critica.vd4"
     }
   ]
 }

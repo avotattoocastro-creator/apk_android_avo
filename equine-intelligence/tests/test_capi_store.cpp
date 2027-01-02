@@ -123,6 +123,18 @@ EQ_TEST(capi, analyse_compare_errors_and_cancel) {
   CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"duraciones_s\":[]}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"v_fisica_max_m_s\":2}}", nullptr, &out) == 5); avo_eq_free(out);
   CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":7}", nullptr, &out) == 5); avo_eq_free(out);
+  // VD4 (KB 1.69.0): CS y D′ propias por opción; sin ellas, balance ausente con motivo; cortes desordenados = error
+  CHECK(avo_eq_analyse_ex(p, 1, "{}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["velocidad_duracion"]["balance_d_prima"]["regla"].str() == "VD4" &&
+        !v["velocidad_duracion"]["balance_d_prima"]["presente"].boolean(true) && v["velocidad_duracion"]["balance_d_prima"]["cs_m_s"].type == json::Value::NUL &&
+        v["velocidad_duracion"]["balance_d_prima"]["clase"].type == json::Value::NUL); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"cs_m_s\":14,\"d_prima_m\":300,\"tramo_min_s\":5}}", nullptr, &out) == 0);
+  CHECK(json::parse(out, &v) && v["velocidad_duracion"]["balance_d_prima"]["cs_m_s"].num() == 14 && v["velocidad_duracion"]["balance_d_prima"]["d_prima_m"].num() == 300 &&
+        v["velocidad_duracion"]["balance_d_prima"]["parametros"]["tramo_min_s"].num() == 5 &&
+        !v["velocidad_duracion"]["balance_d_prima"]["validado"].boolean(true)); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"cs_m_s\":1}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"d_prima_m\":0}}", nullptr, &out) == 5); avo_eq_free(out);
+  CHECK(avo_eq_analyse_ex(p, 1, "{\"velocidad_duracion\":{\"corte_fuerte_pct\":20}}", nullptr, &out) == 5); avo_eq_free(out);
   // SAT1 (KB 1.51.0): opción sat1 (objeto o booleano; fuera de rango = error)
   CHECK(avo_eq_analyse_ex(p, 1, "{\"sat1\":{\"umbral_g\":7.5,\"limite_tramo_pct\":0.5}}", nullptr, &out) == 0);
   CHECK(json::parse(out, &v) && v["trabajo_pista"]["cincha"]["saturacion_galope"]["limite_tramo_pct"].num() == 0.5 &&
