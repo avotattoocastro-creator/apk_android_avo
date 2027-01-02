@@ -27,6 +27,10 @@
 //  Es un «cuánto se apretó» aparente frente a lo mejor del propio caballo en 42 d, no una prueba ni un tiempo de carrera.
 //  Ejemplo: CS 14 m/s, D′ 300 m; curva con 16 m/s en 30 s, 15 en 60 s y 14,5 en 120 s → D′ usada 60 m (20 %, SUAVE);
 //  1000 m → t = 700/14 = 50 s (20 m/s); 600 m → 21,4 s < 30 s → FUERA_DEL_AJUSTE.
+// VD4 (TRAINING 1.40.0, KB 1.69.0, motor 2.0.0-dev82): cada sesión de uso_d_prima.sesiones añade el balance de D′ que
+//  calculó el análisis (velocidad_duracion.balance_d_prima: D′ usada máx %, clase y la CS/D′ con que se calculó), o null
+//  si la sesión no lo trae. Se muestra junto a la clase de VD3, sin mezclarlos: el balance ve la recuperación entre
+//  rápidos y la CS/D′ puede ser la de otro día.
 // Ejemplo (tests/test_speed_duration.cpp): envolvente v(t) = 14 + 300/t en 30, 60, 120 y 240 s → d = 14·t + 300:
 // CS = 14 m/s, D′ = 300 m, D′/CS = 21,4 s, R² = 1.
 #include <algorithm>
@@ -228,6 +232,7 @@ SpeedDurationStatus training_speed_duration(const std::vector<SessionSummary>& o
     SpeedDurationStatus::DUse u = training_vd_d_use(s.vd, cs, dp, c);
     u.id = s.id; u.day = s.day;
     if (u.cls.empty()) continue;
+    if (!s.vd_bal_cls.empty()) { u.bal_used_pct = s.vd_bal_used_pct; u.bal_cs = s.vd_bal_cs; u.bal_dp = s.vd_bal_dp; u.bal_cls = s.vd_bal_cls; }   // VD4
     if (at - s.day < P.strong_days && (u.cls == "FUERTE" || u.cls == "CERCA_DEL_MAXIMO")) r.strong_recent++;
     r.uses.push_back(u);
   }
@@ -283,7 +288,9 @@ std::string vd3_json(const SpeedDurationStatus& t, const TrainingConfig& c) {
     const auto& u = t.uses[i];
     o << (i ? "," : "") << "{\"sesion\":" << q(u.id) << ",\"fecha\":" << q(training_day_text(u.day)) << ",\"d_prima_usada_m\":" << num(u.d_used_m, 1)
       << ",\"d_prima_usada_pct\":" << num(u.d_used_pct, 1) << ",\"duracion_mejor_tramo_s\":" << num(u.duration_s) << ",\"v_mejor_tramo_m_s\":" << num(u.v_m_s, 3)
-      << ",\"esfuerzo_relativo_pct\":" << num(u.effort_pct, 1) << ",\"clase\":" << q(u.cls) << "}";
+      << ",\"esfuerzo_relativo_pct\":" << num(u.effort_pct, 1) << ",\"clase\":" << q(u.cls)
+      << ",\"balance_d_prima_usada_pct\":" << num(u.bal_used_pct, 1) << ",\"balance_clase\":" << q(u.bal_cls)
+      << ",\"balance_cs_m_s\":" << num(u.bal_cs, 3) << ",\"balance_d_prima_m\":" << num(u.bal_dp, 1) << "}";
   }
   o << "],\"distancias_modeladas\":[";
   for (size_t i = 0; i < t.distances.size(); i++) {

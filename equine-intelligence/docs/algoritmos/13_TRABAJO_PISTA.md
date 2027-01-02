@@ -457,6 +457,47 @@ caballos: [NV]. **Calibración con el PROTOTIPO** (protocolo §6 quinquatricies)
 jinete (ficha del iPad) y con la FC de pico del ECG de la cincha, y los tiempos modelados con trabajos reales a distancia
 fija con la espalda RTK. NO VERIFICADO con caballos reales.
 
+### VD4 — balance de D′ dentro de la sesión (motor 2.0.0-dev82, velocidad_duracion 1.1.0, KB-1 1.69.0)
+Bloque `velocidad_duracion.balance_d_prima` del **análisis** (`src/gnss/speed_duration.cpp`). Necesita la CS y D′ propias
+del caballo (las de `estado.velocidad_critica` de la historia con VD2 **VALIDO**), que la app pasa por opción
+`velocidad_duracion.cs_m_s` y `velocidad_duracion.d_prima_m`; sin ellas sale `presente: false` con su motivo y todos los
+campos `null`.
+
+Modelo **diferencial de Skiba** aplicado a la velocidad (forma que no difirió del tiempo real hasta el agotamiento en
+carrera intermitente sobre suelo, 938 ± 84 s frente a 968 ± 117 s, Vassallo 2019 [E-r, personas]; balance de D′ en
+unidades de distancia, Raimundo 2022 [E-r, personas]), con v = Δd/Δt entre épocas utilizables consecutivas:
+
+- si v > CS: **D′bal ← D′bal − (v − CS)·Δt** (gasto);
+- si v ≤ CS: **D′ − D′bal ← (D′ − D′bal)·exp(−(CS − v)·Δt / D′)** (recuperación; solución exacta del paso, así el
+  resultado no depende de la frecuencia del GNSS);
+- huecos > `hueco_max_s` (2 s) no cambian el balance (se suman en `tiempo_en_huecos_s`); intervalos > `v_fisica_max_m_s`
+  (21 m/s) se descartan como artefacto.
+
+| Campo | Qué es | Etiqueta |
+|---|---|---|
+| `minimo_m`, `minimo_pct`, `t_minimo_s` | menor balance de la sesión y en qué segundo | modelo E-r (personas), I-raza |
+| `d_prima_usada_max_pct` | 100 − `minimo_pct` | — |
+| `final_m`, `final_pct` | balance al terminar | — |
+| `tiempo_sobre_cs_s`, `distancia_sobre_cs_m` | tiempo y distancia por encima de la CS | — |
+| `tramos_sobre_cs`, `tramo_sobre_cs_max_s` | tramos seguidos sobre la CS de ≥ `tramo_min_s` (3 s) | I |
+| `clase` | SUAVE < 25 % ≤ MODERADO < 60 % ≤ FUERTE < 90 % ≤ CERCA_DEL_MAXIMO; **SUPERADO** si el balance baja de 0 | I |
+
+**SUPERADO** no es agotamiento: quiere decir que la CS/D′ aparentes (sacadas de trabajos que no eran pruebas máximas) se
+quedan cortas para esta sesión; lo normal es que la historia las suba en el siguiente ajuste.
+
+Ejemplo (prueba `vd4_balance_reference_by_hand`): CS 14 m/s, D′ 300 m; 60 s a 10, 20 s a 17 y 60 s a 10 m/s →
+gasto 20·3 = 60 m → **mínimo 240 m (80 %) en t = 80 s, D′ usada 20 % → SUAVE**; recuperación 60 s a 10 m/s:
+D′ − bal = 60·e^(−4·60/300) = 26,96 m → **final 273,04 m (91,0 %)**; 20 s y 340 m sobre la CS en un tramo. Con 30 s a
+20 m/s se usan 180 m (60 %, FUERTE); con 60 s a 20 m/s, 360 m > D′ → SUPERADO.
+
+Opciones en `velocidad_duracion`: `cs_m_s` (3–21), `d_prima_m` (5–3000), `balance_d_prima` (true/false), `tramo_min_s`
+(0–60), `corte_moderado_pct`, `corte_fuerte_pct`, `corte_maximo_pct` (estrictamente crecientes).
+
+**INFO sin calibrar.** Las constantes del modelo son de personas y a nivel individual el balance es poco fiable (CV
+intraindividual de τD′ del 306 % en nadadores, Raimundo 2022 [E-r]); en caballos [NV]. No cambia el estado ni el
+planificador y nunca es una predicción de lesiones. Calibración con el PROTOTIPO: protocolo §6 sexatricies. NO
+VERIFICADO con caballos reales.
+
 ## Saturación de la cincha en galope SAT1 (motor 2.0.0-dev63, trabajo_pista 1.3.0, KB-1 1.51.0)
 El BNO085 de la cincha PROTOTIPO mide ±8 g (hoja de datos BNO080 rev 1.3, §1 [E]). No hay picos del tronco de PSI al
 galope publicados en g ni informes de saturación a ±8 g [NV] (Parkes 2019 usó ±20 g en el sacro de PSI, indicio

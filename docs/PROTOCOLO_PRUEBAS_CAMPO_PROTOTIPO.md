@@ -518,6 +518,16 @@ distancia. Para calibrarlo con el PROTOTIPO (espalda Heltec + ZED-F9P RTK y cinc
   fija (p. ej. 800 y 1200 m) a fondo cronometrados con la espalda RTK y compararlos con `distancias_modeladas` (error en
   segundos). Hasta entonces VD3 es INFO sin calibrar.
 
+## 6 sexatricies. Balance de D′ dentro de la sesión (VD4), motor 2.0.0-dev82
+- Requisito: CS y D′ VALIDAS en `estado.velocidad_critica` (bloque de §6 quinquatricies) y que la app las pase al
+  análisis (`velocidad_duracion.cs_m_s` y `d_prima_m`).
+- Sesión de series por caballo: 3–4 rápidos de 20–40 s por encima del ritmo de la CS con recuperaciones cronometradas
+  al paso o trote de 60, 120 y 180 s; espalda RTK con fix, ECG de la cincha y valoración del jinete después de cada rápido.
+- Comparar `balance_d_prima.minimo_pct` y el balance antes de cada rápido con la FC de pico del ECG y con la valoración;
+  ver si la velocidad del último rápido cae cuando el balance mínimo baja de ~25 %. Con ≥ 3 sesiones, decidir con el
+  usuario los cortes de 25/60/90 % y si hace falta un τ propio de recuperación.
+- Hasta entonces VD4 es INFO sin calibrar; SUPERADO indica que hay que rehacer la CS/D′, no un caballo agotado.
+
 ## 7. Registro
 
 Cada jornada se anota en `docs/REGISTRO_DE_CAMBIOS.md` (o en un informe de sesiones reales) con: fecha, caballos,

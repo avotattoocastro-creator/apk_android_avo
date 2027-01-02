@@ -390,7 +390,13 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
     else if (k.type == avoeq::json::Value::OBJ) {
       z.enabled = k["activa"].boolean(true);
       struct D { const char* k; double* p; double lo, hi; };
-      const D kd[] = {{"hueco_max_s", &z.max_gap_s, 0.1, 30}, {"v_fisica_max_m_s", &z.physical_max_m_s, 5, 30}};
+      // VD4 (KB 1.69.0): "cs_m_s" y "d_prima_m" propios (estado.velocidad_critica de la historia), "balance_d_prima": bool,
+      // "tramo_min_s", "corte_moderado_pct", "corte_fuerte_pct", "corte_maximo_pct" [I]
+      z.balance_enabled = k["balance_d_prima"].boolean(true);
+      const D kd[] = {{"hueco_max_s", &z.max_gap_s, 0.1, 30}, {"v_fisica_max_m_s", &z.physical_max_m_s, 5, 30},
+                      {"cs_m_s", &z.cs_m_s, 3, 21}, {"d_prima_m", &z.d_prime_m, 5, 3000}, {"tramo_min_s", &z.min_excursion_s, 0, 60},
+                      {"corte_moderado_pct", &z.cut_moderate_pct, 1, 99}, {"corte_fuerte_pct", &z.cut_strong_pct, 1, 99},
+                      {"corte_maximo_pct", &z.cut_max_pct, 1, 100}};
       for (const auto& d : kd) {
         if (!k.has(d.k)) continue;
         const auto& x = k[d.k];
@@ -408,6 +414,7 @@ bool parse_opts(const char* text, Opts* o, std::string* err) {
         std::sort(ds.begin(), ds.end()); ds.erase(std::unique(ds.begin(), ds.end()), ds.end());
         z.durations_s = ds;
       }
+      if (!(z.cut_moderate_pct < z.cut_strong_pct && z.cut_strong_pct < z.cut_max_pct)) { *err = "velocidad_duracion: los cortes deben ser moderado < fuerte < máximo"; return false; }
     } else { *err = "«velocidad_duracion» debe ser true/false o un objeto"; return false; }
   }
   // PD1 (KB 1.39.0): "pendiente": false | {"activa", "solo_fix", "vacc_max_m", "llano_pct", "ondulado_pct", "ventana_m",

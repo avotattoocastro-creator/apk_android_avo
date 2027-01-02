@@ -32,6 +32,10 @@ struct CriticalSpeedUse: Identifiable, Equatable {
     var effortPct: Double?
     /// SUAVE | MODERADO | FUERTE | CERCA_DEL_MAXIMO
     var cls: String
+    /// VD4 (motor 2.0.0-dev82): D′ usada máx del balance dentro de la sesión (nil si el análisis no lo trae) y su clase
+    /// (SUAVE | MODERADO | FUERTE | CERCA_DEL_MAXIMO | SUPERADO; vacía sin balance).
+    var balanceUsedPct: Double?
+    var balanceCls: String
     var id: String { session + date }
 
     init(_ o: [String: Any]?) {
@@ -42,6 +46,8 @@ struct CriticalSpeedUse: Identifiable, Equatable {
         dUsedPct = KbText.finite(J.num(o, "d_prima_usada_pct"))
         effortPct = KbText.finite(J.num(o, "esfuerzo_relativo_pct"))
         cls = J.str(o, "clase")
+        balanceUsedPct = KbText.finite(J.num(o, "balance_d_prima_usada_pct"))
+        balanceCls = J.str(o, "balance_clase")
     }
 }
 
@@ -143,6 +149,7 @@ struct TrainingCriticalSpeed: Equatable {
         case "MODERADO": return "Moderado"
         case "FUERTE": return "Fuerte"
         case "CERCA_DEL_MAXIMO": return "Cerca de su máximo"
+        case "SUPERADO": return "Por encima de su modelo"
         default: return KbText.noData
         }
     }
@@ -153,6 +160,18 @@ struct TrainingCriticalSpeed: Equatable {
     var lastUseCaption: String {
         guard useAvailable, let p = uses.last?.dUsedPct else { return "frente a lo mejor de sus últimas semanas" }
         return AvoFormat.f(p, 0) + " % de la reserva D′"
+    }
+
+    /// VD4: ¿el último trabajo trae el balance de D′ dentro de la sesión?
+    var hasLastBalance: Bool { useAvailable && !(uses.last?.balanceCls ?? "").isEmpty }
+    /// VD4: «Fuerte» (balance de la última sesión, con la recuperación entre rápidos).
+    var lastBalanceText: String { hasLastBalance ? TrainingCriticalSpeed.classText(uses.last?.balanceCls ?? "") : KbText.noData }
+    /// VD4: «gastó hasta el 85 % de la reserva, contando lo que recuperó entre rápidos».
+    var lastBalanceCaption: String {
+        guard hasLastBalance, let u = uses.last else { return "necesita la velocidad crítica al analizar" }
+        if u.balanceCls == "SUPERADO" { return "fue más allá de lo que dice su modelo: rehacer la velocidad crítica" }
+        guard let p = u.balanceUsedPct else { return "contando lo que recuperó entre rápidos" }
+        return "hasta el " + AvoFormat.f(p, 0) + " % de la reserva, contando lo que recuperó entre rápidos"
     }
 
     /// «1» o «sin datos».

@@ -24,6 +24,39 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 
 ---
 
+## 2027-01-02 — Motor 2.0.0-dev82 (KB-1 1.69.0, velocidad_duracion 1.1.0, training 1.40.0) · iPad — VD4, balance de D′ dentro de la sesión
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-02` (desde `develop/avo-performance-horse`, sin PR de motor abiertos) · **Commits:** `9a51744` (PR #192) · **CI:** `build-equine-engine.yml` **run 177** (`9a51744`): linux (ASan/UBSan, Release, fixtures, JNI), android ×3 y windows ✅; iPad `build-avo-ipad.yml` **run 367** (sin TestFlight): compilación, pruebas unitarias y capturas ✅
+**Qué cambia:**
+- **VD4** en el análisis (`velocidad_duracion.balance_d_prima`, `src/gnss/speed_duration.cpp`): balance de D′ segundo a
+  segundo con el modelo diferencial de Skiba sobre la velocidad GNSS de la espalda. Por encima de la CS, D′bal −= (v − CS)·Δt;
+  por debajo, D′ − D′bal ← (D′ − D′bal)·exp(−(CS − v)·Δt/D′). Es la forma que en carrera sobre el suelo no difirió del tiempo
+  real hasta el agotamiento (Vassallo 2019 [E-r, personas]). La recuperación se integra de forma exacta, así que no depende
+  de la frecuencia del GNSS. La CS y la D′ propias entran por opción (`velocidad_duracion.cs_m_s`, `d_prima_m`, de
+  `estado.velocidad_critica`); sin ellas el bloque sale `presente: false` con todos los campos `null`. Salida: mínimo (m, %,
+  segundo), D′ usada máx, final, tiempo y distancia sobre la CS, tramos ≥ 3 s [I], huecos, intervalos descartados y clase
+  SUAVE / MODERADO / FUERTE / CERCA_DEL_MAXIMO (cortes de VD3 [I]). SUPERADO quiere decir que el modelo se queda corto, no
+  que el caballo esté agotado. Opciones nuevas: `cs_m_s`, `d_prima_m`, `balance_d_prima`, `tramo_min_s` y los tres cortes.
+- Historia (training 1.40.0): el resumen guarda `balance_d_prima` y `balance_d_prima_clase`, y cada sesión de
+  `estado.velocidad_critica.uso_d_prima.sesiones` añade `balance_d_prima_usada_pct`, `balance_clase`, `balance_cs_m_s` y
+  `balance_d_prima_m` (o `null` si no los trae).
+- Pruebas: `tests/test_speed_duration.cpp` + 4 casos (`vd4_balance_reference_by_hand`: mínimo 240 m, final 273,04 m, igual
+  a 1 y a 0,5 Hz; `vd4_classes_and_exceeded`; `vd4_edge_cases`; `vd4_summary_and_history`) y opciones en
+  `tests/test_capi_store.cpp`.
+- KB: regla `BALANCE_D_PRIMA_VD4` (PARCIAL), parámetro `vd_velocidad_critica.vd4`, fuentes nuevas
+  `VASSALLO_2019_W_BAL_CARRERA_SUELO` (texto completo, PMC6969867) y `RAIMUNDO_2022_D_PRIMA_NATACION` (texto completo), pendiente,
+  estudio `2027-01-02_motor_balance_d_prima_vd4.md` e historial. También la ficha 13, `FORMATO_RESULTADOS.md` y el protocolo §6 sexatricies.
+- iPad: la tarjeta «Velocidad crítica» añade «Reserva en la sesión» (clase del balance del último trabajo) cuando el motor la
+  trae (`TrainingCriticalSpeed.swift`, `CriticalSpeedCard.swift`); prueba `testVd4SessionBalance`.
+**Por qué:** VD3 mide el esfuerzo con la curva de mejores medias, que no ve la recuperación entre rápidos; su `falta` pedía
+el balance con la serie de velocidad, que ya graba la espalda RTK.
+**No se ha tocado:** workflows, firmas, `Info.plist`, build de TestFlight, firmware ni contratos binarios.
+**Validación:** IMPLEMENTADO; pruebas locales ASan/UBSan y Release (357 casos, 6200 comprobaciones) ✅; fixtures ✅
+(regeneradas las de Android: versiones, `hash_parametros` y el bloque nuevo `velocidad_duracion.balance_d_prima`, que sale
+`presente: false` porque no se pasan CS ni D′). iPad sin compilar en local (no hay macOS). **NO VERIFICADO** con caballos reales.
+**Pendiente:** que las apps pasen la CS y D′ de la historia al analizar (hoy el iPad no lo hace, y la tarjeta solo aparece
+cuando llegan); Android y Windows; calibrar los cortes y el τ con series cronometradas, ECG de la cincha y valoración del
+jinete (protocolo §6 sexatricies).
+
 ## 2027-01-01 — Motor 2.0.0-dev81 (KB-1 1.68.0, training 1.39.0) · iPad — VD3, uso de la D′ aparente por sesión y distancias modeladas
 **Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-01` (desde `claude/motor-noche-2026-12-31`, PR #190 sin fusionar) · **Commits:** `cb9c095` (PR #191) · **CI:** `build-equine-engine.yml` **run 175** (`cb9c095`): linux (ASan/UBSan, Release, fixtures, JNI), android ×3 y windows ✅; iPad `build-avo-ipad.yml` **run 365** (sin TestFlight): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**

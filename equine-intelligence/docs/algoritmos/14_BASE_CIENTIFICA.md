@@ -807,6 +807,21 @@ Estudio `2026-12-21_motor_modelo_oseo_b_ob1_ob3.md`.
 5. **Primera versión oficial:** la base que llegue a ella se congela con su versión y la tabla de errores medida con la
    cuadra (fases 0–2 del plan de validación del estudio ampliado).
 
+## 3 quadragies. Balance de D′ dentro de la sesión VD4 (KB-1 1.69.0, motor 2.0.0-dev82)
+Regla nueva `BALANCE_D_PRIMA_VD4` (**PARCIAL**) y parámetro `vd_velocidad_critica.vd4`. En el análisis se calcula el
+balance de D′ con el modelo diferencial de Skiba sobre la velocidad GNSS de la espalda, usando la CS y D′ propias que
+la app pasa por opción: por encima de la CS se gasta (v − CS)·Δt y por debajo se recupera con
+exp(−(CS − v)·Δt/D′). Salen el mínimo, el final, el tiempo sobre la CS, los tramos y la clase (cortes de VD3 [I]).
+SUPERADO quiere decir que el modelo se queda corto.
+Fuentes nuevas:
+- `VASSALLO_2019_W_BAL_CARRERA_SUELO` (texto completo, PMC6969867 [E-r, I-especie]): en carrera intermitente sobre suelo
+  llano, el modelo diferencial no difirió del tiempo real hasta el agotamiento (938 ± 84 s frente a 968 ± 117 s) y el
+  integral lo subestimó (848 ± 91 s).
+- `RAIMUNDO_2022_D_PRIMA_NATACION` (texto completo [E-r, I-especie]): balance de D′ en metros; CV intraindividual de τD′
+  del 306 %.
+Recuperación de D′ en caballos [NV]. INFO sin calibrar. Detalle en [13_TRABAJO_PISTA.md](13_TRABAJO_PISTA.md) (VD4);
+estudio `knowledge/estudios/2027-01-02_motor_balance_d_prima_vd4.md`.
+
 ## 3 novemtricies. Uso de la D′ aparente por sesión y distancias modeladas VD3 (KB-1 1.68.0, motor 2.0.0-dev81)
 Regla nueva `USO_D_PRIMA_VD3` (**PARCIAL**) y parámetro `vd_velocidad_critica.vd3`: con la CS y D′ válidas de VD2, D′
 usada por sesión = máx (v_D − CS)·D sobre la curva VD1, su % y clase SUAVE / MODERADO / FUERTE / CERCA_DEL_MAXIMO (cortes

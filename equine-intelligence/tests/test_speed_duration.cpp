@@ -1,4 +1,4 @@
-// VD1 (velocidad_duracion 1.0.0), VD2 (TRAINING 1.38.0, KB 1.67.0) y VD3 (TRAINING 1.39.0, KB 1.68.0): velocidad media máxima por duración y modelo
+// VD1 (velocidad_duracion 1.0.0), VD4 (velocidad_duracion 1.1.0, KB 1.69.0), VD2 (TRAINING 1.38.0, KB 1.67.0) y VD3 (TRAINING 1.39.0, KB 1.68.0): velocidad media máxima por duración y modelo
 // velocidad–duración (CS aparente y D′). Valores de referencia calculados a mano sobre datos sintéticos (no validación física).
 #include <cmath>
 #include <string>
@@ -323,4 +323,120 @@ EQ_TEST(velocidad_duracion, vd3_options) {
   CHECK(!training_config_from_json(v, &o2, &err));
   CHECK(json::parse("{\"velocidad_critica\":{\"dias_fuertes\":0}}", &v, &err));
   CHECK(!training_config_from_json(v, &o2, &err));
+}
+
+// VD4: CS 14 m/s, D′ 300 m; 60 s a 10, 20 s a 17 y 60 s a 10 m/s.
+//  gasto 20·(17 − 14) = 60 m → mínimo 240 m (80 %) en t = 80 s; D′ usada 20 % → SUAVE.
+//  recuperación 60 s a 10 m/s: D′ − bal = 60·exp(−(14 − 10)·60/300) = 60·e^(−0,8) = 26,9597 m → final 273,040 m (91,01 %).
+//  tiempo sobre la CS 20 s, distancia 340 m, un tramo de 20 s.
+EQ_TEST(velocidad_duracion, vd4_balance_reference_by_hand) {
+  SpeedDurationConfig c; c.cs_m_s = 14; c.d_prime_m = 300;
+  SpeedDurationResult r = analyse_speed_duration(track({{60, 10}, {20, 17}, {60, 10}}), c);
+  const DPrimeBalance& b = r.balance;
+  CHECK(b.present && b.reason.empty());
+  CHECK_NEAR(b.min_m, 240.0, 1e-9);
+  CHECK_NEAR(b.min_pct, 80.0, 1e-9);
+  CHECK_NEAR(b.t_min_s, 80.0, 1e-12);
+  CHECK_NEAR(b.used_max_pct, 20.0, 1e-9);
+  CHECK_NEAR(b.end_m, 300.0 - 60.0 * std::exp(-0.8), 1e-9);
+  CHECK_NEAR(b.end_m, 273.0403, 1e-3);
+  CHECK_NEAR(b.time_above_s, 20.0, 1e-12);
+  CHECK_NEAR(b.dist_above_m, 340.0, 1e-9);
+  CHECK(b.excursions == 1 && b.longest_excursion_s == 20.0 && !b.exceeded && b.cls == "SUAVE");
+  // el paso de integración no cambia la recuperación (solución exacta): a 0,5 Hz sale lo mismo
+  GnssResult g = track({{60, 10}, {20, 17}, {60, 10}});
+  GnssResult h; for (size_t i = 0; i < g.t.size(); i += 2) { h.t.push_back(g.t[i]); h.dist.push_back(g.dist[i]); h.usable.push_back(1); }
+  SpeedDurationResult r2 = analyse_speed_duration(h, c);
+  CHECK_NEAR(r2.balance.end_m, b.end_m, 1e-9);
+  CHECK_NEAR(r2.balance.min_m, 240.0, 1e-9);
+  json::Value v; std::string err;
+  CHECK(json::parse(speed_duration_json(r, c), &v, &err));
+  const json::Value& j = v["velocidad_duracion"].type == json::Value::OBJ ? v["velocidad_duracion"] : v;
+  const json::Value& bj = j["balance_d_prima"];
+  CHECK(bj["regla"].str() == "VD4" && bj["presente"].boolean(false) && bj["nivel"].str() == "INFO" && !bj["validado"].boolean(true) &&
+        !bj["cambia_estado"].boolean(true) && bj["clase"].str() == "SUAVE" && bj["minimo_m"].num() == 240 && bj["final_pct"].num() == 91 &&
+        bj["tramos_sobre_cs"].num() == 1 && bj["modelo"].str() == "SKIBA_DIFERENCIAL_VELOCIDAD" && !bj["superado"].boolean(true));
+}
+
+// Clases y límites: FUERTE (usa 180 m = 60 %), CERCA_DEL_MAXIMO (285 m = 95 %) y SUPERADO (360 m > D′).
+EQ_TEST(velocidad_duracion, vd4_classes_and_exceeded) {
+  SpeedDurationConfig c; c.cs_m_s = 14; c.d_prime_m = 300;
+  auto cls = [&](double secs, double v) { return analyse_speed_duration(track({{30, 10}, {secs, v}, {30, 10}}), c).balance; };
+  DPrimeBalance f = cls(30, 20);                 // 30·6 = 180 m
+  CHECK_NEAR(f.used_max_pct, 60.0, 1e-9); CHECK(f.cls == "FUERTE");
+  DPrimeBalance m = cls(57, 19);                 // 57·5 = 285 m
+  CHECK_NEAR(m.used_max_pct, 95.0, 1e-9); CHECK(m.cls == "CERCA_DEL_MAXIMO" && !m.exceeded);
+  DPrimeBalance x = cls(60, 20);                 // 360 m → −60 m
+  CHECK_NEAR(x.min_m, -60.0, 1e-9); CHECK(x.exceeded && x.cls == "SUPERADO");
+  // por debajo del corte moderado (25 %): 24 %
+  DPrimeBalance s = cls(24, 17);                 // 72 m
+  CHECK_NEAR(s.used_max_pct, 24.0, 1e-9); CHECK(s.cls == "SUAVE");
+  // dos tramos sobre la CS; el de 2 s no cuenta (< 3 s), pero sí gasta
+  DPrimeBalance t = analyse_speed_duration(track({{10, 10}, {10, 16}, {20, 10}, {2, 16}, {10, 10}}), c).balance;
+  CHECK(t.excursions == 1 && t.longest_excursion_s == 10.0);
+  CHECK_NEAR(t.time_above_s, 12.0, 1e-12);
+}
+
+// Sin CS/D′, desactivado, huecos y artefactos.
+EQ_TEST(velocidad_duracion, vd4_edge_cases) {
+  SpeedDurationConfig c;
+  SpeedDurationResult r = analyse_speed_duration(track({{60, 16}}), c);
+  CHECK(r.present && !r.balance.present && !r.balance.reason.empty() && std::isnan(r.balance.min_m));
+  json::Value v; std::string err;
+  CHECK(json::parse(speed_duration_json(r, c), &v, &err));
+  CHECK(v["balance_d_prima"]["minimo_m"].type == json::Value::NUL && v["balance_d_prima"]["clase"].type == json::Value::NUL &&
+        v["balance_d_prima"]["cs_m_s"].type == json::Value::NUL);
+  c.cs_m_s = 14; c.d_prime_m = 300; c.balance_enabled = false;
+  CHECK(!analyse_speed_duration(track({{60, 16}}), c).balance.present);
+  c.balance_enabled = true;
+  CHECK(!analyse_speed_duration(GnssResult{}, c).balance.present);
+  // hueco de 10 s (> 2 s) en mitad de un tramo a 17 m/s: el hueco no gasta ni recupera
+  GnssResult g = track({{10, 17}, {10, 17}});
+  GnssResult h; for (size_t i = 0; i < g.t.size(); i++) if (i <= 5 || i >= 15) { h.t.push_back(g.t[i]); h.dist.push_back(g.dist[i]); h.usable.push_back(1); }
+  DPrimeBalance b = analyse_speed_duration(h, c).balance;
+  CHECK_NEAR(b.gap_s, 10.0, 1e-12);
+  CHECK_NEAR(b.min_m, 300.0 - 10 * 3.0, 1e-9);    // 5 + 5 s con datos
+  CHECK(b.excursions == 2);
+  // intervalo no físico (> 21 m/s): descartado, sin gasto
+  GnssResult a = track({{5, 10}, {1, 40}, {5, 10}});
+  DPrimeBalance ba = analyse_speed_duration(a, c).balance;
+  CHECK(ba.intervals_rejected == 1 && ba.min_m == 300.0 && ba.cls == "SUAVE");
+}
+
+// VD4 en la historia (TRAINING 1.40.0): el balance del análisis pasa al resumen (ida y vuelta) y a uso_d_prima.sesiones.
+EQ_TEST(velocidad_duracion, vd4_summary_and_history) {
+  const std::string a = "{\"formato\":\"avo-equine-analysis\",\"velocidad_duracion\":{\"regla\":\"VD1\",\"presente\":true,\"curva\":["
+                        "{\"duracion_s\":30,\"v_media_max_m_s\":16}],\"balance_d_prima\":{\"regla\":\"VD4\",\"presente\":true,\"cs_m_s\":14,"
+                        "\"d_prima_m\":300,\"minimo_m\":120,\"d_prima_usada_max_pct\":60,\"clase\":\"FUERTE\"}}}";
+  json::Value v; std::string err;
+  CHECK(json::parse(a, &v, &err));
+  SessionSummary s;
+  CHECK(training_summary_from_analysis(v, TrainingConfig(), &s, &err));
+  CHECK(s.vd_bal_cls == "FUERTE");
+  CHECK_NEAR(s.vd_bal_used_pct, 60.0, 1e-12); CHECK_NEAR(s.vd_bal_min_m, 120.0, 1e-12);
+  CHECK_NEAR(s.vd_bal_cs, 14.0, 1e-12); CHECK_NEAR(s.vd_bal_dp, 300.0, 1e-12);
+  json::Value w; SessionSummary s2;
+  CHECK(json::parse(training_summary_to_json(s), &w, &err));
+  CHECK(training_summary_from_json(w, &s2, &err));
+  CHECK(s2.vd_bal_cls == "FUERTE");
+  CHECK_NEAR(s2.vd_bal_used_pct, 60.0, 1e-12); CHECK_NEAR(s2.vd_bal_dp, 300.0, 1e-12);
+  // balance ausente (sin CS/D′): no se escribe
+  const std::string b = "{\"formato\":\"avo-equine-analysis\",\"velocidad_duracion\":{\"presente\":true,\"curva\":[],"
+                        "\"balance_d_prima\":{\"presente\":false,\"clase\":null}}}";
+  SessionSummary s3;
+  CHECK(json::parse(b, &v, &err) && training_summary_from_analysis(v, TrainingConfig(), &s3, &err));
+  CHECK(s3.vd_bal_cls.empty() && training_summary_to_json(s3).find("balance_d_prima") == std::string::npos);
+  // en la historia: la última sesión lleva el balance, las demás null
+  SessionSummary v2 = sess(2, 5, 14, 300, {}); v2.vd = {{60, 18}};
+  v2.vd_bal_used_pct = 85; v2.vd_bal_min_m = 45; v2.vd_bal_cs = 14; v2.vd_bal_dp = 300; v2.vd_bal_cls = "FUERTE";
+  std::vector<SessionSummary> h = {sess(0, 0, 14, 300), v2};
+  TrainingResult r = analyse_training(h, "", TrainingConfig());
+  CHECK(r.vd.use_available && r.vd.uses.size() == 2);
+  CHECK(r.vd.uses[0].bal_cls.empty() && std::isnan(r.vd.uses[0].bal_used_pct));
+  CHECK(r.vd.uses[1].bal_cls == "FUERTE"); CHECK_NEAR(r.vd.uses[1].bal_used_pct, 85.0, 1e-12);
+  CHECK(json::parse(training_to_json(r, TrainingConfig()), &w, &err));
+  const json::Value& ss = w["estado"]["velocidad_critica"]["uso_d_prima"]["sesiones"];
+  CHECK(ss.a.size() == 2);
+  CHECK(ss[0]["balance_clase"].type == json::Value::NUL && ss[0]["balance_d_prima_usada_pct"].type == json::Value::NUL);
+  CHECK(ss[1]["balance_clase"].str() == "FUERTE" && ss[1]["balance_d_prima_usada_pct"].num() == 85 && ss[1]["balance_cs_m_s"].num() == 14);
 }

@@ -463,7 +463,12 @@ bool training_summary_from_analysis(const json::Value& a, const TrainingConfig& 
       for (const auto& p : vd["curva"].a) {
         const double D = nnum(p["duracion_s"]), vv = nnum(p["v_media_max_m_s"]);
         if (std::isfinite(D) && D > 0 && std::isfinite(vv) && vv > 0) s.vd.push_back({D, vv});
-      } }
+      }
+    const json::Value& bl = vd["balance_d_prima"];   // VD4 (motor 2.0.0-dev82)
+    if (bl.type == json::Value::OBJ && bl["presente"].boolean(false) && bl["clase"].type == json::Value::STR) {
+      s.vd_bal_used_pct = nnum(bl["d_prima_usada_max_pct"]); s.vd_bal_min_m = nnum(bl["minimo_m"]);
+      s.vd_bal_cs = nnum(bl["cs_m_s"]); s.vd_bal_dp = nnum(bl["d_prima_m"]); s.vd_bal_cls = bl["clase"].str();
+    } }
   if (s.gnss_quality == "NO_UTILIZABLE") s.warnings.push_back("GNSS no utilizable: distancias y velocidades no fiables");
   if (!s.has_imu) s.warnings.push_back("sesión sin cincha: sin cadencia ni regularidad");
   *out = s;
@@ -579,6 +584,9 @@ std::string training_summary_to_json(const SessionSummary& s) {
     for (size_t i = 0; i < s.vd.size(); i++) o << (i ? "," : "") << "[" << num(s.vd[i].first) << "," << num(s.vd[i].second) << "]";
     o << "]";
   }
+  if (!s.vd_bal_cls.empty())   // VD4: [D′ usada máx %, mínimo m, CS m/s, D′ m] y clase
+    o << ",\"balance_d_prima\":[" << num(s.vd_bal_used_pct) << "," << num(s.vd_bal_min_m) << "," << num(s.vd_bal_cs) << "," << num(s.vd_bal_dp)
+      << "],\"balance_d_prima_clase\":" << q(s.vd_bal_cls);
   if (s.zpairs.n > 0) {   // PL3B: [n, v media, l media, f media, Sxx, Sxl, Sxf] de las zancadas de galope (centradas en la sesión)
     const StridePairStats& Z = s.zpairs;
     o << ",\"zancadas_pares\":[" << Z.n << "," << num(Z.v_mean) << "," << num(Z.l_mean) << "," << num(Z.f_mean) << "," << num(Z.sxx) << "," << num(Z.sxl) << "," << num(Z.sxf) << "]";
@@ -724,6 +732,10 @@ bool training_summary_from_json(const json::Value& v, SessionSummary* out, std::
     const double D = nnum(p[0]), vv = nnum(p[1]);
     if (std::isfinite(D) && D > 0 && std::isfinite(vv) && vv > 0) s.vd.push_back({D, vv});
   }
+  { const json::Value& z = v["balance_d_prima"];   // VD4
+    if (z.a.size() >= 4 && v["balance_d_prima_clase"].type == json::Value::STR) {
+      s.vd_bal_used_pct = nnum(z[0]); s.vd_bal_min_m = nnum(z[1]); s.vd_bal_cs = nnum(z[2]); s.vd_bal_dp = nnum(z[3]); s.vd_bal_cls = v["balance_d_prima_clase"].str();
+    } }
   { const json::Value& z = v["zancadas_pares"];   // PL3B
     if (z.a.size() >= 7 && z[0].num(0) > 0) {
       StridePairStats& Z = s.zpairs;
