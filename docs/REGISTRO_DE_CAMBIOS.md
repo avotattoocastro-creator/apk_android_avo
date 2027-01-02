@@ -25,7 +25,7 @@ proyecto. Rama de integración: **`develop/avo-performance-horse`**.
 ---
 
 ## 2027-01-02 — Motor 2.0.0-dev82 (KB-1 1.69.0, velocidad_duracion 1.1.0, training 1.40.0) · iPad — VD4, balance de D′ dentro de la sesión
-**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-02` (desde `develop/avo-performance-horse`, sin PR de motor abiertos) · **Commits:** `9a51744` (PR #192) · **CI:** `build-equine-engine.yml` **run 177** (`9a51744`): linux (ASan/UBSan, Release, fixtures, JNI), android ×3 y windows ✅; iPad `build-avo-ipad.yml` **run 367** (sin TestFlight): compilación y pruebas unitarias ✅; capturas en curso al cerrar
+**Autor:** Claude (sesión nocturna del motor) · **Rama:** `claude/motor-noche-2027-01-02` (desde `develop/avo-performance-horse`, sin PR de motor abiertos) · **Commits:** `9a51744` (PR #192) · **CI:** `build-equine-engine.yml` **run 177** (`9a51744`): linux (ASan/UBSan, Release, fixtures, JNI), android ×3 y windows ✅; iPad `build-avo-ipad.yml` **run 367** (sin TestFlight): compilación, pruebas unitarias y capturas ✅
 **Qué cambia:**
 - **VD4** en el análisis (`velocidad_duracion.balance_d_prima`, `src/gnss/speed_duration.cpp`): balance de D′ segundo a
   segundo con el modelo diferencial de Skiba sobre la velocidad GNSS de la espalda. Por encima de la CS, D′bal −= (v − CS)·Δt;
